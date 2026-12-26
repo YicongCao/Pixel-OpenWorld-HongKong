@@ -7,8 +7,7 @@ const iron = '#39424a'
 const red = '#b82032'
 const alongZ = Math.PI / 2
 
-function railing(m: Module, start: number, finish: number) {
-  const z = -0.19
+export function railing(m: Module, start: number, finish: number, z = -0.19) {
   const length = finish - start
   const bays = Math.ceil(length / 1.8)
   const span = length / bays
@@ -118,8 +117,7 @@ const arm = new T.TubeGeometry(new T.QuadraticBezierCurve3(
 const head = new T.SphereGeometry(0.5, 12, 8)
 
 // Game placement at the curb outside the walkable strip. The lamp is off in daylight.
-function lamp(m: Module, x: number, yaw: number) {
-  const z = -0.08
+export function lamp(m: Module, x: number, yaw: number, z = -0.08) {
   m.pipe(iron, x, g + 0.065, z, 0.294, 0.13)
   m.pipe('#65747b', x, g + 0.86, z, 0.202, 1.62)
   m.box(iron, x, g + 0.78, z + 0.086, 0.116, 0.53, 0.047)
@@ -133,7 +131,7 @@ function lamp(m: Module, x: number, yaw: number) {
 }
 
 export function furniture(m: Module) {
-  for (const [start, finish] of [[-34, -30], [-26, -20], [-17, -9], [-7, -3], [0, 3], [7, 11],
+  for (const [start, finish] of [[-34, -30], [-26, -20], [-17, -9], [0, 2.23], [7, 11],
     [14, 18], [21.8, 23], [29, 33.7]]) railing(m, start, finish)
   streetNames(m)
   gatewayHotel(m)

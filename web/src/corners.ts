@@ -118,7 +118,7 @@ function reflectedStreet(bays: number) {
 
 function silvercord(scene: T.Object3D) {
   const edge = junction + 3
-  const width = 44
+  const width = 28
   const mullion = '#566677'
   const light = '!#ffeac3'
   const glass = frontGlass()
@@ -128,7 +128,7 @@ function silvercord(scene: T.Object3D) {
   for (const side of [false, true]) {
     const m = new Module()
     const span = side ? depth : width
-    const bays = side ? 3 : 11
+    const bays = side ? 3 : 7
     const step = span / bays
     m.box('#233142', 0, 12.09, -0.49, span, 16.52, 0.97)
     m.panel(reflectedStreet(bays), 0, 12.78, 0.024, span, 14.84)

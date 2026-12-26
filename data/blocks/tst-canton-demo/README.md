@@ -7,3 +7,5 @@
 这次没有把 400 条行人路径自动连成导航网，也没有将 4 个公交站代表点当成精确停靠车道。演示站位未验证，车辆不冒充真实线路。A1 在海防道东端／弥敦道，本场景不凭空增加广东道港铁口。Apple 100 号地址和立面已查官网；店面精确 footprint 对齐仍待补。
 
 重建：`../game-research/.venv-hk-data/bin/python scripts/build_canton_demo_data.py`。仅生成本包与 Unity 的 CantonDemo.json，不覆盖已保存场景。来源署名沿用 [香港数据包](../../hong-kong/README.md)。
+
+[乘车派生 v1](tour-v1.json) 由 [脚本](../../../scripts/build_canton_tour.py) 在仓库根运行生成。输入指纹、CRS、路段、正常站序和游戏变换分列。方向及距离见[实机记录](../../../docs/08-blocks/tst-canton-demo/three-ride.md)。

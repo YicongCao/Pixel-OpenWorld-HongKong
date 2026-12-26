@@ -16,11 +16,19 @@ npm run build
 npm run preview
 ```
 
-最后一条命令通过 HTTP 提供可独立部署的 `dist/`。另起终端在 web 下执行 `npm run smoke`，它会自行启动生产预览并使用本机 Chrome 跑路线。设置 `OBSERVE_SECONDS=120 npm run smoke` 追加两分钟驻足。输出在仓库 `.local/three-frontages/`。仅带 `?inspect` 时 canvas 会暴露当前步行位置、朝向、镜头偏角与时间，供浏览器测试读取。
+最后一条命令通过 HTTP 提供可独立部署的 `dist/`。另起终端在 web 下执行 `npm run smoke`，它会自行启动生产预览并使用本机 Chrome 跑路线。设置 `OBSERVE_SECONDS=120 npm run smoke` 追加两分钟驻足。输出在仓库 `.local/three-frontages/`。仅带 `?inspect` 时 canvas 会暴露当前行程、车辆、步行位置、朝向、镜头、货架与时间，供浏览器测试读取。
+
+## 自动游历
+
+点左上角或按 B，选择 H2 戏曲中心至北京道，或 271 港威酒店至北京道。H2 后排为露天，前排和 271 上层有盖。可从站牌开始、步行到站或等下一班。步行到站不改变城市时钟，快进会推进全街活动。按空格或点屏幕动作可在横道前过街，车上可按钟或取消。到终点自动下车，可点提示步行回文利大厦。
+
+车上按住 Q、E 或拖动侧看，V 轮换座后、座位视线、下层观察窗和车外跟拍。下层观察窗只切机位，白帽的座位保留。首次按键或点击后播放合成环境音，暂停菜单可关闭。
+
+在 `npm run build` 后执行 `npm run ride`，本机 Chrome 使用正常控件跑站边、登楼、座位、暂停、按钟、下车和回程，在 `.local/three-ride/` 留实机证据。[乘车记录](../docs/08-blocks/tst-canton-demo/three-ride.md)另列 10 轮无渲染回归与限制。
 
 ## 修改入口
 
-- [walk.ts](src/walk.ts) 统一设计坐标、通行范围、车辆路径和搬运时序。[main.ts](src/main.ts) 处理输入、暂停与 WebGL 恢复。
+- [walk.ts](src/walk.ts) 统一设计坐标和通行范围。[线路](src/transit.ts)、[自动行程](src/journey.ts)、[乘客](src/passengers.ts)、[派货](src/stock.ts)和[声场](src/ambience.ts)共用游戏时钟。[main.ts](src/main.ts) 处理输入、暂停与 WebGL 恢复。
 - [art.ts](src/art.ts) 装载图集，按材质和几何体实例化重复件。[street.ts](src/street.ts) 摆放地面和树木，[furniture.ts](src/furniture.ts) 提供站牌、路牌、路灯和栏杆。
 - [shops.ts](src/shops.ts) 装配广东道各楼。[北段商业楼](src/north.ts)、[Apple](src/showroom.ts)、[文利与莎莎](src/manley.ts)、[流尚坊](src/plaza.ts)、[恒利](src/hanley.ts)、[帝国与新港](src/corners.ts) 独立编辑。[facade.ts](src/facade.ts) 提供基础饰面、玻璃和窗。改动后用 [models.test.mjs](tests/models.test.mjs) 检查模型是否侵入步行区。
 - [life.ts](src/life.ts) 将角色图集、[巴士](src/bus.ts) 和[的士](src/taxi.ts) 映射到可见物。[view.ts](src/view.ts) 负责镜头、实时光影和深度后处理。[occlusion.ts](src/occlusion.ts) 只对遮住角色的小片前景做点阵裁切。

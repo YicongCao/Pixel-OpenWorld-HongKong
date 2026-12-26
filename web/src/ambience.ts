@@ -1,0 +1,228 @@
+export type AudioFrame = {
+  dt: number, time: number, listener: { x: number, y: number, z: number }, paused: boolean,
+  seat: 'street' | 'lower' | 'upper' | 'open', walking: boolean, distance: number,
+  buses: { x: number, z: number, speed: number, doors: number }[],
+  ring: boolean, deliveryX: number, deliveryPhase: number,
+}
+
+// No audio graph or playback before the first user gesture.
+export function ambience() {
+  let sound: ReturnType<typeof streetSound> | undefined
+  let muted = false, paused = false
+  return {
+    async enable() {
+      sound ??= streetSound(new AudioContext())
+      if (sound.ctx.state !== 'running') await sound.ctx.resume()
+    },
+    mute(value: boolean) {
+      muted = value
+      sound?.gate(!muted && !paused)
+    },
+    update(frame: AudioFrame) {
+      paused = frame.paused
+      sound?.gate(!muted && !paused)
+      sound?.update(frame)
+    },
+  }
+}
+
+function streetSound(ctx: AudioContext) {
+  const rate = ctx.sampleRate
+  let seed = 271
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  function buffer(seconds: number, sample: (time: number) => number, channels = 1) {
+    const result = ctx.createBuffer(channels, Math.round(seconds * rate), rate)
+    for (let c = 0; c < channels; c++) {
+      const data = result.getChannelData(c)
+      for (let i = 0; i < data.length; i++) data[i] = sample(i / rate)
+    }
+    return result
+  }
+  const white = buffer(3.7, () => random() * 2 - 1)
+  // Unequal firing intervals, a short exhaust pulse and a rattling decay.
+  let firing = 0, interval = 0
+  const motor = buffer(2.1, t => {
+    if (t >= firing + interval) {
+      firing = t
+      interval = 0.027 + random() * 0.005
+    }
+    const d = t - firing
+    return Math.min(1, t * 120, (2.1 - t) * 120) * Math.exp(-210*d) *
+      (Math.sin(580*d) + (random() - 0.5) * 0.9)
+  })
+  // One button strike with inharmonic metal resonances.
+  const bell = buffer(0.37, t => Math.exp(-16*t) * (Math.sin(5310*t) +
+    0.44*Math.sin(9110*t) + 0.28*Math.sin(15120*t)))
+  function gain(target: AudioNode, level = 0) {
+    const node = ctx.createGain()
+    node.gain.value = level
+    node.connect(target)
+    return node
+  }
+  function filter(target: AudioNode, type: BiquadFilterType, hz: number, q: number) {
+    const node = ctx.createBiquadFilter()
+    node.type = type
+    node.frequency.value = hz
+    node.Q.value = q
+    node.connect(target)
+    return node
+  }
+  function loop(data: AudioBuffer, output: AudioNode) {
+    const source = ctx.createBufferSource()
+    source.buffer = data
+    source.loop = true
+    source.connect(output)
+    source.start(0, random() * data.duration)
+    return source
+  }
+  const master = gain(ctx.destination)
+  // Stereo reflections off the two street walls. Normalisation is disabled so
+  // changing the length of the diffuse tail doesn't change the direct level.
+  const walls = ctx.createConvolver()
+  walls.normalize = false
+  walls.buffer = buffer(0.39, t => t < 0.023 ? 0 : (random() - 0.5) * 0.056 * Math.exp(-11*t), 2)
+  walls.connect(filter(master, 'lowpass', 3200, -2))
+
+  function spatial() {
+    const pan = ctx.createStereoPanner()
+    const inlet = filter(pan, 'lowpass', 4800, -2)
+    const dry = gain(master), wet = gain(walls)
+    pan.connect(dry)
+    pan.connect(wet)
+    return { inlet, place(dx: number, dz: number, inside: boolean, aboard = false) {
+      const d = Math.hypot(dx, dz)
+      const level = aboard ? 0.83 : 1 / (1 + (d / 7) ** 1.75)
+      const t = ctx.currentTime
+      pan.pan.setTargetAtTime(aboard ? 0 : 0.82 * dx / (d + 3), t, 0.066)
+      dry.gain.setTargetAtTime(level * (inside && !aboard ? 0.36 : 1), t, 0.06)
+      wet.gain.setTargetAtTime(Math.sqrt(level) * (inside ? 0.06 : 0.28), t, 0.085)
+      inlet.frequency.setTargetAtTime(inside ? 1040 : 780 + 6300 * level, t, 0.075)
+    } }
+  }
+  function burst(to: AudioNode, hz: number, level: number, duration: number, delay = 0, q = 0.9) {
+    const src = ctx.createBufferSource()
+    src.buffer = white
+    const t = ctx.currentTime + delay
+    const band = filter(to, 'bandpass', hz, q)
+    const env = gain(band)
+    env.gain.setValueAtTime(0, t)
+    env.gain.linearRampToValueAtTime(level, t + Math.min(0.022, 0.036 * duration))
+    env.gain.exponentialRampToValueAtTime(0.0001, t + duration)
+    // Each transient uses a different section of the same dry noise.
+    src.connect(env)
+    src.start(t, random() * (white.duration - duration), duration)
+  }
+
+  const street = spatial(), delivery = spatial()
+  const rumble = gain(street.inlet), wind = gain(master)
+  loop(white, filter(rumble, 'bandpass', 315, 0.54))
+  loop(white, filter(wind, 'lowpass', 490, -1))
+
+  function vehicle() {
+    const channel = spatial()
+    const exhaust = gain(channel.inlet), road = gain(channel.inlet)
+    const engine = loop(motor, filter(filter(exhaust, 'lowpass', 940, -2), 'highpass', 59, 0))
+    const tyres = loop(white, filter(road, 'bandpass', 890, 0.73))
+    return { channel, exhaust, engine, road, tyres, speed: 0, doors: 0, distance: 0 }
+  }
+  const fleet: ReturnType<typeof vehicle>[] = []
+  let audible = false, last = -1, ringing = false, foot = 0, footY = 0, phase = 0
+  function gate(open: boolean) {
+    if (audible === open) return
+    audible = open
+    last = -1
+    const t = ctx.currentTime, previous = master.gain.value
+    master.gain.cancelScheduledValues(t)
+    master.gain.setValueAtTime(previous, t)
+    master.gain.linearRampToValueAtTime(open ? 0.82 : 0, t + (open ? 0.08 : 0.02))
+  }
+
+  function update(f: AudioFrame) {
+    if (!audible || ctx.state !== 'running') {
+      ringing = f.ring
+      last = -1
+      return
+    }
+    const t = ctx.currentTime
+    const { x, z } = f.listener
+    const inside = f.seat === 'lower' || f.seat === 'upper'
+    const continuous = last >= 0 && f.time >= last && f.time - last < 0.35
+    last = f.time
+    street.place(0, z - 3, inside)
+    rumble.gain.setTargetAtTime(0.085 + 0.016 * Math.sin(f.time * 0.59), t, 0.2)
+
+    // Vehicle slots keep their identity across frames, including while parked.
+    while (fleet.length > f.buses.length) {
+      const tail = fleet.pop()!
+      tail.engine.stop()
+      tail.tyres.stop()
+    }
+    let breeze = 0
+    f.buses.forEach((bus, i) => {
+      const active = continuous && !!fleet[i]
+      const v = fleet[i] ??= vehicle()
+      const dx = bus.x - x, dz = bus.z - z, d = Math.hypot(dx, dz)
+      const aboard = f.seat !== 'street' && d < 6.2
+      const roll = Math.min(1.3, Math.abs(bus.speed) / 7.65)
+      const radial = active && f.dt > 0 ? (v.distance - d) / f.dt : 0
+      const pitch = 1 + Math.max(-0.04, Math.min(0.04, radial / 343))
+      if (aboard && f.seat === 'open') breeze = roll
+      v.channel.place(dx, dz, inside, aboard)
+      v.engine.playbackRate.setTargetAtTime((0.93 + 0.045 * i + roll * 0.84) * pitch, t, 0.18)
+      v.exhaust.gain.setTargetAtTime((0.14 + 0.12 * roll) * (f.seat === 'lower' ? 1 : 0.8), t, 0.09)
+      v.road.gain.setTargetAtTime(0.14 * roll, t, 0.085)
+      if (active && d < 32) {
+        const out = v.channel.inlet
+        if (v.speed > 0.63 && bus.speed <= 0.63) burst(out, 1560, 0.26, 1.21)
+        if ((v.doors === 0 && bus.doors > 0) || (v.doors === 1 && bus.doors < 1)) {
+          burst(out, bus.doors > v.doors ? 910 : 640, 0.19, 0.9)
+          burst(out, 220, 0.29, 0.28)
+        }
+        if ((v.doors > 0 && bus.doors === 0) || (v.doors < 1 && bus.doors === 1)) {
+          burst(out, 182, 0.46, 0.28)
+          burst(out, 760, 0.135, 0.17, 0.047)
+        }
+      }
+      v.speed = bus.speed
+      v.doors = bus.doors
+      v.distance = d
+    })
+    wind.gain.setTargetAtTime(breeze * (0.22 + 0.046*Math.sin(f.time * 2.3)), t, 0.26)
+    if (f.ring && !ringing) {
+      const hit = ctx.createBufferSource()
+      hit.buffer = bell
+      hit.connect(gain(master, 0.088))
+      hit.start()
+    }
+    ringing = f.ring
+
+    // actor.ts advances through two footfalls per 1.45 m sprite cycle.
+    const step = Math.floor(f.distance / 0.725)
+    if (continuous && f.walking && step > foot) {
+      const stone = f.seat === 'street'
+      const stair = !stone && Math.abs(f.listener.y - footY) > 0.08
+      const weight = step % 2 ? 1 : 0.88
+      burst(master, stone ? 252 : 155, weight * 0.42, 0.18)
+      burst(master, stone ? 1670 : 726, weight * 0.096, 0.158, 0.037)
+      if (stair) burst(master, 397, 0.35, 0.28, 0.01, 5)
+    }
+    if (!continuous || !f.walking || step !== foot) footY = f.listener.y
+    foot = step
+    // The carrier lifts at 1 s and sets the carton down at 7 s (walk.ts).
+    delivery.place(f.deliveryX - x, -4.92 - z, inside)
+    if (continuous && Math.hypot(x - f.deliveryX, z + 4.92) < 13) {
+      if (phase < 1 && f.deliveryPhase >= 1) {
+        for (const delay of [0, 0.12, 0.18]) burst(delivery.inlet, 1190, 0.12, 0.37, delay)
+      }
+      if (phase < 7 && f.deliveryPhase >= 7) {
+        burst(delivery.inlet, 146, 0.58, 0.43)
+        burst(delivery.inlet, 792, 0.14, 0.36, 0.044)
+      }
+    }
+    phase = f.deliveryPhase
+  }
+  return { ctx, gate, update }
+}

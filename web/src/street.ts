@@ -1,7 +1,9 @@
+import { avenue } from './avenue'
+import { crossings } from './transit'
 import { furniture } from './furniture'
 import * as T from 'three'
-import { type Art, Module, paint, print, repeated, seeded, shade } from './art'
-import { bin, crates, ground as g, half, end, junction, planters, trees } from './walk'
+import { type Art, Module, paint, repeated, seeded, shade } from './art'
+import { bin, crates, ground as g, bounds, end, junction, planters, trees } from './walk'
 
 function prop(art: Art, x: number, y: number, w: number, h: number) {
   const map = art.items.clone()
@@ -38,12 +40,11 @@ function planting(m: Module, art: Art) {
     const corner = x > 10
     tree(x, -0.96, (corner ? 0.6 : 0.81) + rng() * 0.19, g, corner ? 4.32 : 0.85)
   }
-  for (const x of [-41, -23, -14, 5, 21, 35, 46, 55]) tree(x, 15.4, 0.81 + rng() * 0.15, g)
   for (const x of planters) {
     m.panel(pot, x, g + 0.78, -5.16, 1.04, 1.56)
     m.panel(shadow, x, g + 0.016, -5.12, 1.65, 0.85, -Math.PI / 2)
   }
-  for (const x of crates) {
+  for (const x of crates.slice(2)) {
     m.panel(boxes, x, g + 0.56, -4.92, 1.38, 1.12)
     m.panel(shadow, x, g + 0.016, -4.92, 2.37, 1.05, -Math.PI / 2)
   }
@@ -53,38 +54,33 @@ function planting(m: Module, art: Art) {
 
 export function street(scene: T.Object3D, art: Art) {
   const m = new Module()
-  const road = new T.MeshLambertMaterial({ map: repeated(art.asphalt, 18, 2) })
+  const road = new T.MeshLambertMaterial({ map: repeated(art.asphalt, 58, 2) })
   const paving = (u: number, v: number) => new T.MeshLambertMaterial({
     map: repeated(art.paving, u / 3.5, v / 3.5), color: '#e7ddd6',
   })
-  m.panel(road, 0, 0, 6, 148, 14, -Math.PI / 2)
-  m.panel(paving(148, 7), 0, g, -3.5, 148, 7, -Math.PI / 2)
-  m.panel(paving(6, 39), junction, g, -26.5, 6, 39, -Math.PI / 2)
-  m.box('#9e9590', 0, 0, 18.99, 148, g * 2, 15)
-  m.panel(paving(148, 14), 0, g + 0.003, 18.82, 148, 14, -Math.PI / 2)
-  const grate = print(paint(80, 32, c => {
-    c.fillStyle = '#2d2e32'
-    c.fillRect(0, 0, 80, 32)
-    c.fillStyle = '#766f67'
-    for (let i = 0; i < 13; i++) c.fillRect(6 * i + 1, 2, 2, 28)
-  }))
-  for (let i = -62; i < 62; i++) {
-    m.box('#c6baa3', i * 1.18, g * 0.51, 0, 1.16, g, 0.31)
-    if (i % 5 === 0) {
-      m.panel(grate, i * 1.18, 0.014, 0.43, 1.02, 0.45, -Math.PI / 2)
-      m.box('#dfdcd0', i * 1.18, 0.006, 4.99, 2.6, 0.01, 0.13)
+  m.panel(road, 0, 0, 5.9, 480, 13.8, -Math.PI / 2)
+  const walk = paving(480, 7)
+  for (const z of [-3.5, 15.3]) m.panel(walk, 0, g, z, 480, 7, -Math.PI / 2)
+  for (const [x, width, depth] of [[junction, 6.08, 39], [141, 8.7, 19]]) {
+    m.panel(paving(width, depth), x, g, -7 - depth/2, width, depth, -Math.PI/2)
+  }
+  for (const z of [0, 11.8]) {
+    for (let i = -211; i < 226; i++) {
+      const ramp = crossings.some(x => Math.abs(i - x) < 2)
+      m.box(ramp ? '#d0a666' : '#c6baa3', i, g/2, z, 0.983, g, ramp ? 0.73 : 0.31)
     }
   }
-  for (const z of [0.79, 1.03]) m.box('#e7b136', 0, 0.006, z, 146, 0.008, 0.106)
-  // Physical limits of this slice, separate from map facts.
-  for (const x of [-half, half, junction]) {
-    const side = x === junction
-    for (let i = -3; i <= 3; i++) {
-      const dx = side ? x + i * 0.86 : x
-      const z = side ? end : -3 + i * 0.86
-      m.pipe('#394754', dx, g + 0.5, z, 0.17, 1)
-      m.pipe('#ddd0ad', dx, g + 0.88, z, 0.183, 0.15)
+  const post = (x: number, z: number) => {
+    m.pipe('#394754', x, g + 0.5, z, 0.17, 1)
+    m.pipe('#ddd0ad', x, g + 0.88, z, 0.183, 0.15)
+  }
+  for (let i = -3; i <= 3; i++) {
+    for (const z of [-3, 14.8]) {
+      post(bounds.north - 0.5, z + i * 0.86)
+      post(bounds.south + 0.5, z + i * 0.86)
     }
+    post(junction + i * 0.86, end)
+    post(141 + i * 1.08, -23.94)
   }
   // Cast shadows from the far pavement and mottled light under the trees.
   // Only the ground receives these broad penumbras. Small shadows use the live sun.
@@ -119,4 +115,5 @@ export function street(scene: T.Object3D, art: Art) {
   furniture(m)
   planting(m, art)
   m.finish(scene, 'Canton Road · surface and street furniture')
+  return avenue(scene, art)
 }

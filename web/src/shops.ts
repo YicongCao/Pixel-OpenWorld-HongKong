@@ -1,3 +1,5 @@
+import { cantonNorth } from './cantonNorth'
+import { cantonSouth } from './cantonSouth'
 import * as T from 'three'
 import { type Art, Module, paint, print, repeated, seeded } from './art'
 import { junction } from './walk'
@@ -115,8 +117,9 @@ export function buildings(scene: T.Object3D, art: Art) {
   manley(scene, art)
   plaza(scene, art)
   hanley(scene, art)
-  tenement(scene, art, -73.2, -36.9, -6, 11)
   corners(scene)
+  cantonNorth(scene, art)
+  cantonSouth(scene, art)
   tenement(scene, art, returnDepth, 42, junction - 3, 7, Math.PI / 2)
   tenement(scene, art, returnDepth, 42, junction + 3, 7, -Math.PI / 2)
   tenement(scene, art, junction - 7, junction + 7, -42, 4)

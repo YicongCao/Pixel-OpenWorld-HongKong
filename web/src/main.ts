@@ -1,15 +1,15 @@
 import { loadArt } from './art'
 import { view } from './view'
-import { spawn, walk } from './walk'
+import { advance, isOpen, newGame, onboard } from './journey'
+import { ambience } from './ambience'
+import { el as button, pass } from './pass'
 
 const canvas = document.querySelector('canvas')!
-const dialog = document.querySelector('dialog')!
+const dialog = document.querySelector<HTMLDialogElement>('#pauseSheet')!
 const status = document.querySelector<HTMLElement>('#status')!
 const stick = document.querySelector<HTMLElement>('#stick')!
-const button = (id: string) => document.getElementById(id)!
 const keys = new Set<string>()
-let player = spawn()
-let time = 0
+let game = newGame()
 let lost = false
 let drag: { x: number, y: number, id: number } | undefined
 let ax = 0, az = 0
@@ -23,6 +23,25 @@ function release() {
 
 async function start() {
   const world = view(canvas, await loadArt())
+  const ticket = pass(() => game, release)
+  const sound = ambience()
+  let muted = false
+  const enable = () => sound.enable().catch(() => { button('sound').textContent = '環境聲無法啟動' })
+  window.addEventListener('pointerdown', enable, { once:true })
+  window.addEventListener('keydown', enable, { once:true })
+  button('sound').onclick = () => {
+    muted = !muted
+    sound.mute(muted)
+    button('sound').textContent = '環境聲　' + (muted ? '關' : '開')
+    button('sound').setAttribute('aria-pressed', String(!muted))
+  }
+  for (const [id,key] of [['left','KeyQ'],['right','KeyE']]) {
+    button(id).onpointerdown = e => {
+      button(id).setPointerCapture(e.pointerId)
+      keys.add(key)
+    }
+    button(id).onlostpointercapture = () => keys.delete(key)
+  }
   const toggle = () => {
     release()
     if (dialog.open) dialog.close()
@@ -31,17 +50,22 @@ async function start() {
   button('pause').onclick = button('resume').onclick = toggle
   button('zoom').onclick = world.changeZoom
   button('reset').onclick = () => {
-    player = spawn()
-    time = 0
+    game = newGame()
     toggle()
   }
   dialog.oncancel = e => { e.preventDefault(); toggle() }
   window.addEventListener('blur', release)
   window.addEventListener('keydown', e => {
-    if (e.metaKey || e.altKey || e.ctrlKey || dialog.open) return
+    if (e.metaKey || e.altKey || e.ctrlKey || dialog.open || ticket.dialog.open) return
     if (e.code === 'Escape') {
       e.preventDefault()
       if (!e.repeat) toggle()
+      return
+    }
+    if (!e.repeat && e.code === 'KeyB') { ticket.show(); return }
+    if (e.code === 'Space') {
+      e.preventDefault()
+      if (!e.repeat) ticket.use()
       return
     }
     if (!e.repeat && e.code === 'KeyV') world.changeZoom()
@@ -79,15 +103,21 @@ async function start() {
     const dt = Math.min(0.08, Math.max(0, (now - last) / 1000))
     last = now
     if (!lost) {
-      if (!dialog.open) {
+      const paused = dialog.open || ticket.dialog.open
+      if (!paused) {
         const dragLength = Math.hypot(ax, az)
         const dx = dragLength > 5 ? ax : down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft')
         const dz = dragLength > 5 ? az : down('KeyS', 'ArrowDown') - down('KeyW', 'ArrowUp')
-        walk(player, dx, dz, !!down('ShiftLeft', 'ShiftRight') || dragLength > 46, dt)
-        time += dt
+        advance(game, dt, dx, dz, !!down('ShiftLeft', 'ShiftRight') || dragLength > 46)
       }
-      const yaw = world.render(player, time, dialog.open ? 0 : dt, down('KeyE') - down('KeyQ'))
-      if (inspect) canvas.dataset.walk = JSON.stringify({ ...player, time, yaw })
+      const p = game.p
+      const glance = down('KeyE') - down('KeyQ')
+      const stats = world.render(game, paused ? 0 : dt, glance || (game.phase === 'seated' ? Math.max(-1, Math.min(1,ax/60)) : 0))
+      ticket.update(game)
+      sound.update({ ...stats, dt, time: game.time, listener: p, paused,
+        seat: !onboard(game) ? 'street' : p.y < 2 || stats.lens === 'lower' ? 'lower' : isOpen(game) ? 'open' : 'upper',
+        walking: p.moving, distance: p.distance, buses: [stats.h2,stats.kmb], ring: game.bell })
+      if (inspect) canvas.dataset.walk = JSON.stringify({ ...stats, goods: stats.phase, ...game, ...p })
     }
     requestAnimationFrame(frame)
   }

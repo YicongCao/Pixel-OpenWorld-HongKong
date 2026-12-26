@@ -1,112 +1,97 @@
 import * as T from 'three'
-import sheet from '../../assets/blocks/tst-nathan-haiphong/generated/hero/frames.json'
-import { type Art, shade } from './art'
-import { type Facing, delivery, ground, spawn, trafficLanes, vehicleX } from './walk'
+import { actor } from './actor'
+import { type Art, seeded, shade } from './art'
+import { ground } from './walk'
 import { showroomLevel } from './showroom'
-import { createBus } from './bus'
+import { createBus, setDoors } from './bus'
+import { createKmb } from './kmb'
 import { createTaxi } from './taxi'
+import { type Game, facing, onboard, taxis } from './journey'
+import { type Pose, type Vehicle, timetable } from './transit'
+import { stock } from './stock'
+import { passengers } from './passengers'
 
-// Top-left alpha bounds of the adopted NPC atlas (the sheet is not an even grid).
-const cuts = [
-  [[158,16,153,283],[417,17,138,285],[704,17,153,282],[962,16,162,283]],
-  [[133,315,184,295],[397,315,181,295],[685,315,182,296],[949,315,185,295]],
-  [[127,633,183,281],[387,633,176,282],[683,633,173,281],[951,633,175,281]],
-  [[129,930,191,309],[395,931,186,308],[684,931,188,308],[952,932,186,307]],
-]
-const heroFrames = sheet.frames.map(({rect: r}) => [r.x, sheet.height - r.y - r.height, r.width, r.height])
-const unitPlane = new T.PlaneGeometry()
-const facing: Facing[] = ['front', 'right', 'back', 'left']
-
-function actor(scene: T.Object3D, art: Art, row = -1, h = 1.79, floor = ground) {
-  const hero = row === -1
-  const map = (hero ? art.hero : art.npc).clone()
-  const material = new T.MeshLambertMaterial({
-    map, alphaTest: 0.5, side: T.DoubleSide, emissive: '#ffffff',
-    emissiveMap: map, emissiveIntensity: hero ? 0.42 : 0.18,
-  })
-  const mesh = new T.Mesh(unitPlane, material)
-  mesh.castShadow = mesh.receiveShadow = true
-  const contact = new T.Mesh(unitPlane, shade(art.contact))
-  contact.rotation.x = -Math.PI / 2
-  contact.scale.set(1.37, 0.68, 1)
-  scene.add(mesh, contact)
-  return (x: number, z: number, dir: Facing, dist: number, moving: boolean) => {
-    const first = hero ? facing.indexOf(dir) * 7 : 0
-    const stride = hero ? 6 : 4
-    const index = moving ? Math.floor(dist / 1.45 * stride) % stride + Number(hero) : 0
-    const frames = hero ? heroFrames : cuts[row]
-    const [u, v, w, height] = frames[first + index]
-    const unit = h / frames[first][3]
-    const flip = !hero && dir === 'left'
-    const iw = hero ? sheet.width : 1243
-    const ih = hero ? sheet.height : 1265
-    map.offset.set((u + (flip ? w : 0)) / iw, 1 - (v + height) / ih)
-    map.repeat.set((flip ? -w : w) / iw, height / ih)
-    mesh.scale.set(w * unit, height * unit, 1)
-    mesh.position.set(x, floor + height * unit / 2 + 0.015, z)
-    contact.position.set(x, floor + 0.023, z)
-  }
-}
-
-function vehicle(scene: T.Object3D, art: Art, body: T.Group, x: number, bus: boolean) {
+const plane = new T.PlaneGeometry()
+function vehicle(scene: T.Object3D, art: Art, body: T.Group, bus: boolean) {
   const axles = (bus ? ['axle0', 'axle1', 'axle2'] : ['frontAxle', 'rearAxle'])
     .map(name => body.getObjectByName(name)!)
-  const under = new T.Mesh(unitPlane, shade(art.contact))
+  const under = new T.Mesh(plane, shade(art.contact))
   under.rotation.x = -Math.PI / 2
   under.scale.set(bus ? 16 : 7, bus ? 4 : 3.35, 1)
   under.position.y = 0.025
   body.add(under)
-  body.position.z = bus ? trafficLanes.bus : trafficLanes.taxi
   scene.add(body)
-  return (time: number) => {
-    const speed = bus ? 5.5 : 6
-    body.position.x = vehicleX(x, speed, time)
-    for (const axle of axles) axle.rotation.z = -time * speed / (bus ? 0.49 : 0.32)
+  return (p: Pose, meters: number) => {
+    body.position.set(p.x, 0, p.z)
+    body.rotation.y = p.yaw
+    for (const axle of axles) axle.rotation.z = -meters / (bus ? 0.49 : 0.32)
+  }
+}
+
+function busActor(scene: T.Object3D, art: Art, bus: T.Group) {
+  const move = vehicle(scene, art, bus, true)
+  const side = bus.getObjectByName('streetSide')!
+  const roof = bus.getObjectByName('canopy')!
+  const deck = bus.getObjectByName('upperDeck')!
+  let last = 0
+  return (v: Vehicle, cut: boolean, upstairs: boolean) => {
+    move(v, v.meters)
+    if (last !== v.doors) setDoors(bus, v.doors)
+    last = v.doors
+    side.visible = !cut
+    deck.visible = !cut || upstairs
+    roof.visible = !cut
   }
 }
 
 export function life(scene: T.Object3D, art: Art) {
   const hero = actor(scene, art, -1, 1.9)
-  // Display-table customers on the far side of the glass, clear of the stair aisle.
-  actor(scene, art, 3, 1.72)(-15.3, -10.22, 'left', 0, false)
-  actor(scene, art, 0, 1.67)(-7.56, -10.28, 'right', 0, false)
-  actor(scene, art, 2, 1.75, ground + showroomLevel)(-16.8, -10.33, 'right', 0, false)
-  const worker = actor(scene, art, 1)
-  const parcel = new T.Mesh(new T.BoxGeometry(0.56, 0.43, 0.48), new T.MeshLambertMaterial({ color: '#d19c63' }))
-  const tape = new T.Mesh(new T.BoxGeometry(0.09, 0.435, 0.49), new T.MeshLambertMaterial({ color: '#ffe1ad' }))
-  parcel.castShadow = true
-  parcel.add(tape)
-  scene.add(parcel)
+  const showroom = new T.Group()
+  scene.add(showroom)
+  actor(showroom, art, 3, 1.72)(-15.3, -10.22, 'left', 0, false)
+  actor(showroom, art, 0, 1.67)(-7.56, -10.28, 'right', 0, false)
+  actor(showroom, art, 2, 1.75, ground + showroomLevel)(-16.8, -10.33, 'right', 0, false)
+  const delivery = stock(scene, art)
+  const cart = scene.getObjectByName('Manley House · daytime deliveries')!
+  const crowd = passengers(scene, art)
+  const tour = busActor(scene, art, createBus())
+  const local = busActor(scene, art, createKmb())
   const car = createTaxi()
-  const vehicles = [vehicle(scene, art, createBus(), -61, true),
-    vehicle(scene, art, car.clone(), -12, false), vehicle(scene, art, car, 32, false)]
-  // Side-on passers-by. Enter and leave outside the camera, with a stop by a window.
-  const walkers = [
-    { row: 0, z: -3.12, start: -13, speed: 1.29, pauseX: -8 },
-    { row: 2, z: -1.98, start: 8, speed: -1.05, pauseX: 4 },
-    { row: 3, z: -2.64, start: 23, speed: -1.16, pauseX: -12 },
-    { row: 2, z: -2.15, start: -29, speed: 1, pauseX: -24 },
-    { row: 0, z: -3.12, start: 34, speed: 1.29, pauseX: 42 },
-  ].map(p => ({ ...p, draw: actor(scene, art, p.row) }))
-  return (time: number, p: ReturnType<typeof spawn>) => {
-    hero(p.x, p.z, p.facing, p.distance, p.moving)
-    for (const move of vehicles) move(time)
-    for (const { draw, z, speed, start, pauseX } of walkers) {
-      const s = Math.sign(speed)
-      const v = Math.abs(speed)
-      const t = (time + (s * start + 72) / v) % (144 / v + 3)
-      const arrived = (s * pauseX + 72) / v
-      const elapsed = t - Math.min(3, Math.max(0, t - arrived))
-      const x = s * (elapsed * v - 72)
-      const shift = Math.max(0, 1 - Math.abs(x - p.x) / 1.5) * Math.max(0, 1 - Math.abs(z - p.z))
-      const side = z > -2.6 ? -1 : 1
-      const dz = side * shift
-      draw(x, z + dz, s > 0 ? 'right' : 'left', elapsed * v,
-        t < arrived || t > arrived + 3)
+  const drivers = taxis(0).map(() => vehicle(scene, art, car.clone(), false))
+  const rand = seeded(442)
+  // Walk one side of the street, stopping for a window display or the school gate.
+  const walkers = Array.from({length: 56}, (_, i) => {
+    const west = i % 3 === 1
+    const speed = 0.89 + rand() * 0.53, dir = i%2 ? -1 : 1
+    return { west, z: (west ? 14.84 : -2.97) + dir * .46 + rand()*.28,
+      start: i*8.4 + rand()*6, dir, speed,
+      pause: (240 + dir * [-12,-94,142,5,-138,93,24][i%7])/speed, draw: actor(scene, art, i%4, 1.58+rand()*.27) }
+  })
+  return (g: Game, yaw: number, close: boolean, first: boolean, hideEast: boolean) => {
+    const { p, time, phase } = g
+    const sit = phase === 'seated', riding = onboard(g)
+    const { h2, kmb } = timetable(g.clock)
+    const own = riding ? (g.line === 'h2' ? h2 : kmb).code : ''
+    const cut = riding && !sit, up = p.y >= 1.86
+    for (const [v, update] of [[h2,tour],[kmb,local]] as const) {
+      update(v, cut && v.code === own, up)
     }
-    const state = delivery(time)
-    worker(state.x, -3.89, state.right ? 'right' : 'left', state.x, state.moving)
-    parcel.visible = state.carrying
-    parcel.position.set(state.x + 0.38, ground + 0.91, -3.68)
+    if (first && sit) hero.hide()
+    else hero(p.x, p.z, facing(p.facing, yaw), p.distance, p.moving, p.y, yaw, sit, !riding)
+    const stats = crowd(g.clock, h2, kmb, yaw, cut && !up ? own : '', own)
+    showroom.visible = cart.visible = !hideEast && Math.abs(p.x) < 130
+    const goods = delivery(time)
+    taxis(g.clock).forEach((v,i) => drivers[i](v, g.clock*(i < 3 ? 7 : 6)))
+    for (const { draw, z, speed, start, dir, pause, west } of walkers) {
+      const t = (time + start / speed) % (480 / speed + 4)
+      const elapsed = t - Math.min(4, Math.max(0, t - pause))
+      const x = dir * (elapsed * speed - 240)
+      if (Math.abs(p.x-x) > (close ? 98 : 48) || p.z < -9 || x < -184 || x > 207) { draw.hide(); continue }
+      const shift = Math.max(0, 1 - Math.abs(x - p.x) / 1.5) * Math.max(0, 1 - Math.abs(z - p.z))
+      const dz = (west ? 1 : -1)*shift*.75
+      const right = dir * Math.cos(yaw) > 0
+      draw(x, z + dz, right ? 'right' : 'left', elapsed * speed, t < pause || t > pause + 4, ground, yaw)
+    }
+    return { ...goods, ...stats, h2, kmb }
   }
 }

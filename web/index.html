@@ -32,6 +32,17 @@
   <canvas aria-label="廣東道，方向鍵或拖動行走"></canvas>
   <div id="status" role="status">正在載入廣東道…</div>
   <div id="stick"><span></span></div>
+  <button id="tours" title="自動遊歷 (B)">
+    <svg viewBox="0 0 24 24" stroke-linejoin="round"><rect x="4" y="2" width="16" height="18" rx="3"/><path d="M4 8h16M4 14h16M8 5h8M7 20v3m10-3v3M7 17h2m6 0h2"/></svg>
+    自動遊歷
+  </button>
+  <button id="context" hidden></button>
+  <div id="tracker" hidden>
+    <b id="code"></b><span id="notice"></span>
+    <button id="skip" hidden>快進</button><button id="action" hidden></button><i id="progress"></i>
+  </div>
+  <button class="glance" id="left" aria-label="向左望" hidden>‹</button>
+  <button class="glance" id="right" aria-label="向右望" hidden>›</button>
   <nav>
     <button id="zoom" aria-label="切換鏡頭距離" title="切換鏡頭距離 (V)">
       <svg viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4"/><circle cx="12" cy="12" r="4"/></svg>
@@ -40,14 +51,31 @@
       <svg viewBox="0 0 24 24"><path stroke-width="3.4" d="M8 4v16m8-16v16"/></svg>
     </button>
   </nav>
-  <dialog aria-labelledby="pauseTitle">
+  <dialog id="pauseSheet" aria-labelledby="pauseTitle">
     <h1 id="pauseTitle">暫停</h1>
     <dl><dt>行走</dt><dd>WASD ／ 方向鍵 ／ 拖動</dd><dt>快走</dt><dd>Shift ／ 拉遠</dd>
+      <dt>自動遊歷</dt><dd>B</dd><dt>過路 ／ 落車鐘</dt><dd>空格</dd>
       <dt>側看街景</dt><dd>按住 Q ／ E</dd>
       <dt>切換鏡頭</dt><dd>V</dd><dt>景深及調色</dt><dd>F</dd><dt>暫停或繼續</dt><dd>Esc</dd></dl>
+    <button id="sound" aria-pressed="true">環境聲　開</button>
     <footer><button id="reset">回到起點</button><button id="resume">繼續</button></footer>
     <small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · 運輸署<br>
     材質改編自 <a href="https://commons.wikimedia.org/wiki/File:Haiphong_Road_13-04-2024.jpg" target="_blank" rel="noopener">LN9267</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></small>
+  </dialog>
+  <dialog id="planner" aria-labelledby="planTitle">
+    <header><h1 id="planTitle">自動遊歷</h1><button id="dismiss" aria-label="關閉">×</button></header>
+    <div id="ticket">
+      <div><b id="origin"></b><span id="originEn"></span></div>
+      <div class="end"><b id="destination"></b><span id="destinationEn"></span></div>
+      <div class="path"><i></i><strong id="ticketLine"></strong><i></i></div>
+    </div>
+    <section>
+      <div class="choice" id="services"><button id="h2">H2　觀光巴士</button><button id="kmb">271　九巴</button></div>
+      <h2>上層座位</h2>
+      <div class="choice" id="seats"></div>
+      <select id="departure" aria-label="出發方式"><option value="start">從站牌開始</option><option value="walk">步行到站候車</option><option value="next">從站牌等下一班</option></select>
+      <button id="start">出發</button>
+    </section>
   </dialog>
   <script type="module" src="/src/main.ts"></script>
 </body>

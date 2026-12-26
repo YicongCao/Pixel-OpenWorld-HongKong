@@ -290,7 +290,7 @@
 </ul></article><article id="doc-city-expansion"><h2 id="city-expansion-0">从广东道出发的香港 HD-2D 六阶段计划</h2>
 <p>2026-12-27 · 规划稿 r1 · <a href="../08-blocks/index.html#doc-tst-canton-demo-three-frontages">广东道现有实机</a> · <a href="../07-validation/index.html#doc-city-plan-review">路线依据与核查记录</a> · <a href="#doc-roadmap">早期步行版规划</a></p>
 <p>玩家从广东道的橱窗前走过，抬头看见一辆开篷巴士。下一次从戏曲中心出发时，白帽小巫师坐在开篷车的二层，平常仰头看的楼名、招牌背架和窗台到了眼前。到站后可以沿海边慢走，或钻进港铁站，到下一个街区再出发。回来时，早上的货箱已经拆完，店员在收门口的货架，刚下班的人开始在站前排队。</p>
-<p>当前已有 <a href="../../data/blocks/tst-canton-demo/layout.json">68.131 游戏米的广东道切片</a>、八栋可见街面、海防道口与经过的 H2。用户认可这一轮建模方向。下面六阶段全是新增计划。沿用 Three.js 与 TypeScript，保留 Unity 样板作参考。原 v0.1 步行验收范围单独保留，本计划增加乘客体验，不引入玩家驾驶、战斗或强制任务。</p>
+<p>当前已有 <a href="../../data/blocks/tst-canton-demo/layout.json">68.131 游戏米的广东道切片</a>、八栋可见街面、海防道口与经过的 H2。用户认可这一轮建模方向。下文保留制定时的计划口径。<a href="../08-blocks/index.html#doc-tst-canton-demo-three-ride">近一交付与回归</a>单独记录。沿用 Three.js 与 TypeScript，保留 Unity 样板作参考。原 v0.1 步行验收范围单独保留，本计划增加乘客体验，不引入玩家驾驶、战斗或强制任务。</p>
 <h3 id="city-expansion-8">近期三阶段</h3>
 <h4 id="city-expansion-10">近一 · 在广东道坐上第一班车</h4>
 <p><strong>旅程</strong>　从戏曲中心站牌上车，经广东道现有八栋街面，到北京道下车。上车时能看见白帽走过前门、转上楼梯，坐进上层后部的露天座位。镜头从街边缓慢升至座位后方，路边的店招从侧面掠过。到北京道后走回熟悉的文利大厦。</p>
@@ -300,7 +300,7 @@
 <p><strong>通过条件</strong>　连续 10 次从站边出发，经车门、楼梯、座位到合法下客点，再恢复自由步行。期间零错站、零穿车、零座位重复分配。上下层和人行道各留同一地标的实机画面，验证视差。</p>
 <h4 id="city-expansion-22">近二 · 巴士到海边，步行回街角</h4>
 <p><strong>旅程</strong>　坐过北京道，沿梳士巴利道到尖东站下车。步行经海滨、文化中心与天星码头，再沿广东道折回。也可以从海防道口往东，接上弥敦道 A1。</p>
-<p><strong>空间</strong>　打通海防道中间缺段，接入已有的 <a href="../../data/blocks/tst-nathan-haiphong/implementation/README.md">A1 地面研究路线</a>。先核对两套坐标、街侧及路口，再拼接。尖东 J 出口升降机作为首个地下与地面换层候选。商场入口只开放有完整回程的短通廊。</p>
+<p><strong>空间</strong>　打通海防道中间缺段，接入已有的 <a href="../../data/blocks/tst-nathan-haiphong/implementation/README.md">A1 地面研究路线</a>。先核对两套坐标、街侧及路口，再拼接。按<a href="../../references/blocks/tst-canton-demo/mtr-access.md">官方设施核查</a>，尖东 J 出口走斜道，K 出口另有升降机。商场入口只开放有完整回程的短通廊。</p>
 <p><strong>交通</strong>　H2 戏曲中心 → 北京道 → 尖东站，3 站、2 个区间。可留在原座或选择下一站下车。尖沙咀、尖东分别显示线路、出口和站厅，核对闸外步行连接。首批普通巴士按营办者与站位核查 271 正线，先让 NPC 正常上下车。</p>
 <p><strong>生活</strong>　码头散客到达后分流去海边、街口和车站。旅客找位置拍照，长椅有人起身让座。海风、渡轮靠泊声经过商场门廊后变弱。午后和黄昏各有独立活动预设。</p>
 <p><strong>通过条件</strong>　完成乘车到海边、步行回广东道、转进海防道抵达 A1 的连续路线。尖东地面与地下可往返，站牌和站口不会混成同一个入口。每个开放下车点都有步行出口和回程方案。</p>

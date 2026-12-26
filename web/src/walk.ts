@@ -1,3 +1,4 @@
+import { obstacles as avenueObstacles } from './avenueLayout.ts'
 import street from '../../data/blocks/tst-canton-demo/layout.json' with { type: 'json' }
 import traffic from '../../data/blocks/tst-canton-demo/transport-v1/design-instances.json' with { type: 'json' }
 
@@ -11,29 +12,33 @@ export const stop = { x: traffic.stop.position[0], z: -traffic.stop.position[2] 
 export const trafficLanes = {
   bus: -traffic.bus.position[2], taxi: -traffic.urbanTaxis[0].position[2],
 }
-export const trees = [-28, -18.4, -1.15, 14.48, 22.94, 37.85]
+export const bounds = { north: -171, south: 182 }
+export const trees = [-28, -18.4, -8.2, 14.48, 22.3, 37.85]
 export const planters = [-21, -3, 7.31, 10.18, 18.62, 30.7]
 export const crates = [1, 6.3, -24]
-export const bin = { x: -2.4, z: -1.05 }
+export const bin = { x: 7.6, z: -1.05 }
 export const sign = { x: 19.6, z: -0.47 }
 
 // A single level. Bounds and prop footprints include a 0.29 m clearance at the feet.
-const obstacles = [
+export const obstacles = [
+  ...avenueObstacles,
   ...trees.map(x => [x, -0.96, 0.89, 0.81]),
   ...planters.map(x => [x, -5.16, 0.61, 0.58]),
   ...crates.map(x => [x, -4.92, 1, 0.67]),
   [bin.x, bin.z, 0.59, 0.59], [stop.x, stop.z, 0.57, 0.52], [sign.x, sign.z, 0.42, 0.42],
 ]
 export function walkable(x: number, z: number) {
-  const sidewalk = Math.abs(x) <= half - 0.5 && z >= -5.52 && z <= -0.52
+  const sidewalk = x >= bounds.north && x <= bounds.south && (
+    (z >= -5.52 && z <= -0.52) || (z >= 12.32 && z <= 17.02))
+  const pekingStreet = Math.abs(x - 141) <= 3.18 && z >= -23.52 && z <= -4
   const sideStreet = Math.abs(x - junction) <= 2.61 && z >= end + 0.49 && z <= -4
-  return (sidewalk || sideStreet) &&
+  return (sidewalk || pekingStreet || sideStreet) &&
     !obstacles.some(([cx, cz, w, d]) => Math.abs(x - cx) < w && Math.abs(z - cz) < d)
 }
 
 export type Facing = 'front' | 'back' | 'left' | 'right'
 export function spawn() {
-  return { x: -5, z: route[1].z, facing: 'front' as Facing, distance: 0, moving: false }
+  return { x: -5, y: ground, z: route[1].z, facing: 'front' as Facing, distance: 0, moving: false }
 }
 
 export function walk(p: ReturnType<typeof spawn>, dx: number, dz: number, fast: boolean, dt: number) {

@@ -1,0 +1,78 @@
+{
+  "sourceSha256": {
+    "data/blocks/tst-canton-demo/layout.json": "f0e9086da065ba2ae3ffb2fb0c1745eac3d7a57edd6bc77044da18277ead1a2b",
+    "data/hong-kong/osm/roads.geojson": "907d4846546debe80b8fe7463b02cd59c8f6b0d2c410e25f1bfbb912799d27c4",
+    "data/blocks/tst-canton-demo/transport-v1/h2-inbound.json": "7a812a9219b6095f26c06b6d586be02f2c3f3b59d290895476732f93f582a303",
+    "data/blocks/tst-canton-demo/transport-v1/stop-001403.json": "62a133ede1844598debb06b8174949ed64ddb9a5a27471e68e97b476368b9308",
+    "data/blocks/tst-canton-demo/transport-v1/stop-001402.json": "0643c6a33e0a67a07eff3854fa0d28038a8dce548efb6369986af8de50df6fc3",
+    "data/hong-kong/transport/bus.json": "44562b700ecb8deb0b3c53674b2b1fa3b94b3c165304847720ad7fa1b9580f23"
+  },
+  "reference": {
+    "sources": "OSM 2026-10-22, TD 2026-10-14, CTB 2026-11-01 archive. Normal service only.",
+    "crs": "EPSG:2326, metres measured along the connected road centreline",
+    "southboundWays": [
+      547281953,
+      245457934,
+      832141434,
+      564217668,
+      1213964897,
+      152073812
+    ],
+    "h2Inbound": [
+      {
+        "citybusId": "001403",
+        "name": "戲曲中心",
+        "archiveSeq": 7,
+        "offsetM": 1.5,
+        "alongM": 159.62
+      },
+      {
+        "citybusId": "001402",
+        "name": "北京道",
+        "archiveSeq": 8,
+        "offsetM": 3.97,
+        "alongM": 820.57
+      }
+    ],
+    "kmb271": {
+      "tdRoute": "1123",
+      "tdDirection": "2",
+      "tdStops": [
+        "13364",
+        "1278"
+      ]
+    },
+    "lengthBetweenStopsM": 660.95
+  },
+  "design": {
+    "mapping": "Straightened, anchored to the original demo. +X south, -Z east. Kerb and crossing widths authored.",
+    "originM": 455.374,
+    "scale": 0.45,
+    "doorX": [
+      -133.09,
+      164.34
+    ],
+    "crossings": [
+      {
+        "osm": 691828417,
+        "alongM": 357.15,
+        "gameX": -44
+      },
+      {
+        "osm": 1169655223,
+        "alongM": 448.68,
+        "gameX": -4
+      },
+      {
+        "osm": 1169655226,
+        "alongM": 557.6,
+        "gameX": 25
+      },
+      {
+        "osm": 964906492,
+        "alongM": 787.97,
+        "gameX": 150
+      }
+    ]
+  }
+}

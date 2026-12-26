@@ -71,7 +71,7 @@ try {
   await page.keyboard.up('KeyD')
   assert.deepEqual(await state(), paused)
   await page.keyboard.press('Escape')
-  await page.waitForSelector('dialog:not([open])', { state:'attached' })
+  await page.waitForSelector('#pauseSheet:not([open])', { state:'attached' })
   await page.keyboard.down('Shift')
   for (const [i, point] of [...route, ...route.toReversed()].entries()) {
     if (i === 1) {

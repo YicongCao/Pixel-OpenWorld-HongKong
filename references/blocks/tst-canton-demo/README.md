@@ -48,3 +48,5 @@
 | 流尚坊 China_CITIC_Bank_International.jpg，medium600 | `56a2ea6c65be74fdb90f830c839c0dfa84fb4d1299a0722c357de39b0bc94dbd` |
 | 帝國 kfWhhPsOxxH.jpg | `892ebaab7db2ba0c1cd6cc773d7b0b3df754c62611fdec697e4f83d208d19abe` |
 | 海防道西望图，1280 像素 | `4cce546f7e854b13abc23ba56160d3923f7e2529518b84f3d1a06c1bcd0e8fd2` |
+
+2026-12-27 扩区核对　[广东道北段](north-extension.md) · [南段及海港城](south-extension.md) · [九巴 271](kmb-271.md) · [港铁出口](mtr-access.md)

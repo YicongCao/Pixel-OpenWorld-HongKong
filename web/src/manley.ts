@@ -37,7 +37,7 @@ function cosmetics(scene: T.Object3D, art: Art) {
   const shelf = gradient('#714836', '#ffe39e', '#ad6941')
   const cap = ['!#f0c486', '!#ffecd2', '#31263c']
   const bottles = ['!#fbe9b4', '!#f36d73', '!#9e1549', '!#f59ab1', '!#783476', '!#ffdee1', '!#52bcaf']
-  function display(x: number, z: number, width: number, rows: number) {
+  function display(x: number, z: number, width: number, rows: number, refill = false) {
     const top = 0.6 + rows * 0.45
     m.box(ink, x, (top + ground) / 2, z - 0.2, width, top - ground, 0.67)
     m.panel(shelf, x, top / 2 + 0.28, z + 0.14, width - 0.13, top - 0.56)
@@ -46,6 +46,8 @@ function cosmetics(scene: T.Object3D, art: Art) {
       const y = 0.57 + r * 0.45
       m.box('#5b2039', x, y, z + 0.27, width - 0.07, 0.08, 0.36)
       m.box(highlight, x, y + 0.041, z + 0.447, width - 0.12, 0.024, 0.03)
+      // The three upper rows receive the separately animated trays in stock.ts.
+      if (refill && r > 0) continue
       for (let i = 0; i < n; i++) {
         const dx = x + (i - (n - 1) / 2) * ((width - 0.13) / n)
         const h = 0.17 + rand() * 0.14
@@ -71,8 +73,15 @@ function cosmetics(scene: T.Object3D, art: Art) {
     display(s * 2.15, -3.56, 3.73, 6)
   }
   display(-3, -1.45, 1.7, 5)
-  display(2.1, -1.16, 1.93, 4)
-  display(-0.8, -2.4, 1.28, 3)
+  display(2.1, -1.16, 1.93, 4, true)
+  display(-0.44, -2.4, 0.77, 3)
+  // Opaque stockroom strips screen the turnaround behind the service aisle.
+  for (let j = 0; j < 10; j++) m.box(j % 2 ? '#412133' : '#562639', -1.86 + j * 0.119,
+    1.67, -2.21, 0.122, 2.86, 0.044)
+  m.box(brass, -1.32, 3.14, -2.21, 1.29, 0.09, 0.11)
+  // Sorting bench, standing inside the glazing and clear of both entrances.
+  m.box('#77203c', 0.68, ground + 0.35, -1.27, 0.77, 0.7, 0.66)
+  m.box('#e0bd91', 0.68, ground + 0.725, -1.27, 0.82, 0.05, 0.69)
   m.box(ink, -0.16, 1.95, -0.23, 0.69, 3.48, 0.64)
   m.panel(mirror, -0.16, 1.95, 0.101, 0.67, 3.48)
   m.panel(print(art.cosmetics), -0.16, 2.78, 0.122, 0.61, 0.22)
@@ -80,8 +89,9 @@ function cosmetics(scene: T.Object3D, art: Art) {
     m.box(ink, x, 1.92, 0, 0.072, 3.36, 0.15)
     m.box(brass, x - 0.028, 1.92, 0.09, 0.021, 3.36, 0.03)
   }
-  for (const x of [-1.31, 0.67]) m.box('#d7a059', x, 1.62, 0.12, 0.042, 1.04, 0.047)
-  m.panel(glass, 0, 1.93, 0.06, 8.02, 3.44)
+  m.panel(glass, -3.02, 1.93, 0.06, 1.96, 3.44)
+  m.panel(glass, 2.56, 1.93, 0.06, 2.9, 3.44)
+  for (const x of [-1.28, 0.66]) m.box(ink, x, 3.43, 0.12, x < 0 ? 1.53 : 0.92, 0.099, 0.19)
   m.box('#292028', 0, 4.18, -0.45, 8.4, 1.39, 2.17)
   m.panel(fascia(), 0, 4.29, 0.66, 8.29, 1.03)
   m.panel(print(art.cosmetics), 0.26, 4.29, 0.71, 2.87, 0.97)
@@ -89,6 +99,24 @@ function cosmetics(scene: T.Object3D, art: Art) {
   for (const y of [3.77, 4.8]) m.box('!#cdedff', 0, y, 0.69, 8.34, 0.048, 0.06)
   for (let i = -5; i <= 5; i++) m.pipe(highlight, i * 0.74, 3.46, 0.4, 0.155, 0.072)
   m.finish(scene, 'Manley House · Sa Sa', 3.3, -6.12)
+}
+
+// The stock animation owns both sliding leaves, with a fixed track above each entrance.
+export function receivingBay(scene: T.Object3D) {
+  const glass = frontGlass()
+  function leaf(x: number, width: number, sign: number) {
+    const m = new Module()
+    m.panel(glass, 0, 1.8, 0, width, 3.17)
+    for (const side of [-1, 1]) {
+      m.box('#372c30', side * (width - 0.035) / 2, 1.8, 0, 0.035, 3.17, 0.041)
+      m.box('#97826c', 0, 1.8 + side * 1.56, 0, width, 0.046, 0.04)
+    }
+    m.box('#d7a059', sign * (0.14 - width / 2), 1.62, 0.066, 0.042, 1.04, 0.047)
+    const obj = m.finish(scene, 'Manley House · sliding door ' + sign, x, -5.982)
+    return (amount: number) => { obj.position.x = x + sign * (width + 0.044) * amount }
+  }
+  const left = leaf(2.02, 1.52, -1), right = leaf(3.96, 0.9, 1)
+  return (service: number, shop: number) => { left(service); right(shop) }
 }
 
 function lobby(scene: T.Object3D, art: Art) {
