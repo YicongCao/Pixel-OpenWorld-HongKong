@@ -55,3 +55,5 @@ Unity 场景：`Assets/HongKong/Generated/CantonDemo/CantonRoadDemo.unity`。
 [近二 · 尖东与海防道](harbour.md)记录地面、地下及返回路径的自动化测试。
 
 [近三 · 西九至佐敦](interchange.md)记录西九、尖东至尖沙咀闸外通道、港铁双向行程和存档。
+
+[远一 · 九龙联程](kowloon.md)记录 H2 九站、九巴 2、两条铁路、油麻地街市和西九天桥。

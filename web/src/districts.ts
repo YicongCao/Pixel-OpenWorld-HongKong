@@ -1,3 +1,7 @@
+import {nathan} from './nathan'
+import {nathanVisible} from './nathanLayout'
+import {kowloonDrive} from './kowloonDrive'
+import { hankow } from './hankow'
 import * as T from 'three'
 import { type Art } from './art'
 import { jordan } from './jordan'
@@ -9,8 +13,15 @@ import { tour } from './transit'
 import { type Game } from './journey'
 
 export function districts(top:T.Group,art:Art) {
+  const avenue=new T.Group(),drive=new T.Group()
+  top.add(avenue,drive)
+  const daily=nathan(avenue,art)
+  const traffic=kowloonDrive(drive,art)
+  const driveCells=drive.children.map(obj=>({obj,bounds:new T.Box3().setFromObject(obj)}))
   const west=new T.Group(), north=new T.Group()
-  top.add(west,north)
+  const tsim=new T.Group()
+  top.add(west,north,tsim)
+  const hotel=hankow(tsim,art)
   const diners=jordan(north,art)
   westKowloon(west,art)
   const cells=west.children.map(obj=>({obj,bounds:new T.Box3().setFromObject(obj)}))
@@ -20,15 +31,37 @@ export function districts(top:T.Group,art:Art) {
   return (g:Game,yaw:number,dusk:number,radius:number,close:boolean)=>{
     const {x,y,z}=g.p
     v.set(x,y,z)
+    hotel(x,z,g.time,yaw,close)
+    const life=daily(g.time,g.hour,g.rain,yaw,dusk,g.phase==='crossing'?g.crossing:undefined)
+    avenue.visible=x>-1130 && x<323 && z<-29 && z>-365
+    for(const obj of avenue.children){
+      const center=Number(obj.name.split(' · ')[2])
+      obj.visible=close ? Math.abs(x-center)<142 : nathanVisible(obj.name,x,z,yaw)
+    }
+    drive.visible=x<-126&& (z>-100||x<-851)
+    if(drive.visible) traffic(g.time)
+    for(const {obj,bounds} of driveCells) {
+      // The pedestrian bridge remains visible from the bus and plaza.
+      // Remove only its roof when the camera is looking down through it.
+      const underArch = !close && x>-275 && x<-212 && z>352 && z<383
+      obj.visible=bounds.distanceToPoint(v)<radius+28 &&
+        !(underArch && obj.name==='kowloon · canopy')
+    }
     west.visible=x<-67 && z>-150
     north.visible=x<-140 && z<-110
     for(const {obj,bounds} of cells) {
-      obj.visible=bounds.distanceToPoint(v)<radius && (close || !obj.name.includes('· tunnel'))
+      const approach = !close && z>331 && z<409 && x<-124
+      const cut = approach && (
+        (x<-257 && obj.name==='west · bridge · Nga Cheung Road') ||
+        (x>-211 && x<-130 && obj.name==='west · M+ podium and tower') ||
+        (x>-252 && x<-182 && (obj.name==='west · WKCDA Tower' ||
+          obj.name==='west · Conservation and Storage Facility')))
+      obj.visible=!cut && bounds.distanceToPoint(v)<radius && (close || !obj.name.includes('· tunnel'))
     }
     const dt=g.clock-tour.arrivals[index], period=tour.duration
-    const visitors=event(g.time,yaw,dt-Math.round(dt/period)*period,dusk)
+    const visitors=event(g.time,yaw,dt-Math.round(dt/period)*period,dusk,g.rainAmount)
     const staff=diners(g.time,yaw,dusk)
-    for(const obj of north.children) obj.visible=jordanVisible(obj.name,x,z,yaw)
-    return {...visitors,...staff}
+    for(const obj of north.children) obj.visible=(close && Math.abs(x+267)<145 && z<-94) || jordanVisible(obj.name,x,z,yaw)
+    return {...visitors,...staff,...life}
   }
 }

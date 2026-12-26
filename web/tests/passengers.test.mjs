@@ -23,10 +23,10 @@ function crowd() {
   const sample = passengers(scene, { npc: new Texture(), contact: new Texture() })
   const actors = scene.getObjectByName('Bus passengers').children.filter(m => m.name.endsWith(' passenger'))
   return (time, hide = '', hero = '') => {
-    const { h2, kmb } = timetable(time)
-    const counts = sample(time, h2, kmb, 0, hide, hero)
+    const fleet=timetable(time)
+    const counts = sample(time, fleet, 0, hide, hero)
     const people = actors.filter(m => m.visible).map(m => ({
-      id: m.id, bus: m.name.startsWith('H2') ? h2 : kmb,
+      id: m.id, bus: Object.values(fleet).find(b=>b.code===m.name.split(' ')[0]),
       x: m.position.x, y: m.position.y - m.scale.y/2 - 0.015, z: m.position.z,
     }))
     return { counts, people }
@@ -44,8 +44,8 @@ test('queues refill, two board and two leave through open doors at every stop', 
   for (let t = 0; t < 3*tour.duration; t += 0.05) {
     const { people } = frame(t)
     for (const [i, p] of people.entries()) {
-      if (p.y < ground + 1e-6) assert(walkable(p.x, p.z), JSON.stringify({p,t}))
-      for (let j = 0; j < i; j++) assert(distance(p, people[j]) > 0.59,JSON.stringify({p,q:people[j],t}))
+      if (p.y < ground + 1e-6 && !walkable(p.x,p.z)) assert.fail(JSON.stringify({p,t}))
+      for (let j = 0; j < i; j++) if(distance(p, people[j]) <= .59) assert.fail(JSON.stringify({p,q:people[j],t}))
       const dx = p.x-p.bus.x, dz = p.z-p.bus.z
       const c = Math.cos(p.bus.yaw), s = Math.sin(p.bus.yaw)
       const offset = 1.5 + dx*s + dz*c
@@ -65,9 +65,9 @@ test('each window seat and the entire boarding and exit path leave room for the 
   for (const [line, route] of Object.entries(lines)) for (const seat of seats.keys()) {
     const g = newGame()
     book(g, line, 0, 1, seat, 'start')
-    for (let i = 0; i < 4200 && !g.trips; i++) {
+    for (let i = 0; i < 7500 && !g.trips; i++) {
       advance(g, 0.05)
-      for (const p of frame(g.clock, '', route.code).people) assert(distance(p, g.p) > 0.6, JSON.stringify({p,g:g.p,t:g.clock}))
+      for (const p of frame(g.clock, '', route.code).people) if(distance(p,g.p)<=.6) assert.fail(JSON.stringify({p,g:g.p,t:g.clock}))
     }
     assert.equal(g.trips, 1)
     const full = frame(g.clock), cut = frame(g.clock, route.code)

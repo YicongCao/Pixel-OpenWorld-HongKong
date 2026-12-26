@@ -1,3 +1,4 @@
+import {austinBelow} from './austin'
 import { unpaid } from './unpaid'
 import { inUnpaid } from './unpaidLayout'
 import * as T from 'three'
@@ -50,8 +51,8 @@ function esplanade(scene:T.Group,art:Art) {
   const paving=(w:number,d:number,color:string)=>new T.MeshLambertMaterial({map:repeated(art.paving,w/3.5,d/3.5),color})
   const road=new T.MeshLambertMaterial({map:repeated(art.asphalt,54,1.5)})
   // A continuous lower slab covers the setbacks between the survey lots.
-  m.panel(paving(405,135,'#bba994'),153,g-.033,-124,405,135,-pi/2,pi/2)
-  m.panel(paving(365,137,'#bba994'),37,g-.049,-175,365,137,-pi/2,pi/2)
+  m.panel(paving(405,135,'#bba994'),153,-.045,-124,405,135,-pi/2,pi/2)
+  m.panel(paving(365,137,'#bba994'),37,-.063,-175,365,137,-pi/2,pi/2)
   m.panel(paving(65,60,'#a49686'),190,g-.046,51.25,65,60,-pi/2)
   m.panel(paving(16,18,'#aaa293'),219,g-.019,26.65,16,18,-pi/2)
   m.panel(paving(68,7,'#e8d2af'),28,.18,-22,68,7,-pi/2)
@@ -194,6 +195,7 @@ function subway(top:T.Group, below:T.Group, art:Art) {
 }
 
 export function harbour(world:T.Group, below:T.Group, art:Art) {
+  austinBelow(below,art)
   const sea=ocean(world)
   esplanade(world,art)
   const underpass=new T.Group()
@@ -217,7 +219,7 @@ export function harbour(world:T.Group, below:T.Group, art:Art) {
   const cast=harbourLife(world,art)
   return (g:Game,yaw:number,radius:number,close:boolean,dusk:number,eye:T.Vector3)=>{
     const {p}=g
-    const lower = p.y<.2 || g.phase==='ramp' || g.phase==='lift'
+    const lower = p.y<.2 || (g.phase==='ramp' && p.z<300) || g.phase==='lift'
     below.visible=lower
     underpass.visible=!inUnpaid(p)
     passage(g.time,yaw,p)
@@ -232,6 +234,7 @@ export function harbour(world:T.Group, below:T.Group, art:Art) {
       if(area==='water' && p.x>=284 && eye.x<284 && !obj.name.includes('rail')) obj.visible=false
       if(area==='water' && eye.x>247 && p.x<247 && !obj.name.includes('rail')) obj.visible=false
       if(area==='hotels' && eye.x<221 && p.x>220) obj.visible=false
+      if(area==='hotels' && p.z< -68 && p.z> -75 && p.x<220 && obj.name.includes('Peninsula'))obj.visible=false
       if(area==='market' && p.z<-16 && p.z>-136 &&
         (obj.name.includes('· North')||obj.name.includes('· Overpass'))) obj.visible=false
     }

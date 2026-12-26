@@ -3,26 +3,61 @@ import type { spawn } from './walk.ts'
 // This short playable section uses its own metric scene, separate from street
 // coordinates. Times are staging, not a timetable or an Octopus transaction.
 export const stations = {
-  TST: { x: 0, name: '尖沙咀' },
-  JOR: { x: -120, name: '佐敦' },
-  ETS: { x: 120, name: '尖東' },
+  TST: { x: 0, name: '尖沙咀', en: 'Tsim Sha Tsui' },
+  JOR: { x: -120, name: '佐敦', en: 'Jordan' },
+  YMT: { x: -240, name: '油麻地', en: 'Yau Ma Tei' },
+  MOK: { x: -360, name: '旺角', en: 'Mong Kok' },
+  ETS: { x: 120, name: '尖東', en: 'East Tsim Sha Tsui' },
+  AUS: { x: 240, name: '柯士甸', en: 'Austin' },
 }
 type Id = keyof typeof stations
-const edges: { from: Id, to: Id, platform: number, toward: string }[] = [
-  { from: 'TST', to: 'JOR', platform: 1, toward: '荃灣' },
-  { from: 'JOR', to: 'TST', platform: 2, toward: '中環' },
-]
+export const railLines = {
+  TWL: { name:'荃灣綫', en:'Tsuen Wan Line', color:'#d62238', stops:['TST','JOR','YMT','MOK'],
+    forward:{platform:1,toward:'荃灣',en:'Tsuen Wan'}, reverse:{platform:2,toward:'中環',en:'Central'} },
+  TML: { name:'屯馬綫', en:'Tuen Ma Line', color:'#9d4335', stops:['ETS','AUS'],
+    forward:{platform:1,toward:'屯門',en:'Tuen Mun'}, reverse:{platform:2,toward:'烏溪沙',en:'Wu Kai Sha'} },
+} as const
+export type RailLine = keyof typeof railLines
+type Leg = { from: Id, to: Id, platform: number, toward: string, line: RailLine }
+// Build direct journeys from ordered services only. Sharing geography, a
+// concourse or a future interchange does not imply a through train.
+const direct = new Map<Id, Map<Id, Leg[]>>()
+for (const line of Object.keys(railLines) as RailLine[]) {
+  const service = railLines[line]
+  const stops:readonly Id[] = service.stops
+  for(const [i,origin] of stops.entries()) {
+    const choices = direct.get(origin) ?? new Map<Id,Leg[]>()
+    direct.set(origin,choices)
+    for(const delta of [-1,1]) {
+      const {platform,toward}=delta>0 ? service.forward : service.reverse
+      const legs:Leg[]=[]
+      for(let j=i+delta; stops[j]; j+=delta) {
+        const to=stops[j]
+        legs.push({from:stops[j-delta],to,line,platform,toward})
+        if(!choices.has(to)) choices.set(to,legs.slice())
+      }
+    }
+  }
+}
+export function defaultLeg(id:Id):Leg {
+  return direct.get(id)!.values().next().value![0]
+}
 export type RailPhase = 'hall'|'queue'|'gateIn'|'toPlatform'|'down'|'platform'|'waiting'|
   'boarding'|'seated'|'leaving'|'return'|'up'|'gateOut'|'exit'
 export type RailTrip = {
   id: Id, from: Id, to: Id, phase: RailPhase, elapsed: number, time: number, zoom: number,
   p: ReturnType<typeof spawn>, gate: number, doors: number, trainX: number,
-  paid: boolean, trips: number,
+  paid: boolean, trips: number, leg?: number,
 }
-export const edgeOf = (r: RailTrip) => edges.find(e => e.from===r.from && e.to===r.to)
+export function edgeOf(r: RailTrip) {
+  const index=r.leg??0
+  if(!Number.isSafeInteger(index) || index<0) return
+  return direct.get(r.from)?.get(r.to)?.[index]
+}
 export const hallPhase = (phase: RailPhase) => ['hall','queue','gateIn','toPlatform','down','up','gateOut'].includes(phase)
 export const edgeZ = -5, axisZ = -6.57, doorX = 2.5
 export const stopTime = 5.9, rollTime = 1.4, runTime = 11.6, waitTime = 9.2
+export const arrivalTime=rollTime+runTime, exchangeTime=7.56
 const paces = 3.25
 const unit = (u: number) => Math.max(0,Math.min(1,u))
 export const ramp = (t:number, a:number, b:number) => unit((t-a)/(b-a))
@@ -39,7 +74,8 @@ export function enterRail(id:string):RailTrip {
 
 export function railOptions(r: RailTrip): Array<{id:string,label:string}> {
   if (r.phase !== 'hall') return []
-  return edges.filter(e=>e.from===r.id).map(e=>({id:e.to,label:'往'+stations[e.to].name}))
+  const choices=[...direct.get(r.id)!.entries()].sort((a,b)=>a[1].length-b[1].length)
+  return choices.map(([id])=>({id,label:'往'+stations[id].name}))
 }
 
 function stage(r: RailTrip, phase: RailPhase) {
@@ -50,12 +86,13 @@ function stage(r: RailTrip, phase: RailPhase) {
 export function chooseRail(r: RailTrip, action: string) {
   if (r.phase!=='hall') return
   if (action==='exit') { stage(r,'exit'); return }
-  const edge = edges.find(e=>e.from===r.id && e.to===action)
+  const edge = direct.get(r.id)?.get(action as Id)?.[0]
   if (!edge) return
   r.from = edge.from
-  r.to = edge.to
+  r.to = action as Id
+  r.leg = 0
   const origin = stations[r.from].x
-  r.trainX = origin + Math.sign(origin-stations[r.to].x)*68
+  r.trainX = origin + Math.sign(origin-stations[edge.to].x)*68
   stage(r,'queue')
 }
 
@@ -83,7 +120,7 @@ function manual(r: RailTrip, dt:number, dx:number,dz:number,fast:boolean) {
   if (Math.abs(u+15)<=3.4 && z>=5.49 && dz>0) stage(r,'exit')
   if (u>=-3.41 && Math.abs(z)<0.61 && dx>0) {
     const next = railOptions(r)
-    if (next.length===1) chooseRail(r,next[0].id)
+    if (next.length) chooseRail(r,next[0].id)
   }
 }
 
@@ -110,8 +147,9 @@ function step(r:RailTrip,dt:number,dx:number,dz:number,fast:boolean) {
   const dir=Math.sign(b-a)
   const t=r.elapsed+=dt
   r.time+=dt
-  const seated = r.phase==='seated'
-  const zoom = seated ? 13 : ['boarding','leaving'].includes(r.phase) ? 15.8 : 24
+  const segment=r.phase==='seated' ? edgeOf(r) : undefined
+  const exchange=segment && ((segment.to!==r.to && t>arrivalTime-1.5) || (segment.from!==r.from && t<rollTime))
+  const zoom = segment ? (exchange?20:13) : ['boarding','leaving'].includes(r.phase) ? 15.8 : 24
   r.zoom += (zoom-r.zoom)*(1-Math.exp(-3.4*dt))
   switch(r.phase) {
     case 'hall': manual(r,dt,dx,dz,fast); break
@@ -150,12 +188,21 @@ function step(r:RailTrip,dt:number,dx:number,dz:number,fast:boolean) {
       if(t>=4.1) { stage(r,'seated'); r.p.facing='front' }
       break
     case 'seated': {
-      const v = ramp(t,rollTime,rollTime+runTime)
-      r.doors=1-smooth(ramp(t,0.32,1.08))+smooth(ramp(t,rollTime+runTime+0.4,rollTime+runTime+1.17))
-      r.trainX = interpolate(a,b,smooth(v))
+      const {from,to}=segment!
+      const v=ramp(t,rollTime,arrivalTime)
+      r.doors=1-smooth(ramp(t,0.32,1.08))+smooth(ramp(t,arrivalTime+0.4,arrivalTime+1.17))
+      r.trainX=interpolate(stations[from].x,stations[to].x,smooth(v))
       r.p.x=r.trainX
-      if(v===1) r.id=r.to
-      if(v===1 && r.doors===1 && t>=rollTime+runTime+1.46) stage(r,'leaving')
+      if(v===1) r.id=to
+      if(v===1 && r.doors===1) {
+        if(to===r.to && t>=arrivalTime+1.46) stage(r,'leaving')
+        else if(to!==r.to && t>=arrivalTime+exchangeTime) {
+          // Remain seated and inside the paid area. Reset the per-leg clock
+          // while both doors are open, before the next close and departure.
+          r.leg=(r.leg??0)+1
+          r.elapsed=0
+        }
+      }
       break
     }
     case 'leaving':
@@ -182,6 +229,7 @@ function step(r:RailTrip,dt:number,dx:number,dz:number,fast:boolean) {
       if(r.p.x<=x-3.399) {
         r.trips++
         r.from=r.to=r.id
+        r.leg=0
         r.gate=0
         stage(r,'hall')
       }
@@ -196,4 +244,17 @@ export function tickRail(r: RailTrip, dt:number, dx:number, dz:number, fast:bool
     step(r,part,dx,dz,fast)
     dt-=part
   }
+}
+
+// Renderer prewarm samples are independent of the active save and animation.
+// Aim the normal rail camera at the returned point, then restore the live view.
+export function railPreview(id:string, phase:'hall'|'platform'|'seated'):RailTrip {
+  const r=enterRail(id)
+  if(phase==='hall') return r
+  chooseRail(r,defaultLeg(r.id).to)
+  // Include the train, both sets of sliding doors and a waiting passenger.
+  const scene=phase==='platform' ? 'waiting' : 'seated'
+  while(r.phase!==scene && r.time<60) tickRail(r,0.1,0,0,false)
+  tickRail(r,phase==='platform'?stopTime+0.6:1.1,0,0,false)
+  return r
 }

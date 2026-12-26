@@ -58,9 +58,9 @@ export function street(scene: T.Object3D, art: Art) {
   const paving = (u: number, v: number) => new T.MeshLambertMaterial({
     map: repeated(art.paving, u / 3.5, v / 3.5), color: '#e7ddd6',
   })
-  m.panel(road, -6.25, 0, 5.9, 467.5, 13.8, -Math.PI / 2)
+  m.panel(road, -23.75, 0, 5.9, 502.5, 13.8, -Math.PI / 2)
   const walk = paving(480, 7)
-  m.panel(walk, -9.75, g, -3.5, 460.5, 7, -Math.PI/2)
+  m.panel(walk, -27.25, g, -3.5, 495.5, 7, -Math.PI/2)
   m.panel(paving(414.5,7),13.25,g,15.3,414.5,7,-Math.PI/2)
   for (const [x, width, depth] of [[junction, 6.08, 12.5], [141, 8.7, 19]]) {
     m.panel(paving(width, depth), x, g, -7 - depth/2, width, depth, -Math.PI/2)
@@ -76,9 +76,7 @@ export function street(scene: T.Object3D, art: Art) {
     m.pipe('#ddd0ad', x, g + 0.88, z, 0.183, 0.15)
   }
   for (let i = -3; i <= 3; i++) {
-    for (const z of [-3, 14.8]) {
-      post(bounds.north - 0.5, z + i * 0.86)
-    }
+    post(bounds.north - 0.5, -3 + i * 0.86)
     post(141 + i * 1.08, -23.94)
   }
   // Cast shadows from the far pavement and mottled light under the trees.

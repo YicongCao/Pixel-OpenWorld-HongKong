@@ -38,3 +38,5 @@
 广东道快速 demo 的原始数据切片与独立压缩设计见 [tst-canton-demo](blocks/tst-canton-demo/README.md)。
 
 广东道交通补核：[H2 原始站序与广东道站点](blocks/tst-canton-demo/transport-v1/README.md)，保留城巴来源与哈希，九巴站牌复用既有运输署完整快照。
+
+[九龙行车、平台和九巴站柱](blocks/tst-canton-demo/README.md)分别保留来源投影和游戏坐标。营办方的站位编号与运输署编号分列。

@@ -1,3 +1,8 @@
+import {ausF} from './austinLayout.ts'
+import {kowloonRamps,kowloonYaw} from './kowloonDriveLayout.ts'
+import {grand,icc,nearNathan,peninsula} from './cityLayout.ts'
+import {nathanYaw,ymtC,mokE1,nathanMarket} from './nathanLayout.ts'
+import {waitPoint} from './road.ts'
 import { unpaidPath, unpaidWalkable, unpaidYaw } from './unpaidLayout.ts'
 import { jordanPath,jordanCafe,jordanYaw } from './jordanLayout.ts'
 import { westPath, westPalacePath, westStop } from './westLayout.ts'
@@ -24,6 +29,9 @@ export const northTrees = [-21,-38,-56,-68,-83,-105,-125,-166,-179,-200,-252,-26
 export const southTrees = [63,31,17,-14,-29,-52,-64,-90,-102,-113,-143,-164,-205,-225,-245,-272,-290]
 const trees = [...northTrees.map(z=>({x:226.5,z})),...southTrees.map(z=>({x:240.3,z}))]
 export const ports = new Map([
+  ['柯士甸站 F',ausF],['圓方 · 天橋',kowloonRamps[0][1]],['藝術廣場平台',kowloonRamps[2][1]],
+  ['半島酒店',waitPoint(peninsula)],['油麻地站 C',ymtC],['油麻地街市',nathanMarket.at(-1)!],
+  ['旺角站 E1',mokE1],['雅蘭中心',waitPoint(grand)],['環球貿易廣場',waitPoint(icc)],
   ['西九文化區站',westPath[0]],['藝術公園',westPath[6]],['香港故宮文化博物館',westPalacePath.at(-1)!],['M+ 前地',westPath.at(-1)!],
   ['佐敦站 B1',jordanPath[0]],['德成街 · 鍋心',jordanPath.at(-1)!],['德成街 · 咖啡店',jordanCafe],
   ['尖沙咀站 · 中間道通道',unpaidPath.at(-1)!],['尖東站 J · 地面',jTop],['尖東站 J · 地下',jLower],['海濱長廊',shore],['文化中心',culture],
@@ -50,7 +58,11 @@ export function harbourWalkable(x:number, z:number) {
 }
 
 export function streetYaw(p:Point & {y:number}, west:boolean, bay=false) {
+  if(p.x<-165&&p.z>5&&p.z<25)return Math.PI
   if (p.y<0) return unpaidYaw(p.x,p.z)
+  if (p.x<-124 && p.z>335 && p.z<411)return kowloonYaw(p.x,p.z)
+  if(p.x>181 && p.x<220 && p.z<-68 && p.z>-75)return Math.PI
+  if(nearNathan(p)&&p.x<220) return nathanYaw(p.x,p.z)
   if (p.x<-180 && p.z<-150) return jordanYaw(p.x,p.z)
   if (p.z>370) {
     if (p.z>554) return -Math.PI

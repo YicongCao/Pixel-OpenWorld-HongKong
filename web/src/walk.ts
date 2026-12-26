@@ -1,3 +1,6 @@
+import {austinWalkable} from './austinLayout.ts'
+import {kowloonWalkable} from './kowloonDriveLayout.ts'
+import {atNathan,inRoad} from './cityLayout.ts'
 import { westWalkable } from './westLayout.ts'
 import { jordanWalkable } from './jordanLayout.ts'
 import { harbourWalkable, subWalkable } from './harbourLayout.ts'
@@ -31,8 +34,10 @@ export const obstacles = [
   [bin.x, bin.z, 0.59, 0.59], [stop.x, stop.z, 0.57, 0.52], [sign.x, sign.z, 0.42, 0.42],
 ]
 export function walkable(x: number, z: number, y = ground) {
+  if(austinWalkable(x,z,y))return true
   if (y < 0) return subWalkable(x,z)
-  if (westWalkable(x,z) || jordanWalkable(x,z) || harbourWalkable(x,z)) return true
+  if (y>.3) return kowloonWalkable(x,z,y)
+  if (kowloonWalkable(x,z,y)||atNathan(x,z) || westWalkable(x,z) || jordanWalkable(x,z) || harbourWalkable(x,z)) return true
   const sidewalk = x >= bounds.north && x <= bounds.south && (
     (z >= -5.52 && z <= -0.52) || (z >= 12.32 && z <= 17.02))
   const pekingStreet = Math.abs(x - 141) <= 3.18 && z >= -23.52 && z <= -4
@@ -56,8 +61,8 @@ export function walk(p: ReturnType<typeof spawn>, dx: number, dz: number, fast: 
   const k = distance / (steps * length)
   for (let i = 0; i < steps; i++) {
     const { x, z } = p
-    if (walkable(x + dx * k, z,p.y)) p.x += dx * k
-    if (walkable(p.x, z + dz * k,p.y)) p.z += dz * k
+    if ((p.y<0||!inRoad(x+dx*k,z)) && walkable(x + dx * k, z,p.y)) p.x += dx * k
+    if ((p.y<0||!inRoad(p.x,z+dz*k)) && walkable(p.x, z + dz * k,p.y)) p.z += dz * k
     const travel = Math.hypot(p.x - x, p.z - z)
     p.moving ||= travel > 0
     p.distance += travel

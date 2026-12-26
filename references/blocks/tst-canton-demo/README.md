@@ -54,3 +54,7 @@
 [路网与行人层级](harbour-links.md) · [海防道](haiphong.md) · [梳士巴利道北面](salisbury.md) · [海滨及天星](waterfront.md)
 
 [西九文化区](west-kowloon.md) · [尖东至尖沙咀通道与列车](rail-models.md) · [佐敦德成街](jordan.md)
+
+## 2026-12-27 · 九龙段
+
+[半岛酒店至西九站序与桥面](kowloon-drive.md) · [汉口道楼宇与九巴 2](hankow.md) · [弥敦道与油麻地](nathan.md) · [柯士甸 F](austin.md) · [港铁站台与车型](rail-models.md)

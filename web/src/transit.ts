@@ -1,4 +1,6 @@
-import { westApproach, westDrive, westStop } from './westLayout.ts'
+import { north2, south2, viaNathan } from './locals.ts'
+import { earlyStops,earlyVia,driveHeight } from './kowloonDriveLayout.ts'
+import { westDrive, westStop } from './westLayout.ts'
 import archive from '../../data/blocks/tst-canton-demo/tour-v1.json' with { type: 'json' }
 import traffic from '../../data/blocks/tst-canton-demo/transport-v1/design-instances.json' with { type: 'json' }
 
@@ -61,12 +63,12 @@ export function service(code: string, stops: Station[], via: Point[][]) {
     const end = i === stops.length ? [] : [berth(stops[i])]
     legs.push(leg([...start, ...via[i], ...end], i ? legs[i - 1].end + dwell : 0))
   }
-  return { code, stops, legs, duration: legs[legs.length - 1].end,
+  return { code, stops, legs, offset:0, duration: legs[legs.length - 1].end,
     arrivals: stops.map((_, i) => legs[i].end) }
 }
 
 export type Service = ReturnType<typeof service>
-export type Vehicle = Pose & { code: string, cycle: number, index: number, parked: boolean,
+export type Vehicle = Pose & { code: string, y:number, pitch:number, cycle: number, index: number, parked: boolean,
   since: number, speed: number, meters: number, doors: number, eta: number, fraction: number }
 
 export function coach(route: Service, time: number): Vehicle {
@@ -79,7 +81,10 @@ export function coach(route: Service, time: number): Vehicle {
   const l = route.legs[index], since = t - l.end
   const parked = since >= 0 && index < route.stops.length
   const pos = travel(l, Math.min(t, l.end))
-  return { ...pos, code: route.code, cycle, index, parked, since,
+  const y=route.code==='H2'?driveHeight(pos.x,pos.z,pos.yaw):0
+  const sample=(d:number)=>driveHeight(pos.x+Math.cos(pos.yaw)*d,pos.z-Math.sin(pos.yaw)*d,pos.yaw)
+  const pitch=y>0?Math.atan2(sample(3)-sample(-3),6):0
+  return { ...pos, y, pitch, code: route.code, cycle, index, parked, since,
     meters: total + pos.meters, fraction: pos.meters / l.length, eta: Math.max(0, -since),
     doors: parked ? clamp(Math.min(since, dwell - since) / doorTime) : 0 }
 }
@@ -93,9 +98,9 @@ const bend = Array.from({ length: 25 }, (_,i) => {
   return { x: 218.5 + 12*Math.sin(a), z: -9 + 12*Math.cos(a) }
 })
 const offstage = { x: 230.5, z: -365 }
-const initial = { x: -230, z: 3 }
-export const tour = service('H2', [westStop, xiqu, peking, eastTst], [
-  westApproach, [...westDrive, ...pull(xiqu,-1)], [...pull(xiqu,1), ...pull(peking,-1)],
+const initial = { x: -262, z: 3 }
+export const tour = service('H2', [...earlyStops, westStop, xiqu, peking, eastTst], [
+  ...earlyVia, [...westDrive, ...pull(xiqu,-1)], [...pull(xiqu,1), ...pull(peking,-1)],
   [...pull(peking,1), ...bend, ...pull(eastTst,-1)], [...pull(eastTst,1), offstage],
 ])
 // After the playable interval the ordinary bus is scenery only.
@@ -105,8 +110,19 @@ export const localBus = service('271', [gateway, kmbPeking], [
 ])
 // Idle outside the playable road until the next departure. All door, stair
 // and passenger paths run at one second per simulated second on either service.
-localBus.duration = tour.duration
-export const localOffset = -42
+export const n2 = service('2N',north2,viaNathan(north2))
+export const s2 = service('2S',south2,viaNathan(south2))
+export const localOffset = -42 + 32/cruise
+localBus.offset = localOffset
+n2.offset = -tour.arrivals[earlyStops.length-2]-20
+s2.offset = -84
+export const lines = { h2:tour, kmb:localBus, n2, s2 }
+export type Line = keyof typeof lines
+export const services = Object.keys(lines) as Line[]
+export const title = (line:Line)=>({h2:'H2',kmb:'271',n2:'2',s2:'2'})[line]
+export const openTop = (line:Line)=>line==='h2'
+for (const line of services) lines[line].duration = tour.duration
+export const vehicleAt = (line:Line,time:number)=>coach(lines[line],time+lines[line].offset)
 export const timetable = (time: number) => ({
-  h2: coach(tour, time), kmb: coach(localBus, time + localOffset),
+  h2:vehicleAt('h2',time),kmb:vehicleAt('kmb',time),n2:vehicleAt('n2',time),s2:vehicleAt('s2',time),
 })

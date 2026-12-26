@@ -1,3 +1,9 @@
+import {austinCross} from './austinLayout'
+import {routes,available as canStart,eastAustin} from './packages'
+import {shopGate} from './haiphongLayout'
+import {icc,nathanGate} from './cityLayout'
+import {kowloonRamps} from './kowloonDriveLayout'
+import {edgeOf,railLines} from './rail'
 import { jordanTrip, returnTrip, portals, nearbyEntrance, stationEntry, stationExit, railMessage } from './transfer'
 import { railOptions, chooseRail } from './rail'
 import { jordanPath } from './jordanLayout'
@@ -5,7 +11,7 @@ import './pass.css'
 import { book, cancel, cross, go, isOpen, lines, nearestCrossing, requestStop, seats, seafront, skipWait, waitSeconds, type Game, type Line } from './journey'
 import { a1, jTop, linkNearby, marketGate, pier, ports, shore } from './harbourLayout'
 import { planWalk, distance } from './network'
-import { eastTst, gap, timetable, waitPoint } from './transit'
+import { eastTst, gap, vehicleAt, waitPoint, title, openTop } from './transit'
 
 export const el = (id: string) => document.getElementById(id)!
 const set = (id: string, text: string) => {
@@ -19,6 +25,13 @@ export function pass(get: () => Game, release: () => void) {
   const destination=el('walkTo') as HTMLSelectElement
   const after=el('after') as HTMLSelectElement
   for(const name of ports.keys()) destination.add(new Option(name,name))
+  const direction=el('direction') as HTMLSelectElement
+  const preset=el('preset') as HTMLSelectElement
+  const railTo=el('railTo') as HTMLSelectElement
+  let combined=false, lastStation=''
+  routes.forEach((r,i)=>preset.add(new Option(r.title,String(i))))
+  preset.onchange=()=>refresh()
+  direction.onchange=()=>{line=direction.value as Line;list()}
   const indices=()=>segment.value.split('-').map(Number)
   function list(selected='') {
     segment.replaceChildren()
@@ -37,10 +50,31 @@ export function pass(get: () => Game, release: () => void) {
     return button
   })
   function refresh() {
-    for (const id of ['h2','kmb','onFoot']) el(id).setAttribute('aria-pressed',String((walking?'onFoot':line)===id))
+    const ordinary=line==='n2'||line==='s2'
+    const tab=combined?'combo':walking?'onFoot':ordinary?'ordinary':line
+    for(const id of ['h2','kmb','ordinary','onFoot','combo']) el(id).setAttribute('aria-pressed',String(tab===id))
+    direction.hidden=tab!=='ordinary'
+    if(ordinary) direction.value=line
+    preset.hidden=!combined
     for(const id of ['seatTitle','seats','departure']) el(id).hidden=walking
     segment.hidden=walking||segment.options.length===1
     destination.hidden=!walking
+    if(combined) {
+      const selection=routes[Number(preset.value)]
+      segment.hidden=destination.hidden=after.hidden=departure.hidden=true
+      const bus=selection.steps.find(s=>s.startsWith('!'))
+      el('seatTitle').hidden=el('seats').hidden=!bus
+      places.forEach((button,i)=>{
+        button.textContent=(bus?.startsWith('!h2!')&&i<2?'露天':'有蓋')+' · '+seats[i].label
+        button.setAttribute('aria-pressed',String(i===seat))
+      })
+      set('origin','目前位置'); set('originEn','')
+      set('destination',selection.steps.at(-1)!); set('destinationEn','')
+      const ok=canStart(get(),Number(preset.value))
+      set('ticketLine',ok?selection.summary:'從目前位置未能步行至起點')
+      el('start').toggleAttribute('disabled',!ok)
+      return
+    }
     if(walking) {
       const path=planWalk(get().p,ports.get(destination.value)!)
       const meters=path.reduce((total,p,i)=>total+distance(i?path[i-1]:get().p,p),0)
@@ -57,9 +91,9 @@ export function pass(get: () => Game, release: () => void) {
     after.hidden=b!==eastTst
     if(after.hidden) after.value='stop'
     set('origin', a.name); set('originEn', a.en); set('destination', b.name); set('destinationEn', b.en)
-    set('ticketLine', route.code+'　單程')
+    set('ticketLine', title(line)+'　單程')
     places.forEach((button,i) => {
-      const open = line === 'h2' && i < 2
+      const open = openTop(line) && i < 2
       button.textContent = (open ? '露天' : '有蓋') + ' · ' + seats[i].label
       button.setAttribute('aria-pressed', String(i === seat))
     })
@@ -73,7 +107,8 @@ export function pass(get: () => Game, release: () => void) {
   function show(service?: Line, index=0) {
     if (get().phase !== 'foot') return
     release()
-    walking=false
+    combined=walking=false
+    if (get().rain) seat=2
     if (service) line = service
     departure.value = service ? 'walk' : 'start'
     after.value='stop'
@@ -84,24 +119,36 @@ export function pass(get: () => Game, release: () => void) {
   el('tours').onclick = () => show()
   el('start').onclick = () => {
     const g=get()
-    if(walking) go(g,ports.get(destination.value)!,false,destination.value)
+    if(combined){
+      g.seat=seat
+      g.itinerary=[...routes[Number(preset.value)].steps]
+      g.error=''
+    }else if(walking) go(g,ports.get(destination.value)!,false,destination.value)
     else {
       const [from,to]=indices()
       book(g,line,from,to,seat,departure.value as 'walk'|'start'|'next')
-      g.itinerary=after.value==='harbour' ? Object.keys(seafront) :
+      g.itinerary=after.value==='tml'?[...eastAustin]:after.value==='harbour' ? Object.keys(seafront) :
         after.value==='jordan' ? [...jordanTrip] : after.value==='round' ? [...jordanTrip,...returnTrip] : []
     }
     dialog.close()
   }
-  el('h2').onclick = () => { walking=false; line='h2'; list() }
-  el('kmb').onclick = () => { walking=false; line='kmb'; list() }
-  el('onFoot').onclick=()=>{walking=true;refresh()}
+  function select(l:Line){combined=walking=false;line=l;list()}
+  el('h2').onclick=()=>select('h2')
+  el('kmb').onclick=()=>select('kmb')
+  el('ordinary').onclick=()=>select(direction.value as Line)
+  el('onFoot').onclick=()=>{combined=false;walking=true;refresh()}
+  el('combo').onclick=()=>{
+    combined=true;walking=false
+    if(!canStart(get(),Number(preset.value)))preset.selectedIndex=Math.max(0,routes.findIndex((_,i)=>canStart(get(),i)))
+    refresh()
+  }
   el('pace').onclick=()=>{const g=get();g.speed=g.speed===1?3:g.speed===3?6:1}
   el('skip').onclick = () => skipWait(get())
   el('action').onclick = () => {
     const g = get()
     if(g.rail) {
-      const option=railOptions(g.rail)[0]
+      const choices=railOptions(g.rail)
+      const option=choices.find(v=>v.id===railTo.value)??choices[0]
       if(g.itinerary.length) g.itinerary=[]
       else if(option) chooseRail(g.rail,option.id)
       else if(g.rail.id==='ETS') {
@@ -127,14 +174,26 @@ export function pass(get: () => Game, release: () => void) {
       el('tracker').hidden = phase === 'foot'
       let prompt = '', message = '', action = '', fraction = 0
       const route = lines[g.line]
-      const v = timetable(g.clock)[g.line]
-      el('portal').hidden=el('other').hidden=true
+      const v = vehicleAt(g.line,g.clock)
+      el('portal').hidden=el('other').hidden=railTo.hidden=true
+      if(g.rail?.phase!=='hall')lastStation=''
       if(g.rail) {
         const r=g.rail
         message=railMessage(r)
         if(g.itinerary.length) action='停止接駁'
         else if(r.phase==='hall') {
-          action=railOptions(r)[0]?.label ?? '步行往尖沙咀'
+          const choices=railOptions(r)
+          if(lastStation!==r.id){
+            railTo.replaceChildren(...choices.map(q=>new Option(q.label,q.id)))
+            lastStation=r.id
+          }
+          railTo.hidden=choices.length<=1
+          action=choices.length>1?'乘車':choices[0]?.label??''
+          if(r.id==='ETS'){
+            el('other').hidden=false
+            set('other','往尖沙咀')
+            el('other').onclick=()=>{ stationExit(g,'J'); g.itinerary=['尖沙咀站','@L'] }
+          }
           const options=Object.keys(portals).filter(id=>portals[id].station===r.id)
           options.forEach((id,i)=>{
             const btn=el(i?'other':'portal')
@@ -151,7 +210,12 @@ export function pass(get: () => Game, release: () => void) {
         const nearby = (Object.keys(lines) as Line[]).flatMap(line=>lines[line].stops.slice(0,-1)
           .map((stop,index)=>({line,stop,index}))).find(q=>gap(p,waitPoint(q.stop))<4.4 && p.y>0)
         const entrance=nearbyEntrance(g)
-        if(entrance) {
+        const ramp=[...kowloonRamps,austinCross].find(pair=>pair.some(pt=>distance(pt,p)<1.65))
+        if(ramp){
+          const other=distance(ramp[0],p)<1.65?ramp[1]:ramp[0]
+          prompt=(other.y??.22)>p.y?'上樓':'落樓'
+          interact=()=>go(g,other,false,'樓梯')
+        }else if(entrance) {
           prompt='進入'+portals[entrance].name
           interact=()=>stationEntry(g,entrance)
         } else if(gap(p,jordanPath.at(-1)!)<4) {
@@ -176,15 +240,18 @@ export function pass(get: () => Game, release: () => void) {
           prompt='步行回廣東道'
           interact=()=>go(g,marketGate,false,'廣東道')
         } else if (nearby) {
-          prompt = lines[nearby.line].code + '　' + nearby.stop.name + ' 上車'
+          prompt = title(nearby.line) + '　' + nearby.stop.name + ' 上車'
           interact = () => show(nearby.line,nearby.index)
-        } else if (Math.abs(nearestCrossing(p)-p.x) < 2.6 && p.z > -5) {
+        } else if (shopGate(p) || nathanGate(p) || Math.abs(nearestCrossing(p)-p.x) < 2.6 && p.z > -5 && p.z<18) {
           prompt = '過馬路'
           interact = () => cross(g)
         } else if (g.trips && gap(p,route.stops[g.to]) < 10) {
           if(route.stops[g.to]===eastTst) {
             prompt='經尖東站 J 往海濱'
             interact=()=>go(g,shore,false,'海濱')
+          } else if(route.stops[g.to]===icc){
+            prompt='經圓方往 M+'
+            interact=()=>go(g,ports.get('M+ 前地')!,false,'M+ 前地')
           } else {
             prompt = '步行回文利大廈'
             interact = () => go(g, {x:4.5,z:-2.8})
@@ -194,7 +261,7 @@ export function pass(get: () => Game, release: () => void) {
         message = phase === 'signal' ? '等候綠燈' : g.board ? '步行往' + route.stops[g.from].name : g.destination?'步行往'+g.destination:'步行中'
         action = '取消'
       } else if (phase === 'crossing') message = '過馬路'
-      else if(phase==='ramp') message='尖東站 · J 斜道'
+      else if(phase==='ramp') message=p.z>330?'西九 · 樓梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
       else if(phase==='lift') message='升降機'
       else if (phase === 'queue') {
         const seconds = Math.ceil(waitSeconds(g))
@@ -212,7 +279,8 @@ export function pass(get: () => Game, release: () => void) {
       el('pace').hidden=['boarding','leaving','signal'].includes(phase)
       set('pace',g.speed+'×')
       set('context',prompt); el('context').hidden = !prompt
-      set('code', g.rail ? '港鐵' : g.board || ['queue','boarding','seated','leaving'].includes(phase) ? route.code : '步行')
+      const edge=g.rail && edgeOf(g.rail)
+      set('code', g.rail ? edge?railLines[edge.line].name:'港鐵' : g.board || ['queue','boarding','seated','leaving'].includes(phase) ? title(g.line) : '步行')
       set('notice',message)
       el('skip').hidden = phase !== 'queue' || waitSeconds(g) < 5
       set('action',action); el('action').hidden = !action

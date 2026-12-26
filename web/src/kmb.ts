@@ -46,7 +46,7 @@ function destination() {
 }
 
 /** 271 towards Tai Po (Fu Heng). Sources in references/blocks/tst-canton-demo/kmb-271.md. */
-export function createKmb(): T.Group {
+export function createKmb(toward?:string): T.Group {
   const bus = doubleDecker('271')
   const deck = bus.getObjectByName('upperDeck')!
   const boards: T.BufferGeometry[] = []
@@ -92,7 +92,21 @@ export function createKmb(): T.Group {
     mesh.name = name
     parent.add(mesh)
   }
-  mount(deck, '271 大埔富亨', boards, destination())
+  if(toward) {
+    const board=document.createElement('canvas')
+    board.width=344; board.height=84
+    const c=board.getContext('2d')!
+    c.fillStyle='#0d111a';c.fillRect(0,0,344,84)
+    c.fillStyle='#ffbd52';c.textAlign='center'
+    c.font='700 42px PingFang HK,sans-serif';c.fillText(toward,134,46,258)
+    c.font='bold 21px sans-serif';c.fillText(toward.startsWith('尖')?'STAR FERRY':'SO UK ESTATE',134,73,248)
+    c.font='bold 82px monospace';c.fillText('2',302,70)
+    const map=new T.CanvasTexture(board)
+    map.colorSpace=T.SRGBColorSpace
+    map.magFilter=T.NearestFilter
+    bus.name='KMB-2 · '+toward
+    mount(deck,'2 '+toward,boards,new T.MeshBasicMaterial({map}))
+  }else mount(deck, '271 大埔富亨', boards, destination())
   mount(deck, 'KMB', livery, new T.MeshStandardMaterial({ color: 0xfff8ed }))
   mount(deck.getObjectByName('canopy')!, 'Air intake', vent, new T.MeshStandardMaterial({ color: 0x343641 }))
   return bus

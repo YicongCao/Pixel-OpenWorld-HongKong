@@ -1,3 +1,7 @@
+import {austinPath,austinCross} from './austinLayout.ts'
+import {kowloonPaths,kowloonRamps} from './kowloonDriveLayout.ts'
+import {hotelPath,inRoad,nathanPoint} from './cityLayout.ts'
+import {nathanCrossings,nathanSpine,ymtC,mokE1,nathanMarket} from './nathanLayout.ts'
 import { unpaidPath } from './unpaidLayout.ts'
 import { westPath, westPalacePath, galleryPath, shorePath } from './westLayout.ts'
 import { jordanPath, jordanCafe } from './jordanLayout.ts'
@@ -30,8 +34,19 @@ function pathAt(part:typeof market, offset:number) {
 const marketCross = pathAt(market,0), shopsCross = pathAt(shops,0)
 chain(marketGate,haiphongPath[0],haiphongPath[1],marketCross,haiphongPath[2],haiphongPath[3],
   haiphongPath[4],shopsCross,...haiphongPath.slice(5))
-for(const [s,c] of [[market,marketCross],[shops,shopsCross]] as const) join(c,pathAt(s,9.6))
-chain(east(224),jTop,point(224,eastTst.z),point(224,-295))
+join(marketCross,pathAt(market,9.6))
+const shopFar=pathAt(shops,9.6)
+join(shopsCross,shopFar,'signal')
+join(shopFar,pathAt({...shops,crossing:28},9.6))
+chain(east(224),hotelPath[1],nathanPoint(224),nathanPoint(224,false),jTop,point(224,eastTst.z),point(224,-295))
+chain(...hotelPath)
+const major=[...new Set([...nathanSpine.map(([x])=>x),...nathanCrossings,61.83,-304.03,ymtC.x,mokE1.x,nathanMarket[0].x,224])].sort((a,b)=>a-b)
+for(const side of [true,false])chain(...major.map(x=>nathanPoint(x,side)))
+for(const x of nathanCrossings)join(nathanPoint(x),nathanPoint(x,false),'signal')
+join(nathanPoint(61.83),haiphongPath[5])
+join(nathanPoint(-304.03,false),jordanPath[0])
+for(const exit of [ymtC,mokE1])join(nathanPoint(exit.x),exit)
+chain(...nathanMarket)
 join(point(224,eastTst.z),waitPoint(eastTst))
 join(jTop,jLower,'ramp')
 chain(jLower,pointWithHeight(240,southLift.z,jLower.y),liftBottom)
@@ -45,6 +60,11 @@ chain(point(224,21.6),point(233.4,21.6),point(243,21.6))
 function pointWithHeight(x:number,z:number,y:number) {return {x,z,y}}
 
 chain(...unpaidPath)
+chain(...austinPath.slice(0,4))
+join(...austinCross,'ramp')
+chain(...austinPath.slice(4))
+for(const path of kowloonPaths)chain(...path)
+for(const [a,b] of kowloonRamps)join(a,b,'ramp')
 chain(...westPath)
 chain(...westPalacePath)
 chain(shorePath[0],westPath[11],westPath[10],shorePath[1])
@@ -58,7 +78,8 @@ function clear(a:Node,b:Node) {
   const count=Math.ceil(gap(a,b)/.15)
   for(let i=1;i<=count;i++) {
     const t=i/count
-    if(!walkable(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,height(a))) return false
+    const x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t
+    if((height(a)>0 && inRoad(x,z)) || !walkable(x,z,height(a))) return false
   }
   return true
 }

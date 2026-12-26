@@ -1,3 +1,6 @@
+import { austin } from './austin'
+import { rainField } from './weather'
+import { railPreview } from './rail'
 import { districts } from './districts'
 import { railView } from './railView'
 import { keepHeroVisible } from './occlusion'
@@ -36,6 +39,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   const signal = street(top, art)
   const start = top.children.length
   buildings(top, art)
+  austin(top, art)
   const blocks = top.children.slice(start).map(obj => ({
     obj, bounds: new T.Box3().setFromObject(obj), bridge: obj.name.startsWith('Bridge ·'),
     west: obj.name.includes(' · W · '),
@@ -48,11 +52,13 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   const metro=new T.Scene()
   const rail=railView(metro,art)
   let wasRail=false
+  const shower=rainField(top)
   const exposeHero = keepHeroVisible(scene)
   const fog = new T.Fog('#a8cddd')
   scene.fog = fog
   const sky = skyline(scene)
   const skyObject=scene.getObjectByName('Skyline · Victoria Harbour / Kowloon')!
+  const storm=new T.Color('#728d9b')
   const underground=new T.Color('#14202a')
   const outside=scene.background
 
@@ -95,6 +101,27 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
         #include <colorspace_fragment>
       }`,
   }))
+  // Warm one offscreen rail layer per idle turn, well before entering a station.
+  // Use an independent camera and sample so the active save never advances.
+  const probe = new T.PerspectiveCamera(24,16/9,.08,180)
+  const tiny=new T.WebGLRenderTarget(48,27)
+  const waiting=['TST','ETS','JOR','YMT','MOK','AUS'].flatMap(id=>
+    (['hall','platform','seated'] as const).map(phase=>({id,phase})))
+  function prepare(){
+    const item=waiting.shift()
+    if(!item){tiny.dispose();return}
+    rail.prepare(item.id)
+    const r=railPreview(item.id,item.phase)
+    rail(r)
+    probe.position.set(r.p.x,r.p.y+1.1+Math.sin(angle)*r.zoom,r.p.z+Math.cos(angle)*r.zoom)
+    probe.rotation.set(-angle,0,0,'YXZ')
+    renderer.setRenderTarget(tiny)
+    renderer.render(metro,probe)
+    renderer.setRenderTarget(null)
+    rail(null)
+    setTimeout(prepare,210)
+  }
+  setTimeout(prepare,800)
   let heading = 0, dusk = 0
   const warm = new T.Color('#ff9957'), daySun = sun.color.clone()
   const violet = new T.Color('#939bdf'), daySky = ambient.color.clone()
@@ -138,7 +165,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       if (loaded) { yaw=0; dusk=Number(g.dusk); seatZoom=0 }
       const rate = 1 - Math.exp(-7 * dt * Math.sqrt(g.speed))
       const indoors = phase === 'boarding' || phase === 'leaving'
-      const basement = p.y<.2 || phase==='ramp' || phase==='lift'
+      const basement = p.y<.2 || phase==='ramp'&&p.z<300 || phase==='lift'
       const jump = loaded || wasRail || Math.hypot(p.x-focusX,p.z-focusZ)>20
       focusX += (p.x - focusX) * (jump ? 1 : rate)
       focusZ += (p.z - focusZ) * (jump ? 1 : rate)
@@ -164,7 +191,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       if(Math.abs(heading-angleToStreet)<.0001) heading=angleToStreet
       const footYaw = heading + yaw * Math.PI / 9 * room
       const reach = Math.cos(angle) * distance
-      const elevation = seated || indoors ? (indoors ? Math.min(p.y,2.46) : 2.46) : p.y
+      const elevation = seated || indoors ? (indoors ? Math.min(p.y,2.46) : bus.y+2.46) : p.y
       const streetX = focusX + Math.sin(footYaw)*reach
       const streetZ = focusZ + Math.cos(footYaw)*reach
       const streetY = elevation + rise + Math.sin(angle)*distance
@@ -173,11 +200,11 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const seatYaw = bus.yaw - Math.PI/2 - (lower ? -1.13 : side*.25) - yaw*1.26
       const shoulder = lower ? local(bus, 2.31, -.16) :
         local(bus, seat.x-(first ? -.24 : 2.52), seat.z*(first ? 1 : .34))
-      const eye = lower ? 1.83 : first ? 3.95 : isOpen(g) ? 4.73 : 4.08
+      const eye = bus.y+Math.sin(bus.pitch)*(lower?2.31:seat.x-(first?-.24:2.52))+(lower ? 1.83 : first ? 3.95 : isOpen(g) ? 4.73 : 4.08)
       const mix = T.MathUtils.lerp
       camera.position.set(mix(streetX, shoulder.x, blend), mix(streetY, eye, blend), mix(streetZ, shoulder.z, blend))
       camera.rotation.y = mix(footYaw, seatYaw, blend)
-      camera.rotation.x = mix(-angle, first ? -.012 : -.133, blend)
+      camera.rotation.x = mix(-angle, (first ? -.012 : -.133)+bus.pitch, blend)
       camera.fov = mix(baseFov, Math.min(81, Math.max(62,64/camera.aspect)), blend)
       camera.updateProjectionMatrix()
       const hideEast = camera.position.z < -3 && focusX<215 || focusZ<-23 && focusX<82
@@ -197,13 +224,16 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       fog.far = mix(distance + 44, 117, blend)
       dusk += (Number(g.dusk)-dusk)*(1-Math.exp(-1.45*dt))
       ambient.color.copy(daySky).lerp(violet,dusk)
-      ambient.intensity=1.65-.58*dusk
-      sun.intensity=3.95-1.56*dusk
+      ambient.intensity=1.65-.58*dusk-.16*g.rainAmount
+      sun.intensity=(3.95-1.56*dusk)*(1-.74*g.rainAmount)
       sun.color.copy(daySun).lerp(warm,dusk)
       fog.color.copy(dayFog).lerp(nightFog,dusk)
       skyObject.visible=!basement
       scene.background=basement ? underground : outside
-      sky(camera,dusk)
+      fog.color.lerp(storm,g.rainAmount*.72)
+      fog.far-=g.rainAmount*(blend>.7?22:12)
+      sky(camera,Math.min(1,dusk+g.rainAmount*.37))
+      shower(g,bus)
       const port = coast(g,camera.rotation.y,radius,blend>.15,dusk,camera.position)
       const visitors=neighbourhood(g,camera.rotation.y,dusk,radius,blend>.76)
       const shadowX = Math.round(focusX / 8)*8

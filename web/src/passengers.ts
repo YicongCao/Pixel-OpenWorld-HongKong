@@ -3,7 +3,7 @@ import { actor } from './actor'
 import { type Art, Module } from './art'
 import { ground } from './walk'
 import { berth, clamp, dock, frontDoor, local, localBus, middleDoor, tour,
-  type Pose, type Service, type Vehicle } from './transit'
+  lines, services, type Line, type Pose, type Service, type Vehicle } from './transit'
 
 type Person = ReturnType<typeof actor>
 type Key = [second: number, x: number, z: number, y: number]
@@ -12,15 +12,15 @@ const front = frontDoor, exit = middleDoor, floor = 0.36, cushion = 0.81
 
 // Coordinates are relative to a stopped coach, including the pavement. Each
 // stop keeps its own heading, even when the coach has already pulled away.
-function journey(second: boolean, period: number) {
+function journey(second: boolean, period: number, entry:number, exitLength:number) {
   const x = second ? -0.61 : -1.66, z = second ? -0.832 : 0.832
   const board = second ? 1.57 : 0.79
   const enter: Key[] = second ? [
-    [-period+5, front-30, -dock-2.4, ground], [-period+24, front-2.06, -dock-2.4, ground],
+    [-period+24-(entry-2.06)/1.46, front-entry, -dock-2.4, ground], [-period+24, front-2.06, -dock-2.4, ground],
     [-period+25, front-2.06, -dock-1.18, ground], [0.95, front-2.06, -dock-1.18, ground],
   ] : [
     // This traveller waited for the previous bus, then took the first spot.
-    [-period-48, front-30, -dock-2.4, ground], [-period-29, front-3.07, -dock-2.4, ground],
+    [-period-29-(entry-3.07)/1.42, front-entry, -dock-2.4, ground], [-period-29, front-3.07, -dock-2.4, ground],
     [-period-28, front-3.07, -dock-1.26, ground], [-period+1.08, front-3.07, -dock-1.26, ground],
     [-period+2.52, front-1.08, -dock-1.14, ground],
   ]
@@ -37,7 +37,7 @@ function journey(second: boolean, period: number) {
     [start-1.08, x+0.39, 0, floor], [start-0.09, exit, 0, floor], [start, exit, 0, floor],
     [start+0.67, exit, -1.22, floor], [start+1.12, exit, -dock-0.56, ground],
     [start+2.43, exit, -dock-2.64, ground], [start+2.96, exit-0.71, -dock-3.1, ground],
-    [start+22, exit-28, -dock-3.1, ground],
+    [start+2.96+(exitLength-.71)/1.44, exit-exitLength, -dock-3.1, ground],
   ]
   return { enter, leave, x, z, board }
 }
@@ -97,7 +97,8 @@ export function passengers(scene: T.Object3D, art: Art) {
       // Three alternating pairs let the next queue form before today's riders
       // finish walking away. Initial through passengers start at the map edge.
       return Array.from({ length: from ? 6 : 2 }, (_, slot) => {
-        const path = journey(slot%2 === 1, route.duration)
+        const clearance = (stop?:string)=>stop==='CTB:003445'||stop==='td:BUS:stop:965'?11:stop==='CTB:001553'?18:30
+        const path = journey(slot%2 === 1, route.duration,clearance(route.stops[i-1]?.id),clearance(route.stops[i]?.id)-2)
         const draw = person(3*i + slot)
         // Dither in at the far end of the pavement, retaining depth writes
         // behind the vehicle glass and in front of the other pedestrians.
@@ -110,13 +111,17 @@ export function passengers(scene: T.Object3D, art: Art) {
         return { from, to, path, draw, cycle, offset, first, end, arrival }
       })
     })
-    return (bus: Vehicle, yaw: number, time: number, hideUpper: string, heroOn: string) => {
+    return (bus: Vehicle, yaw: number, time: number, hideUpper: string, heroOn: string, cover:number) => {
       const clock = bus.cycle * route.duration + route.legs[bus.index].end + bus.since
       for (const { x,z,upper,draw } of residents) {
         riding++
         if (upper && hideUpper === bus.code) { draw.hide(); continue }
-        const p = local(bus, x, z)
-        draw(p.x, p.z, 'right', 0, false, upper ? 2.91 : cushion, yaw, true)
+        const t=route===tour && upper && x<0 ? cover : 0
+        const aisle=Math.min(1,t*8,(1-t)*8)
+        const along=mix(x,x<-2?2.7:3.52,clamp((t-.125)/.75))
+        const p=local(bus,along,z*(1-aisle*.82))
+        const y=bus.y+along*Math.sin(bus.pitch)+(upper ? 2.91-.45*aisle : cushion)
+        draw(p.x,p.z,'right',t*8,aisle>.5,y,yaw,aisle<.5)
       }
       if (lens) {
         const phase = time % 10.4
@@ -139,17 +144,16 @@ export function passengers(scene: T.Object3D, art: Art) {
           if (follow(draw, age < arrival ? bus : to, path.leave, age-arrival, yaw)) riding++
         } else {
           const p = local(bus, path.x, path.z)
-          draw(p.x, p.z, 'right', 0, false, cushion, yaw, true)
+          draw(p.x, p.z, 'right', 0, false, bus.y+path.x*Math.sin(bus.pitch)+cushion, yaw, true)
           riding++
         }
       }
     }
   }
-  const visitors = cast(tour), commuters = cast(localBus)
-  return (time: number, h2: Vehicle, kmb: Vehicle, camYaw: number, hideUpper: string, heroOn: string) => {
-    waiting = riding = 0
-    visitors(h2, camYaw, time, hideUpper, heroOn)
-    commuters(kmb, camYaw, time, hideUpper, heroOn)
-    return { waiting, riding }
+  const casts=services.map(line=>({line,sample:cast(lines[line])}))
+  return (time:number,fleet:Record<Line,Vehicle>,camYaw:number,hideUpper:string,heroOn:string,cover=0)=>{
+    waiting=riding=0
+    for(const {line,sample} of casts) sample(fleet[line],camYaw,time,hideUpper,heroOn,cover)
+    return { waiting,riding }
   }
 }

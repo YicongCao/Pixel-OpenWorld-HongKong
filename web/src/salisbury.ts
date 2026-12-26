@@ -177,7 +177,7 @@ function ymca(scene: T.Object3D,k: Kit) {
   m.panel(nameplate('YMCA','#ffdfbf',false),-13.1,7.48,12.35,6.32,1.62)
   m.box(stone,0,29.77,-1.84,39.78,0.33,22.83)
   for (let j=0;j<7;j++) m.box('#6e7878',j*3.96-11.87,30.81,-6.93,3.28,1.84,6.61)
-  place(m,scene,'The Salisbury · YMCA',202,-53)
+  place(m,scene,'The Salisbury · YMCA',202,-47.5)
 }
 
 function peninsula(scene: T.Object3D,k: Kit) {
@@ -324,19 +324,6 @@ function sheraton(scene: T.Object3D,k: Kit) {
   place(m,scene,'Sheraton Hong Kong Hotel & Towers',203,-182.9)
 }
 
-function nathan(scene:T.Object3D,art: Art,k: Kit) {
-  const m = new Module()
-  const road = new T.MeshLambertMaterial({map: repeated(art.asphalt,6,12)})
-  m.box(road,0,-0.25,0,13.82,0.062,35)
-  for (const s of sides) {
-    m.box(k.pavers,s*8.61,-0.111,0,3.42,0.22,35)
-    m.box(granite,s*6.92,-0.113,0,0.24,0.234,35)
-    for (const x of [0.13,6.51,6.29]) m.box(x>5?'#d7aa4e':'#e7dfc9',s*x,-0.209,0,0.085,0.022,34.91)
-    for (let j=-4;j<=4;j++) m.box('#e7dfc9',3.41*s,-0.208,j*3.7,0.119,0.022,1.71)
-  }
-  place(m,scene,'Nathan Road · surface',202.7,-147.5)
-}
-
 function middleRoad(scene:T.Object3D, k:Kit) {
   const m = new Module()
   m.box(k.pavers,0,-0.048,0,56.9,0.091,34.27)
@@ -412,7 +399,6 @@ export function salisbury(scene: T.Object3D, art: Art) {
   roundHouse(scene,k)
   ymca(scene,k)
   peninsula(scene,k)
-  nathan(scene,art,k)
   sheraton(scene,k)
   middleRoad(scene,k)
   signalHill(scene)

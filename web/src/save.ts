@@ -6,7 +6,7 @@ import { walkable } from './walk.ts'
 import { portals } from './transfer.ts'
 
 export const slot = 'hk.walk.saved'
-const version = '3.1'
+const version = '4.1'
 const format = (g:Game)=>lines[g.line].stops.map(p=>p.id).join('/')
 const modes = ['rail','foot','approach','signal','crossing','ramp','lift','queue','boarding','seated','leaving']
 const railModes = ['hall','queue','gateIn','toPlatform','down','platform','waiting','boarding',
@@ -38,13 +38,14 @@ export function decode(data:string):Game {
     fresh.error='線路已更新，已返回步行區'
     return fresh
   }
+  g.coverProgress??=Number(g.rain)
   const r=g.rail
   if(!modes.includes(g.phase) || !validActor(g.p) || !Array.isArray(g.waypoints) ||
     !g.waypoints.every(q=>finite(q) && [undefined,'signal','ramp','lift'].includes(q.link)) ||
     !Array.isArray(g.itinerary) || !g.itinerary.every(s=>typeof s==='string') ||
-    ![g.clock,g.time,g.elapsed,g.crossing].every(Number.isFinite) ||
+    ![g.coverProgress,g.hour,g.day,g.rainAmount,g.weatherSince,g.shop?.elapsed,g.shop?.received,g.shop?.packed,g.shop?.stocked,g.clock,g.time,g.elapsed,g.crossing].every(Number.isFinite) ||
     ![g.seat,g.pass,g.from,g.to,g.preferred,g.rides,g.trips].every(Number.isSafeInteger) ||
-    ![g.board,g.west,g.bell,g.dusk,g.bay].every(v=>typeof v==='boolean') ||
+    ![g.express,g.rain,g.board,g.west,g.bell,g.dusk,g.bay].every(v=>typeof v==='boolean') ||
     ![1,3,6].includes(g.speed) || !seats[g.seat] || !line.stops[g.from] || !line.stops[g.to] ||
     !line.stops[g.preferred] || g.to<=g.from || g.preferred<=g.from ||
     (g.phase==='rail')!==!!r ||

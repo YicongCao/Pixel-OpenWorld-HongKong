@@ -25,3 +25,5 @@
 [尖东与海防道](tst-canton-demo/harbour.md)开放 H2 第三站、海滨、天星码头、尖东 J 和海防道步行至尖沙咀 A1。
 
 [西九至佐敦](tst-canton-demo/interchange.md)记录 H2 四站、闸外步行、荃湾线首段及存读档。
+
+[九龙联程](tst-canton-demo/kowloon.md)记录旺角、西九、尖东、柯士甸间的车程和步行。

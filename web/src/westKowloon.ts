@@ -4,6 +4,7 @@ import { finish, frontGlass } from './facade'
 import { stopPole, vegetation } from './avenue'
 import { type Point, type Pose, gap, local } from './road'
 import { ground as g } from './walk'
+import { iccLink } from './kowloonDriveLayout'
 import { arc, museumDrive, austinRoad, westRing, westStop, tunnels, roundabout,
   footways, plazas, westWalkable, beside, seats } from './westLayout'
 
@@ -70,6 +71,20 @@ function streets(scene: T.Object3D, art: Art) {
     const half = ring ? 3.25 : 5.9
     const laneY = ring ? .025 : .012
     const m = new Module()
+    // The western kerb ends where the turning lane merges with the through
+    // lane on Canton Road. Continuing it across the junction cuts through 271.
+    const merge = ring ? -1 : path.findIndex(p => local(p,0,-half).z < 5.45)
+    // The ICC feeder crosses one arm and enters the other at grade. End
+    // only the affected kerbs, with enough room for the rear overhang.
+    const gaps = sides.map(side => path.map(p => {
+      if (ring || p.z < 370 || p.z > 420) return false
+      const q = local(p,0,side*6.9)
+      return iccLink.some((b,i) => i && beside(q,iccLink[i-1],b)<5)
+    }))
+    const opening = (side:number,i:number) => {
+      const arm = gaps[side>0 ? 1:0]
+      return arm[i] || arm[i-1]
+    }
     strip(m, path, asphalt, -half, half, laneY, 5.1)
     let s = 0, paintAt = 2, lampAt = 8, railAt = 0
     for (let i = 1; i < path.length; i++) {
@@ -77,6 +92,7 @@ function streets(scene: T.Object3D, art: Art) {
       const covered = inTunnel(b.z)
       for (const side of sides) {
         if (ring && side === 1 && (i <= 12 || i > path.length-13)) continue
+        if (side < 0 && merge >= 0 && i >= merge || opening(side,i)) continue
         const edge = (v: number) => local(v === 0 ? a : b, 0, side*(half-.23))
         run(m, '#e3dabc', edge(0), edge(1), laneY+.012, .094, .014)
       }
@@ -94,6 +110,7 @@ function streets(scene: T.Object3D, art: Art) {
         }
         if (b.z < 410 && b.z > 25 && !covered) {
           for (const side of sides) {
+            if (opening(side,i)) continue
             const u = local(a,0,side*6.38), v = local(b,0,side*6.38)
             run(m, '#788983', u, v, .83, .09, .24)
             run(m, '#afb9b8', u, v, .96, .126, .05)
@@ -109,11 +126,20 @@ function streets(scene: T.Object3D, art: Art) {
     }
     for (const sign of sides) {
       // The inside edge of the turning circle ends at the splitter island.
-      const flank = ring && sign > 0 ? path.slice(12,-12) : path
+      const flank = ring && sign > 0 ? path.slice(12,-12) :
+        sign < 0 && merge >= 0 ? path.slice(0,merge) : path
       const z = sign*half
-      strip(m, flank, kerb, z, z, laneY, 2, g-.024)
       const outer = sign * (ring ? half+.85 : half+2.16)
-      strip(m, flank, walkway, Math.min(z,outer), Math.max(z,outer), g-.024, 3.8)
+      let start = 0
+      for (let i=1; i<=flank.length; i++) {
+        if (i<flank.length && !opening(sign,i)) continue
+        const span = flank.slice(start,i)
+        if (span.length>1) {
+          strip(m,span,kerb,z,z,laneY,2,g-.024)
+          strip(m,span,walkway,Math.min(z,outer),Math.max(z,outer),g-.024,3.8)
+        }
+        start = i
+      }
     }
     m.finish(scene, ring ? 'west · Museum turnaround' : 'west · Museum Drive to Austin Road')
   }
@@ -652,25 +678,6 @@ function city(scene: T.Object3D) {
   tower('Austin middle',-245,27,14.6,16,53,.22,cream,true)
   tower('Austin south',-227,22.2,13,15,48,.2,cream,true)
 
-  const icc = new Module()
-  icc.box('#558294',0,51,0,21,102,21)
-  for (const s of sides) {
-    for (let i=0;i<4;i++) {
-      icc.box(i%2 ? '#6994a0':'#628d9a',s*(10.5+i*.23),51,3.43*(i-1.5),.92,102,3.5)
-      icc.box(i%2 ? '#76a0a9':'#7da5ae',3.43*(i-1.5),51,s*(10.5+i*.23),3.5,102,.92)
-    }
-    for (let i=-8;i<=8;i++) {
-      icc.box('#b1c7c5',s*11.84,51,i*.938,.11,102,.11)
-      icc.box('#9db8b9',i*.938,51,s*11.84,.11,102,.11)
-    }
-    for (const t of sides) icc.box('#829ead',s*9.34,51,t*9.34,2.55,102,2.55)
-  }
-  for (let i=0;i<48;i++) {
-    icc.box(i%10 === 0 ? '#c9dcde':'#65919f',0,1+i*2.1,0,23.26,i%10 === 0 ? .69:.086,23.26)
-  }
-  icc.box('#516876',0,102.56,0,20.74,1.21,20.74)
-  icc.finish(scene,'west · International Commerce Centre',-286,358.1,.64)
-
   // Outer edges of the cultural district construction zones. No shopfronts
   // are inferred from plan polygons. The covered exits have a parapet at grade.
   const district = new Module()
@@ -711,7 +718,7 @@ function city(scene: T.Object3D) {
 
 // OSM layer 1 at Nga Cheung Road is a separate roundabout, over the
 // ground-level turn. No connection is added to the two elevated spurs.
-function upperRoad(scene: T.Object3D, art: Art) {
+function upperRoad(scene: T.Object3D) {
   const m = new Module()
   const stone = '#a1998d', trim = '#658695'
   const centre = { x:-272, z:398.2 }
@@ -745,14 +752,7 @@ function upperRoad(scene: T.Object3D, art: Art) {
   m.box('#656968',-268,8.94,405.66,7.43,2.01,.21,0,.37)
   m.panel(board,-267.94,8.94,405.81,7.31,1.91,0,.37)
   m.finish(scene,'west · bridge · Nga Cheung Road')
-  const planting = new Module(), { tree } = vegetation(art)
-  for (let i=0;i<14;i++) {
-    for(const s of sides){
-      const p=local({x:-296,z:382,yaw:2.63},i*4.6,11.7*s)
-      tree(planting,p.x,p.z,i*77+s)
-    }
-  }
-  planting.finish(scene,'west · Nga Cheung Road verge').position.y=-g-.036
+
 }
 
 function edges(scene:T.Object3D, art:Art) {
@@ -868,7 +868,7 @@ export function westKowloon(scene: T.Object3D, art: Art) {
   mPlus(scene)
   artsPavilion(scene)
   city(scene)
-  upperRoad(scene,art)
+  upperRoad(scene)
   edges(scene,art)
   parkLife(scene)
 }

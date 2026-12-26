@@ -1,3 +1,5 @@
+import {clockFace,hours,periods,period,setHour} from './day'
+import {services} from './transit'
 import { decode, encode, slot } from './save'
 import { loadArt } from './art'
 import { view } from './view'
@@ -30,9 +32,19 @@ async function start() {
   const enable = () => sound.enable().catch(() => { button('sound').textContent = '環境聲無法啟動' })
   window.addEventListener('pointerdown', enable, { once:true })
   window.addEventListener('keydown', enable, { once:true })
+  function dayLabels() {
+    button('dusk').textContent=periods[period(game.hour)]+' '+clockFace(game.hour)
+    button('rain').textContent=game.rain?'有雨':'天晴'
+    button('rain').setAttribute('aria-pressed',String(game.rain))
+  }
+  button('rain').onclick=()=>{
+    game.rain=!game.rain
+    game.weatherSince=0
+    dayLabels()
+  }
   button('dusk').onclick=()=>{
-    game.dusk=!game.dusk
-    button('dusk').textContent='時段　'+(game.dusk?'黃昏':'午后')
+    setHour(game,hours[(period(game.hour)+1)%hours.length])
+    dayLabels()
   }
   button('sound').onclick = () => {
     muted = !muted
@@ -51,7 +63,7 @@ async function start() {
     const data=localStorage.getItem(slot)
     if (!data) throw new Error('未有存檔')
     game=decode(data)
-    button('dusk').textContent='時段　'+(game.dusk?'黃昏':'午后')
+    dayLabels()
   }
   const remember = (write:boolean) => {
     try {
@@ -68,13 +80,13 @@ async function start() {
     button('memory').textContent=''
     release()
     if (dialog.open) dialog.close()
-    else dialog.showModal()
+    else {dayLabels();dialog.showModal()}
   }
   button('pause').onclick = button('resume').onclick = toggle
   button('zoom').onclick = world.changeZoom
   button('reset').onclick = () => {
     game = newGame()
-    button('dusk').textContent='時段　午后'
+    dayLabels()
     toggle()
   }
   dialog.oncancel = e => { e.preventDefault(); toggle() }
@@ -140,9 +152,9 @@ async function start() {
       const glance = down('KeyE') - down('KeyQ')
       const stats = world.render(game, paused ? 0 : dt, glance || (game.phase === 'seated' ? Math.max(-1, Math.min(1,ax/60)) : 0))
       ticket.update(game)
-      sound.update({ ...stats, dt, time: game.time, listener: p, paused, rail:game.rail,
+      sound.update({ ...stats, wet:game.rainAmount, dt, time: game.time, listener: p, paused, rail:game.rail,
         seat: !onboard(game) ? 'street' : p.y < 2 || stats.lens === 'lower' ? 'lower' : isOpen(game) ? 'open' : 'upper',
-        walking: p.moving, distance: p.distance, buses: [stats.h2,stats.kmb], ring: game.bell })
+        walking: p.moving, distance: p.distance, buses: services.map(line=>stats[line]), ring: game.bell })
       if (inspect) canvas.dataset.walk = JSON.stringify({ ...stats, goods: stats.phase, ...game, ...p })
     }
     requestAnimationFrame(frame)

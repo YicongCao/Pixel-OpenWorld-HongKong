@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { defaultLeg, railLines, stations, type RailLine } from './rail'
 import { type Art, Module, label, paint, print, repeated, seeded } from './art'
 
 // Reversible cutaways. Coordinates are local metres with floor Y=0.
@@ -14,7 +15,7 @@ const ring = new T.TorusGeometry(0.41,0.089,6,12)
 const tire = new T.CylinderGeometry(0.5,0.5,1,20).rotateX(pi/2)
 const clamp = (x: number) => T.MathUtils.clamp(x,0,1)
 
-function roundel() {
+export function roundel() {
   return print(paint(128,128,c => {
     c.fillStyle = '#bf1436'
     c.beginPath(); c.arc(64,64,63,0,pi*2); c.fill()
@@ -31,6 +32,29 @@ function roundel() {
 }
 function panel(top: string, sub = '', bg = '#1d2b3f', color = '#fff7e8') {
   return print(label(top,sub,color,bg,512))
+}
+
+// Only the playable section is drawn. Reuse this texture on maps beside the
+// gates and in a carriage. The illuminated stop follows the last full stop.
+function routeMap(line:RailLine, id:string) {
+  const route=railLines[line]
+  return print(paint(768,128,c=>{
+    c.fillStyle='#faf7e9';c.fillRect(0,0,768,128)
+    c.fillStyle=route.color;c.fillRect(0,0,164,128);c.fillRect(176,87,583,17)
+    c.fillStyle='#fffdf3'
+    c.textAlign='center';c.textBaseline='middle'
+    c.font='700 41px "PingFang HK",sans-serif';c.fillText(route.name,82,45,149)
+    c.font='bold 24px sans-serif';c.fillText(route.en,82,89,149)
+    const width=582/route.stops.length
+    route.stops.forEach((stop,i)=>{
+      const x=176+width*(i+0.5)
+      c.fillStyle='#132338';c.font='bold 39px "PingFang HK",sans-serif'
+      c.fillText(stations[stop].name,x,39,width-10)
+      c.beginPath();c.arc(x,95,stop===id?23:17,0,2*pi);c.fill()
+      c.fillStyle=stop===id?'#ffca2d':'#fbfcfb'
+      c.beginPath();c.arc(x,95,stop===id?16:10,0,2*pi);c.fill()
+    })
+  }))
 }
 
 // Sliding pairs share a transform across all twelve openings. The panels leave
@@ -77,15 +101,11 @@ export function train(art: Art): T.Group {
   root.name = 'Tsuen Wan Line · train'
   const m = new Module(), roof = new Module(), logo = roundel()
   const vinyl = new T.MeshLambertMaterial({map:repeated(art.mosaic,10,2),color:'#a5b5c0'})
-  const diagram = print(paint(256,38,c=>{
-    c.fillStyle='#f6f3db';c.fillRect(0,0,256,38)
-    c.fillStyle='#bf1931';c.fillRect(7,16,242,6)
-    for(let i=0;i<16;i++) {
-      c.fillStyle=i===5 ? '#1baa76' : '#313d48'
-      c.fillRect(8+15.48*i,12,7,14)
-      c.fillRect(7+15.48*i,i%2 ? 4:29,10,3)
-    }
-  }))
+  const diagram = routeMap('TWL','TST')
+  const board = new Module()
+  board.box(ink,0,2.567,-1.38,3.57,0.622,0.11)
+  board.panel(diagram,0,2.567,-1.311,3.42,0.56)
+  board.finish(root,'Saloon map').visible=false
   for (const cx of centers) {
     m.box(vinyl,cx,-0.067,0,19.76,0.134,2.99)
     m.box('#5e6567',cx,-0.35,0,19.55,0.42,2.81)
@@ -170,7 +190,7 @@ export function train(art: Art): T.Group {
       }
     }
     for(const x of doors) {
-      side.panel(diagram,x,2.342,s*1.394,1.66,0.238,0,s>0?pi:0)
+      if(Math.abs(x)>2.5) side.panel(diagram,x,2.342,s*1.394,1.66,0.238,0,s>0?pi:0)
       side.box(amber,x,0.006,s*1.423,1.56,0.012,0.121)
       side.box(light,x,2.188,s*1.478,0.389,0.034,0.031)
     }
@@ -197,21 +217,37 @@ export function train(art: Art): T.Group {
   }
   m.finish(root,'Saloon')
   roof.finish(root,'roof')
+  const maps:T.Mesh[]=[]
+  root.traverse(o=>{ if(o instanceof T.Mesh && o.material===diagram) maps.push(o) })
+  trainMaps.set(root,maps)
   return root
 }
 const darkCab = '#1b252e'
 
-function tile(id: string) {
+const trainMaps=new WeakMap<T.Group,T.Mesh[]>()
+export function trainMap(car:T.Group, line:RailLine, diagram:T.Material) {
+  car.name=railLines[line].en+' · train'
+  for(const panel of trainMaps.get(car)!) panel.material=diagram
+}
+
+const shades:Record<keyof typeof stations,string[]> = {
+  TST:['#dbab37','#f2bc3a','#e9ae24','#fcc549'],
+  JOR:['#147461','#0b6957','#187966','#256f59'],
+  YMT:['#aab1ad','#c3cbc9','#e0ddd9','#bdc0c2'],
+  MOK:['#c63043','#b1223d','#d33b43','#ca3239'],
+  ETS:['#e8d36b','#f5e687','#ebd677','#edd875'],
+  AUS:['#bea482','#bca68e','#d0ba9f','#d0ae8f'],
+}
+function tile(id: keyof typeof stations) {
   const rand = seeded(1979)
-  const shade = id==='TST' ? ['#dbab37','#f2bc3a','#e9ae24','#fcc549'] :
-    id==='JOR' ? ['#147461','#0b6957','#187966','#256f59'] :
-    ['#536b77','#5f8293','#7e9da7','#617e8e']
+  const shade = shades[id]
   const tex = paint(96,96,c=>{
     c.fillStyle = '#36424a'
     c.fillRect(0,0,96,96)
-    for(let i=0;i<12;i++) for(let j=0;j<12;j++) {
+    const size=id==='AUS'||id==='ETS'?32:8
+    for(let i=0;i<96;i+=size) for(let j=0;j<96;j+=size) {
       c.fillStyle = shade[Math.floor(rand()*4)]
-      c.fillRect(i*8,j*8,7,7)
+      c.fillRect(i,j,size-1,size-1)
     }
   })
   tex.magFilter = T.NearestFilter
@@ -277,16 +313,14 @@ function escalator(m: Module) {
   }
 }
 
-export function station(art: Art, id: string, name: string, toward: string, platform: number) {
+// Bind only the station-specific surfaces after cloning a single layout.
+// All other geometry, textures and fixtures are shared within an art set.
+function template(art:Art) {
   const hall = new T.Group(), deck = new T.Group()
-  hall.name = id+' concourse'
-  deck.name = id+' platform'
   const m = new Module(), p = new Module()
-  const tiles = tile(id), logo = roundel()
-  const en = ({TST:'Tsim Sha Tsui',JOR:'Jordan',ETS:'East Tsim Sha Tsui'} as Record<string,string>)[id] ?? id
-  const heading = panel(name,en)
-  const destinations = panel(platform+'  '+(toward.startsWith('往') ? toward : '往'+toward),
-    toward.includes('荃灣')?'Tsuen Wan':toward.includes('中環')?'Central':'')
+  const tiles = new T.MeshLambertMaterial(), logo = roundel()
+  const heading=new T.MeshBasicMaterial(), destinations=new T.MeshBasicMaterial()
+  const diagram=new T.MeshBasicMaterial(), stripe=new T.MeshBasicMaterial()
   const exit = panel('出口  ↓','EXIT','#2b543e')
   const stone = slab()
   const pavement = (w:number,d:number) => new T.MeshLambertMaterial({map:repeated(stone,w,d)})
@@ -306,6 +340,7 @@ export function station(art: Art, id: string, name: string, toward: string, plat
   m.box(ink,-15,2.02,-5.62,5.42,1.27,0.13)
   m.panel(logo,-17.03,2.02,-5.535,0.96,0.96)
   m.panel(heading,-14.44,2.02,-5.536,4.01,1.16)
+  m.panel(diagram,-15,0.886,-5.551,5.36,0.889)
   for(const s of sides) {
     m.box(steel,-15+3.74*s,1.59,-5.51,0.23,3.18,0.39)
     m.box('#354757',-15+3.74*s,0.24,-5.48,0.34,0.48,0.48)
@@ -333,20 +368,17 @@ export function station(art: Art, id: string, name: string, toward: string, plat
   m.box(wallBase,-4.03,0.514,-5.55,4.04,1.02,0.28)
   m.box(ink,-4.03,2.11,-5.464,3.92,1.931,0.126)
   m.panel(heading,-4.03,2.52,-5.381,3.22,0.71)
-  for(let i=0;i<11;i++) {
-    m.box('#f4eecc',-5.71+i*0.338,1.635,-5.361,0.29,0.38,0.027)
-    m.box(red,-5.71+i*0.338,1.79,-5.335,0.266,0.06,0.02)
-  }
+  m.panel(diagram,-4.03,1.654,-5.381,3.68,0.613)
   ticketMachines(m)
   gateBank(m)
   escalator(m)
   m.finish(hall,'Hall fixtures')
-  const flaps = sides.map(s=>{
+  for(const s of sides){
     const leaf = new Module()
     leaf.box('#b32335',0,0.623,0.41*s,0.086,0.67,0.821)
     leaf.box(white,0,0.834,0.41*s,0.092,0.081,0.725)
-    return leaf.finish(hall,'Fare gate '+s)
-  })
+    leaf.finish(hall,'Fare gate '+s)
+  }
 
   const base = new Module()
   base.box(pavement(30,3),0,-0.118,-1.25,80,0.236,7.5)
@@ -374,7 +406,9 @@ export function station(art: Art, id: string, name: string, toward: string, plat
     p.panel(heading,s*34.86,1.541,-4.76,5.36,1.29)
   }
   p.box('#334453',0,2.677,-4.934,80,0.325,0.197)
-  p.box(red,0,2.73,-4.823,80,0.096,0.035)
+  p.box(stripe,0,2.73,-4.823,80,0.096,0.035)
+  p.box(ink,2.5,3.18,-4.952,4.07,0.812,0.189)
+  p.panel(destinations,2.5,3.19,-4.848,3.853,0.735)
   p.box(light,0,2.494,-4.811,80,0.036,0.099)
   for(const z of [-4.48,-4.37,-4.26]) base.box(amber,0,0.009,z,79.86,0.017,0.065)
   for (const x of doors) {
@@ -397,11 +431,49 @@ export function station(art: Art, id: string, name: string, toward: string, plat
   base.finish(deck,'Platform base')
   const fixtures = p.finish(deck,'Platform fixtures')
   sliding(fixtures,0,true)
+  return {hall,deck,tiles,heading,destinations,diagram,stripe, signs:new Map<string,T.Material>()}
+}
+const templates=new WeakMap<Art,ReturnType<typeof template>>()
+
+export function station(art: Art, id: string, name: string, toward: string, platform: number) {
+  const model=templates.get(art) ?? template(art)
+  templates.set(art,model)
+  const hall=model.hall.clone(), deck=model.deck.clone()
+  hall.name=id+' concourse'
+  deck.name=id+' platform'
+  const key=id as keyof typeof stations
+  const {line}=defaultLeg(key)
+  const service=railLines[line]
+  const diagram=routeMap(line,id)
+  const bindings=new Map<T.Material,T.Material>([
+    [model.tiles,tile(key)], [model.heading,panel(name,stations[key].en)],
+    [model.diagram,diagram], [model.stripe,new T.MeshBasicMaterial({color:service.color})],
+  ])
+  const arrows:T.Mesh[]=[]
+  for(const group of [hall,deck]) group.traverse(o=>{
+    if(!(o instanceof T.Mesh)) return
+    if(o.material===model.destinations) arrows.push(o)
+    else o.material=bindings.get(o.material)??o.material
+  })
+  function direction(terminal:string,number:number) {
+    const cn=terminal.replace(/^往/,'')
+    const id=line+'/'+number+'/'+cn
+    let sign=model.signs.get(id)
+    if(!sign) {
+      const en=[service.forward,service.reverse].find(t=>t.toward===cn)?.en ?? ''
+      sign=panel(number+'  往'+cn,service.en+'  /  '+en,line==='TML'?'#78382b':'#202e41')
+      model.signs.set(id,sign)
+    }
+    for(const arrow of arrows) arrow.material=sign
+  }
+  direction(toward,platform)
+  const flaps=sides.map(side=>hall.getObjectByName('Fare gate '+side)!)
+  const fixtures=deck.getObjectByName('Platform fixtures')!
   return {
-    hall, platform:deck,
-    gate(open: number) {
-      flaps.forEach((f,i) => { f.scale.z = Math.max(0.001,1-clamp(open)); f.position.z=0.82*sides[i]*clamp(open) })
+    hall, platform:deck, diagram, fixtures, direction,
+    gate(open:number) {
+      flaps.forEach((f,i)=>{ f.scale.z=Math.max(0.001,1-clamp(open)); f.position.z=0.82*sides[i]*clamp(open) })
     },
-    screen(open: number) { slide(deck,0,open) },
+    screen(open:number) { slide(deck,0,open) },
   }
 }

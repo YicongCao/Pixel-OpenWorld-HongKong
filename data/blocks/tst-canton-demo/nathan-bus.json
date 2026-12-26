@@ -1,0 +1,235 @@
+{
+  "source": {
+    "archive": "data/hong-kong/transport/bus.json",
+    "sha256": "44562b700ecb8deb0b3c53674b2b1fa3b94b3c165304847720ad7fa1b9580f23",
+    "date": "2026-10-14",
+    "crs": "EPSG:2326",
+    "route": "1054",
+    "publisher": "Hong Kong Transport Department, KMB",
+    "operator": "https://search.kmb.hk/KMBWebSite/?action=routesearch&route=2&lang=zh-hk",
+    "stationIndex": {
+      "url": "https://data.etabus.gov.hk/v1/transport/kmb/stop",
+      "sha256": "73cfcc741329b2707ae5cbfd62fc8681ebb594f57413cc06dfd83ec5c864245b"
+    },
+    "outbound": {
+      "url": "https://data.etabus.gov.hk/v1/transport/kmb/route-stop/2/outbound/1",
+      "sha256": "b8c18d1ac7423d2b81a734cb4006db6a418f7b9cf53f192108107aeb128ca1d1",
+      "at": "2026-12-27T02:18:22+08:00"
+    },
+    "inbound": {
+      "url": "https://data.etabus.gov.hk/v1/transport/kmb/route-stop/2/inbound/1",
+      "sha256": "a4efd22c7c526d4901c52a976db064344644975db19890be181a50a7ca46c953",
+      "at": "2026-12-27T02:18:23+08:00"
+    }
+  },
+  "reference": {
+    "outbound": [
+      {
+        "td": "td:BUS:stop:965",
+        "operatorId": "AB057A63C24E990E",
+        "index": 2,
+        "name": "尖沙咀轉車站 - 中間道",
+        "en": "TSIM SHA TSUI BBI - MIDDLE ROAD",
+        "e": 835783,
+        "n": 817450
+      },
+      {
+        "td": "td:BUS:stop:4050",
+        "operatorId": "68106C827BF891AB",
+        "index": 3,
+        "name": "九龍清真寺",
+        "en": "KOWLOON MOSQUE",
+        "e": 835763,
+        "n": 817761
+      },
+      {
+        "td": "td:BUS:stop:4027",
+        "operatorId": "20D0C9CBE2BC9451",
+        "index": 4,
+        "name": "寶靈街,恆豐中心",
+        "en": "BOWRING STREET, PRUDENTIAL CENTRE",
+        "e": 835722,
+        "n": 818411
+      },
+      {
+        "td": "td:BUS:stop:4052",
+        "operatorId": "EBB057754E3423CE",
+        "index": 5,
+        "name": "南京街,佐敦站",
+        "en": "NANKING STREET, JORDAN STATION",
+        "e": 835706,
+        "n": 818604
+      },
+      {
+        "td": "td:BUS:stop:193",
+        "operatorId": "A8E63F70F386C05A",
+        "index": 6,
+        "name": "油麻地文明里",
+        "en": "MAN MING LANE YAU MA TEI",
+        "e": 835646,
+        "n": 819170
+      },
+      {
+        "td": "td:BUS:stop:4053",
+        "operatorId": "E173F2DA030C6AAB",
+        "index": 7,
+        "name": "油麻地碧街",
+        "en": "PITT STREET YAU MA TEI",
+        "e": 835592,
+        "n": 819470
+      },
+      {
+        "td": "td:BUS:stop:866",
+        "operatorId": "6E2A7A2CD29F9216",
+        "index": 8,
+        "name": "旺角奶路臣街",
+        "en": "NELSON STREET MONG KOK",
+        "e": 835509,
+        "n": 819900
+      }
+    ],
+    "inbound": [
+      {
+        "td": "td:BUS:stop:12441",
+        "operatorId": "6AB438AD3AE100DD",
+        "index": 11,
+        "name": "旺角奶路臣街",
+        "en": "NELSON STREET MONG KOK",
+        "e": 835519,
+        "n": 819965
+      },
+      {
+        "td": "td:BUS:stop:4018",
+        "operatorId": "456320D47FFB5B1A",
+        "index": 12,
+        "name": "旺角豉油街",
+        "en": "SOY STREET MONG KOK",
+        "e": 835575,
+        "n": 819670
+      },
+      {
+        "td": "td:BUS:stop:214",
+        "operatorId": "36AABE317D2F7A0B",
+        "index": 13,
+        "name": "油麻地碧街",
+        "en": "PITT STREET YAU MA TEI",
+        "e": 835626,
+        "n": 819406
+      },
+      {
+        "td": "td:BUS:stop:9036",
+        "operatorId": "5EEA801CA265E5C1",
+        "index": 14,
+        "name": "油麻地永星里",
+        "en": "WING SING LANE YAU MA TEI",
+        "e": 835668,
+        "n": 819168
+      },
+      {
+        "td": "td:BUS:stop:4021",
+        "operatorId": "5241470E37FA628F",
+        "index": 15,
+        "name": "油麻地長樂街",
+        "en": "CHEONG LOK STREET YAU MA TEI",
+        "e": 835724,
+        "n": 818641
+      },
+      {
+        "td": "td:BUS:stop:4022",
+        "operatorId": "A6AED77D365E7011",
+        "index": 16,
+        "name": "尖沙咀德成街",
+        "en": "TAK SHING STREET TSIM SHA TSUI",
+        "e": 835745,
+        "n": 818381
+      },
+      {
+        "td": "td:BUS:stop:7041",
+        "operatorId": "1DEB855D55528B03",
+        "index": 17,
+        "name": "金馬倫道,清真寺",
+        "en": "CAMERON ROAD, KOWLOON MOSQUE",
+        "e": 835783,
+        "n": 817790
+      },
+      {
+        "td": "td:BUS:stop:4024",
+        "operatorId": "11A1269F9B78F269",
+        "index": 18,
+        "name": "尖沙咀轉車站 - 中間道",
+        "en": "TSIM SHA TSUI BBI - MIDDLE ROAD",
+        "e": 835805,
+        "n": 817437
+      }
+    ]
+  },
+  "design": {
+    "projection": "harbour-links.json / game XZ only",
+    "projected": {
+      "outbound": [
+        [
+          173.69,
+          -136.99
+        ],
+        [
+          34.12,
+          -150.67
+        ],
+        [
+          -257.53,
+          -179.6
+        ],
+        [
+          -344.41,
+          -186.49
+        ],
+        [
+          -600.13,
+          -200.9
+        ],
+        [
+          -737.28,
+          -198.67
+        ],
+        [
+          -934.27,
+          -193.0
+        ]
+      ],
+      "inbound": [
+        [
+          -962.41,
+          -202.15
+        ],
+        [
+          -827.34,
+          -205.63
+        ],
+        [
+          -706.39,
+          -209.13
+        ],
+        [
+          -597.65,
+          -210.52
+        ],
+        [
+          -359.54,
+          -197.17
+        ],
+        [
+          -242.54,
+          -187.64
+        ],
+        [
+          22.69,
+          -161.65
+        ],
+        [
+          181.06,
+          -145.82
+        ]
+      ]
+    }
+  }
+}

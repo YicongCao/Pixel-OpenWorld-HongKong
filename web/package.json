@@ -11,7 +11,8 @@
     "ride": "node tests/ride.mjs",
     "harbour": "node tests/harbour.mjs",
     "interchange": "node tests/interchange.mjs",
-    "reload": "node tests/reload.mjs"
+    "reload": "node tests/reload.mjs",
+    "kowloon": "node tests/kowloon.mjs"
   },
   "dependencies": {
     "three": "0.188.0"

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { parasol } from './weather'
 import { actor } from './actor'
 import { type Art, Module } from './art'
 import { clamp, dwell, gap, local, type Point } from './road'
@@ -75,20 +76,31 @@ export function westLife(scene:T.Object3D, art:Art) {
     draw.mesh.material.alphaHash=true
     draw.mesh.material.alphaTest=.025
     const prop=i%3===0 ? programme(draw.mesh,i) : null
-    return { draw, prop, ...route(i) }
+    const umbrella=parasol(i)
+    group.add(umbrella)
+    return { draw, prop, umbrella, ...route(i) }
   })
-  return (time:number,yaw:number,since:number,dusk:number) => {
+  return (time:number,yaw:number,since:number,dusk:number,wet=0) => {
     let audience=0, crowd=0, diverted=0
     for(const [i,p] of people.entries()) {
-      if (since<p.enter || since>p.end) { p.draw.hide();continue }
-      const after=since>=p.release, hold=!after && since>=p.queueAt
-      const q=after ? p.outward.sample(since-p.release) : p.inward.sample(since-p.enter)
+      p.umbrella.visible=false
+      if (since<p.enter || since>p.end+wet*(p.divert?5:10)) { p.draw.hide();continue }
+      // Visitors near the back of the line wait together through a shower.
+      const delay=wet*(p.divert?5:10)
+      const localTime=since-delay
+      const after=localTime>=p.release, hold=!after && since>=p.queueAt
+      const q=after ? p.outward.sample(localTime-p.release) : p.inward.sample(since-p.enter)
       const face=hold ? Math.sin(westStop.yaw-yaw) : q.dx*Math.cos(yaw)-q.dz*Math.sin(yaw)
-      const opacity=smoothstep(since,p.enter,p.enter+1.1)*(1-smoothstep(since,p.end-2.1,p.end))
+      const opacity=smoothstep(since,p.enter,p.enter+1.1)*(1-smoothstep(localTime,p.end-2.1,p.end))
       const dist=q.s+(after?p.inward.distance:0)
       p.draw.mesh.material.opacity=opacity
       p.draw.mesh.material.emissiveIntensity=.18+.09*dusk
       p.draw(q.x,q.z,face<0?'left':'right',dist,!hold,ground,yaw,false,opacity>.69)
+      if(wet>.24 && opacity>.5 && i%2===0) {
+        p.umbrella.visible=true
+        p.umbrella.scale.setScalar(clamp((wet-.24)*2.1)*.84)
+        p.umbrella.position.set(q.x+.11,ground+1.94,q.z+.06)
+      }
       if(p.prop) {
         p.prop.visible=opacity>.64
         p.prop.position.x=(face<0?-1:1) * (hold ? .092 : .17)

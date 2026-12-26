@@ -1,8 +1,8 @@
 import * as T from 'three'
 import { actor } from './actor'
 import { type Art, Module } from './art'
-import { station, train, trainDoors } from './railModels'
-import { type RailTrip, axisZ, edgeOf, hallPhase, ramp, stations, stopTime } from './rail'
+import { station, train, trainDoors, trainMap } from './railModels'
+import { type RailTrip, arrivalTime, axisZ, defaultLeg, edgeOf, hallPhase, ramp, stations, stopTime, waitTime } from './rail'
 
 type Person = ReturnType<typeof actor>
 type Key = [second: number, x: number, z: number]
@@ -28,12 +28,15 @@ function sit(draw: Person, r: RailTrip, x: number, side: number) {
 
 function tunnel(group:T.Group) {
   const m = new Module()
-  const center = -60
-  m.box('#18212b',0,0.74,-9.71,342,8.41,0.24)
-  m.box('#1c222a',0,-1.64,-6.1,342,0.15,5.83)
-  for (const z of [-7.4,-5.74]) m.box('#777f89',0,-1.197,z,342,0.154,0.104)
-  for (const y of [0.37,0.55,1.84,2.06]) m.box('#414c58',0,y,-9.414,342,0.081,0.096)
-  for (let j=-20;j<=20;j++) {
+  const xs=Object.values(stations).map(stop=>stop.x)
+  const low=Math.min(...xs)-106, high=Math.max(...xs)+106
+  const length=high-low, center=(high+low)/2
+  m.box('#18212b',0,0.74,-9.71,length,8.41,0.24)
+  m.box('#1c222a',0,-1.64,-6.1,length,0.15,5.83)
+  for (const z of [-7.4,-5.74]) m.box('#777f89',0,-1.197,z,length,0.154,0.104)
+  for (const y of [0.37,0.55,1.84,2.06]) m.box('#414c58',0,y,-9.414,length,0.081,0.096)
+  const count=Math.floor(length/16.72)
+  for (let j=-count;j<=count;j++) {
     const x = j*8.36
     m.box('#314250',x,0.49,-9.51,0.47,6.8,0.31)
     m.box('#485562',x+0.5,0.24,-9.16,0.23,2.03,0.24)
@@ -61,20 +64,24 @@ export function railView(scene:T.Scene, art:Art) {
   platform.add(car)
   const wall=car.getObjectByName('nearWall')!, roof=car.getObjectByName('roof')!
   const cabs=car.getObjectByName('Cabs')!
-  const stock = new Map<string, ReturnType<typeof station>>()
-  function stop(id:RailTrip['id'], toward:string, number:number) {
-    const code=id+'/'+number
-    let result = stock.get(code)
+  const board=car.getObjectByName('Saloon map')!
+  const stock = new Map<RailTrip['id'], ReturnType<typeof station>>()
+  function stop(id:RailTrip['id']) {
+    let result = stock.get(id)
     if(!result) {
-      const place=stations[id]
-      result=station(art,id,place.name,toward,number)
+      const place=stations[id], route=defaultLeg(id)
+      result=station(art,id,place.name,route.toward,route.platform)
       result.hall.position.x=result.platform.position.x=place.x
       result.hall.visible=result.platform.visible=false
       root.add(result.hall)
       platform.add(result.platform)
-      stock.set(code,result)
+      stock.set(id,result)
     }
     return result
+  }
+  function prepare(id:string) {
+    if(!Object.hasOwn(stations,id)) throw new RangeError('Unknown rail station '+id)
+    stop(id as RailTrip['id'])
   }
   const hero = actor(root,art,-1,1.8,0)
   const occupants = [-25,-20.8,-15,-5.8,-0.8,0.8,5,5.8,14.2,20.8,25].map((x,i) => ({
@@ -88,7 +95,7 @@ export function railView(scene:T.Scene, art:Art) {
     s, exit:actor(platform,art,i+1,1.72,0), enter:actor(platform,art,i+2,1.69,0),
   }))
 
-  return (r:RailTrip | null) => {
+  function show(r:RailTrip | null) {
     root.visible=!!r && r.phase!=='exit'
     if(!r || !root.visible) return
     for(const st of stock.values()) st.hall.visible=st.platform.visible=false
@@ -99,8 +106,9 @@ export function railView(scene:T.Scene, art:Art) {
     hero(p.x,p.z,p.facing,p.distance,p.moving,p.y,0,riding,!riding)
     const x=stations[r.id].x
     if (hall) {
-      const north = r.id==='TST'
-      const st=stop(r.id, r.id==='ETS'?'屯門':north?'荃灣':'中環', north||r.id==='ETS'?1:2)
+      const route=edgeOf(r)??defaultLeg(r.id)
+      const st=stop(r.id)
+      st.direction(route.toward,route.platform)
       st.hall.visible=true
       st.gate(r.gate)
       machines(x-8.2,-4.36,'back',0,false)
@@ -113,44 +121,55 @@ export function railView(scene:T.Scene, art:Art) {
       return
     }
 
-    const line=edgeOf(r)!
-    const a=stations[r.from].x, b=stations[r.to].x
-    const src=stop(r.from,line.toward,line.platform)
-    const dest=stop(r.to,line.toward,line.platform)
-    src.platform.visible=dest.platform.visible=true
+    const edge=edgeOf(r)!
+    const a=stations[edge.from].x, b=stations[edge.to].x
+    const src=stop(edge.from), dest=stop(edge.to)
     // Cut the station foreground only once through the door, keeping the
     // platform edge, back wall and tiled station names visible in the car.
-    for(const stop of [src,dest]) stop.platform.getObjectByName('Platform fixtures')!.visible=p.z>-5.66
-    src.screen(r.id===r.from ? r.doors:0)
-    dest.screen(r.id===r.to ? r.doors:0)
+    for(const station of [src,dest]) {
+      station.direction(edge.toward,edge.platform)
+      station.platform.visible=true
+      station.fixtures.visible=p.z>-5.66
+      station.screen(station.platform.position.x===x ? r.doors:0)
+    }
+    trainMap(car,edge.line,stop(r.id).diagram)
+    board.visible=p.z<=-4.55
     car.position.set(r.trainX,0,axisZ)
     cabs.rotation.y=b>a ? Math.PI : 0
     trainDoors(car,r.doors)
     wall.visible=roof.visible=p.z>-4.55
     for(const rider of occupants) sit(rider.draw,r,rider.x,rider.side)
 
-    // The centre door is kept clear for the hero. Two other openings handle
-    // the people who leave first, followed by two joining the next section.
+    // The hero uses the centre door at each end of the trip. At intermediate
+    // stops, exchange the seated pair through that section's two openings.
     for(const {s,exit,enter} of onward) {
-      const door=7.5*s, seat=5*s
-      const atOrigin=r.phase==='platform'||r.phase==='waiting'||r.phase==='boarding'
-      if (atOrigin) {
-        const t=r.phase==='waiting'?r.elapsed-stopTime:r.phase==='boarding'?r.elapsed+3.3:-10
-        if(t<0.12) sit(exit,r,seat,1)
-        else follow(exit,t,a,[[0.12,seat,axisZ+0.63],[0.5,seat,axisZ],
-          [1.49,door,axisZ],[3.39,door,-2.85],[4.45,door-1.83*s,-1.51],[7.5,door-2.1*s,1.44]])
-        if(t<7.08) {
-          follow(enter,t,a,[[3.21,door+s*0.9,-3.08],[3.76,door,-3.6],[5.31,door,axisZ],
-            [6.72,seat,axisZ],[7.08,seat,axisZ+0.63]])
-        } else sit(enter,r,seat,1)
+      const seat=5*s
+      const [onboard,next]=(r.leg??0)%2 ? [exit,enter] : [enter,exit]
+      if (r.phase==='platform'||r.phase==='waiting'||r.phase==='boarding') {
+        const t=r.phase==='waiting'?r.elapsed-stopTime:r.phase==='boarding'?r.elapsed+waitTime-stopTime:-10
+        exchange(exit,enter,r,a,t,s,7.5)
+      } else if (r.phase==='seated' && edge.to!==r.to) {
+        exchange(onboard,next,r,b,r.elapsed-arrivalTime,s,2.5)
       } else {
-        exit.hide()
+        next.hide()
         if (r.phase==='leaving'||r.phase==='return') {
-          const t=r.elapsed+(r.phase==='return'?5.41:0)
-          follow(enter,t,b,[[0,seat,axisZ+0.6],[0.32,seat,axisZ],
+          const door=7.5*s, t=r.elapsed+(r.phase==='return'?5.41:0)
+          follow(onboard,t,b,[[0,seat,axisZ+0.6],[0.32,seat,axisZ],
             [1.58,door,axisZ],[3.43,door,-2.84],[4.86,door+1.21*s,-0.67],[9.03,door+6.57*s,0.88]])
-        } else sit(enter,r,seat,1)
+        } else sit(onboard,r,seat,1)
       }
     }
   }
+  return Object.assign(show,{prepare})
+}
+
+function exchange(exit:Person, enter:Person, r:RailTrip, at:number, t:number, s:number, width:number) {
+  const seat=5*s, door=width*s
+  if(t<0.12) sit(exit,r,seat,1)
+  else follow(exit,t,at,[[0.12,seat,axisZ+0.63],[0.5,seat,axisZ],
+    [1.49,door,axisZ],[3.39,door,-2.85],[4.45,door-1.83*s,-1.51],[7.5,door-2.1*s,1.44]])
+  if(t<7.08) {
+    follow(enter,t,at,[[3.21,door+s*0.9,-3.08],[3.76,door,-3.6],[5.31,door,axisZ],
+      [6.72,seat,axisZ],[7.08,seat,axisZ+0.63]])
+  } else sit(enter,r,seat,1)
 }

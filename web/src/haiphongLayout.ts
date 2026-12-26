@@ -34,3 +34,19 @@ export function haiphongWalkable(x: number, z: number) {
   }
   return false
 }
+
+// The sightseeing coach now turns over the marked crossing at Nathan Road.
+// Keep the two footways distinct until the carriageway is clear.
+export const shopLandings = [0,9.6].map(d=>({
+  x:shops.x+shops.c*shops.crossing+shops.s*d,
+  z:shops.z-shops.s*shops.crossing+shops.c*d,
+}))
+export function shopGate(p:Point) {
+  const side=shopLandings.findIndex(q=>Math.hypot(q.x-p.x,q.z-p.z)<1.85)
+  return side<0?undefined:shopLandings[1-side]
+}
+export function shopRoad(x:number,z:number) {
+  const dx=x-shopLandings[0].x,dz=z-shopLandings[0].z
+  const side=dx*shops.s+dz*shops.c
+  return Math.abs(dx*shops.c-dz*shops.s)<=1.61 && side>.91 && side<9.02
+}

@@ -1,14 +1,19 @@
+import {ausF} from './austinLayout.ts'
 import type { Game } from './journey.ts'
 import { a1, jLower, manley, marketGate, jTop, passageY } from './harbourLayout.ts'
 import { jordanPath } from './jordanLayout.ts'
 import { unpaidPath } from './unpaidLayout.ts'
-import { chooseRail, enterRail, stations, tickRail, type RailTrip } from './rail.ts'
+import { mokE1, ymtC, nathanMarket } from './nathanLayout.ts'
+import { edgeOf, chooseRail, enterRail, stations, tickRail, type RailTrip } from './rail.ts'
 import { distance, type Node } from './network.ts'
 import { ground } from './walk.ts'
 
 export const tstSouth = unpaidPath.at(-1)!
 const b1 = jordanPath[0]
 export const portals: Record<string, {station:RailTrip['id'], point:Node, name:string}> = {
+  F:{station:'AUS',point:ausF,name:'柯士甸站 F'},
+  C:{station:'YMT',point:ymtC,name:'油麻地站 C'},
+  E1:{station:'MOK',point:mokE1,name:'旺角站 E1'},
   A1:{station:'TST',point:a1,name:'尖沙咀站 A1'},
   B1:{station:'JOR',point:b1,name:'佐敦站 B1'},
   J:{station:'ETS',point:jLower,name:'尖東站 J'},
@@ -18,6 +23,7 @@ export function nearbyEntrance(g:Game) {
   return Object.keys(portals).find(id=>distance(g.p,portals[id].point)<2.25)
 }
 export const spots:Record<string,Node>={
+  '旺角站 E1':mokE1,'油麻地站 C':ymtC,'油麻地街市':nathanMarket.at(-1)!,
   '尖東站 J':jTop,'行人隧道':jLower,'尖沙咀站':tstSouth,'佐敦德成街':jordanPath.at(-1)!,
   '佐敦站 B1':b1,'尖沙咀站 A1':a1,'廣東道':marketGate,'文利大廈':manley,
 }
@@ -61,21 +67,24 @@ export function trackRail(g:Game,dt:number,dx:number,dz:number,fast:boolean) {
     stationExit(g,exit)
   } else if(r.phase==='hall' && g.itinerary.length && g.elapsed>1.9) {
     const command=g.itinerary.shift()!
-    if(command.startsWith('>')) chooseRail(r,command.slice(1))
-    else if(command.startsWith('^')) stationExit(g,command.slice(1))
-    else g.itinerary=[]
+    if(command.startsWith('>')) {
+      chooseRail(r,command.slice(1))
+      if(g.rail?.phase!=='hall')return
+    } else if(command.startsWith('^')&&stationExit(g,command.slice(1)))return
+    g.itinerary=[]
+    g.error='接駁已改動，請重新選擇'
   }
 }
 
 export const railMessage=(r:RailTrip)=>{
-  const dest=stations[r.to].name
+  const dest=stations[edgeOf(r)?.to??r.to].name
   switch(r.phase) {
     case 'hall': return stations[r.id].name+'站 · 閘外'
     case 'queue': case 'gateIn': return '入閘 · 往'+dest
     case 'down': case 'toPlatform': return '前往月台'
     case 'platform': case 'waiting': return '候車 · 往'+dest
     case 'boarding': return '上車'
-    case 'seated': return '下一站　'+dest
+    case 'seated': return (edgeOf(r)?.to===r.id?'到站　':'下一站　')+dest
     case 'leaving': return dest+'站 · 落車'
     default: return dest+'站 · 出閘'
   }

@@ -178,9 +178,16 @@ export function stock(scene: T.Object3D, art: Art) {
   const cartons = colours.map((_, i) => carton(root, i))
   const shelves = colours.map((_, i) => [0, 1, 2].map(j => tray(root, i, j)))
 
-  return (time: number) => {
+  return (time: number,city=time) => {
     const t = T.MathUtils.euclideanModulo(time, 112), u = t % 14
     const c = courierAt(t, u), s = clerkAt(t)
+    if (t===68) {
+      const inspect=(city-68)%24
+      s.x+=1.02*pulse(inspect,2,4,8,10)
+      s.moving=inspect>2&&inspect<4 || inspect>8&&inspect<10
+      s.bend=pulse(inspect,5,6,6.5,7.5)
+      s.left=inspect>8
+    }
     const active = t < 42
     const shopDoor = active ? pulse(u, 4.24, 5.02, 11.93, 12.63) : pulse(t, 46.92, 47.71, 53.7, 54.57)
     doors(pulse(t, 55.3, 56.1, 58.73, 59.5) + pulse(t, 98.8, 99.5, 102.46, 103.13), shopDoor)

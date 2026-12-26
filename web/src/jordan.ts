@@ -37,13 +37,8 @@ function streets(scene:T.Object3D,art:Art,k:Kit) {
   }
   // Keep Nathan Road clear. Three side streets share a continuous raised
   // crossing surface and a low base beneath the foreground cutaways.
-  surface(-265,-217.5,124,71)
+  surface(-265,-220.5,124,65)
   m.box('#7e807c',-265,-0.53,-226,145,0.56,87)
-  // Low placeholder strip only, for a later connection along Nathan Road.
-  m.box('#48484e',-265,-0.28,-171.42,145,0.51,21.16)
-  for (let i=0;i<23;i++) for (const z of [-166,-176]) {
-    m.box('#d5cfb5',-324+5.5*i,-0.023,z,2.32,0.006,0.123)
-  }
   // Eastward continuation at Cox's Road. The return is outside the walk graph.
   m.box('#797376',-260,-0.073,-260.45,118,0.136,14.99)
   for (let x=-289; x<-203; x+=8.51) {
@@ -52,12 +47,12 @@ function streets(scene:T.Object3D,art:Art,k:Kit) {
     m.pipe('#68513e',x,5.31,-267.1,0.46,8.64)
     for (const s of both) m.add(ball,s>0?'#364c40':'#576b42',x+s*2.11,7.92+s,-267,7.52,6.93,6.21)
   }
-  surface(-298.53,-217.5,8.14,71,true)
+  surface(-298.53,-220.5,8.14,65,true)
   surface(-260.09,-198.78,68.74,5.72,true)
   surface(-222.95,-217.5,5.72,71,true)
   for (let z=-250;z<-184;z+=5.2) m.box('#e1d1ba',-298.53,0.005,z,0.104,0.003,2.19)
   for (const side of both) {
-    for (const [x,z0,z1] of [[-298.53+side*4.07,-253,-182],[-222.95+side*2.86,-253,-182]]) {
+    for (const [x,z0,z1] of [[-298.53+side*4.07,-253,-188],[-222.95+side*2.86,-253,-182]]) {
       for (let z=z0+0.5;z<z1;z++) {
         const intersection=(x>-298 && x<-222) && Math.abs(z+198.78)<3.3
         if (intersection) continue
@@ -153,22 +148,26 @@ function upper(m:Module,k:Kit,w:number,n:number,skin:T.Material,modern=false) {
 
 function b1(scene:T.Object3D,k:Kit) {
   const m=new Module()
-  upper(m,k,23.4,6,k.cream)
-  m.box(steel,0,2.21,-3.91,23.4,4.41,3.86)
+  // Trim only the west return to keep Nathan Road's southbound pavement
+  // clear. The lift and its connection to the Tak Hing Street forecourt stay put.
+  const floors=new Module()
+  upper(floors,k,17.4,6,k.cream)
+  floors.finish(m.root,'New Lucky House · upper',3,0)
+  m.box(steel,3,2.21,-3.91,17.4,4.41,3.86)
   for (const side of both) {
-    const x=side*6.43
+    const x=side<0 ? -3.43 : 6.43, w=side<0 ? 4.45 : 10.45
     for (const [y,h,c] of [[0.621,1.24,k.cream],[1.936,1.39,'#68a53b'],[3.401,1.54,'#c9cdc3']] as const) {
-      m.box(c,x,y,-0.7,10.45,h,1.48)
+      m.box(c,x,y,-0.7,w,h,1.48)
     }
-    m.box(chrome,x,1.255,0.078,10.45,0.071,0.082)
+    m.box(chrome,x,1.255,0.078,w,0.071,0.082)
     m.box(steel,side*1.141,1.901,0.126,0.191,3.81,0.221)
     m.box('#6ba332',side*1.078,1.851,-0.99,0.105,1.75,1.97)
     m.box(k.tile,side*1.078,0.59,-0.99,0.105,1.18,1.97)
     m.pipe(chrome,side*0.992,1.062,-0.99,0.044,1.83,turn)
-    for (let i=0;i<6;i++) m.box('#9eaa9a',side*(1.39+1.79*i),2.06,0.062,0.017,3.96,0.032)
+    for (let i=0;i<(side<0?3:6);i++) m.box('#9eaa9a',side*(1.39+1.79*i),2.06,0.062,0.017,3.96,0.032)
   }
   m.box('#132733',0,3.399,0.204,3.86,0.743,0.19)
-  m.box(steel,0,3.991,0.156,23.4,0.32,1.59)
+  m.box(steel,3,3.991,0.156,17.4,0.32,1.59)
   m.box('#9a9c98',0,0.08,0.133,2.08,0.16,0.31)
   m.box('#d0c6b4',0,0.161,-0.91,2.08,0.322,1.86)
   m.box('#b7bfbb',0,1.624,-1.868,2.044,2.64,0.097)

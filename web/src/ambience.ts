@@ -1,6 +1,6 @@
 import type { RailTrip } from './rail'
 export type AudioFrame = {
-  rail: RailTrip|null, dt: number, time: number, listener: { x: number, y: number, z: number }, paused: boolean,
+  wet:number, rail: RailTrip|null, dt: number, time: number, listener: { x: number, y: number, z: number }, paused: boolean,
   seat: 'street' | 'lower' | 'upper' | 'open', walking: boolean, distance: number,
   buses: { x: number, z: number, speed: number, doors: number }[],
   ring: boolean, deliveryX: number, deliveryPhase: number,
@@ -123,6 +123,9 @@ function streetSound(ctx: AudioContext) {
   loop(white,filter(carriage,'lowpass',168,-2))
   loop(white,filter(trainRoom,'bandpass',360,.41))
   let oldDoor=0, oldGate=0
+  const rainfall=gain(master), drumming=gain(master)
+  loop(white,filter(rainfall,'highpass',3600,-2))
+  loop(white,filter(drumming,'bandpass',650,.74))
   const tide = gain(master), ferryDiesel = gain(ferry.inlet)
   loop(white, filter(tide,'bandpass',714,-1))
   loop(white, filter(ferryDiesel,'lowpass',105,-1))
@@ -173,6 +176,8 @@ function streetSound(ctx: AudioContext) {
     oldDoor=r?.doors??0;oldGate=r?.gate??0
     const under = f.listener.y < 0 || !!r
     const inside = f.seat === 'lower' || f.seat === 'upper' || under
+    rainfall.gain.setTargetAtTime(f.wet*(under?.002:inside?.016:.067),t,.12)
+    drumming.gain.setTargetAtTime(f.wet*(under?0:inside?.113:.053),t,.19)
     const a = f.time*2*Math.PI/164, fx = 319+13*Math.sin(a)**2, fz = -112+185*Math.cos(a)
     const breezeAtShore = Math.min(1, Math.max(0, (x-241)/47))
     const water = (under ? .035 : inside ? .34 : 1) * breezeAtShore

@@ -1,13 +1,16 @@
+import { avenueTaxis } from './nathanTraffic.ts'
+import { newDay, advanceDay } from './day.ts'
+import { shopGate } from './haiphongLayout.ts'
+import { nathanGate } from './cityLayout.ts'
 import { type RailTrip } from './rail.ts'
 import { spots, stationEntry, trackRail } from './transfer.ts'
 import { planWalk, distance, type Node, type Waypoint } from './network.ts'
-import { streetYaw, jTop, jLower, southLift, liftBottom, shore, culture, pier, a1, manley, marketGate } from './harbourLayout.ts'
+import { ports, streetYaw, jTop, jLower, southLift, liftBottom, shore, culture, pier, a1, manley, marketGate } from './harbourLayout.ts'
 import { ground, spawn, walk, type Facing } from './walk.ts'
-import { clamp, crossings, dock, dwell, frontDoor, local, localBus, localOffset, middleDoor, timetable, tour, xiqu,
+import { clamp, crossings, dock, dwell, frontDoor, local, lines, type Line, vehicleAt, openTop, middleDoor, timetable, tour, xiqu,
   waitPoint, type Point, type Vehicle } from './transit.ts'
 
-export const lines = { h2: tour, kmb: localBus }
-export type Line = keyof typeof lines
+export {lines, type Line}
 export const seats = [
   { x: -2.2, z: -0.83, label: '後排左窗' }, { x: -2.2, z: 0.83, label: '後排右窗' },
   { x: 4.4, z: -0.83, label: '前排左窗' }, { x: 4.4, z: 0.83, label: '前排右窗' },
@@ -15,19 +18,19 @@ export const seats = [
 export type Phase = 'rail' | 'foot' | 'approach' | 'signal' | 'crossing' | 'ramp' | 'lift' | 'queue' | 'boarding' | 'seated' | 'leaving'
 export function newGame() {
   return {
-    p: spawn(), clock: tour.arrivals[tour.stops.indexOf(xiqu)] + dwell + 11, time: 0, phase: 'foot' as Phase,
+    ...newDay(), coverProgress:0, p: spawn(), clock: tour.arrivals[tour.stops.indexOf(xiqu)] + dwell + 11, time: 0, phase: 'foot' as Phase,
     rail: null as RailTrip|null, rides:0, entrance:'',
     line: 'h2' as Line, from: 0, to: tour.stops.length - 1, preferred: tour.stops.length - 1,
     pass: 0, seat: 0, bell: false, waypoints: [] as Waypoint[], board: false,
-    crossing: 0, west: false, elapsed: 0, trips: 0, speed: 1, bay:false, dusk: false, destination: '', error: '', itinerary: [] as string[],
+    crossing: 0, west: false, elapsed: 0, trips: 0, speed: 1, bay:false, express:false, destination: '', error: '', itinerary: [] as string[],
   }
 }
 export type Game = ReturnType<typeof newGame>
 export const onboard = (g: Game) => ['boarding','seated','leaving'].includes(g.phase)
-export const isOpen = (g: Game) => g.line === 'h2' && seats[g.seat].x < 0
+export const isOpen = (g: Game) => openTop(g.line) && seats[g.seat].x < 0
 const boardStart = 3.6, leaveStart = 0.88, gateClose = 4.4
 const serviceClock = (line: Line, cycle: number, index: number) =>
-  cycle * lines[line].duration + lines[line].arrivals[index] - (line==='h2' ? 0 : localOffset)
+  cycle * lines[line].duration + lines[line].arrivals[index] - lines[line].offset
 export const waitSeconds = (g: Game) => Math.max(0, serviceClock(g.line, g.pass, g.from) - g.clock)
 // Follow the outside two lanes of the bend onto Salisbury Road. Wrap beyond
 // both pedestrian areas, never in front of a rider at the junction.
@@ -44,7 +47,7 @@ export const taxis = (clock: number) => [-12, 38, 182, 304, 402, 512, 710, 688, 
 })
 
 function nextCoach(g: Game, skip = false) {
-  const bus = timetable(g.clock)[g.line]
+  const bus = vehicleAt(g.line,g.clock)
   const missed = bus.index > g.from || (bus.index === g.from && bus.since > gateClose)
   g.pass = bus.cycle + Number(missed) + Number(skip)
 }
@@ -52,6 +55,10 @@ function nextCoach(g: Game, skip = false) {
 export function skipWait(g: Game) {
   if (g.phase !== 'queue') return
   const delta = Math.max(0, waitSeconds(g) - 3)
+  const last=vehicleAt('h2',g.clock+delta)
+  const lastArrival=tour.arrivals[last.index-Number(!last.parked)] ?? tour.arrivals.at(-1)!-tour.duration
+  if(lastArrival+last.cycle*tour.duration>g.clock)g.coverProgress=Number(g.rain)
+  advanceDay(g,delta)
   g.time += delta
   g.clock += delta
 }
@@ -71,7 +78,7 @@ export function go(g: Game, target: Node, board = false, name = '') {
 }
 
 export function cross(g: Game) {
-  go(g, { x: nearestCrossing(g.p), z: g.west ? -2.8 : 14.6 })
+  go(g, shopGate(g.p) ?? nathanGate(g.p) ?? { x: nearestCrossing(g.p), z: g.west ? -2.8 : 14.6 })
 }
 
 export function book(g: Game, line: Line, from: number, to: number, seat: number, mode: 'start'|'walk'|'next') {
@@ -96,6 +103,7 @@ export function cancel(g: Game) {
   if (['approach','signal','queue'].includes(g.phase)) {
     g.phase = 'foot'
     g.board = false
+    g.express=false
     g.speed = 1
     g.itinerary = []
     g.waypoints = []
@@ -105,7 +113,7 @@ export function cancel(g: Game) {
 
 export function requestStop(g: Game) {
   if (g.phase !== 'seated') return
-  const bus = timetable(g.clock)[g.line]
+  const bus = vehicleAt(g.line,g.clock)
   const index = bus.index + Number(bus.parked && (bus.index === g.from || bus.since > leaveStart))
   if (index >= lines[g.line].stops.length) return
   g.bell = !g.bell
@@ -168,14 +176,21 @@ function stairs(g: Game, bus: Vehicle, exit: boolean) {
 // Cross only when the *whole* lane will be clear at the time of occupancy,
 // including the leading/trailing overhangs of the buses and a safety margin.
 export function canCross(g: Game) {
-  for (let t = 0; t <= 5.25; t += 0.1) {
-    const z = g.west ? 14.6 - 3.45*t : -2.8 + 3.45*t
-    const vehicles = timetable(g.clock+t)
-    for (const b of [vehicles.h2, vehicles.kmb]) {
-      if (Math.abs(b.z-z) < 2.2 && Math.abs(b.x-g.crossing) < 7.5) return false
+  const way=g.waypoints[0]
+  const length=Math.max(.01,distance(g.p,way))
+  for (let t=0;t<=length/3.45+.22;t+=.1) {
+    const k=Math.min(1,t*3.45/length)
+    const x=g.p.x+k*(way.x-g.p.x), z=g.p.z+k*(way.z-g.p.z)
+    for (const v of Object.values(timetable(g.clock+t))) {
+      if(v.y>3)continue
+      const c=Math.cos(v.yaw),s=Math.sin(v.yaw)
+      if(Math.abs((x-v.x)*c-(z-v.z)*s)<7.5 && Math.abs((z-v.z)*c+(x-v.x)*s)<2.2)return false
+    }
+    if(z<-75)for(const cab of avenueTaxis(g.clock+t)){
+      if(Math.abs(cab.z-z)<1.67 && Math.abs(cab.x-x)<4.2)return false
     }
     for (const c of taxis(g.clock+t)) {
-      if (Math.abs(c.z-z) < 1.5 && Math.abs(c.x-g.crossing) < 3.9) return false
+      if (Math.abs(c.z-z) < 1.5 && Math.abs(c.x-x) < 3.9) return false
     }
   }
   return true
@@ -187,8 +202,15 @@ export const seafront: Record<string,Node> = {
   '文利大廈':manley,'海防道':marketGate,'尖沙咀站 A1':a1,
 }
 export function advance(g: Game, dt: number, dx = 0, dz = 0, fast = false) {
+  advanceDay(g,dt)
   g.clock += dt
   g.time += dt
+  // Move to or from shelter while the coach is stopped. Keep each passenger
+  // in their own seat throughout a leg, even after a weather change or reload.
+  if(g.coverProgress!==Number(g.rain)) {
+    const bus=vehicleAt('h2',g.clock)
+    if(bus.parked && bus.since<dwell-1)g.coverProgress=clamp(g.coverProgress+(g.rain?dt:-dt)/7)
+  }
   g.elapsed += dt
   const p = g.p
   if (g.rail) {
@@ -200,7 +222,19 @@ export function advance(g: Game, dt: number, dx = 0, dz = 0, fast = false) {
       const name=g.itinerary.shift()!
       if(name.startsWith('@')) {
         if(!stationEntry(g,name.slice(1)))g.error='請先前往站口'
-      } else if(spots[name]||seafront[name]) go(g,spots[name]??seafront[name],false,name)
+      } else if(name.startsWith('!')){
+        const [,route,a,b]=name.split('!')
+        const line=route as Line
+        if(!Object.hasOwn(lines,line)) g.error='行程已變更'
+        else {
+          const from=lines[line].stops.findIndex(s=>s.id===a),to=lines[line].stops.findIndex(s=>s.id===b)
+          if(from<0 || from>=to) g.error='行程已變更'
+          else {
+            g.express=true
+            book(g,line,from,to,g.seat,'walk')
+          }
+        }
+      } else if(spots[name]||seafront[name]||ports.has(name)) go(g,spots[name]??seafront[name]??ports.get(name)!,false,name)
       else g.error='行程已變更'
       if(g.error) g.itinerary=[]
       return
@@ -239,10 +273,15 @@ export function advance(g: Game, dt: number, dx = 0, dz = 0, fast = false) {
     p.moving = false
     g.phase = g.board ? 'queue' : 'foot'
     if (!g.board && !g.itinerary.length) g.speed=1
-    if (g.board) { nextCoach(g); p.facing = 'front' }
+    if (g.board) {
+      nextCoach(g)
+      if(g.express)skipWait(g)
+      g.express=false
+      p.facing='front'
+    }
     return
   }
-  const bus = timetable(g.clock)[g.line]
+  const bus = vehicleAt(g.line,g.clock)
   if (g.phase === 'queue') {
     if (g.pass !== bus.cycle || bus.index !== g.from || bus.since < boardStart || bus.doors < 1) return
     g.elapsed = 0
@@ -250,7 +289,7 @@ export function advance(g: Game, dt: number, dx = 0, dz = 0, fast = false) {
   }
   if (g.phase === 'seated') {
     const seat = seats[g.seat]
-    move(g, local(bus, seat.x, seat.z), 2.91, false)
+    move(g, local(bus, seat.x, seat.z), bus.y+2.91+seat.x*Math.sin(bus.pitch), false)
     if (bus.index !== g.to || !bus.parked || bus.since < leaveStart) return
     g.elapsed = 0
     g.phase = 'leaving'

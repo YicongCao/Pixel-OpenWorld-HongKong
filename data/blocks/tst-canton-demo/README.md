@@ -11,3 +11,5 @@
 [乘车派生 v1](tour-v1.json) 由 [脚本](../../../scripts/build_canton_tour.py) 在仓库根运行生成。输入指纹、CRS、路段、正常站序和游戏变换分列。方向及距离见[实机记录](../../../docs/08-blocks/tst-canton-demo/three-ride.md)。
 
 [西九、尖东和海防道接入派生](harbour-links.json)由 [build_harbour_links.py](../../../scripts/build_harbour_links.py) 使用归档和[来源索引](../../../references/blocks/tst-canton-demo/harbour-links.md)重算。用 `--check` 比较，不覆盖现有数据。
+
+[九龙行车与行人层](kowloon-drive.json)和[九巴 2 号沿线站柱](nathan-bus.json)的离线检查分别为 `python3 scripts/build_kowloon_drive.py --check`、`python3 scripts/build_nathan_bus.py --check`。在仓库根目录运行。九巴的离线检查对照运输署及归档的营办方编号。重新从九巴核对时，将[来源](../../../references/blocks/tst-canton-demo/hankow.md)中的三份完整回应保存为 outbound.json、inbound.json、stop.json，再将其目录传给 `--snapshot`。更新时间与站序须一道复核。

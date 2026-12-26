@@ -132,8 +132,7 @@ test('museum visitors queue separately, leave room to board and split after depa
   const snapshots = []
   for (let tick=-2100;tick<=3000;tick++) {
     const since=tick/20, time=tour.duration+arrival+since
-    const {h2,kmb}=timetable(time)
-    ride(time,h2,kmb,westStop.yaw,'','')
+    ride(time,timetable(time),westStop.yaw,'','')
     const {audience,crowd,diverted}=update(time,westStop.yaw,since,.5)
     const group=visitors.filter(m=>m.visible).map(m=>m.position)
     assert.equal(group.length,audience)

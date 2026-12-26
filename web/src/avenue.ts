@@ -88,11 +88,11 @@ function letter(c: CanvasRenderingContext2D, s: string, y: number, size: number,
   c.fillText(s, 128, y, w)
 }
 
-export function stopPole(m: Module, x: number, z: number, worldX: number, target?: typeof xiqu, road = ['廣東道','Canton Road']) {
+export function stopPole(m: Module, x: number, z: number, worldX: number, target?: typeof xiqu, road = ['廣東道','Canton Road'], service='') {
   // Match the archived door anchors, not a heading or the order of the stops.
   const station = target ?? [xiqu, peking, kmbPeking].reduce((a, b) =>
     Math.abs(a.x - worldX) < Math.abs(b.x - worldX) ? a : b)
-  const kmb = station === kmbPeking
+  const kmb = station === kmbPeking || service==='2'
   const frame = kmb ? '#a81f32' : '#eea921', face = kmb ? '#ba1b30' : '#124683'
   m.pipe(dark, x, g + 0.074, z, 0.25, 0.148)
   m.pipe(steel, x, g + 1.61, z, 0.107, 3.22)
@@ -132,7 +132,7 @@ export function stopPole(m: Module, x: number, z: number, worldX: number, target
     c.fillStyle = face
     c.fillRect(0, 153, 256, 192)
     c.fillStyle = kmb ? '#fff9ef' : '#ffd54a'
-    letter(c, kmb ? '271' : 'H2', 253, 166)
+    letter(c, service || (kmb ? '271' : 'H2'), 253, 166)
     c.fillStyle = '#303443'
     letter(c, road[0], 385, 51)
     letter(c, road[1], 442, 32)

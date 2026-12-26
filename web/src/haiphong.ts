@@ -36,7 +36,12 @@ function street(scene: T.Object3D, art: Art, p: Section) {
   }
   strip(paving, g, -2.12, 1.62)
   strip(asphalt, 0, 1.62, 8.3)
-  strip(paving, g, 8.3, 11.78)
+  if(west)strip(paving,g,8.3,11.78)
+  else {
+    strip(paving,g,8.3,11.78,start,()=>19.7)
+    strip(paving,g,8.3,11.78,()=>27.1,end)
+    strip(asphalt,.002,8.3,11.78,()=>19.7,()=>27.1)
+  }
   if (west) {
     // A flared, pedestrian-only transition behind the older six-metre lane.
     const quad = new T.BufferGeometry()
@@ -49,13 +54,9 @@ function street(scene: T.Object3D, art: Art, p: Section) {
     m.box('#71676a', -0.14, 0.107, 6.65, 0.28, 0.214, 10.06)
   } else {
     strip(paving, g, -15.2, -2.12, () => 63.43)
-    // Nathan Road is a visual return, with no implicit walking edge.
-    m.panel(new T.MeshLambertMaterial({ map: repeated(art.asphalt, 4, 18) }), 75.3, 0, 3, 16, 66, -turn)
-    for (let i = -6; i < 7; i++) for (const x of [71, 79.6]) {
-      m.box('#dbd5bd', x, 0.004, i*5, 0.11, 0.008, 2.4)
-    }
     for (const [x,w] of [[23.4,7.4],[44.8,6]]) {
       m.panel(new T.MeshLambertMaterial({ map: repeated(art.asphalt, 2, 5) }), x, 0, 20.84, w, 18.2, -turn)
+      if(x===23.4)continue
       m.box('#b49b7c', x, 0.11, 11.72, w, g, 0.09)
       m.box('#e7d8b6', x, 0.005, 12.27, w-0.68, 0.01, 0.26)
       m.box('#586469', x, 6.5, 29.8, w+1, 13, 1)
@@ -66,6 +67,7 @@ function street(scene: T.Object3D, art: Art, p: Section) {
     const a = start(d), b = end(d), n = Math.ceil(b-a)
     for (let i=0; i<n; i++) {
       const x = a + (i+0.5)*(b-a)/n
+      if(!west && ((d>8&&x>19&&x<28)||x>59))continue
       m.box(Math.abs(x-cross)<1.8 ? '#d9a54c' : '#b5aba2', x,g/2,d, (b-a)/n-0.015,g,0.18)
     }
     m.box('#d2a339', (a+b)/2, 0.005, d + (d<2 ? 0.25 : -0.25), b-a,0.01,0.127)
@@ -77,10 +79,14 @@ function street(scene: T.Object3D, art: Art, p: Section) {
   m.box('#54545d', cross,0.11,4.96,3.6,g,6.5)
   for (let i=0; i<8; i++) m.box('#e5b548',cross,g+0.003,2.21+i*0.78,3.3,0.006,0.39)
   for (const side of [-1, 1]) {
-    const z = 4.96 + 3.54*side, x = cross + 2.16*side
+    // At Nathan Road both poles stand west of the through footway.
+    const z = 4.96 + 3.54*side, x = cross + 2.16*(west ? side : -1)
     const a = start(z)+(west ? 1.24 : 0.53), b = end(z)-0.41
-    railing(m, a, cross-2.26, z)
-    if (b>cross+3.2) railing(m, cross+2.26, b, z)
+    if(!west && side>0){
+      railing(m,a,16.6,z)
+      railing(m,31.8,57,z)
+    } else railing(m, a, west?cross-2.26:56.8, z)
+    if (west&&b>cross+3.2) railing(m, cross+2.26, b, z)
     m.pipe(steel,x,1.98,z,0.133,3.6)
     for (let i=0; i<3; i++) {
       const y = 3.52-i*0.37
@@ -89,7 +95,7 @@ function street(scene: T.Object3D, art: Art, p: Section) {
       m.box('#1b2427',x,y+0.151,z-side*0.268,0.36,0.053,0.24)
     }
     for (let u=7+8*side; u<p.length-4; u+=22) {
-      if (u>0 && (!west || u<20 || u>36) && Math.abs(u-cross)>3) lamp(m,u,side<0 ? 0 : Math.PI,z-side*0.12)
+      if (u>0 && (west || u>33 && u<55) && (!west || u<20 || u>36) && Math.abs(u-cross)>3) lamp(m,u,side<0 ? 0 : Math.PI,z-side*0.12)
     }
   }
   place(scene,m,west ? 'Road · Market' : 'Road · Hankow and Lock',p,0,0,0,0)
@@ -364,7 +370,7 @@ function south(scene: T.Object3D, art: Art) {
     [shops,7.1,19.7,'West of Hankow',cool,4],
     [shops,27.1,35.2,'47 Haiphong',stone,4],
     [shops,35.2,41.8,'Camphora',stone,4],
-    [shops,47.8,66.9,'Haiphong Mansion',stone,6],
+    [shops,47.8,64.45,'Haiphong Mansion',stone,6],
   ] as const
   for (const [p,a,b,name,skin,levels] of buildings) {
     const m = new Module(), w=b-a

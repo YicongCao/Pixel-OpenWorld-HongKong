@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>香港像素漫遊 · 西九與尖沙咀</title>
+  <title>香港像素漫遊 · 九龍</title>
   <link rel="icon" href="data:,">
   <style>
     *{box-sizing:border-box}
@@ -39,7 +39,7 @@
   <button id="context" hidden></button>
   <div id="tracker" hidden>
     <b id="code"></b><span id="notice"></span>
-    <button id="portal" hidden></button><button id="other" hidden></button><button id="pace" hidden>1×</button><button id="skip" hidden>快進</button><button id="action" hidden></button><i id="progress"></i>
+    <select id="railTo" aria-label="港鐵目的地" hidden></select><button id="portal" hidden></button><button id="other" hidden></button><button id="pace" hidden>1×</button><button id="skip" hidden>快進</button><button id="action" hidden></button><i id="progress"></i>
   </div>
   <button class="glance" id="left" aria-label="向左望" hidden>‹</button>
   <button class="glance" id="right" aria-label="向右望" hidden>›</button>
@@ -59,7 +59,7 @@
       <dt>切換鏡頭</dt><dd>V</dd><dt>景深及調色</dt><dd>F</dd><dt>暫停或繼續</dt><dd>Esc</dd></dl>
     <div class="choice memory"><button id="save">儲存行程</button><button id="load">讀取行程</button></div>
     <div id="memory" role="status"></div>
-    <button id="dusk">時段　午后</button>
+    <div class="memory"><button id="dusk">午後</button><button id="rain" aria-pressed="false">天晴</button></div>
     <button id="sound" aria-pressed="true">環境聲　開</button>
     <footer><button id="reset">回到起點</button><button id="resume">繼續</button></footer>
     <small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · 運輸署<br>
@@ -73,14 +73,16 @@
       <div class="path"><i></i><strong id="ticketLine"></strong><i></i></div>
     </div>
     <section>
-      <div class="choice" id="services"><button id="h2">H2 觀光</button><button id="kmb">271 九巴</button><button id="onFoot">步行</button></div>
-      <select id="segment" aria-label="乘車區間"></select>
+      <div class="choice" id="services"><button id="h2">H2 觀光</button><button id="kmb">271 九巴</button><button id="ordinary">2 九巴</button><button id="combo">聯程</button><button id="onFoot">步行</button></div>
+      <select id="direction" hidden aria-label="行車方向"><option value="n2">2　北行 · 往蘇屋</option><option value="s2">2　南行 · 往尖沙咀碼頭</option></select>
+      <select id="preset" aria-label="組合行程" hidden></select>
+      <select id="segment"  aria-label="乘車區間"></select>
       <select id="walkTo" aria-label="步行目的地" hidden></select>
       <h2 id="seatTitle">上層座位</h2>
       <div class="choice" id="seats"></div>
       <select id="departure" aria-label="出發方式"><option value="start">從站牌開始</option><option value="walk">步行到站候車</option><option value="next">從站牌等下一班</option></select>
-      <select id="after" aria-label="落車後"><option value="stop">下車後自由行走</option><option value="harbour">經 J 出口、海濱、天星碼頭步行至 A1</option><option value="jordan">轉荃灣綫往佐敦，步行至德成街</option><option value="round">往返佐敦，經 A1 回廣東道</option></select>
-      <button id="start">出發</button>
+      <select id="after" aria-label="落車後"><option value="stop">下車後自由行走</option><option value="harbour">經 J 出口、海濱、天星碼頭步行至 A1</option><option value="jordan">轉荃灣綫往佐敦，步行至德成街</option><option value="round">往返佐敦，經 A1 回廣東道</option><option value="tml">轉屯馬綫往柯士甸</option></select>
+      <button id="start" >出發</button>
     </section>
   </dialog>
   <script type="module" src="/src/main.ts"></script>
