@@ -4,7 +4,9 @@
 
 **浏览器试走**　[Three.js 广东道小样](web/README.md) 独立于 Unity，已接入原街段和海防道支路。用 Node.js 24+ 在 `web/` 执行 `npm ci` 和 `npm run dev`。[八栋街面与转角实机](docs/08-blocks/tst-canton-demo/three-frontages.md) · [初版路线](docs/08-blocks/tst-canton-demo/three-pilot.md) · [迁移可行性与边界](docs/07-validation/three-feasibility.md)。
 
-最新交通精修：[九巴站牌、H2 观光巴士与三色的士](docs/08-blocks/tst-canton-demo/transport-v1.md)。广东道只投放红的士，已有独立 Player 往返与两分钟驻足验证。
+**下一步规划**　[从广东道扩展香港的近期三阶段与远期三阶段](docs/06-production/city-expansion.md)，覆盖开篷巴士二层、自动游历、港铁换乘与街区生活。当前 Web 小样仍只开放步行。
+
+Unity 交通精修：[九巴站牌、H2 观光巴士与三色的士](docs/08-blocks/tst-canton-demo/transport-v1.md)。广东道只投放红的士，已有独立 Player 往返与两分钟驻足验证。
 
 ## 最有价值的积累：越执行越成熟的工作流
 

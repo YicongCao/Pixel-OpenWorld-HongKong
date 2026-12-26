@@ -10,4 +10,4 @@
 
 ## 当前结论
 
-目标是可漫游的 HD-2D 香港街道生活；首版无剧情、战斗和可乘交通。主选验证 Unity 3D 管线，Unreal 为主要备选。当前交付为数据、调研与概念，不是可玩版本。
+[广东道 Three.js 版](../08-blocks/tst-canton-demo/three-frontages.md)已有可步行的局部街景。按[六阶段计划](../06-production/city-expansion.md)逐步增加开篷巴士二层观景、港铁换乘、立体街道和城市生活。原 Unity 步行样板保留。

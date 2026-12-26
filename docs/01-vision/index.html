@@ -11,12 +11,13 @@
 <li><a href="#doc-vision">香港像素漫游：项目愿景与范围</a></li>
 </ul>
 <h3 id="readme-10">当前结论</h3>
-<p>目标是可漫游的 HD-2D 香港街道生活；首版无剧情、战斗和可乘交通。主选验证 Unity 3D 管线，Unreal 为主要备选。当前交付为数据、调研与概念，不是可玩版本。</p></article><article id="doc-vision"><h2 id="vision-0">香港像素漫游：项目愿景与范围</h2>
+<p><a href="../08-blocks/index.html#doc-tst-canton-demo-three-frontages">广东道 Three.js 版</a>已有可步行的局部街景。按<a href="../06-production/index.html#doc-city-expansion">六阶段计划</a>逐步增加开篷巴士二层观景、港铁换乘、立体街道和城市生活。原 Unity 步行样板保留。</p></article><article id="doc-vision"><h2 id="vision-0">香港像素漫游：项目愿景与范围</h2>
+<p>2026-12-27 更新　<a href="../06-production/index.html#doc-city-expansion">香港六阶段计划</a>以广东道 Three.js 小样起步，纳入开篷巴士、自动游历和港铁。以下保留原步行版的技术假设与边界。</p>
 <p>研究基线：2026-11-01 / v0.4。按主题整理；建议与待验证项不等同于已实现功能。</p>
 <p><strong>采用以《八方旅人》为参照的 HD-2D：像素角色与像素纹理立体街景，横向主街、纵深连接及真实高差共同构成香港漫游。优先验证 Unity 6 + URP 的 3D 渲染路径与成熟框架的 3D 控制器；Unreal 为主要备选。</strong></p>
 <p>v0.4 根据新的画面目标重写镜头、空间、资产与技术基线，替代纯 2D TopDown、固定 640×360 和“未来再添加真实深度”的假设。保留 v0.3 的街道生活目标、地图证据和逐街段扩展方式。专项图解见 <a href="../03-hd2d/index.html#doc-street-camera">HD-2D 空间与技术方案</a>，选型依据见 <a href="../04-engineering/index.html#doc-engine-selection">引擎复评</a>，内容验收见 <a href="../05-street-life/index.html#doc-street-life">街道生活设计</a>。</p>
 <p>本轮与旧 <code>game-research</code> 的关系是资料复用：继承地理、行人连接、站点和街道辨识元素；重新制定镜头、美术与生产方式。旧项目的双岸 3D、完整乘车系统、南港岛线及《异环》精度目标不进入本轮范围。可用数据已实际提取到本项目，旧仓库未修改。</p>
-<h3 id="vision-10">玩家要得到什么</h3>
+<h3 id="vision-12">玩家要得到什么</h3>
 <p>一名戴三角白帽、穿白衣的小巫师，走在熟悉又略带童话感的香港街道上。玻璃橱窗、便利店条纹、黄色过路条纹、港铁入口、密集楼上招牌与维港共同构成体验。角色的安静与城市的繁忙形成视觉趣味，不需要给他安排身世。</p>
 <ul>
 <li><strong>首版玩法</strong>：自由步行、快走、转向、碰撞、镜头跟随、暂停、位置保存；可选一张方位地图。</li>
@@ -27,7 +28,7 @@
 <li><strong>首版不进入商店和地铁站内部</strong>：有可辨识的门口、橱窗与站口即可。需要连通的地下行人段，在其所属街区制作时独立处理。</li>
 </ul>
 <p>“开放世界”在这里指已开放街区可以自由往返、没有关卡结算，不要求一次建成全部街道，也不把全地图无缝加载当作硬要求；可先评估街区间短淡入淡出。对外不把背景天际线、暂未开放区域或不可进入建筑称为可探索内容。</p>
-<h3 id="vision-23">方向已经改变，范围仍按街段推进</h3>
+<h3 id="vision-25">方向已经改变，范围仍按街段推进</h3>
 <p><strong>采用像素角色与像素纹理的立体环境，制作以横向主街、纵深连接和多层通行为核心的 HD-2D 步行世界。</strong> 香港的沿街裙房、楼上招牌、雨篷、台阶、天桥和远处高楼，应在同一镜头中形成真实的遮挡与距离关系。像素角色是表现选择；环境、碰撞、灯光与相机从第一天就按 3D 组织。</p>
 <p>《八方旅人 II》开发者介绍了 2D 像素人物与几乎全部由 3D 构成的背景，以及探索时固定镜头的选择。我们借鉴这种组织方式，具体配色、香港建筑模块和白帽角色仍自行设计。<a href="https://www.unrealengine.com/developer-interviews/octopath-traveler-ii-builds-a-bigger-bolder-world-in-its-stunning-hd-2d-style?lang=en-US">开发者访谈</a></p>
 <p>这里的“立体”是可控镜头下的模块化街道布景：有体积的墙角、路面、楼梯、雨篷和桥面，搭配像素贴图与少量远景卡片。无需恢复旧项目全城高精度写实建模。没有剧情、战斗、可乘交通；港铁与巴士仍承担街道识别、出入人流和声景功能。</p></article><nav class="pager" aria-label="章节翻页"><a href="../02-geography/index.html">下一章：地理与交通</a></nav><footer class="footer">本页按主题生成，图片与地图内嵌。跨章及源文件跳转需保留目录；外部来源需要联网。请修改 Markdown 后运行 scripts/build_report.py 重建。</footer></main></div><script>

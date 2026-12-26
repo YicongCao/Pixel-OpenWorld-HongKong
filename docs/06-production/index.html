@@ -2,19 +2,20 @@
 :root{--ink:#183c34;--muted:#63756c;--paper:#f8f5ec;--line:#d6dfd2;--accent:#a94e32}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}a{color:var(--accent);text-underline-offset:4px}header{background:#173d34;color:#fff8e9;padding:42px max(5vw,24px)}header small{color:#b7cebb;letter-spacing:2px}header h1{font-size:clamp(29px,4vw,48px);line-height:1.3;margin:12px 0}header p{margin:8px 0;max-width:800px;color:#d6e2d5}.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:42px;max-width:1440px;margin:auto;padding:30px 32px}.sidebar{position:sticky;top:20px;align-self:start;max-height:94vh;overflow:auto}.sidebar a{display:block;text-decoration:none;padding:8px 12px;color:var(--ink);border-radius:6px}.sidebar a[aria-current=page]{background:#dce7d6;font-weight:650}.sidebar strong{display:block;font-size:12px;color:var(--muted);letter-spacing:1px;margin:16px 12px 7px}.sidebar .local a{font-size:13px;line-height:1.6;padding:6px 12px}.sidebar .source{border-top:1px solid var(--line);margin-top:18px;padding-top:10px;font-size:12px}main{min-width:0}article{margin-bottom:42px}h2{font-size:27px;line-height:1.45;margin:30px 0 16px}h3{font-size:22px;line-height:1.5;margin-top:38px;padding-top:22px;border-top:1px solid var(--line)}h4{font-size:18px}h2,h3,h4,article,section{scroll-margin-top:24px}p{margin:14px 0}li{margin:9px 0}strong{color:#16503f}code{background:#e9eddf;border-radius:4px;padding:2px 5px;font-size:.87em;overflow-wrap:anywhere}pre{background:#e9eddf;border-radius:8px;padding:20px;overflow:auto}pre code{white-space:pre}figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden}figure img{display:block;width:100%;height:auto}figcaption{font-size:13px;color:var(--muted);padding:10px 16px}.table-scroll{overflow:auto;margin:22px 0}table{border-collapse:collapse;width:100%;min-width:610px;font-size:14px;line-height:1.7}td,th{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#e1e9da}.status,.note{font-size:14px;padding:14px 18px;border-left:4px solid #ad7147;background:#f0e8d8;margin:18px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.stat{background:#e1e9da;padding:14px;border-radius:8px}.stat b{display:block;font-size:24px}.stat span{font-size:12px}.map-tools{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;font-size:13px}.map-tools label{white-space:nowrap;cursor:pointer}.map-tools button{border:0;border-radius:5px;background:#245443;color:white;padding:8px 14px;cursor:pointer}#map-wrap{border:1px solid var(--line);overflow:hidden;border-radius:8px}#geo-map{display:block;width:100%;max-height:760px;touch-action:none;cursor:grab}#geo-map.dragging{cursor:grabbing}#map-info{font-size:13px;color:var(--muted);min-height:48px;overflow-wrap:anywhere}.pager{display:flex;gap:20px;justify-content:space-between;border-top:1px solid var(--line);padding:24px 0}.footer{font-size:12px;color:var(--muted);padding:14px 0}details{border:1px solid var(--line);border-radius:8px;padding:0 18px;margin:25px 0}summary{cursor:pointer;font-size:18px;font-weight:600;padding:16px 0}@media(max-width:900px){.layout{display:block;padding:22px 18px}.sidebar{position:static;max-height:none;margin-bottom:26px}.sidebar .chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px}.sidebar .local{display:none}.sidebar .source{display:flex;flex-wrap:wrap}.stats{grid-template-columns:repeat(2,1fr)}header{padding:28px 20px}h2{font-size:24px}}@media print{.sidebar,.pager,.map-tools{display:none}.layout{display:block}header{background:white;color:#173d34}header p{color:#173d34}figure{break-inside:avoid}}
 </style></head><body>
 <header><small>香港像素漫游 / 香港 HD-2D 研究 / 06 OF 08</small><h1>生产研究与实施规划</h1><p>Roadmap、实施计划、资产复用研究与专业来源；执行步骤见 workflows。</p></header>
-<div class="layout"><aside class="sidebar"><strong>主章节</strong><nav class="chapters" aria-label="主章节"><a href="../01-vision/index.html">01 · 项目总纲</a><a href="../02-geography/index.html">02 · 地理与交通</a><a href="../03-hd2d/index.html">03 · HD-2D 空间与美术</a><a href="../04-engineering/index.html">04 · 引擎与运行架构</a><a href="../05-street-life/index.html">05 · 街道生活</a><a href="../06-production/index.html" aria-current="page">06 · 生产研究与实施规划</a><a href="../07-validation/index.html">07 · 验证与证据</a><a href="../08-blocks/index.html">08 · 街区档案</a></nav><nav class="local" aria-label="本章资料"><strong>本章资料</strong><a href="#doc-readme">06 · 生产研究与实施规划</a><a href="#doc-roadmap">项目远期 Roadmap</a><a href="#doc-v0.1-implementation">v0.1 实施规划：一条会生活的香港街道</a><a href="#doc-prototype">首个 HD-2D 技术样板</a><a href="#doc-asset-pipeline">资产生产与复用</a><a href="#doc-hd2d-production-sources">HD-2D 制作：专业来源与核查记录</a><a href="#doc-tripo-pilot-prompt">Tripo3D 香港街景模块试验提示词</a></nav><div class="source"><a href="../README.md">研究总目录 · Markdown</a><a href="../Agent.md">Agent 阅读约定</a><a href="../Skill.md">按任务读取研究</a></div></aside>
+<div class="layout"><aside class="sidebar"><strong>主章节</strong><nav class="chapters" aria-label="主章节"><a href="../01-vision/index.html">01 · 项目总纲</a><a href="../02-geography/index.html">02 · 地理与交通</a><a href="../03-hd2d/index.html">03 · HD-2D 空间与美术</a><a href="../04-engineering/index.html">04 · 引擎与运行架构</a><a href="../05-street-life/index.html">05 · 街道生活</a><a href="../06-production/index.html" aria-current="page">06 · 生产研究与实施规划</a><a href="../07-validation/index.html">07 · 验证与证据</a><a href="../08-blocks/index.html">08 · 街区档案</a></nav><nav class="local" aria-label="本章资料"><strong>本章资料</strong><a href="#doc-readme">06 · 生产研究与实施规划</a><a href="#doc-roadmap">项目远期 Roadmap</a><a href="#doc-v0.1-implementation">v0.1 实施规划：一条会生活的香港街道</a><a href="#doc-prototype">首个 HD-2D 技术样板</a><a href="#doc-asset-pipeline">资产生产与复用</a><a href="#doc-hd2d-production-sources">HD-2D 制作：专业来源与核查记录</a><a href="#doc-tripo-pilot-prompt">Tripo3D 香港街景模块试验提示词</a><a href="#doc-city-expansion">从广东道出发的香港 HD-2D 六阶段计划</a></nav><div class="source"><a href="../README.md">研究总目录 · Markdown</a><a href="../Agent.md">Agent 阅读约定</a><a href="../Skill.md">按任务读取研究</a></div></aside>
 <main><div class="status">研究基线 2026-11-01 · 当前没有已验收的可玩街区；概念、候选方案与历史检查分别标记。</div><article id="doc-readme"><h2 id="readme-0">06 · 生产研究与实施规划</h2>
 <p>远期 Roadmap、首版实施任务、技术样板与专业生产来源。执行方法统一在 <a href="../../workflows/README.md">workflows</a>。当前已进入 <a href="../08-blocks/index.html#doc-tst-nathan-haiphong-implementation">v0.1 首批实施</a>，有可走路线与街角样板，尚无完整首版；游戏版本号与既有策划文档版本号分别管理。</p>
 <p><a href="../README.md">研究总目录</a> · <a href="index.html">本章图文版</a></p>
 <h3 id="readme-6">本章资料</h3>
 <ul>
-<li><a href="#doc-roadmap">项目远期 Roadmap</a>：从首街段到相连街区、尖沙咀核心、西九和九龙北向扩展；以完成门槛决定扩区。</li>
+<li><a href="#doc-city-expansion">香港六阶段计划</a>覆盖广东道起步、自动游历、港铁、两岸与街道生活。</li>
+<li><a href="#doc-roadmap">早期步行版 Roadmap</a>：从首街段到相连街区、尖沙咀核心、西九和九龙北向扩展；以完成门槛决定扩区。</li>
 <li><a href="#doc-v0.1-implementation">v0.1 实施规划</a>：首版功能合同、8 个任务包、依赖、验证动线、性能目标与交付物。</li>
 <li><a href="#doc-prototype">首个 HD-2D 技术样板</a>：首版制作中途的镜头、材质、控制器和工具验证。</li>
 <li><a href="#doc-asset-pipeline">资产生产与复用</a>：模块、手工资产保护与第二街段的成本验证。</li>
 <li><a href="#doc-hd2d-production-sources">专业资料与源码核查</a>：开发团队访谈、官方制作说明、当前包源码及未证实参数。</li>
 </ul>
-<h3 id="readme-14">相关执行流程（存放于 workflows）</h3>
+<h3 id="readme-15">相关执行流程（存放于 workflows）</h3>
 <ul>
 <li><a href="../../workflows/00-project/街区还原工作流.md">街区还原工作流</a>：取证、概念、生产资产、Unity 街道生活与动线验证的完整执行流程。</li>
 <li><a href="../../workflows/10-hd2d/hd2d-production-workflow.md">HD-2D 素材建模与拼装 SOP</a>：镜头合同、角色小样、模块建模／UV／贴图、Unity 拼装及扩产门槛。</li>
@@ -22,14 +23,15 @@
 <ul>
 <li><a href="#doc-tripo-pilot-prompt">Tripo3D 街景模块试验提示词</a>：双店面建筑小样、导入检查及成本记录，尚未生成验证。</li>
 </ul></article><article id="doc-roadmap"><h2 id="roadmap-0">项目远期 Roadmap</h2>
+<p>2026-12-27 更新　后续优先顺序和乘客体验以<a href="#doc-city-expansion">从广东道出发的六阶段计划</a>为准。以下保留原步行版的阶段、成本与质量基线。</p>
 <p>2026-11-01 · 产品路线规划 r1 · 状态：路线拟定；V1-00 环境验证完成，V1-01 选段／实景及概念研究已推进，街区实机制作未开始。</p>
 <p><strong>先做一条值得步行和停留的香港街道，再把同样的质量扩展为相连街区，最终形成可持续扩充的九龙 HD-2D 步行世界。</strong> 地图扩大与生活丰富必须一起推进，不以地标数量代替体验。</p>
 <p>本文的 v0.1、v0.2 等是拟定的游戏版本；既有“策划 v0.4”是文档版本，不表示游戏已发布到 v0.4。首版具体任务见 <a href="#doc-v0.1-implementation">v0.1 实施规划</a>。</p>
-<h3 id="roadmap-8">起点与终点</h3>
+<h3 id="roadmap-10">起点与终点</h3>
 <p>已有可复用成果是：香港选区地图与行人／公共交通数据、来源记录、街区与生活目录、五张早期探索图及首街区三张新参考图、引擎复评、章节文档和 Git 工作流。另已建立 <a href="../04-engineering/index.html#doc-local-development">Unity 环境验证工程</a>；仍无合格街区生产资产、已验证步行图或街区性能结论。</p>
 <p>v1.0 的目标是经过验收的九龙步行路线网络：包含尖沙咀／尖东、西九及向佐敦—油麻地—旺角延伸的代表性街段；明确可走边界与连接，支持随时停留、往返、保存和继续。它不等于研究窗口内每栋建筑、每条巷子都已复刻。最终开放街段清单随生产测速和地图证据确定，不能把背景或未开放地区算成可探索面积。</p>
 <p>主角、HD-2D 表现、真实街区关系和日常生活是持续约束。剧情、战斗、经济系统、联机、玩家驾驶／乘车不进入这份 Roadmap；之后若用户提出，再单独立项。</p>
-<h3 id="roadmap-16">版本路线与完成门槛</h3>
+<h3 id="roadmap-18">版本路线与完成门槛</h3>
 <div class="table-scroll"><table>
 <tr><th>版本／阶段</th><th>玩家能得到什么</th><th>地理范围与内容重点</th><th>必须建立的能力</th><th>进入下一阶段的门槛</th></tr>
 <tr><td>当前：研究基线</td><td>阅读资料与概念，尚不可玩</td><td>已有九龙选区与候选街角</td><td>数据可追溯、主题研究与执行流程</td><td>为 v0.1 核实选段、实景与技术环境，不把已有概念直接当资源</td></tr>
@@ -42,7 +44,7 @@
 <tr><td>v1.0：稳定漫游版</td><td>一张边界清楚、能长期自由往返的九龙街道网络</td><td>只发布已完成验收的街段目录；未开放区域明确提示</td><td>发布构建、设置、存档兼容、内容校验、缺陷回归和交付说明</td><td>无阻断性问题；完整路线实机验证；香港熟悉者反馈已处理；达到约定画面与性能标准</td></tr>
 </table></div>
 <p>以上是内容和依赖顺序，不是一次性批量制作全部地标的任务列表。每个大版本内仍按 2–3 街段一批交付；一批未通过验收，不并行铺开下一大片区域。v0.4 西九和 v0.5 北向扩展可在 v0.3 通过后根据已验证资产复用成本调整先后。</p>
-<h3 id="roadmap-31">持续推进的五条工作线</h3>
+<h3 id="roadmap-33">持续推进的五条工作线</h3>
 <div class="table-scroll"><table>
 <tr><th>工作线</th><th>首版建立什么</th><th>后续如何扩展</th><th>持续记录什么</th></tr>
 <tr><td>地理与取证</td><td>小选区、实际街景、正确路口／站位和引用关系</td><td>跨街段连通、分层通道、区域与年代差异</td><td>来源日期、覆盖缺口、设计压缩与证据状态</td></tr>
@@ -52,7 +54,7 @@
 <tr><td>验证与交付</td><td>固定动线、固定负载、截图／录像、独立 Player</td><td>多区域状态与长路线、质量档位、版本回归</td><td>实测帧时、内存、视觉问题、发布 SHA 和未解决项</td></tr>
 </table></div>
 <p>连续时间天气安排在后续整合，不代表首版可以没有灯光、声音和有始有终的活动。v0.1 就必须验证这些基础；后续增加的是持续变化、跨区域一致性和更多情境。</p>
-<h3 id="roadmap-43">以什么决定扩大地图</h3>
+<h3 id="roadmap-45">以什么决定扩大地图</h3>
 <p>每批街段登记以下指标，用于决定下一批规模；数字从实际制作开始累计，当前没有已测基线。</p>
 <ul>
 <li><strong>体验完整度</strong>：真实路线能走、能返回、可停留；入口、站点与活动有合理空间关系。缺失一项就不是完成街段。</li>
@@ -62,7 +64,7 @@
 <li><strong>运行预算</strong>：记录分辨率、可见 NPC／车辆、阴影灯、活动与区域数。性能恶化先定位成本，不自动通过删除全部人群来达标。</li>
 </ul>
 <p>v0.2 完成后，只有第二街段比首段减少重复制作、且没有显著损失生活质量，才允许进入成片扩展。若主要工作仍是逐栋重新生成、手工纠错，优先修资产颗粒度和流程。</p>
-<h3 id="roadmap-55">排期与资源的滚动方法</h3>
+<h3 id="roadmap-57">排期与资源的滚动方法</h3>
 <p>当前没有 Unity／框架／资产生产的完整实测，不能给整个九龙一个可信的固定完成日期。沿用已撤回的 8–17 人日估计也不合适；这份 Roadmap 采用完成门槛驱动排期。</p>
 <ol>
 <li>v0.1 先执行“选段取证＋环境闭环＋灰盒镜头”三个任务包，得到地图复杂度、可用组件、实际导出路径和基本画面成本。</li>
@@ -71,7 +73,7 @@
 <li>当前资源假设为用户负责方向与主观画面验收，Agent 负责取证整理、编码、自动化和可执行验证；像素修订／模型调整是否需要人工参与，以样板质量决定，不假设能够全自动达到目标。</li>
 </ol>
 <p>需要购买的框架、素材、服务或发布成本，在明确商品和预算后单独处理；这份规划不等于采购、引擎迁移或公开发布游戏的授权。已有文件修改后的 commit／push 授权继续有效。</p>
-<h3 id="roadmap-66">风险与调整路径</h3>
+<h3 id="roadmap-68">风险与调整路径</h3>
 <div class="table-scroll"><table>
 <tr><th>触发情况</th><th>优先处理</th><th>对 Roadmap 的影响</th></tr>
 <tr><td>小区域无法同时满足真实站口／站位与纵深空间</td><td>重新选段或纳入有真实连接的必要短段，列明新增资产成本</td><td>在 v0.1 选段阶段解决，不后期搬动设施拼图</td></tr>
@@ -82,7 +84,7 @@
 <tr><td>真实地理、营业或现场情况与旧快照冲突</td><td>记录年代、更新对应证据与设计，不静默覆盖旧来源</td><td>对受影响街段回归，不推翻无关区域</td></tr>
 </table></div>
 <p>v1.0 之后，可以评估更精细的支路、更多公共空间、室内片段或港岛远景之外的新地区。它们属于候选方向；剧情、乘车与大范围城市模拟仍不自动加入。</p>
-<h3 id="roadmap-79">与现有研究的关系</h3>
+<h3 id="roadmap-81">与现有研究的关系</h3>
 <p>本文件替代此前简单的 P0–P5 阶段表，新增版本范围与进入下一阶段的条件；没有宣称技术或画面已经通过。地理证据见 <a href="../02-geography/index.html#doc-readme">02 章</a>，技术候选见 <a href="../04-engineering/index.html#doc-readme">04 章</a>，生活内容见 <a href="../05-street-life/index.html#doc-readme">05 章</a>。实际制作记录进入 <a href="../08-blocks/index.html#doc-readme">08 街区档案</a>，验收证据进入对应街区的 <code>validation/</code>。</p>
 <p>2026-11-01 的具体起点与扩展顺序见 <a href="../08-blocks/index.html#doc-tst-nathan-haiphong-plan">首街区计划</a>：A1 街角 → 海防道向西 → 广东道／海港城 → 尖沙咀南部与东部 → 西九／北向九龙。</p></article><article id="doc-v0.1-implementation"><h2 id="v0.1-implementation-0">v0.1 实施规划：一条会生活的香港街道</h2>
 <p>2026-11-01 · 首个可玩版本计划 r2 · 状态：已执行 <a href="../08-blocks/index.html#doc-tst-nathan-haiphong-implementation">实施批次 01</a>，有连续路线、灰盒和 A1 实机样板；V1-03 美术待反馈，完整 v0.1 尚未完成。</p>
@@ -285,7 +287,78 @@
 <ul>
 <li><a href="https://www.tripo3d.ai/product-doc/model-generation/text-to-3d">Tripo Text to 3D</a>：输入组织、模型路径、面数参数与图文输入边界；2026-11-02 查询。</li>
 <li><a href="https://www.tripo3d.ai/blog/prompt-to-3d">Tripo prompt-to-3D 指南</a>：先做聚焦单件，生成后仍需检查与清理；2026-11-02 查询。</li>
-</ul></article><nav class="pager" aria-label="章节翻页"><a href="../05-street-life/index.html">上一章：街道生活</a><a href="../07-validation/index.html">下一章：验证与证据</a></nav><footer class="footer">本页按主题生成，图片与地图内嵌。跨章及源文件跳转需保留目录；外部来源需要联网。请修改 Markdown 后运行 scripts/build_report.py 重建。</footer></main></div><script>
+</ul></article><article id="doc-city-expansion"><h2 id="city-expansion-0">从广东道出发的香港 HD-2D 六阶段计划</h2>
+<p>2026-12-27 · 规划稿 r1 · <a href="../08-blocks/index.html#doc-tst-canton-demo-three-frontages">广东道现有实机</a> · <a href="../07-validation/index.html#doc-city-plan-review">路线依据与核查记录</a> · <a href="#doc-roadmap">早期步行版规划</a></p>
+<p>玩家从广东道的橱窗前走过，抬头看见一辆开篷巴士。下一次从戏曲中心出发时，白帽小巫师坐在开篷车的二层，平常仰头看的楼名、招牌背架和窗台到了眼前。到站后可以沿海边慢走，或钻进港铁站，到下一个街区再出发。回来时，早上的货箱已经拆完，店员在收门口的货架，刚下班的人开始在站前排队。</p>
+<p>当前已有 <a href="../../data/blocks/tst-canton-demo/layout.json">68.131 游戏米的广东道切片</a>、八栋可见街面、海防道口与经过的 H2。用户认可这一轮建模方向。下面六阶段全是新增计划。沿用 Three.js 与 TypeScript，保留 Unity 样板作参考。原 v0.1 步行验收范围单独保留，本计划增加乘客体验，不引入玩家驾驶、战斗或强制任务。</p>
+<h3 id="city-expansion-8">近期三阶段</h3>
+<h4 id="city-expansion-10">近一 · 在广东道坐上第一班车</h4>
+<p><strong>旅程</strong>　从戏曲中心站牌上车，经广东道现有八栋街面，到北京道下车。上车时能看见白帽走过前门、转上楼梯，坐进上层后部的露天座位。镜头从街边缓慢升至座位后方，路边的店招从侧面掠过。到北京道后走回熟悉的文利大厦。</p>
+<p><strong>空间</strong>　两站都在当前切片之外。先从现有街面向北、向南分批补齐沿线，核对行车侧、过街点和回程步道。车上能看见两侧街面、檐顶、树梢和街口纵深，优先精修两站、广东道中段和转角，远处按轮廓分层。巴士上层是第一个可进入的移动楼层。</p>
+<p><strong>交通</strong>　H2 戏曲中心 → 北京道，2 站、1 个区间。港威酒店的九巴 271 系列站另设队列，H2 经过时门保持关闭。普通公交先有站牌、线路、真实行车方向与到站行为。港铁先登记车站、线路和出口归属。</p>
+<p><strong>生活</strong>　观光客收起相机排队，乘客先下后上，满座的人留下等下一班。派货员把店外的箱子送到柜台，店员拆箱补货。开门声、脚步声和上层风声随动作变化。</p>
+<p><strong>通过条件</strong>　连续 10 次从站边出发，经车门、楼梯、座位到合法下客点，再恢复自由步行。期间零错站、零穿车、零座位重复分配。上下层和人行道各留同一地标的实机画面，验证视差。</p>
+<h4 id="city-expansion-22">近二 · 巴士到海边，步行回街角</h4>
+<p><strong>旅程</strong>　坐过北京道，沿梳士巴利道到尖东站下车。步行经海滨、文化中心与天星码头，再沿广东道折回。也可以从海防道口往东，接上弥敦道 A1。</p>
+<p><strong>空间</strong>　打通海防道中间缺段，接入已有的 <a href="../../data/blocks/tst-nathan-haiphong/implementation/README.md">A1 地面研究路线</a>。先核对两套坐标、街侧及路口，再拼接。尖东 J 出口升降机作为首个地下与地面换层候选。商场入口只开放有完整回程的短通廊。</p>
+<p><strong>交通</strong>　H2 戏曲中心 → 北京道 → 尖东站，3 站、2 个区间。可留在原座或选择下一站下车。尖沙咀、尖东分别显示线路、出口和站厅，核对闸外步行连接。首批普通巴士按营办者与站位核查 271 正线，先让 NPC 正常上下车。</p>
+<p><strong>生活</strong>　码头散客到达后分流去海边、街口和车站。旅客找位置拍照，长椅有人起身让座。海风、渡轮靠泊声经过商场门廊后变弱。午后和黄昏各有独立活动预设。</p>
+<p><strong>通过条件</strong>　完成乘车到海边、步行回广东道、转进海防道抵达 A1 的连续路线。尖东地面与地下可往返，站牌和站口不会混成同一个入口。每个开放下车点都有步行出口和回程方案。</p>
+<h4 id="city-expansion-34">近三 · 西九与尖沙咀可以换乘</h4>
+<p><strong>旅程</strong>　从西九文化区坐上二层，经过戏曲中心和广东道，在尖东下车。沿地下通道步行到尖沙咀站，坐一站荃湾线到佐敦。也可从佐敦坐回尖沙咀，再出 A1 走回广东道。</p>
+<p><strong>空间</strong>　新增西九文化区的场馆前地、海旁和戏曲中心周边。按实际连接补齐地面、夹层或平台、站厅和月台。用视线遮挡切换楼层，保留正在使用的楼梯和出入口，避免一层楼同时露出数套人群。</p>
+<p><strong>交通</strong>　H2 西九文化区 → 戏曲中心 → 北京道 → 尖东站，4 站、3 个区间。首段可乘港铁为荃湾线尖沙咀 ⇄ 佐敦。站厅、闸机、候车、车厢、到站出闸都可经历。普通双层巴士先开放经核实可返回的一个相邻站区间，使用有顶上层。</p>
+<p><strong>生活</strong>　场馆散场时先有成群观众到出口，随后候车队增长。满车驶离后，部分乘客改走港铁。晚饭时佐敦餐厅的等位队、外卖员和收餐具的店员共用真实店门。</p>
+<p><strong>通过条件</strong>　无人工切场完成一次巴士、步行、港铁、步行的换乘。能在座位、站厅和下车后存读档。完成 10 分钟含散场人流的回归，核对玩家、队列、车次和时间连续。</p>
+<h3 id="city-expansion-46">远期三阶段</h3>
+<h4 id="city-expansion-48">远一 · 让九龙有不同的日常</h4>
+<p><strong>旅程</strong>　先坐港铁去旺角逛街，再从雅兰中心登上观光车，经西九、广东道返回尖东。另一种走法是从尖沙咀沿弥敦道穿过佐敦和油麻地，随时转乘普通巴士或港铁。</p>
+<p><strong>空间</strong>　按佐敦、油麻地、旺角的顺序补齐生活街面。独立补齐旺角至西九的车行走廊，桥面、匝道和行人层分开。西九重点做平台、天桥、街面之间可验证的换层点，沿途保留普通住宅、后巷和服务出入口。</p>
+<p><strong>交通</strong>　按常态快照把 H2 往前补到半岛酒店，至尖东累计 9 站、8 个区间。荃湾线由佐敦延至油麻地、旺角。屯马线先开尖东 ⇄ 柯士甸。普通巴士分批接入可换乘的九龙干线，覆盖已开放街道两侧经核实的站柱和方向。</p>
+<p><strong>生活</strong>　油麻地摊档从清晨卸货到中午补货，晚上收摊清洗。旺角楼上铺分批开灯，西九散场后回归安静。天气改变遮雨路径、候车密度和巴士上层乘客的座位偏好。</p>
+<p><strong>通过条件</strong>　能乘两条港铁线并在尖沙咀与尖东之间按正确的闸外路径换乘。任一开放站下车后有明确去处。一次跨区往返后，同一家店的货架和同一批工作人员的状态能延续。</p>
+<h4 id="city-expansion-60">远二 · 从九龙过海到港岛</h4>
+<p><strong>旅程</strong>　坐在开篷巴士上看海滨逐渐退到身后，随车进入海底隧道。声音由街道风声变为近墙回响，出隧道后先看到港岛楼群，再到会展与中环码头。回程可从中环或金钟搭港铁过海。</p>
+<p><strong>空间</strong>　先补齐港岛一侧的道路、站点、行人层级与实景。优先铜锣湾沿途街景、湾仔会展、中环码头及金钟换乘。以坡道、架空步道、商场平台和地面路口体现高度差。隧道内保留车厢和运动，提前加载另一岸。</p>
+<p><strong>交通</strong>　H2 从尖东接海底隧道巴士转乘站、伊利莎伯大厦、香港会议展览中心和中环码头，按基线共 13 站、12 个区间，逐段核对上下客限制。荃湾线接尖沙咀 ⇄ 金钟 ⇄ 中环，港岛线先接中环、金钟、湾仔、铜锣湾。H1 回九龙另核站序和车道。</p>
+<p><strong>生活</strong>　会展散场与一般工作日使用不同出口和人流。雨天行人改走有盖连廊，巴士上层的风雨声随遮顶区与隧道切换。中环午休、下班和休息日各有聚集与散去过程。</p>
+<p><strong>通过条件</strong>　乘车过海、港铁回程、反向再来均可完成。两岸车流、人群和城市时钟连续。隧道前后、平台换层、下车步行均无空白段和错误落层。逐个站验明是否可上、可下或仅通过。</p>
+<h4 id="city-expansion-72">远三 · 让玩家自己串起香港的一天</h4>
+<p><strong>旅程</strong>　出门前选一段短途、一条跨区线路或半日自由游。可以全程坐着看，也可以在感兴趣的街区下车，逛完再续乘下一班。自动游历支持原路段重游、指定终点和按时间选景。</p>
+<p><strong>空间</strong>　先补已开放片区间的缺口，再按可持续维护的规模向港岛南及新界扩展。先选赤柱海岸和沙田一处铁路生活圈作候选，独立取证。步行精修区、仅乘车可见区、远景天际线分开计量。</p>
+<p><strong>交通</strong>　将 H1、H2、夜景 H2K 作为不同方向与时段的独立产品，海岸线候选 H3、H4 分别核实。将全港巴士站与港铁线网建立为可更新的资料目录，开放街区逐段开通。观塘线、东铁线和其余线路按换乘价值扩展。组合旅程可含步行和铁路换乘，分段显示真实线路与游戏游程。</p>
+<p><strong>生活</strong>　常客有住处、上班处和下班去向。周末集市、球场活动和场馆节目改变邻近客流，雨停后有人收伞、抹桌、重新摆货。玩家能靠同一地点的声音和行为辨别早晚与天气。</p>
+<p><strong>通过条件</strong>　同一行程可全自动完成，也可途中下车、存档、跨时段续乘。长线未开放处不生成虚假捷径。至少三种天气或时段组合完成 30 分钟跨区回归，检查客流、载入峰值、失联角色和内存增长。</p>
+<h3 id="city-expansion-84">自动游历的玩法</h3>
+<ul>
+<li><strong>登车</strong>　站牌上能读到方向、下一站、可乘范围和是否有露天上层。走到候车区，选本班、下一班或取消。车停稳、门对齐路缘后，先下后上。露天位已满可等下一班或改坐有顶座位。</li>
+<li><strong>落座</strong>　玩家可沿车内短路径上楼，也可选座后让小巫师自己走过去。车身和白帽同属移动坐标系。行驶时保持落座，允许转头、左右看或切换稳定的车外跟拍。转弯前镜头略向前看，保留栏杆、前排乘客和白帽作视距参照。提供低晃动模式。</li>
+<li><strong>到站</strong>　预告下一站和步行可达去处。按铃预约下一处允许落客的站，取消则继续。停稳后从座位经楼梯下车，落在正确街侧，恢复步行。暂停立即冻结旅程。临时封站要说明改停地点，允许在下一处可达站退出。</li>
+<li><strong>自动游历</strong>　默认只需选一次行程。近一至近三逐步加入自动登车、指定下车站、授权后自动步行换乘。远期支持分段重排，未选自动换乘时停在站边交还控制权。没有已核准返程时显示单程，结束后可步行或明确选择重玩，绝不把单向巴士倒放成环线。</li>
+<li><strong>玩家的选择</strong>　以沿途观察为主。可选拍照、把喜欢的座位和街角加入游记、重访同一地点的晨昏。取消或中途离开不扣奖励。游戏时钟、候车时长与现实班次分开显示，游览速度由弯道、站距和可看内容决定。</li>
+</ul>
+<h3 id="city-expansion-92">一条街怎样活起来</h3>
+<p>下表均为游戏编排。先把三个会留下后续变化的小场景做扎实，再增加街区和人物数量。场景之间共用时钟、班次和天气。</p>
+<div class="table-scroll"><table>
+<tr><th>可观察事件</th><th>触发与过程</th><th>玩家离开后能看到什么</th><th>声音和地点</th></tr>
+<tr><td>广东道收货</td><td>货车到达，搬运工沿后勤路线送箱，店员签收、拆箱、补架</td><td>纸箱减少，货架变满，空车离开</td><td>推车滚过砖缝，门响后声音转到室内</td></tr>
+<tr><td>两种乘客等车</td><td>271 与 H2 的乘客去各自站点，车到后队列按空位缩短</td><td>满座留下的人等下一班，经过车辆不带走本站旅客</td><td>报站、气刹、车门和刷卡声跟随同一辆车</td></tr>
+<tr><td>突然下雨</td><td>第一批人撑伞，另一些人移到檐下，店员收起门外陈列</td><td>雨停后先清理积水，再把陈列搬回，客流逐渐恢复</td><td>金属雨篷、车顶、伞面与地下通道音色不同</td></tr>
+<tr><td>场馆散场</td><td>临近出口先聚集，随后人流沿两三条路线走向餐厅、港铁和车站</td><td>队列峰值晚于散场，之后自然消退</td><td>由门厅人声过渡到街角脚步和路口提示音</td></tr>
+</table></div>
+<p>近处角色执行具体动作并占用真实座位和队列。邻街用到达时间与活动进度更新。更远街区只记客流、营业状态和少量常客的日程。重返街区时从同一时钟恢复。下车乘客应成为沿街行人，乘车后不能还在原地排队。街角始终保留可通过的行人带。</p>
+<h4 id="city-expansion-105">一天里可以重访的地方</h4>
+<p>以广东道同一扇橱窗为第一处对照。早上坐在巴士二层能看到楼上有人升起卷帘，门前的货车正准备离开。午后步行回来，橱窗中多了早上送来的货，送货员已去另一家店。入夜后地下店铺陆续熄灯，楼上仍有人吃饭，站边开始出现收工的人。周末和雨天改变这些事件发生的概率及去向。以上为生活设计，未认定具体商户的真实作息。</p>
+<p>给玩家三个轻量互动。可以在长椅上等一班车或等雨停，可以在露天上层拍下某个招牌并记录地点与朝向，也可以跟着认识的街坊走一段路。常客的去向要能被再次遇见验证。首批只做店员、送货员和通勤者三条有交集的日程。</p>
+<h3 id="city-expansion-111">建模、数据与扩区节奏</h3>
+<ul>
+<li><strong>两种视线</strong>　地面优先店门、脚下、第一层招牌与人流。二层另查左右窗台、招牌顶面和背架、树冠、对街楼上、雨篷与桥底净空。固定同一地标对比地面、车内和露天上层。继续复用 <a href="../../web/src/shops.ts">建筑组件</a>，特殊车体、梯道和异形地标需要时用 Blender 制作 GLB，像素材质和人物动作分层生产。</li>
+<li><strong>三套通行关系</strong>　步行网记录楼层、端点、开放时段和梯道。车行网记录方向、路口转向、站台停靠位和沿路里程。港铁记录线路、方向、车站、闸区、月台与车次。只允许经验证的车门、站口、楼梯、扶梯、升降机和换乘通道连接。每条行程同时保存原始站 ID、数据版本和游戏内映射。</li>
+<li><strong>制作顺序</strong>　每个新区先接通一个可往返的站点生活圈，再补到下一个站之间的车窗可见面。街段随行驶方向预载，慢行能看到的细节近距离加载。行程存档记录路线版本、车次、当前区间及进度、座位、下一下车点和城市时间。资料改版无法恢复座位时，回到最后一个已验证站的安全步行点。</li>
+<li><strong>完成口径</strong>　分开记录收录的站点、能看见的设施、可上下车的站、可乘的连续区间与下车可走的范围。全港资料覆盖、所有线路可乘和整城街巷可走分别验收。先在近一记录一对站点、一个转角及一段双侧街面的制作成本，再按同类街段给后续批次排期。</li>
+<li><strong>第一批交付顺序</strong>　先用现有 <a href="../../web/src/bus.ts">巴士</a> 和八栋街面做静态登楼与随车视角试拍。再把<a href="../../web/src/life.ts">循环车流</a>拆出可停靠的独立车次，补齐两端真实站位和中间路段。最后把往返步行、乘车、NPC 队列和声音合并验收。试拍可用内部测试点，玩家版本只在核实站位上落客。</li>
+</ul>
+<p>本计划按可玩成果推进，阶段之间允许多次小批交付。跨海和新界须在现有选区外补采资料。路线变更、证据缺失和实机性能不足时，保留上一段能走完的行程。具体回归步骤见 <a href="../../workflows/10-hd2d/scene-assembly-validation.md">场景装配与交付</a>。</p></article><nav class="pager" aria-label="章节翻页"><a href="../05-street-life/index.html">上一章：街道生活</a><a href="../07-validation/index.html">下一章：验证与证据</a></nav><footer class="footer">本页按主题生成，图片与地图内嵌。跨章及源文件跳转需保留目录；外部来源需要联网。请修改 Markdown 后运行 scripts/build_report.py 重建。</footer></main></div><script>
 function revealHash(){const id=decodeURIComponent(location.hash.slice(1)),target=document.getElementById(id);if(!target)return;let parent=target.closest('details');if(parent)parent.open=true;target.scrollIntoView()}
 window.addEventListener('hashchange',revealHash);if(location.hash)revealHash();
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{const target=document.getElementById(decodeURIComponent(a.hash.slice(1)));if(target?.closest('details'))target.closest('details').open=true}));
