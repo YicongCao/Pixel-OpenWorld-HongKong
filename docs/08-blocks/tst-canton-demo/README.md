@@ -1,5 +1,7 @@
 # 广东道 · 首个可玩复用 demo
 
+浏览器移植试验见 [Three.js 广东道试走](three-pilot.md)。以下为 Unity 版本的历史和操作。
+
 最新实机修订：[Apple 5.8 米橱窗样板](apple-bay-v1.md)，在原精修场景中完善中间两层浅室内、材质与玻璃反射；其余铺面保持原型。
 
 当前画面目标：[HD-2D 概念与差距分析](concept-gap-v1.md) · [实机／概念交互对照](concept-comparison.html)。概念保持当前街段构图，不是新实机截图。

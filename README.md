@@ -2,6 +2,8 @@
 
 香港 HD-2D 像素步行开放世界：像素角色＋立体街景＋街道生活。当前有广东道约 30 米精修切片、白帽主角、有限公交／搬运活动和午后烘焙；仍是 v0.1 制作中的局部样板，完整街区美术、活动、声景与存档尚未验收。现状见 [资产与工序盘点](docs/08-blocks/tst-canton-demo/scene-inventory.md)。
 
+**浏览器试走**　[Three.js 广东道小样](web/README.md) 独立于 Unity，已接入原街段和海防道支路。用 Node.js 24+ 在 `web/` 执行 `npm ci` 和 `npm run dev`。[实机画面与路线](docs/08-blocks/tst-canton-demo/three-pilot.md) · [迁移可行性与边界](docs/07-validation/three-feasibility.md)。
+
 最新交通精修：[九巴站牌、H2 观光巴士与三色的士](docs/08-blocks/tst-canton-demo/transport-v1.md)。广东道只投放红的士，已有独立 Player 往返与两分钟驻足验证。
 
 ## 最有价值的积累：越执行越成熟的工作流

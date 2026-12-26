@@ -6,6 +6,7 @@
 
 ## 本章资料
 
+- [Three.js 迁移评估与数据核查](three-feasibility.md)
 - [行走、画面、生活与性能验收](acceptance.md)
 - [验证记录及证据边界](evidence.md)
 

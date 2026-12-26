@@ -48,3 +48,6 @@ node_modules/
 *.blend1
 *.blend2
 *.blend@
+
+# Three.js generated build
+/web/dist/

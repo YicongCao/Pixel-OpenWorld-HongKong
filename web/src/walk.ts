@@ -1,0 +1,68 @@
+import street from '../../data/blocks/tst-canton-demo/layout.json' with { type: 'json' }
+import traffic from '../../data/blocks/tst-canton-demo/transport-v1/design-instances.json' with { type: 'json' }
+
+// Unity design coordinates are left-handed. In the web view east points away from the camera.
+export const route = street.route.map(({ x, y, z }) => ({ x, y, z: -z }))
+export const half = street.designLengthM / 2
+export const ground = route[0].y
+export const junction = route[3].x
+export const end = route[3].z - 1
+export const stop = { x: traffic.stop.position[0], z: -traffic.stop.position[2] }
+export const trafficLanes = {
+  bus: -traffic.bus.position[2], taxi: -traffic.urbanTaxis[0].position[2],
+}
+export const trees = [-28, -18.4, -1.15, 12.65, 21, 31.4]
+export const planters = [-21, -3, 8.4, 12.1, 17.2, 30.7]
+export const crates = [1, 7.8, 16, -24]
+export const bin = { x: -2.4, z: -1.05 }
+export const sign = { x: 19.6, z: -0.47 }
+
+// A single level. Bounds and prop footprints include a 0.29 m clearance at the feet.
+const obstacles = [
+  ...trees.map(x => [x, -0.96, 0.89, 0.81]),
+  ...planters.map(x => [x, -5.16, 0.61, 0.58]),
+  ...crates.map(x => [x, -4.92, 1, 0.67]),
+  [bin.x, bin.z, 0.59, 0.59], [stop.x, stop.z, 0.57, 0.52], [sign.x, sign.z, 0.42, 0.42],
+]
+export function walkable(x: number, z: number) {
+  const sidewalk = Math.abs(x) <= half - 0.5 && z >= -5.52 && z <= -0.52
+  const sideStreet = Math.abs(x - junction) <= 2.61 && z >= end + 0.49 && z <= -4
+  return (sidewalk || sideStreet) &&
+    !obstacles.some(([cx, cz, w, d]) => Math.abs(x - cx) < w && Math.abs(z - cz) < d)
+}
+
+export type Facing = 'front' | 'back' | 'left' | 'right'
+export function spawn() {
+  return { x: -5, z: route[1].z, facing: 'front' as Facing, distance: 0, moving: false }
+}
+
+export function walk(p: ReturnType<typeof spawn>, dx: number, dz: number, fast: boolean, dt: number) {
+  const length = Math.hypot(dx, dz)
+  p.moving = false
+  if (!length) return
+  p.facing = Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? 'right' : 'left') : (dz > 0 ? 'front' : 'back')
+  const distance = (fast ? 4 : 2.2) * dt
+  const steps = Math.ceil(distance / 0.08)
+  const k = distance / (steps * length)
+  for (let i = 0; i < steps; i++) {
+    const { x, z } = p
+    if (walkable(x + dx * k, z)) p.x += dx * k
+    if (walkable(p.x, z + dz * k)) p.z += dz * k
+    const travel = Math.hypot(p.x - x, p.z - z)
+    p.moving ||= travel > 0
+    p.distance += travel
+  }
+}
+
+export function delivery(t: number) {
+  const phase = t % 14
+  const carrying = phase >= 1 && phase < 7
+  const x = phase < 7 ? 1 + Math.min(5, Math.max(0, phase - 1)) * 1.36
+    : 7.8 - Math.min(5, Math.max(0, phase - 8)) * 1.36
+  const moving = (phase > 1 && phase < 6) || (phase > 8 && phase < 13)
+  return { x, carrying, moving, right: phase < 8 }
+}
+
+// Keep all wraps beyond even the wide comparison view.
+export const vehicleX = (initial: number, speed: number, t: number) =>
+  ((initial + speed * t + 80) % 160) - 80
