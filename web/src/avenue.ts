@@ -14,7 +14,7 @@ const pi = Math.PI
 
 // Use the archived pixel canopy on intersecting planes, with a real tapered trunk,
 // forks, tree grate and two-sided cutouts for viewing from a passing upper deck.
-function vegetation(art: Art) {
+export function vegetation(art: Art) {
   const map = art.items.clone()
   map.repeat.set(657 / 1330, 569 / 1182)
   map.offset.set(41 / 1330, 1 - 618 / 1182)
@@ -88,9 +88,9 @@ function letter(c: CanvasRenderingContext2D, s: string, y: number, size: number,
   c.fillText(s, 128, y, w)
 }
 
-function stopPole(m: Module, x: number, z: number, worldX: number) {
+export function stopPole(m: Module, x: number, z: number, worldX: number, target?: typeof xiqu, road = ['廣東道','Canton Road']) {
   // Match the archived door anchors, not a heading or the order of the stops.
-  const station = [xiqu, peking, kmbPeking].reduce((a, b) =>
+  const station = target ?? [xiqu, peking, kmbPeking].reduce((a, b) =>
     Math.abs(a.x - worldX) < Math.abs(b.x - worldX) ? a : b)
   const kmb = station === kmbPeking
   const frame = kmb ? '#a81f32' : '#eea921', face = kmb ? '#ba1b30' : '#124683'
@@ -134,8 +134,8 @@ function stopPole(m: Module, x: number, z: number, worldX: number) {
     c.fillStyle = kmb ? '#fff9ef' : '#ffd54a'
     letter(c, kmb ? '271' : 'H2', 253, 166)
     c.fillStyle = '#303443'
-    letter(c, '廣東道', 385, 51)
-    letter(c, 'Canton Road', 442, 32)
+    letter(c, road[0], 385, 51)
+    letter(c, road[1], 442, 32)
   }))
   m.panel(sheet, x, g + 1.676, z + 0.228, 0.684, 1.292)
 }

@@ -182,6 +182,7 @@ for (const [i, route] of [tour, localBus].entries()) {
     const matrix = new Matrix4(), tmp = new Box3()
     for (let time = 0; time < route.duration; time += 0.01) {
       const { x, yaw, z } = coach(route, time)
+      if (x>218 || x<bounds.north-3 || z<0 || z>5) continue // Canton segment, before the turn
       matrix.makeRotationY(yaw).setPosition(x, 0, z)
       for (let j = 0; j < 2; j++) swept[j].union(tmp.copy(boxes[j]).applyMatrix4(matrix))
     }

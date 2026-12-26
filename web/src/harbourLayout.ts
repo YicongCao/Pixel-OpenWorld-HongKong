@@ -1,0 +1,58 @@
+import { haiphongPath, haiphongWalkable } from './haiphongLayout.ts'
+import { clamp, gap, type Point } from './road.ts'
+import harbour from '../../data/blocks/tst-canton-demo/harbour-links.json' with {type:'json'}
+
+const location = (values: number[]) => ({x:values[0], z:values[1]})
+export const jTop = location(harbour.design.authoredN2.jRampTop)
+export const southLift = location(harbour.design.authoredN2.southLift)
+export const passageY = -4.1
+export const jLower = {x:236, z:jTop.z, y:passageY}
+export const liftBottom = {...southLift, y:passageY}
+export const a1 = haiphongPath[haiphongPath.length-1]
+export const pier = {x:265,z:46}
+export const shore = {x:290.5,z:-189.63}
+export const clockTower = {x:271,z:6}
+export const culture = {x:243,z:-40}
+export const benches = [21,-46,-93,-156,-234]
+export const promenadeLanes = [46,6,-128,-189.63]
+export const marketGate = {x:26.0655,z:-2.8}
+export const manley = {x:4.5,z:-2.8}
+export const northTrees = [-21,-38,-56,-68,-83,-105,-125,-166,-179,-200,-252,-266,-286]
+export const southTrees = [63,31,17,-14,-29,-52,-64,-90,-102,-113,-143,-164,-205,-225,-245,-272,-290]
+const trees = [...northTrees.map(z=>({x:226.5,z})),...southTrees.map(z=>({x:240.3,z}))]
+export const ports = new Map([
+  ['尖東站 J · 地面',jTop],['尖東站 J · 地下',jLower],['海濱長廊',shore],['文化中心',culture],
+  ['鐘樓',clockTower],['天星碼頭',pier],['海防道',marketGate],['尖沙咀站 A1',a1],['文利大廈',manley],
+])
+
+export function subWalkable(x:number,z:number) {
+  return x >= 235.6 && x <= 254.3 && z>=-192.2 && z<=-188.65
+}
+export function harbourWalkable(x:number, z:number) {
+  if (haiphongWalkable(x,z)) return true
+  if(x>=224 && x<=243 && Math.abs(z-21.6)<1.45) return true
+  const north = x>=220.9 && x<=226.94 && z>=-296 && (z<=-1.6 || (z>=12.4 && z<=67))
+  const south = x>=239.85 && x<=245.55 && z>=-296 && z<=69
+  if (north || south) {
+    if (trees.some(p=>Math.abs(x-p.x)<.9 && Math.abs(z-p.z)<.88)) return false
+    if (x>226.25 && Math.abs(z+235.01)<.85) return false
+    if (Math.abs(z+191)<2.45 && x<222.6) return false
+    return true
+  }
+  if (x>=245 && x<=295.3 && promenadeLanes.some(c=>Math.abs(z-c)<=2.06)) return true
+  return x>=286.78 && x<=295.3 && z>=-296 && z<=69 &&
+    !benches.some(c=>Math.abs(x-287.1)<.78 && Math.abs(z-c)<1.58)
+}
+
+export function streetYaw(p:Point & {y:number}, west:boolean, bay=false) {
+  if (p.y<0) return 0
+  if (p.x>239) return p.x>=285 && !bay ? Math.PI/2 : -Math.PI/2
+  if (p.x>=220) return Math.PI/2
+  if (p.x>19 && p.x<80 && p.z<-19.5) {
+    return -1.25*clamp((-p.z-19.5)/16) - 1.96*clamp((-p.z-119)/17)
+  }
+  return west ? Math.PI : 0
+}
+export const linkNearby = (p:Point & {y:number}) =>
+  p.y<0 ? gap(p,liftBottom)<3.3 ? southLift : gap(p,jLower)<3.3 ? jTop : undefined :
+    gap(p,southLift)<2.8 ? liftBottom : gap(p,jTop)<2.8 ? jLower : undefined

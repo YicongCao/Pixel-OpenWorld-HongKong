@@ -39,16 +39,19 @@ test('queues refill, two board and two leave through open doors at every stop', 
   const frame = crowd(), crossings = new Set()
   const queue = t => frame(tour.arrivals[0] + t).people.filter(p =>
     Math.abs(p.x - tour.stops[0].x) < 3.3 && p.z < -1 && p.z > -1.5).length
-  assert.deepEqual([0, 9, 26, 80].map(queue), [3, 1, 2, 3])
+  assert.deepEqual([0, 9, 26, tour.duration-23].map(queue), [3, 1, 2, 3])
   for (let t = 0; t < 3*tour.duration; t += 0.05) {
     const { people } = frame(t)
     for (const [i, p] of people.entries()) {
-      if (p.y < ground + 1e-6) assert(walkable(p.x, p.z))
-      for (let j = 0; j < i; j++) assert(distance(p, people[j]) > 0.59)
-      if (p.z < 0.16 || p.z > 0.37) continue
+      if (p.y < ground + 1e-6) assert(walkable(p.x, p.z), JSON.stringify({p,t}))
+      for (let j = 0; j < i; j++) assert(distance(p, people[j]) > 0.59,JSON.stringify({p,q:people[j],t}))
+      const dx = p.x-p.bus.x, dz = p.z-p.bus.z
+      const c = Math.cos(p.bus.yaw), s = Math.sin(p.bus.yaw)
+      const offset = 1.5 + dx*s + dz*c
+      const door = dx*c - dz*s
+      if (Math.abs(door)>5.65 || offset < 0.16 || offset > 0.37 || p.y < ground+0.01) continue
       assert.equal(p.bus.doors, 1)
       assert(p.bus.since < 3.6)
-      const door = p.x - p.bus.x
       assert(Math.min(Math.abs(door-frontDoor), Math.abs(door-middleDoor)) < 0.01)
       crossings.add([p.id, p.bus.cycle, p.bus.index, Math.round(door)].join('/'))
     }
@@ -63,7 +66,7 @@ test('each window seat and the entire boarding and exit path leave room for the 
     book(g, line, 0, 1, seat, 'start')
     for (let i = 0; i < 2200 && !g.trips; i++) {
       advance(g, 0.05)
-      for (const p of frame(g.clock, '', route.code).people) assert(distance(p, g.p) > 0.6)
+      for (const p of frame(g.clock, '', route.code).people) assert(distance(p, g.p) > 0.6, JSON.stringify({p,g:g.p,t:g.clock}))
     }
     assert.equal(g.trips, 1)
     const full = frame(g.clock), cut = frame(g.clock, route.code)

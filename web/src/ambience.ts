@@ -116,7 +116,12 @@ function streetSound(ctx: AudioContext) {
     src.start(t, random() * (white.duration - duration), duration)
   }
 
-  const street = spatial(), delivery = spatial()
+  const street = spatial(), delivery = spatial(), ferry = spatial()
+  const tide = gain(master), ferryDiesel = gain(ferry.inlet)
+  loop(white, filter(tide,'bandpass',714,-1))
+  loop(white, filter(ferryDiesel,'lowpass',105,-1))
+  const wash = gain(ferry.inlet)
+  loop(white, filter(wash,'lowpass',1930,-1))
   const rumble = gain(street.inlet), wind = gain(master)
   loop(white, filter(rumble, 'bandpass', 315, 0.54))
   loop(white, filter(wind, 'lowpass', 490, -1))
@@ -148,10 +153,24 @@ function streetSound(ctx: AudioContext) {
     }
     const t = ctx.currentTime
     const { x, z } = f.listener
-    const inside = f.seat === 'lower' || f.seat === 'upper'
     const continuous = last >= 0 && f.time >= last && f.time - last < 0.35
+    const under = f.listener.y < 0
+    const inside = f.seat === 'lower' || f.seat === 'upper' || under
+    const a = f.time*2*Math.PI/164, fx = 319+13*Math.sin(a)**2, fz = -112+185*Math.cos(a)
+    const breezeAtShore = Math.min(1, Math.max(0, (x-241)/47))
+    const water = (under ? .035 : inside ? .34 : 1) * breezeAtShore
+    tide.gain.setTargetAtTime(water*(.087+.027*Math.sin(f.time*1.31)), t, .23)
+    ferry.place((fx-x)*.35,(fz-z)*.35,inside)
+    ferryDiesel.gain.setTargetAtTime(.5+.34*Math.abs(Math.sin(a)),t,.24)
+    wash.gain.setTargetAtTime(.017+.15*Math.abs(Math.sin(a)),t,.16)
+    if(continuous && Math.cos(a)>.99 && Math.sin(a)>=0 && Math.sin(a-2*Math.PI*f.dt/164)<0) {
+      burst(ferry.inlet,103,.89,.75,.03,7)
+      burst(ferry.inlet,310,.37,.5,.06,6)
+      burst(ferry.inlet,648,.16,1.4,.12,1)
+    }
     last = f.time
-    street.place(0, z - 3, inside)
+    if (x>219) street.place(x-232,0,inside)
+    else street.place(0, z - 3, inside)
     rumble.gain.setTargetAtTime(0.085 + 0.016 * Math.sin(f.time * 0.59), t, 0.2)
 
     // Vehicle slots keep their identity across frames, including while parked.

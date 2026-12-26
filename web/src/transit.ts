@@ -1,15 +1,9 @@
 import archive from '../../data/blocks/tst-canton-demo/tour-v1.json' with { type: 'json' }
 import traffic from '../../data/blocks/tst-canton-demo/transport-v1/design-instances.json' with { type: 'json' }
 
-export type Point = { x: number, z: number }
-export type Pose = Point & { yaw: number }
-export type Station = Pose & { id: string, name: string, en: string }
-export const clamp = (t: number) => Math.max(0, Math.min(1, t))
-export const gap = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.z - a.z)
-export function local(p: Pose, x: number, z: number): Point {
-  const c = Math.cos(p.yaw), s = Math.sin(p.yaw)
-  return { x: p.x + c*x + s*z, z: p.z - s*x + c*z }
-}
+import harbour from '../../data/blocks/tst-canton-demo/harbour-links.json' with { type: 'json' }
+import { berth, clamp, cruise, doorTime, dwell, gap, pull, type Station, type Pose, type Point } from './road.ts'
+export * from './road.ts'
 
 // World coordinates of the kerb directly opposite the front door.
 const canton = archive.reference.h2Inbound.map(({ citybusId, name }, i) => ({
@@ -22,15 +16,6 @@ export const gateway = { x: traffic.stop.position[0] - 1.65, z: 0, yaw: 0, name:
 // The two providers use distinct IDs. Their boarding positions are staged separately.
 export const kmbPeking = { x: peking.x + 9, z: 0, yaw: 0, name: '北京道', en: 'Peking Road', id: 'td:BUS:stop:1278' }
 export const crossings = archive.design.crossings.map(c => c.gameX)
-export const frontDoor = 4.99
-export const middleDoor = 0.64
-export const dock = 1.5
-export const doorTime = 0.65
-export const dwell = 14.5
-export const cruise = 7.65
-export const berth = (p: Station) => ({ ...local(p, -frontDoor, dock), yaw: p.yaw })
-export const waitPoint = (p: Station) => local(p, 0, -1.8)
-
 type Leg = { path: Point[], lengths: number[], start: number, end: number,
   length: number, brake: number, accel: number, peak: number }
 
@@ -92,32 +77,34 @@ export function coach(route: Service, time: number): Vehicle {
   }
   const l = route.legs[index], since = t - l.end
   const parked = since >= 0 && index < route.stops.length
-  const pos = travel(l, parked ? l.end : t)
+  const pos = travel(l, Math.min(t, l.end))
   return { ...pos, code: route.code, cycle, index, parked, since,
     meters: total + pos.meters, fraction: pos.meters / l.length, eta: Math.max(0, -since),
     doors: parked ? clamp(Math.min(since, dwell - since) / doorTime) : 0 }
 }
 
-// Ease away from the kerb slowly: the front mirror on approach and the rear
-// corner on departure sweep inward as the body yaws. Distances are measured
-// from the docked centre in each stop's local axes, including on bends.
-export function pull(p: Station, dir: -1 | 1) {
-  const pts = [[7,0],[10,0.021],[13,0.058],[16,0.129],[19,0.238],
-    [22,0.428],[25,0.726],[28,1.115],[31,1.43],[33,1.5]]
-    .map(([distance, z]) => local(p, dir * distance - frontDoor, dock + z))
-  return dir === 1 ? pts : pts.reverse()
-}
 
-function cantonLine(code: string, a: Station, b: Station) {
-  return service(code, [a, b], [
-    [{ x: -230, z: 3 }, ...pull(a,-1)],
-    [...pull(a,1), ...pull(b,-1)],
-    [...pull(b,1), { x: 242, z: 3 }],
-  ])
-}
+export const eastTst: Station = { ...harbour.design.authoredN2.eastDoor, name: '尖東站', en: 'East Tsim Sha Tsui Station' }
 
-export const tour = cantonLine('H2', xiqu, peking)
-export const localBus = cantonLine('271', gateway, kmbPeking)
+// Staged 12 m radius left turn, joining the archived surface route rather than the underpass.
+const bend = Array.from({ length: 25 }, (_,i) => {
+  const a = i * Math.PI/48
+  return { x: 218.5 + 12*Math.sin(a), z: -9 + 12*Math.cos(a) }
+})
+const offstage = { x: 230.5, z: -365 }
+const initial = { x: -230, z: 3 }
+export const tour = service('H2', [xiqu, peking, eastTst], [
+  [initial, ...pull(xiqu,-1)], [...pull(xiqu,1), ...pull(peking,-1)],
+  [...pull(peking,1), ...bend, ...pull(eastTst,-1)], [...pull(eastTst,1), offstage],
+])
+// After the playable interval the ordinary bus is scenery only.
+export const localBus = service('271', [gateway, kmbPeking], [
+  [initial, ...pull(gateway,-1)], [...pull(gateway,1), ...pull(kmbPeking,-1)],
+  [...pull(kmbPeking,1), ...bend, offstage],
+])
+// Idle outside the playable road until the next departure. All door, stair
+// and passenger paths run at one second per simulated second on either service.
+localBus.duration = tour.duration
 export const timetable = (time: number) => ({
-  h2: coach(tour, time), kmb: coach(localBus, time * localBus.duration / tour.duration + localBus.duration / 2),
+  h2: coach(tour, time), kmb: coach(localBus, time + localBus.duration / 2),
 })

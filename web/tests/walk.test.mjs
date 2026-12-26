@@ -31,9 +31,9 @@ test('road, furniture, wall and route bounds cannot be crossed, even on large st
   assert.ok(!walkable(stop.x, stop.z))
   for (const x of trees) assert.ok(!walkable(x, -0.96))
   assert.ok(walkable(half, -2))
-  assert.ok(!walkable(bounds.south + 0.01, -2))
+  assert.ok(!walkable(bounds.south + 4, -2))
   assert.ok(!walkable(bounds.north - 0.01, -2))
-  assert.ok(!walkable(junction, end))
+  assert.ok(walkable(junction, end))
   assert.ok(!walkable(junction + 3.1, -9))
   const q = { ...spawn(), x: trees[0], z: -3 }
   walk(q, 0, 1, true, 1)

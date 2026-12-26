@@ -44,8 +44,8 @@ function busActor(scene: T.Object3D, art: Art, bus: T.Group) {
   }
 }
 
-export function life(scene: T.Object3D, art: Art) {
-  const hero = actor(scene, art, -1, 1.9)
+export function life(scene: T.Object3D, art: Art, actors: T.Object3D) {
+  const hero = actor(actors, art, -1, 1.9)
   const showroom = new T.Group()
   scene.add(showroom)
   actor(showroom, art, 3, 1.72)(-15.3, -10.22, 'left', 0, false)
@@ -77,7 +77,7 @@ export function life(scene: T.Object3D, art: Art) {
       update(v, cut && v.code === own, up)
     }
     if (first && sit) hero.hide()
-    else hero(p.x, p.z, facing(p.facing, yaw), p.distance, p.moving, p.y, yaw, sit, !riding)
+    else hero(p.x, p.z, facing(p.facing, sit ? yaw-(g.line==='h2'?h2:kmb).yaw : yaw), p.distance, p.moving, p.y, yaw, sit, !riding)
     const stats = crowd(g.clock, h2, kmb, yaw, cut && !up ? own : '', own)
     showroom.visible = cart.visible = !hideEast && Math.abs(p.x) < 130
     const goods = delivery(time)

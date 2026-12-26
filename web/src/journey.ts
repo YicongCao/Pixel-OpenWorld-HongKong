@@ -1,5 +1,7 @@
+import { planWalk, distance, type Node, type Waypoint } from './network.ts'
+import { streetYaw, jTop, jLower, southLift, liftBottom, shore, culture, pier, a1, manley, marketGate } from './harbourLayout.ts'
 import { ground, spawn, walk, type Facing } from './walk.ts'
-import { clamp, crossings, dock, dwell, frontDoor, gap, local, localBus, middleDoor, timetable, tour,
+import { clamp, crossings, dock, dwell, frontDoor, local, localBus, middleDoor, timetable, tour,
   waitPoint, type Point, type Vehicle } from './transit.ts'
 
 export const lines = { h2: tour, kmb: localBus }
@@ -8,13 +10,13 @@ export const seats = [
   { x: -2.2, z: -0.83, label: '後排左窗' }, { x: -2.2, z: 0.83, label: '後排右窗' },
   { x: 4.4, z: -0.83, label: '前排左窗' }, { x: 4.4, z: 0.83, label: '前排右窗' },
 ]
-export type Phase = 'foot' | 'approach' | 'signal' | 'crossing' | 'queue' | 'boarding' | 'seated' | 'leaving'
+export type Phase = 'foot' | 'approach' | 'signal' | 'crossing' | 'ramp' | 'lift' | 'queue' | 'boarding' | 'seated' | 'leaving'
 export function newGame() {
   return {
     p: spawn(), clock: tour.arrivals[0] + dwell + 11, time: 0, phase: 'foot' as Phase,
     line: 'h2' as Line, from: 0, to: tour.stops.length - 1, preferred: tour.stops.length - 1,
-    pass: 0, seat: 0, bell: false, waypoints: [] as Point[], board: false,
-    crossing: 0, west: false, elapsed: 0, trips: 0,
+    pass: 0, seat: 0, bell: false, waypoints: [] as Waypoint[], board: false,
+    crossing: 0, west: false, elapsed: 0, trips: 0, speed: 1, bay:false, dusk: false, destination: '', error: '', itinerary: [] as string[],
   }
 }
 export type Game = ReturnType<typeof newGame>
@@ -22,7 +24,7 @@ export const onboard = (g: Game) => ['boarding','seated','leaving'].includes(g.p
 export const isOpen = (g: Game) => g.line === 'h2' && seats[g.seat].x < 0
 const boardStart = 3.6, leaveStart = 0.88, gateClose = 4.4
 const serviceClock = (line: Line, cycle: number, index: number) =>
-  (cycle - (line === 'h2' ? 0 : 0.5) + lines[line].arrivals[index] / lines[line].duration) * tour.duration
+  (cycle - (line === 'h2' ? 0 : 0.5)) * lines[line].duration + lines[line].arrivals[index]
 export const waitSeconds = (g: Game) => Math.max(0, serviceClock(g.line, g.pass, g.from) - g.clock)
 export const taxis = (clock: number) => [-12, 38, 182, 304, 402].map((x,i) => ({
   x: ((x + clock * (i < 3 ? 7 : -6)) % 480 + 480) % 480 - 240, z: i < 3 ? 6.55 : 9.48,
@@ -45,16 +47,14 @@ export function skipWait(g: Game) {
 export const nearestCrossing = (p: Point) => crossings.reduce((a, b) =>
   Math.abs(p.x - a) < Math.abs(p.x - b) ? a : b)
 
-export function go(g: Game, target: Point, board = false) {
+export function go(g: Game, target: Node, board = false, name = '') {
   if (g.phase !== 'foot') return
+  const path = planWalk(g.p,target)
+  if (!path.length) { g.error = '請先回到通道再出發'; return }
+  g.error = ''
+  g.destination = name
   g.board = board
-  const z = g.west ? 14.6 : -2.8, endZ = target.z > 11.8 ? 14.6 : -2.8
-  g.waypoints = [{ x: g.p.x, z }]
-  if (z !== endZ) {
-    const x = nearestCrossing(g.p)
-    g.waypoints.push({ x, z }, { x, z: endZ })
-  }
-  g.waypoints.push({ x: target.x, z: endZ }, target)
+  g.waypoints = path
   g.phase = 'approach'
 }
 
@@ -72,7 +72,7 @@ export function book(g: Game, line: Line, from: number, to: number, seat: number
     return
   }
   Object.assign(g.p, waitPoint(stop), { y: ground, moving: false, facing: 'front' })
-  g.west = false
+  g.west = false; g.error = ''
   g.phase = 'queue'
   nextCoach(g, mode === 'next')
   // Start at the next arrival, without winding the shared city clock backwards.
@@ -84,6 +84,8 @@ export function cancel(g: Game) {
   if (['approach','signal','queue'].includes(g.phase)) {
     g.phase = 'foot'
     g.board = false
+    g.speed = 1
+    g.itinerary = []
     g.waypoints = []
     g.p.moving = false
   }
@@ -144,7 +146,11 @@ function stairs(g: Game, bus: Vehicle, exit: boolean) {
   g.p.moving = false
   g.bell = false
   g.p.facing = exit ? 'back' : 'right'
-  if (exit) { g.trips++; g.board = false }
+  if (exit) {
+    g.trips++; g.board = false
+    if (g.to!==g.preferred) g.itinerary=[]
+    if(!g.itinerary.length) g.speed=1
+  }
 }
 
 // Cross only when the *whole* lane will be clear at the time of occupancy,
@@ -163,36 +169,57 @@ export function canCross(g: Game) {
   return true
 }
 
+export const seafront: Record<string,Node> = {
+  '尖東站 J':jTop,'行人隧道':jLower,'海濱升降機':liftBottom,'梳士巴利花園':southLift,
+  '星光大道':shore,'海濱':{x:290.5,z:-128},'文化中心':culture,'天星碼頭':pier,
+  '文利大廈':manley,'海防道':marketGate,'尖沙咀站 A1':a1,
+}
 export function advance(g: Game, dt: number, dx = 0, dz = 0, fast = false) {
   g.clock += dt
   g.time += dt
   g.elapsed += dt
   const p = g.p
   if (g.phase === 'foot') {
-    const sign = g.west ? -1 : 1
-    walk(p, sign*dx, sign*dz, fast, dt)
+    if(g.itinerary.length) {
+      const name=g.itinerary.shift()!
+      go(g,seafront[name],false,name)
+      if(g.error) g.itinerary=[]
+      return
+    }
+    const yaw = streetYaw(p,g.west,g.bay)
+    const c = Math.cos(yaw), s = Math.sin(yaw)
+    walk(p, c*dx+s*dz, c*dz-s*dx, fast, dt)
+    if (p.moving) {
+      g.west = p.x<220 && p.z>11.8
+      g.error = ''
+    }
     return
   }
   if (g.phase === 'signal') {
     if (!canCross(g)) return
     g.phase = 'crossing'
   }
-  if (g.phase === 'approach' || g.phase === 'crossing') {
-    const next = g.waypoints[0], remaining = gap(p,next)
-    if (g.phase === 'approach' && ((p.z > 11.8) !== (next.z > 11.8))) {
+  if (g.phase === 'approach' || g.phase === 'crossing' || g.phase === 'lift' || g.phase === 'ramp') {
+    const next = g.waypoints[0], remaining = distance(p,next)
+    if (g.phase === 'approach' && next.link === 'signal') {
       g.crossing = p.x
       g.phase = 'signal'
       p.moving = false
       return
     }
-    const t = remaining ? Math.min(1, 3.45*dt/remaining) : 1
-    move(g, t === 1 ? next : { x: p.x+(next.x-p.x)*t, z: p.z+(next.z-p.z)*t }, ground, true)
+    if (next.link==='lift' || next.link==='ramp') g.phase = next.link
+    const speed = g.phase==='lift' ? 1.52 : g.phase==='ramp' ? 2.35 : 3.45
+    const t = remaining ? Math.min(1, speed*dt/remaining) : 1
+    const y = next.y ?? ground
+    move(g, t === 1 ? next : { x: p.x+(next.x-p.x)*t, z: p.z+(next.z-p.z)*t },
+      t===1 ? y : p.y+(y-p.y)*t, g.phase!=='lift')
     if (t < 1) return
     g.waypoints.shift()
-    g.west = p.z > 11.8
+    g.west = p.x<220 && p.z>11.8
     if (g.waypoints.length) { g.phase = 'approach'; return }
     p.moving = false
     g.phase = g.board ? 'queue' : 'foot'
+    if (!g.board && !g.itinerary.length) g.speed=1
     if (g.board) { nextCoach(g); p.facing = 'front' }
     return
   }
@@ -214,5 +241,5 @@ export function advance(g: Game, dt: number, dx = 0, dz = 0, fast = false) {
 
 export const facing = (face: Facing, yaw: number) => {
   const dirs: Facing[] = ['front', 'right', 'back', 'left']
-  return dirs[(dirs.indexOf(face) - Math.round(yaw*2/Math.PI) + 8) % 4]
+  return dirs[(dirs.indexOf(face) - Math.round(yaw*2/Math.PI) + 4000) % 4]
 }

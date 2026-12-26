@@ -1,0 +1,91 @@
+import { clamp, gap, type Point } from './road.ts'
+import { crossings, eastTst, waitPoint } from './transit.ts'
+import { haiphongPath, market, shops } from './haiphongLayout.ts'
+import { jLower, jTop, liftBottom, southLift, marketGate, promenadeLanes, shore } from './harbourLayout.ts'
+import { ground, walkable } from './walk.ts'
+
+export type Node = Point & {y?:number}
+export type Waypoint = Node & {link?: 'signal'|'ramp'|'lift'}
+type Edge = {a:Node,b:Node, link?:Waypoint['link']}
+const edges: Edge[] = []
+const point = (x:number,z:number):Node=>({x,z})
+const join = (a:Node,b:Node,link?:Waypoint['link']) => edges.push({a,b,link})
+const chain = (...nodes:Node[])=>nodes.slice(1).forEach((b,i)=>join(nodes[i],b))
+const height = (p:Node)=>p.y??ground
+export const distance = (a:Node,b:Node) => Math.hypot(gap(a,b),height(a)-height(b))
+
+// Intersections are explicit, including vertically coincident landings. Overlaid
+// centre lines on different levels do not create any implicit links.
+const east = (x:number)=>point(x,-2.8), west = (x:number)=>point(x,14.6)
+chain(...[-170,...crossings,marketGate.x,141,224].sort((a,b)=>a-b).map(east))
+chain(...[-170,...crossings,224].map(west))
+for(const x of crossings) join(east(x),west(x),'signal')
+join(east(141),point(141,-23))
+function pathAt(part:typeof market, offset:number) {
+  return point(part.x+part.c*part.crossing+part.s*offset,part.z-part.s*part.crossing+part.c*offset)
+}
+const marketCross = pathAt(market,0), shopsCross = pathAt(shops,0)
+chain(marketGate,haiphongPath[0],haiphongPath[1],marketCross,haiphongPath[2],haiphongPath[3],
+  haiphongPath[4],shopsCross,...haiphongPath.slice(5))
+for(const [s,c] of [[market,marketCross],[shops,shopsCross]] as const) join(c,pathAt(s,9.6))
+chain(east(224),jTop,point(224,eastTst.z),point(224,-295))
+join(point(224,eastTst.z),waitPoint(eastTst))
+join(jTop,jLower,'ramp')
+chain(jLower,pointWithHeight(240,southLift.z,jLower.y),liftBottom)
+join(liftBottom,southLift,'lift')
+chain(point(243,68),...[...promenadeLanes,21.6].sort((a,b)=>b-a).map(z=>point(243,z)),point(243,-295))
+chain(point(290.5,68),...promenadeLanes.map(z=>point(290.5,z)),point(290.5,-295))
+for(const z of promenadeLanes.slice(0,-1)) join(point(243,z),point(290.5,z))
+chain(point(243,shore.z),southLift,shore)
+chain(west(224),point(224,21.6),point(224,66))
+chain(point(224,21.6),point(233.4,21.6),point(243,21.6))
+function pointWithHeight(x:number,z:number,y:number) {return {x,z,y}}
+
+const key=(n:Node)=>[n.x,n.z,height(n)].join('/')
+function clear(a:Node,b:Node) {
+  if(Math.abs(height(a)-height(b))>.01) return false
+  const count=Math.ceil(gap(a,b)/.15)
+  for(let i=1;i<=count;i++) {
+    const t=i/count
+    if(!walkable(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,height(a))) return false
+  }
+  return true
+}
+
+// Attach arbitrary points along an edge by splitting it, preserving both directions.
+export function planWalk(start:Node,target:Node):Waypoint[] {
+  const startPoint={x:start.x,z:start.z,y:height(start)}
+  if(clear(start,target)) return [target]
+  const graph = edges.slice()
+  for(const p of [startPoint,target]) {
+    const choices = graph.flatMap(({a,b,link},i)=>{
+      if(link || Math.abs(height(p)-height(a))>.02) return []
+      const dx=b.x-a.x,dz=b.z-a.z
+      const u=clamp(((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1))
+      const q=u===0?a:u===1?b:{x:a.x+dx*u,z:a.z+dz*u,y:height(a)}
+      return [{i,q,d:gap(p,q)}]
+    }).sort((a,b)=>a.d-b.d)
+    const best=choices.find(({q,d})=>d<28 && clear(p,q))
+    if(!best) return []
+    const {q,i}=best
+    const {a,b}=graph[i]
+    graph.splice(i,1,{a,b:q},{a:q,b},{a:p,b:q})
+  }
+  const remaining = new Map<string,{cost:number,path:Waypoint[]}>()
+  remaining.set(key(startPoint),{cost:0,path:[]})
+  const visited=new Set<string>()
+  while(remaining.size) {
+    const [here,{cost,path}]=[...remaining].sort((a,b)=>a[1].cost-b[1].cost)[0]
+    if(here===key(target)) return path
+    remaining.delete(here)
+    visited.add(here)
+    for(const {a,b,link} of graph) {
+      const next = here===key(a)?b:here===key(b)?a:undefined
+      if(!next || visited.has(key(next))) continue
+      const sum=cost+distance(a,b)
+      if(sum<(remaining.get(key(next))?.cost??Infinity))
+        remaining.set(key(next),{cost:sum,path:[...path,{x:next.x,z:next.z,y:height(next),link}]})
+    }
+  }
+  return []
+}

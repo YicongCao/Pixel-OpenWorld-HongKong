@@ -21,3 +21,5 @@
 - [广东道复用 demo](tst-canton-demo/README.md)：本轮快速可玩切片，压缩编排与实际验证单列。
 
 - [广东道 30 米精修与烘焙](tst-canton-demo/polish-v1.md)：独立 authored 场景、生产图集、浅室内、像素人流与 GPU lightmap／探针。
+
+[尖东与海防道](tst-canton-demo/harbour.md)开放 H2 第三站、海滨、天星码头、尖东 J 和海防道步行至尖沙咀 A1。

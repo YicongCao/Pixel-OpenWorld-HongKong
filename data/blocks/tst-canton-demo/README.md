@@ -9,3 +9,5 @@
 重建：`../game-research/.venv-hk-data/bin/python scripts/build_canton_demo_data.py`。仅生成本包与 Unity 的 CantonDemo.json，不覆盖已保存场景。来源署名沿用 [香港数据包](../../hong-kong/README.md)。
 
 [乘车派生 v1](tour-v1.json) 由 [脚本](../../../scripts/build_canton_tour.py) 在仓库根运行生成。输入指纹、CRS、路段、正常站序和游戏变换分列。方向及距离见[实机记录](../../../docs/08-blocks/tst-canton-demo/three-ride.md)。
+
+[西九、尖东和海防道接入派生](harbour-links.json)由 [build_harbour_links.py](../../../scripts/build_harbour_links.py) 使用归档和[来源索引](../../../references/blocks/tst-canton-demo/harbour-links.md)重算。用 `--check` 比较，不覆盖现有数据。

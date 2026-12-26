@@ -43,3 +43,7 @@
   #planner section{padding:12px 18px;gap:9px}
   #planner header{padding:9px 15px}
 }
+#services{grid-template-columns:repeat(3,1fr)!important}
+#sound,#dusk{width:100%;margin-top:7px}
+#start:disabled{opacity:.48;cursor:default}
+@media(max-width:480px){#tracker{width:max-content;max-width:97vw;gap:4px;padding:7px}#notice{max-width:34vw}#tracker button{padding:0 7px}#planner select{font-size:14px}}

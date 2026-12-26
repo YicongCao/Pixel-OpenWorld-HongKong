@@ -1,3 +1,4 @@
+import { harbourWalkable, subWalkable } from './harbourLayout.ts'
 import { obstacles as avenueObstacles } from './avenueLayout.ts'
 import street from '../../data/blocks/tst-canton-demo/layout.json' with { type: 'json' }
 import traffic from '../../data/blocks/tst-canton-demo/transport-v1/design-instances.json' with { type: 'json' }
@@ -12,7 +13,7 @@ export const stop = { x: traffic.stop.position[0], z: -traffic.stop.position[2] 
 export const trafficLanes = {
   bus: -traffic.bus.position[2], taxi: -traffic.urbanTaxis[0].position[2],
 }
-export const bounds = { north: -171, south: 182 }
+export const bounds = { north: -171, south: 224 }
 export const trees = [-28, -18.4, -8.2, 14.48, 22.3, 37.85]
 export const planters = [-21, -3, 7.31, 10.18, 18.62, 30.7]
 export const crates = [1, 6.3, -24]
@@ -27,11 +28,13 @@ export const obstacles = [
   ...crates.map(x => [x, -4.92, 1, 0.67]),
   [bin.x, bin.z, 0.59, 0.59], [stop.x, stop.z, 0.57, 0.52], [sign.x, sign.z, 0.42, 0.42],
 ]
-export function walkable(x: number, z: number) {
+export function walkable(x: number, z: number, y = ground) {
+  if (y < 0) return subWalkable(x,z)
+  if (harbourWalkable(x,z)) return true
   const sidewalk = x >= bounds.north && x <= bounds.south && (
     (z >= -5.52 && z <= -0.52) || (z >= 12.32 && z <= 17.02))
   const pekingStreet = Math.abs(x - 141) <= 3.18 && z >= -23.52 && z <= -4
-  const sideStreet = Math.abs(x - junction) <= 2.61 && z >= end + 0.49 && z <= -4
+  const sideStreet = Math.abs(x - junction) <= 2.61 && z >= -19.51 && z <= -4
   return (sidewalk || pekingStreet || sideStreet) &&
     !obstacles.some(([cx, cz, w, d]) => Math.abs(x - cx) < w && Math.abs(z - cz) < d)
 }
@@ -51,8 +54,8 @@ export function walk(p: ReturnType<typeof spawn>, dx: number, dz: number, fast: 
   const k = distance / (steps * length)
   for (let i = 0; i < steps; i++) {
     const { x, z } = p
-    if (walkable(x + dx * k, z)) p.x += dx * k
-    if (walkable(p.x, z + dz * k)) p.z += dz * k
+    if (walkable(x + dx * k, z,p.y)) p.x += dx * k
+    if (walkable(p.x, z + dz * k,p.y)) p.z += dz * k
     const travel = Math.hypot(p.x - x, p.z - z)
     p.moving ||= travel > 0
     p.distance += travel

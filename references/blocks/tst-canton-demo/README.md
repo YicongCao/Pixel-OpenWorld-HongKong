@@ -50,3 +50,5 @@
 | 海防道西望图，1280 像素 | `4cce546f7e854b13abc23ba56160d3923f7e2529518b84f3d1a06c1bcd0e8fd2` |
 
 2026-12-27 扩区核对　[广东道北段](north-extension.md) · [南段及海港城](south-extension.md) · [九巴 271](kmb-271.md) · [港铁出口](mtr-access.md)
+
+[路网与行人层级](harbour-links.md) · [海防道](haiphong.md) · [梳士巴利道北面](salisbury.md) · [海滨及天星](waterfront.md)

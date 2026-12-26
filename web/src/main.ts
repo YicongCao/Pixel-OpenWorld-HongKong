@@ -29,6 +29,10 @@ async function start() {
   const enable = () => sound.enable().catch(() => { button('sound').textContent = '環境聲無法啟動' })
   window.addEventListener('pointerdown', enable, { once:true })
   window.addEventListener('keydown', enable, { once:true })
+  button('dusk').onclick=()=>{
+    game.dusk=!game.dusk
+    button('dusk').textContent='時段　'+(game.dusk?'黃昏':'午后')
+  }
   button('sound').onclick = () => {
     muted = !muted
     sound.mute(muted)
@@ -51,6 +55,7 @@ async function start() {
   button('zoom').onclick = world.changeZoom
   button('reset').onclick = () => {
     game = newGame()
+    button('dusk').textContent='時段　午后'
     toggle()
   }
   dialog.oncancel = e => { e.preventDefault(); toggle() }
@@ -108,7 +113,9 @@ async function start() {
         const dragLength = Math.hypot(ax, az)
         const dx = dragLength > 5 ? ax : down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft')
         const dz = dragLength > 5 ? az : down('KeyS', 'ArrowDown') - down('KeyW', 'ArrowUp')
-        advance(game, dt, dx, dz, !!down('ShiftLeft', 'ShiftRight') || dragLength > 46)
+        const span=dt*game.speed
+        const steps=Math.max(1,Math.ceil(span/.05))
+        for(let n=0;n<steps;n++) advance(game, span/steps, dx, dz, !!down('ShiftLeft', 'ShiftRight') || dragLength > 46)
       }
       const p = game.p
       const glance = down('KeyE') - down('KeyQ')

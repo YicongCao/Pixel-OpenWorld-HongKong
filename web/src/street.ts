@@ -3,7 +3,7 @@ import { crossings } from './transit'
 import { furniture } from './furniture'
 import * as T from 'three'
 import { type Art, Module, paint, repeated, seeded, shade } from './art'
-import { bin, crates, ground as g, bounds, end, junction, planters, trees } from './walk'
+import { bin, crates, ground as g, bounds, junction, planters, trees } from './walk'
 
 function prop(art: Art, x: number, y: number, w: number, h: number) {
   const map = art.items.clone()
@@ -58,14 +58,15 @@ export function street(scene: T.Object3D, art: Art) {
   const paving = (u: number, v: number) => new T.MeshLambertMaterial({
     map: repeated(art.paving, u / 3.5, v / 3.5), color: '#e7ddd6',
   })
-  m.panel(road, 0, 0, 5.9, 480, 13.8, -Math.PI / 2)
+  m.panel(road, -6.25, 0, 5.9, 467.5, 13.8, -Math.PI / 2)
   const walk = paving(480, 7)
-  for (const z of [-3.5, 15.3]) m.panel(walk, 0, g, z, 480, 7, -Math.PI / 2)
-  for (const [x, width, depth] of [[junction, 6.08, 39], [141, 8.7, 19]]) {
+  m.panel(walk, -9.75, g, -3.5, 460.5, 7, -Math.PI/2)
+  m.panel(paving(414.5,7),13.25,g,15.3,414.5,7,-Math.PI/2)
+  for (const [x, width, depth] of [[junction, 6.08, 12.5], [141, 8.7, 19]]) {
     m.panel(paving(width, depth), x, g, -7 - depth/2, width, depth, -Math.PI/2)
   }
   for (const z of [0, 11.8]) {
-    for (let i = -211; i < 226; i++) {
+    for (let i = z===0 ? -211 : -193; i < 220; i++) {
       const ramp = crossings.some(x => Math.abs(i - x) < 2)
       m.box(ramp ? '#d0a666' : '#c6baa3', i, g/2, z, 0.983, g, ramp ? 0.73 : 0.31)
     }
@@ -77,9 +78,7 @@ export function street(scene: T.Object3D, art: Art) {
   for (let i = -3; i <= 3; i++) {
     for (const z of [-3, 14.8]) {
       post(bounds.north - 0.5, z + i * 0.86)
-      post(bounds.south + 0.5, z + i * 0.86)
     }
-    post(junction + i * 0.86, end)
     post(141 + i * 1.08, -23.94)
   }
   // Cast shadows from the far pavement and mottled light under the trees.

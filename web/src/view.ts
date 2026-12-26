@@ -4,7 +4,8 @@ import { type Art } from './art'
 import { buildings } from './shops'
 import { street } from './street'
 import { life } from './life'
-import { ground } from './walk'
+import { harbour } from './harbour'
+import { streetYaw } from './harbourLayout'
 import { type Game, seats, isOpen } from './journey'
 import { local, timetable, clamp } from './transit'
 import { skyline } from './skyline'
@@ -26,21 +27,28 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   sun.shadow.normalBias = 0.028
   sun.shadow.bias = -0.00018
   sun.shadow.radius = 2.1
-  scene.add(sun, sun.target, new T.HemisphereLight('#c5dcff', '#ebc3b6', 1.65))
-  const signal = street(scene, art)
-  const start = scene.children.length
-  buildings(scene, art)
-  const blocks = scene.children.slice(start).map(obj => ({
+  const ambient = new T.HemisphereLight('#c5dcff', '#ebc3b6', 1.65)
+  scene.add(sun, sun.target, ambient)
+  const top = new T.Group(), below = new T.Group()
+  scene.add(top,below)
+  const signal = street(top, art)
+  const start = top.children.length
+  buildings(top, art)
+  const blocks = top.children.slice(start).map(obj => ({
     obj, bounds: new T.Box3().setFromObject(obj), bridge: obj.name.startsWith('Bridge ·'),
     west: obj.name.includes(' · W · '),
   }))
-  const streetProps = scene.children.filter(o => o.name.startsWith('Avenue ·'))
+  const streetProps = top.children.filter(o => o.name.startsWith('Avenue ·'))
 
-  const animate = life(scene, art)
+  const animate = life(top, art, scene)
+  const coast = harbour(top, below, art)
   const exposeHero = keepHeroVisible(scene)
   const fog = new T.Fog('#a8cddd')
   scene.fog = fog
   const sky = skyline(scene)
+  const skyObject=scene.getObjectByName('Skyline · Victoria Harbour / Kowloon')!
+  const underground=new T.Color('#14202a')
+  const outside=scene.background
 
   const target = new T.WebGLRenderTarget(1, 1, {
     depthTexture: new T.DepthTexture(1, 1), magFilter: T.NearestFilter, minFilter: T.NearestFilter,
@@ -81,6 +89,10 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
         #include <colorspace_fragment>
       }`,
   }))
+  let heading = 0, dusk = 0
+  const warm = new T.Color('#ff9957'), daySun = sun.color.clone()
+  const violet = new T.Color('#939bdf'), daySky = ambient.color.clone()
+  const dayFog = new T.Color('#a8cddd'), nightFog = new T.Color('#d89b88')
   let zoom = 0, seatZoom = 0, lift = 0, seated = false
   let baseFov = 24
   let yaw = 0
@@ -112,8 +124,9 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
     toggleEffect() { uniforms.effect.value = !uniforms.effect.value },
     render(g: Game, dt: number, orbit: number) {
       const { p, phase } = g
-      const rate = 1 - Math.exp(-7 * dt)
+      const rate = 1 - Math.exp(-7 * dt * Math.sqrt(g.speed))
       const indoors = phase === 'boarding' || phase === 'leaving'
+      const basement = p.y<.2 || phase==='ramp' || phase==='lift'
       const jump = Math.hypot(p.x-focusX,p.z-focusZ)>20
       focusX += (p.x - focusX) * (jump ? 1 : rate)
       focusZ += (p.z - focusZ) * (jump ? 1 : rate)
@@ -127,15 +140,19 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       lift += clamp(dt*1.65)*Math.sign(targetLift-lift)
       lift = clamp(lift)
       const blend = lift*lift*(3-2*lift)
-      const desired = (indoors ? 16 : seated ? 25 : phase === 'queue' ? 25 : [41, 28, 49][zoom]) *
+      const desired = (indoors ? 16 : basement ? 20 : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
         Math.min(1.26, Math.max(1, .81 / camera.aspect))
       distance += (desired - distance) * (jump ? 1 : rate)
-      rise += ((indoors ? .98 : [2.65, 1.62, 3][zoom]) - rise) * rate
-      const room = T.MathUtils.smoothstep(focusZ, -6, -3)
+      rise += ((indoors || basement ? .98 : [2.65, 1.62, 3][zoom]) - rise) * rate
+      const room = p.x<85 && p.z>-21 ? T.MathUtils.smoothstep(focusZ, -6, -3) : 1
       yaw += (orbit - yaw) * rate
-      const footYaw = (g.west ? Math.PI : 0) + yaw * Math.PI / 9 * room
+      const angleToStreet = seated || indoors || phase==='queue' ? bus.yaw : basement ? 0 : streetYaw(p,g.west,g.bay)
+      const diff = angleToStreet-heading
+      heading += Math.atan2(Math.sin(diff),Math.cos(diff))*(jump || basement ? 1 : rate)
+      if(Math.abs(heading-angleToStreet)<.0001) heading=angleToStreet
+      const footYaw = heading + yaw * Math.PI / 9 * room
       const reach = Math.cos(angle) * distance
-      const elevation = seated || indoors ? (indoors ? Math.min(p.y,2.46) : 2.46) : ground
+      const elevation = seated || indoors ? (indoors ? Math.min(p.y,2.46) : 2.46) : p.y
       const streetX = focusX + Math.sin(footYaw)*reach
       const streetZ = focusZ + Math.cos(footYaw)*reach
       const streetY = elevation + rise + Math.sin(angle)*distance
@@ -151,31 +168,41 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       camera.rotation.x = mix(-angle, first ? -.012 : -.133, blend)
       camera.fov = mix(baseFov, Math.min(81, Math.max(62,64/camera.aspect)), blend)
       camera.updateProjectionMatrix()
-      const hideEast = camera.position.z < -3
+      const hideEast = camera.position.z < -3 && focusX<215 || focusZ<-23 && focusX<82
       const hideWest = camera.position.z > 15.8
       const radius = blend > 0 ? 130 : 46
       for (const { obj, bounds, west, bridge } of blocks) {
-        const inRange = bounds.min.x < focusX+radius && bounds.max.x > focusX-radius
+        const inRange = bounds.min.x < focusX+radius && bounds.max.x > focusX-radius &&
+          bounds.min.z < focusZ+radius && bounds.max.z > focusZ-radius
         obj.visible = inRange && (bridge ? blend > .8 || Math.abs(focusX-obj.position.x)>9 : west ? !hideWest : !hideEast)
       }
-      for (const obj of streetProps) obj.visible = Math.abs(focusX - obj.position.x)<radius+12
+      for (const obj of streetProps) obj.visible = Math.abs(focusX - obj.position.x)<radius+12 && Math.abs(focusZ)<radius+10
       signal(g.phase === 'crossing' ? g.crossing : undefined)
       const stats = animate(g, camera.rotation.y, close, first, hideEast)
       exposeHero(camera, p.x, first ? 300 : p.y+.96, p.z)
       uniforms.focal.value = blend > .08 ? -1 : distance + .36
       fog.near = mix(distance + 12, 26, blend)
       fog.far = mix(distance + 44, 117, blend)
-      sky(camera,0)
+      dusk += (Number(g.dusk)-dusk)*(1-Math.exp(-1.45*dt))
+      ambient.color.copy(daySky).lerp(violet,dusk)
+      ambient.intensity=1.65-.58*dusk
+      sun.intensity=3.95-1.56*dusk
+      sun.color.copy(daySun).lerp(warm,dusk)
+      fog.color.copy(dayFog).lerp(nightFog,dusk)
+      skyObject.visible=!basement
+      scene.background=basement ? underground : outside
+      sky(camera,dusk)
+      const port = coast(g,camera.rotation.y,radius,blend>.15,dusk,camera.position)
       const shadowX = Math.round(focusX / 8)*8
       const shadowZ = Math.round(focusZ / 8)*8
-      sun.position.set(shadowX - 32, 47, shadowZ + 40)
+      sun.position.set(shadowX - 32, 47-23*dusk, shadowZ + 40)
       sun.target.position.set(shadowX, 0, shadowZ)
       renderer.setRenderTarget(target)
       renderer.render(scene, camera)
       const calls = renderer.info.render.calls
       renderer.setRenderTarget(null)
       renderer.render(quad, screen)
-      return { ...stats, yaw: camera.rotation.y, calls, lens: seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
+      return { ...port, ...stats, yaw: camera.rotation.y, calls, lens: seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
     },
   }
 }
