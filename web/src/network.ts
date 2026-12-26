@@ -1,3 +1,4 @@
+import {wanLift} from './wanChaiLayout.ts'
 import {sideCrossings} from './sideStreets.ts'
 import { southCrossings } from './southLayout.ts'
 import {nextRamps,nextPaths} from './islandNetwork.ts'
@@ -69,6 +70,7 @@ chain(...austinPath.slice(4))
 for(const [a,b] of sideCrossings)join(a,b,'signal')
 for(const [a,b] of southCrossings)join(a,b,'signal')
 for(const path of nextPaths)chain(...path)
+join(...wanLift,'lift')
 for(const [a,b] of nextRamps)join(a,b,'ramp')
 for(const path of kowloonPaths)chain(...path)
 for(const [a,b] of kowloonRamps)join(a,b,'ramp')

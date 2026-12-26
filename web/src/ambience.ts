@@ -1,3 +1,5 @@
+import { wanTramState } from './wanTramLayout'
+import { pads, pitch, busy, onCourt, bounceTime, practiceSeconds, footballPlay } from './southornPlay'
 import { mongKokTraffic } from './mongKokLayout'
 import { airLocal } from './airportLayout'
 import { apronMotion,groundBuses } from './airportTraffic'
@@ -5,7 +7,7 @@ import { atDis,disLake } from './resortLayout'
 import { gap,clamp } from './road'
 import type { RailTrip } from './rail'
 export type AudioFrame = {
-  clock:number, hour:number, marketCrowd:number, events:{playing:boolean,marketVisitors:number,wiping:boolean},
+  clock:number, hour:number, day:number, rain:boolean, marketCrowd:number, events:{playing:boolean,marketVisitors:number,wiping:boolean},
   tunnel:number, wet:number, rail: RailTrip|null, dt: number, time: number, listener: { x: number, y: number, z: number }, paused: boolean,
   seat: 'street' | 'lower' | 'upper' | 'open', walking: boolean, distance: number,
   buses: { x: number, z: number, speed: number, doors: number }[],
@@ -134,6 +136,14 @@ function streetSound(ctx: AudioContext) {
     src.start(t, random() * (white.duration - duration), duration)
   }
 
+  const contact = buffer(.97,t=>Math.min(1,t*3200)*Math.exp(-6.1*t)*
+    (.71*Math.sin(4278*t)+.43*Math.sin(6786*t)+.34*Math.sin(10942*t)+.27*Math.sin(17412*t)))
+  const tramAudio=['east','west'].map(()=>{
+    const channel=spatial(),steel=gain(channel.inlet)
+    loop(white,filter(steel,'bandpass',671,3.5))
+    return {channel,steel,hit:false}
+  })
+  let previousClock=-1,nearCourt=false
   const street = spatial(), delivery = spatial(), ferry = spatial()
   const clatter=gain(master), carriage=gain(master), trainRoom=gain(master)
   loop(white,filter(clatter,'bandpass',831,1.71))
@@ -250,6 +260,46 @@ function streetSound(ctx: AudioContext) {
         }
       }
     }
+    const wan=!under&&x>1040&&x<1190&&z<132&&z> -172
+    const cars=wan?Object.values(wanTramState(f.clock)):null
+    const realTime=continuous&&previousClock>=0&&f.clock-previousClock<.31&&f.clock>=previousClock
+    for(const [j,sound] of tramAudio.entries()){
+      const car=cars?.[j]
+      if(!car){
+        if(nearCourt)sound.steel.gain.setTargetAtTime(0,t,.043)
+        sound.hit=false
+        continue
+      }
+      const dx=car.x-x,dz=car.z-z
+      sound.channel.place(dx,dz,inside)
+      sound.steel.gain.setTargetAtTime(.014*car.speed,t,.046)
+      if(realTime&&nearCourt&&car.bell>.4&&!sound.hit&&Math.hypot(dx,dz)<49){
+        const hit=ctx.createBufferSource()
+        hit.buffer=contact
+        hit.connect(gain(sound.channel.inlet,.158))
+        hit.start()
+      }
+      sound.hit=car.bell>.4
+    }
+    if(realTime&&wan&&nearCourt&&onCourt(f.hour,f.rain)){
+      for(const [j,q] of pads.entries()){
+        if(j%2&&!busy(f.hour,f.day))continue
+        const dist=Math.hypot(x-q.x-5.317,z-q.z-.276)
+        const bounce=(v:number)=>Math.floor((v+j*2.018-bounceTime)/practiceSeconds)
+        if(dist<26&&bounce(f.clock)>bounce(previousClock)){
+          const level=.484/(1+(dist/5)**2)
+          burst(master,133,level,.149,0,3.1)
+          burst(master,667,level*.26,.097,.014)
+        }
+      }
+      const foot=footballPlay(f.clock)
+      if(foot.age>=.26&&foot.age-.26<f.clock-previousClock){
+        const dist=Math.hypot(x-pitch.x-foot.x,z-pitch.z-foot.z)
+        if(dist<27)burst(master,195,(foot.shot?.452:.263)/(1+(dist/5.1)**2),.114)
+      }
+    }
+    previousClock=f.clock
+    nearCourt=wan
     const lake=clamp(1-gap({x,z},disLake)/49)
     const plaza=clamp(1-(gap({x,z},fountain)-6)/22)
     spray.gain.setTargetAtTime(plaza*(.102+.013*Math.sin(f.time*1.75)),t,.097)

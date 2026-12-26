@@ -1,3 +1,5 @@
+import {wacA3} from './wanChaiLayout.ts'
+import {wacD} from './wanMarketLayout.ts'
 import {mokD3} from './argyleLayout.ts'
 import {mokE2} from './mongKokLayout.ts'
 import {disA} from './resortLayout.ts'
@@ -31,6 +33,8 @@ export const portals: Record<string, {station:RailTrip['id'], point:Node, name:s
   'CEN-A':{station:'CEN',point:cenA,name:'中環站 A'},
   'ADM-A':{station:'ADM',point:admA,name:'金鐘站 A'},
   'WAC-A5':{station:'WAC',point:wacA5,name:'灣仔站 A5'},
+  'WAC-A3':{station:'WAC',point:wacA3,name:'灣仔站 A3'},
+  'WAC-D':{station:'WAC',point:wacD,name:'灣仔站 D'},
   'CAB-C':{station:'CAB',point:cabC,name:'銅鑼灣站 C'},
   F:{station:'AUS',point:ausF,name:'柯士甸站 F'},
   C:{station:'YMT',point:ymtC,name:'油麻地站 C'},

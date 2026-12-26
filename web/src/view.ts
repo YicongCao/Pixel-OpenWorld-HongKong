@@ -1,3 +1,4 @@
+import { inLeeGallery,pawnView } from './wanChaiLayout'
 import { setback,aisleFraction } from './shoulder'
 import { harbourDrive } from './harbourDrive'
 import { austin } from './austin'
@@ -178,7 +179,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       if (loaded) { yaw=0; dusk=Number(g.dusk); seatZoom=0 }
       const rate = 1 - Math.exp(-7 * dt * Math.sqrt(g.speed))
       const indoors = phase === 'boarding' || phase === 'leaving'
-      const basement = undergroundPassage(g)
+      const basement = undergroundPassage(g)||inLeeGallery(p)
       const shade=phase==='seated'&&(g.line==='h2'||g.line==='h2k')?tunnelAmount(p.x,p.z):0
       const jump = loaded || wasRail || Math.hypot(p.x-focusX,p.z-focusZ)>20
       focusX += (p.x - focusX) * (jump ? 1 : rate)
@@ -193,10 +194,11 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       lift += loaded ? targetLift-lift : clamp(dt*1.65)*Math.sign(targetLift-lift)
       lift = clamp(lift)
       const blend = lift*lift*(3-2*lift)
-      const desired = (indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
+      const heritage=seated||zoom===1?0:pawnView(p)
+      const desired = (indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30+5*heritage,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
         Math.min(1.26, Math.max(1, .81 / camera.aspect))
       distance += (desired - distance) * (jump ? 1 : rate)
-      rise += ((indoors || basement ? .98 : [2.65, 1.62, 3][zoom]) - rise) * (jump ? 1 : rate)
+      rise += ((indoors || basement ? .98 : [2.65, 1.62, 3][zoom]+heritage*1.773) - rise) * (jump ? 1 : rate)
       const room = p.x<85 && p.z>-21 ? T.MathUtils.smoothstep(focusZ, -6, -3) : 1
       yaw += (orbit - yaw) * rate
       const angleToStreet = seated || indoors ? bus.yaw : phase==='queue' ? lines[g.line].stops[g.from].yaw : streetYaw(p,g.west,g.bay)

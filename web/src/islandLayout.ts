@@ -87,6 +87,12 @@ export function islandVisible(name:string,x:number,z:number,yaw:number,y=.22) {
   const [,kind,sx,sz]=name.split(' · ')
   const dx=Number(sx)-x,dz=Number(sz)-z, d=dx*dx+dz*dz
   if(d>120**2)return false
+  if(x>1084&&z> -58&&z<10){
+    if(kind==='station'&&x>1090&&y<6&&Number(sx)>1100)return false
+    if(kind==='deck'&&Number(sx)>1075&&y<5.96)return false
+    if(kind==='wall'&&Number(sx)>1078&&Math.abs(dx)<42&&
+      dx*Math.sin(yaw)+dz*Math.cos(yaw)>0)return false
+  }
   if(kind==='roof')return d>35**2
   if(kind==='deck' && y<2.5 && d<29**2 && dz*Math.cos(yaw)+dx*Math.sin(yaw)>0)return false
   if(kind!=='wall' || d>54**2)return true

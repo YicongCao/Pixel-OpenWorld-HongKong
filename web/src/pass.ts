@@ -1,3 +1,4 @@
+import {wanLift,wanRamps} from './wanChaiLayout'
 import {crossingFrom} from './sideStreets'
 import { catalogue } from './catalogue'
 import { beginRoute,breakPoints,onward,rangeOf,resumeRoute } from './leisure'
@@ -276,11 +277,15 @@ export function pass(get: () => Game, release: () => void) {
           .map((stop,index)=>({line,stop,index}))).find(q=>gap(p,waitPoint(q.stop))<4.4 && p.y>0)
         const arm=crossingFrom(p)
         const entrance=nearbyEntrance(g)
-        const ramp=[...kowloonRamps,...nextRamps,austinCross].find(pair=>pair.some(pt=>distance(pt,p)<1.65))
+        const ramp=[...kowloonRamps,...nextRamps,austinCross,wanLift]
+          .map(pair=>({pair,d:Math.min(...pair.map(pt=>distance(pt,p)))}))
+          .filter(c=>c.d<1.65).sort((a,b)=>a.d-b.d)[0]?.pair
         if(ramp){
           const other=distance(ramp[0],p)<1.65?ramp[1]:ramp[0]
-          prompt=(other.y??.22)>p.y?'上樓':'落樓'
-          interact=()=>go(g,other,false,'樓梯')
+          const up=(other.y??.22)>p.y
+          prompt=ramp===wanLift?(up?'乘升降機上天橋':'乘升降機落街'):
+            ramp===wanRamps[1]?(up?'乘扶手電梯上樓':'乘扶手電梯落樓'):up?'上樓':'落樓'
+          interact=()=>go(g,other,false,prompt)
         }else if(arm){
           prompt='過'+arm.name
           interact=()=>cross(g)
@@ -343,7 +348,7 @@ export function pass(get: () => Game, release: () => void) {
         message = phase === 'signal' ? '等候綠燈' : g.board ? '步行往' + route.stops[g.from].name : g.destination?'步行往'+g.destination:'步行中'
         action = '取消'
       } else if (phase === 'crossing') message = '過馬路'
-      else if(phase==='ramp') message=p.z>9800?'機場 · 樓梯':p.z>5000?'大嶼山 · 步道':p.x<-3000?'沙田 · 樓梯':p.x>2300?'赤柱 · 平台':p.x>430?'港島 · 天橋':p.z<-540?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x< -900?'旺角 · 扶手電梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
+      else if(phase==='ramp') message=p.z>9800?'機場 · 樓梯':p.z>5000?'大嶼山 · 步道':p.x<-3000?'沙田 · 樓梯':p.x>2300?'赤柱 · 平台':p.x>1080&&p.x<1280?(p.x>1185?'灣仔 · 街市':p.x>1130?'灣仔 · 利東街':'灣仔 · 柯布連道'):p.x>430?'港島 · 天橋':p.z<-540?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x< -900?'旺角 · 扶手電梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
       else if(phase==='lift') message='升降機'
       else if (phase === 'queue') {
         const seconds = Math.ceil(waitSeconds(g))

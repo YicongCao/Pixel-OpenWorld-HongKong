@@ -250,6 +250,6 @@ export function harbour(world:T.Group, below:T.Group, art:Art) {
 // J and F pedestrian access routes use the underground cutaway.
 export function undergroundPassage(g:Game) {
   const {p,phase}=g
-  return phase==='lift'||(p.z>-325 && p.z<290 && p.x<300 &&
+  return (phase==='lift'&&p.x<300)||(p.z>-325 && p.z<290 && p.x<300 &&
     (p.y<.2 || phase==='ramp'))
 }

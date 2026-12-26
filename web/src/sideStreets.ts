@@ -1,3 +1,6 @@
+import { wanCrossings } from './wanChaiLayout.ts'
+import { wanMarketCrossings,wanMarketClear } from './wanMarketLayout.ts'
+import { wanCanCross } from './wanTramLayout.ts'
 import { mongKokClear, mongKokCrossings } from './mongKokLayout.ts'
 import { gap, type Point } from './road.ts'
 import type { Node } from './network.ts'
@@ -10,10 +13,14 @@ const signals=(pairs:Crossing[],names:string[])=>pairs.map(([a,b],i)=>{
 })
 const mongKok=signals(mongKokCrossings,
   ['西洋菜南街','奶路臣街','西洋菜南街','花園街','花園街','花園街','奶路臣街','奶路臣街'])
-const all=[...mongKok]
+const tram=signals(wanCrossings,wanCrossings.map(()=>'莊士敦道'))
+const queen=signals(wanMarketCrossings,['皇后大道東'])
+const all=[...mongKok,...tram,...queen]
 export const sideCrossings=all.map(({a,b})=>[a,b] as Crossing)
 
 function district(x:number,z:number){
+  if(x>1080&&x<1160&&z> -130&&z<61)return tram
+  if(x>1230&&x<1260&&z> -52&&z< -30)return queen
   if(x< -900&&x> -980&&z< -201&&z> -290)return mongKok
 }
 
@@ -51,8 +58,15 @@ export function activeArm(p:Point,end:Point,arms:Crossing[]) {
   return index<0?undefined:index
 }
 
+export function crossingWindow(p:Point,target:Point,time:number) {
+  if(district(p.x,p.z)!==tram)return true
+  const arm=activeArm(p,target,wanCrossings)
+  return arm===undefined||wanCanCross(target.z,time,gap(p,target)/3.45+.32)
+}
+
 export function sideStreetClear(x:number,z:number,time:number) {
   const list=district(x,z)
+  if(list===queen)return wanMarketClear(x,z,time)
   if(list===mongKok)return mongKokClear(x,z,time,.67)
   return true
 }

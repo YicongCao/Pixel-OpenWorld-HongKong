@@ -35,3 +35,5 @@
 [机场和大屿山](tst-canton-demo/lantau.md)记录机场快线、东涌线与迪士尼线，另含站外和湖边步行。
 
 [旺角](tst-canton-demo/mong-kok.md)记录从弥敦道进入街市、D3 与 E2 站口和两层商业平台。
+
+[湾仔](tst-canton-demo/wan-chai.md)记录修顿、太原街和蓝屋如何经港铁与巴士连接广东道。

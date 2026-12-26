@@ -25,3 +25,7 @@
 ## 亞皆老街南侧
 
 [mong-kok-backdrop.json](mong-kok-backdrop.json)保存 D3 投影、两条行人路的端点和 160 个建筑外包框。使用香港方格网投影和 [harbour-links.json](harbour-links.json) 的设计基准，纵向尺寸由场景决定。运行 `python3 scripts/build_mong_kok_backdrop.py --check` 从已归档的 OSM 和三维行人网络复核。详见[西洋菜南街北段依据](../../../references/blocks/tst-canton-demo/argyle.md)。
+
+## 湾仔地面与地下
+
+[站口与球场](../../../references/blocks/tst-canton-demo/wan-chai.md)、[路轨和候车岛](../../../references/blocks/tst-canton-demo/wan-tram.md)、[街市与地下街](../../../references/blocks/tst-canton-demo/wan-market.md)保留 3DPN 行人段和 OSM 对象索引。本批沿用 harbour-links.json 的原点与倾角，压缩与平移见来源表。街道轴线、行人端点与球场各层的场景值单独维护，不覆盖地图。

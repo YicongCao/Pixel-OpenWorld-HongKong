@@ -9,6 +9,7 @@ export default defineConfig({
       { name: 'district-data', test: /[\\/]data[\\/]blocks[\\/].*\.json$/ },
       { name: 'three', test: /node_modules[\\/]three[\\/]/ },
       { name: 'lantau', test: /[\\/]src[\\/](airport|resort|cityTerminals|railLandscape)\w*\.ts$/ },
+      { name: 'wan-chai', test: /[\\/]src[\\/](wan|court|southorn)\w*\.ts$/ },
     ] } } },
   },
 })

@@ -1,4 +1,5 @@
-import {crossingFrom,sideStreetClear} from './sideStreets.ts'
+import { railSurface,wanCrossings } from './wanChaiLayout.ts'
+import {activeArm,crossingFrom,crossingWindow,sideStreetClear} from './sideStreets.ts'
 import { avenueTaxis } from './nathanTraffic.ts'
 import { newDay, advanceDay,setHour } from './day.ts'
 import { shopGate } from './haiphongLayout.ts'
@@ -184,6 +185,7 @@ function stairs(g: Game, bus: Vehicle, exit: boolean) {
 // including the leading/trailing overhangs of the buses and a safety margin.
 export function canCross(g: Game) {
   const way=g.waypoints[0]
+  if(!crossingWindow(g.p,way,g.clock))return false
   const length=Math.max(.01,distance(g.p,way))
   for (let t=0;t<=length/3.45+.22;t+=.1) {
     const k=Math.min(1,t*3.45/length)
@@ -274,6 +276,7 @@ export function advance(g: Game, dt: number, dx = 0, dz = 0, fast = false) {
     const y = next.y ?? ground
     move(g, t === 1 ? next : { x: p.x+(next.x-p.x)*t, z: p.z+(next.z-p.z)*t },
       t===1 ? y : p.y+(y-p.y)*t, g.phase!=='lift')
+    if(g.phase==='crossing'&&t<1&&activeArm(p,next,wanCrossings)!==undefined)p.y=railSurface(p.x,p.z)
     if (t < 1) return
     g.waypoints.shift()
     g.west = p.x<220 && p.z>11.8

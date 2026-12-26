@@ -1,3 +1,4 @@
+import { inLeeGallery } from './wanChaiLayout'
 import * as T from 'three'
 import { Module, paint, repeated, seeded, type Art } from './art'
 import { crossRoad,crossStops } from './crossHarbourLayout'
@@ -320,7 +321,7 @@ export function foreshore(parent:T.Group,art:Art) {
   const wheel=observationWheel(group)
   const taxis=counterflow(group)
   return (p:Point,time:number,angle:number,close:boolean) => {
-    group.visible=p.x>698 || p.x>340 && p.z>-432
+    group.visible=(p.x>698 || p.x>340 && p.z>-432)&&!inLeeGallery(p)
     if(!group.visible)return
     wheel(p.x,p.z,time)
     water(time)

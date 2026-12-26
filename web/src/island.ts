@@ -81,7 +81,7 @@ function walkway(scene:T.Object3D,art:Art,stone:T.Texture,a:IslandNode,b:IslandN
     return
   }
   const edge=wan?'#788689':'#597486'
-  const opening=(p:IslandNode)=>landings.some(([u])=>u===p)?3.05:wan?.42:2.48
+  const opening=(p:IslandNode)=>p===wacWalk[6]?2.76:landings.some(([u])=>u===p)?3.05:wan?.42:2.48
   const left=-len/2+opening(a),right=len/2-opening(b),rail=right-left,mid=(left+right)/2
   for(const s of sides) {
     const z=s*(v-.19)
@@ -436,23 +436,21 @@ function convention(scene:T.Object3D,art:Art) {
   tower(scene,pos(965,-28,Math.PI),27,14,16,'#7c919b','Gloucester Road')
   tower(scene,pos(965,-46,0),22,19,13,'#94705d','Wan Chai')
   for(const s of sides)for(let i=0;i<4;i++) {
-    const x=996+i*31,z=-35+(x-1000)*.052
+    const x=996+i*31,z=-35+(x-1000)*.052+(i===3?s*6.8:0)
     tower(scene,pos(x,z+s*(12.64+(i%2)*2.78),s>0?Math.PI:0),23.91,12,11+i,
       ['#7f8a88','#94705d','#958276','#536a7c'][i],'O’Brien Road')
   }
   tower(scene,pos(1044,-65,.056),32,13,13,'#877566','O’Brien Road, east return')
   // The station head is embedded in the south end of the O'Brien corridor.
-  businesses(scene,art,pos(1117.013,-29,-half),31.832)
-  for(const s of sides)tower(scene,pos(1104,-28+s*9.435,s>0?Math.PI:0),20,10,13,
+  for(const s of sides)tower(scene,pos(1104,-28+s*14.987,s>0?Math.PI:0),20,10,13,
     s>0?'#776c66':'#7d8a90','Hennessy Road')
   const base=new Module()
-  base.box('#77716b',0,3.263,0,8.36,6.533,7.413)
+  base.box('#77716b',0,3.263,0,8.36,6.533,6.782)
   for(const s of sides) {
-    base.box('#41515c',0,3.441,s*3.714,8.17,4.995,.086)
-    for(let j=-2;j<=2;j++)base.box(metal,j*1.504,3.441,s*3.767,.115,5.317,.132)
+    base.box('#41515c',0,3.441,s*3.404,8.17,4.995,.086)
+    for(let j=-2;j<=2;j++)base.box(metal,j*1.504,3.441,s*3.45,.115,5.317,.132)
     base.box('#e6dfd1',0,6.27,s*3.642,8.391,.484,.641)
   }
-  base.box(floor(art,35,34),-1,.038,0,35,.317,34)
   place(scene,base,'station','O’Brien Road landing',pos(1110.12,-28.85))
   const roads=new Module()
   for(const [x,z,w] of [[64,1,23],[93,0,7],[116,-2,6]]) {

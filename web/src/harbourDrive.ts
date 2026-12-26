@@ -1,3 +1,4 @@
+import {wanChai} from './wanChai'
 import { resort } from './resort'
 import { cityTerminals } from './cityTerminals'
 import { airport } from './airport'
@@ -46,7 +47,7 @@ export function harbourDrive(top:T.Group,art:Art){
   const cars=crossHarbour(road,art)
   const traffic=cells(road)
   const waterfront=foreshore(top,art)
-  const daily=island(blocks,art)
+  const daily=island(blocks,art),johnston=wanChai(top,art)
   const business=admiralty(offices,art)
   islandEntrances(access,art)
   piers(access)
@@ -54,6 +55,7 @@ export function harbourDrive(top:T.Group,art:Art){
   const point=new T.Vector3()
   return(g:Game,yaw:number,dusk:number,range:number,close:boolean)=>{
     const {x,y,z}=g.p
+    const wanCrowd=johnston(g.p,yaw,g.clock,g.hour,g.rain,g.day,g.phase==='crossing'?g.waypoints[0]:undefined)
     const resortCrowd=park(g.p,yaw,g.time,g.hour,g.rain,g.day)
     const terminalCrowd=halls(g.p,yaw,g.time,g.hour,close)
     const airportCrowd=flights(g.p,yaw,g.time,g.hour,g.rain,g.day)
@@ -82,8 +84,11 @@ export function harbourDrive(top:T.Group,art:Art){
         obj.visible=close?Math.hypot(Number(sx)-x,Number(sz)-z)<156 :
           islandVisible(obj.name,x,z,yaw,y)
       }
-      for(const {obj,box} of doors)obj.visible=box.distanceToPoint(point)<range+8
+      for(const {obj,box} of doors){
+        const behind=obj.name==='MTR · WAC-A5'&&x>1082&&y<6&&z> -68&&z<8
+        obj.visible=!behind&&box.distanceToPoint(point)<range+8
+      }
     }
-    return {resortCrowd,terminalCrowd,airportCrowd,southCrowd,shaTinCrowd,exhibition:outcome.event,islandCrowd:outcome.crowd+admiraltyCrowd}
+    return {wanCrowd,resortCrowd,terminalCrowd,airportCrowd,southCrowd,shaTinCrowd,exhibition:outcome.event,islandCrowd:outcome.crowd+admiraltyCrowd}
   }
 }

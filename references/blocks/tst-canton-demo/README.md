@@ -66,3 +66,5 @@
 大屿山联程的依据分为[机场快线、东涌线与欣澳转车](airport-rail.md)、[香港站与九龙站出口](city-terminals.md)、[机场一号客运大楼](airport.md)和[迪士尼站外至迪欣湖](resort.md)。
 
 旺角依据分为[奶路臣街、女人街与花园街](mong-kok.md)及[西洋菜南街北段、D3 与惠丰中心](argyle.md)。
+
+湾仔分为[修顿、站口与和昌大押](wan-chai.md)、[莊士敦道电车](wan-tram.md)、[太原街、街市、蓝屋与利东街](wan-market.md)。

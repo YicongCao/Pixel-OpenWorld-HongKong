@@ -46,7 +46,11 @@ npm run preview
 
 「旺角 → 女人街 → 波鞋街」从广东道出发，坐港铁到 E2，走过摊档和球鞋橱窗，乘两段扶梯上天台，从 D3 坐回尖沙咀。「尖沙咀 → 奶路臣街 → 西九」则从九巴 2 换步行和 H2。站厅出口和路口转向可以自己选。用 `npm run mong-kok` 复测[旺角街段](../docs/08-blocks/tst-canton-demo/mong-kok.md)。
 
+「尖東 → 灣仔會展 → 藍屋」坐 H2 过海，下车后沿天桥走到升降机，经太原街、街市和蓝屋回利东街，从地下街 D 口坐港铁返程。「灣仔 → 修頓 → 和昌大押」走球场一圈，过电车轨道转往骑楼。电车是沿途景物，暂时只能看它靠站及乘客上下车。用 `npm run wan-chai` 复测[湾仔](../docs/08-blocks/tst-canton-demo/wan-chai.md)。
+
 ## 修改入口
+
+- [天桥、球场、电车街道](src/wanChaiLayout.ts)、[太原街与利东街](src/wanMarketLayout.ts)、[电车时刻](src/wanTramLayout.ts)和[球场动作](src/southornPlay.ts)。运行 `node tests/court-sheet.mjs` 可从同一份代码导出球员图集、方向表和锚点。
 
 - [女人街与两段扶梯](src/mongKokLayout.ts)、[西洋菜南街北段](src/argyleLayout.ts)、[路口选择](src/sideStreets.ts)。
 
