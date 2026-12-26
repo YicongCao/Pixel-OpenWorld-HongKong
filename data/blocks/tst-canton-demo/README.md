@@ -21,3 +21,7 @@
 ## 全港查询
 
 [network-index.json](network-index.json)按[交通资料来源与字段](../../../references/blocks/tst-canton-demo/network-index.md)保存运输署巴士站、港铁及轻铁站序。与游戏开放区段按线路与方向关联。离线运行 `python3 scripts/build_transit_catalogue.py --check`，提供同版原件再加 `--source 目录` 逐字节核对。换期时先比对清单、站序和取值变化，再单独验乘车段及上下客规则。完整表不与增量表叠加。
+
+## 亞皆老街南侧
+
+[mong-kok-backdrop.json](mong-kok-backdrop.json)保存 D3 投影、两条行人路的端点和 160 个建筑外包框。使用香港方格网投影和 [harbour-links.json](harbour-links.json) 的设计基准，纵向尺寸由场景决定。运行 `python3 scripts/build_mong_kok_backdrop.py --check` 从已归档的 OSM 和三维行人网络复核。详见[西洋菜南街北段依据](../../../references/blocks/tst-canton-demo/argyle.md)。

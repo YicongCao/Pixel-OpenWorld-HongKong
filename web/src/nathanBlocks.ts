@@ -419,6 +419,9 @@ export function blocks(art:Art, openings:[number,number,string,string,number][],
         if (sign) landmark(m,k,l,width,style,sign[2],sign[3])
         if (style==='Grand' && sign) pharmacy(parent,0.29*width)
         m.finish(parent,sign?.[3] ?? style).position.y=0.22
+        // Keep the seeded sequence for the rest of Nathan Road. Only the
+        // two east-side units replaced by Bank Centre are removed.
+        if(side<0&&a===-946.5&&b===-910.5)parent.removeFromParent()
       }
     }
   }

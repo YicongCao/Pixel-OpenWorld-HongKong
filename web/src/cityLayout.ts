@@ -1,3 +1,4 @@
+import {inCrossing} from './sideStreets.ts'
 import { shopRoad } from './haiphongLayout.ts'
 import { nathanCentre, nathanCrossings, nathanMarket, nathanSlope, nathanWalkable } from './nathanLayout.ts'
 import { earlyStops } from './kowloonDriveLayout.ts'
@@ -17,7 +18,7 @@ export function nathanGate(p:Point) {
   const x=nathanCrossings.find(x=>Math.abs(x-p.x)<2.9)
   return x===undefined?undefined:nathanPoint(x,p.z<nathanCentre(x))
 }
-export const inRoad=(x:number,z:number)=>shopRoad(x,z) || x>=-1000 && x<=221 && Math.abs(z-nathanCentre(x))<6.35
+export const inRoad=(x:number,z:number)=>inCrossing(x,z) || shopRoad(x,z) || x>=-1000 && x<=221 && Math.abs(z-nathanCentre(x))<6.35
 export const atNathan=(x:number,z:number)=>{
   if(x>=181 && x<=224.1 && z>=-74.07 && z<=-70.36) return gap({x,z},stopPosts[0])>.5
   if(!nearNathan({x,z}))return false

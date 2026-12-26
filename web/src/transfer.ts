@@ -1,3 +1,5 @@
+import {mokD3} from './argyleLayout.ts'
+import {mokE2} from './mongKokLayout.ts'
 import {disA} from './resortLayout.ts'
 import {airA,airD} from './airportLayout.ts'
 import {hokA,kowD1} from './cityTerminalsLayout.ts'
@@ -33,6 +35,8 @@ export const portals: Record<string, {station:RailTrip['id'], point:Node, name:s
   F:{station:'AUS',point:ausF,name:'柯士甸站 F'},
   C:{station:'YMT',point:ymtC,name:'油麻地站 C'},
   E1:{station:'MOK',point:mokE1,name:'旺角站 E1'},
+  'MOK-E2':{station:'MOK',point:mokE2,name:'旺角站 E2'},
+  'MOK-D3':{station:'MOK',point:mokD3,name:'旺角站 D3'},
   A1:{station:'TST',point:a1,name:'尖沙咀站 A1'},
   B1:{station:'JOR',point:b1,name:'佐敦站 B1'},
   J:{station:'ETS',point:jLower,name:'尖東站 J'},

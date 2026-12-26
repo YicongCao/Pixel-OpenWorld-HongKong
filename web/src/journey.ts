@@ -1,3 +1,4 @@
+import {crossingFrom,sideStreetClear} from './sideStreets.ts'
 import { avenueTaxis } from './nathanTraffic.ts'
 import { newDay, advanceDay,setHour } from './day.ts'
 import { shopGate } from './haiphongLayout.ts'
@@ -79,7 +80,7 @@ export function go(g: Game, target: Node, board = false, name = '') {
 }
 
 export function cross(g: Game) {
-  go(g, shopGate(g.p) ?? nathanGate(g.p) ?? { x: nearestCrossing(g.p), z: g.west ? -2.8 : 14.6 })
+  go(g, crossingFrom(g.p)?.target ?? shopGate(g.p) ?? nathanGate(g.p) ?? { x: nearestCrossing(g.p), z: g.west ? -2.8 : 14.6 })
 }
 
 export function book(g: Game, line: Line, from: number, to: number, seat: number, mode: 'start'|'walk'|'next') {
@@ -187,6 +188,7 @@ export function canCross(g: Game) {
   for (let t=0;t<=length/3.45+.22;t+=.1) {
     const k=Math.min(1,t*3.45/length)
     const x=g.p.x+k*(way.x-g.p.x), z=g.p.z+k*(way.z-g.p.z)
+    if(!sideStreetClear(x,z,g.clock+t))return false
     for (const v of Object.values(timetable(g.clock+t))) {
       if(afterRun(v)||v.code==='H2K'&&!nightService(g.hour)||Math.abs(v.y)>3)continue
       const c=Math.cos(v.yaw),s=Math.sin(v.yaw)

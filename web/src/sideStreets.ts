@@ -1,0 +1,58 @@
+import { mongKokClear, mongKokCrossings } from './mongKokLayout.ts'
+import { gap, type Point } from './road.ts'
+import type { Node } from './network.ts'
+import type { Facing } from './walk.ts'
+
+type Crossing=[Node,Node]
+const signals=(pairs:Crossing[],names:string[])=>pairs.map(([a,b],i)=>{
+  const len=gap(a,b)
+  return {a,b,len,x:(b.x-a.x)/len,z:(b.z-a.z)/len,name:names[i]}
+})
+const mongKok=signals(mongKokCrossings,
+  ['西洋菜南街','奶路臣街','西洋菜南街','花園街','花園街','花園街','奶路臣街','奶路臣街'])
+const all=[...mongKok]
+export const sideCrossings=all.map(({a,b})=>[a,b] as Crossing)
+
+function district(x:number,z:number){
+  if(x< -900&&x> -980&&z< -201&&z> -290)return mongKok
+}
+
+// Protect only the interior of a crossing, leaving its two pavements free
+// for manual turns and for the route planner to attach a starting position.
+export function inCrossing(x:number,z:number) {
+  return !!district(x,z)?.some(s=>{
+    const u=x-s.a.x,v=z-s.a.z,d=u*s.x+v*s.z
+    return d>1.15&&d<s.len-1.15&&Math.abs(v*s.x-u*s.z)<1.87
+  })
+}
+
+// At a corner either arm can be selected by facing it. Direction is in
+// world coordinates after journey.ts has applied the street camera yaw.
+export function crossingFrom(p:Node & {facing:Facing}){
+  const list=district(p.x,p.z)
+  if(!list)return
+  const dx=Number(p.facing==='right')-Number(p.facing==='left')
+  const dz=Number(p.facing==='front')-Number(p.facing==='back')
+  let best=-Infinity,arm
+  for(const s of list)for(const a of [s.a,s.b]){
+    const d=gap(a,p)
+    if(d>1.86||Math.abs((a.y??.22)-(p.y??.22))>.14)continue
+    const score=(a===s.a?1:-1)*(dx*s.x+dz*s.z)-d*.27
+    if(score>best){best=score;arm={target:a===s.a?s.b:s.a,name:s.name}}
+  }
+  return arm
+}
+
+export function activeArm(p:Point,end:Point,arms:Crossing[]) {
+  const index=arms.findIndex(([a,b])=>{
+    const start=gap(a,end)<.01?b:gap(b,end)<.01?a:undefined
+    return start&&gap(start,p)+gap(p,end)-gap(start,end)<.01
+  })
+  return index<0?undefined:index
+}
+
+export function sideStreetClear(x:number,z:number,time:number) {
+  const list=district(x,z)
+  if(list===mongKok)return mongKokClear(x,z,time,.67)
+  return true
+}

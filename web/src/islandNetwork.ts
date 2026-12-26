@@ -1,3 +1,5 @@
+import { mokD3,waiFung,argylePaths,argyleWalkable,argyleYaw } from './argyleLayout.ts'
+import { mokE2,mongKokPaths,mongKokRamps,mongKokWalkable,mongKokPorts,mongKokYaw } from './mongKokLayout.ts'
 import { disA,disWalk,disHub,disLake,resortPaths,resortRamps,resortWalkable,resortYaw } from './resortLayout.ts'
 import { airA,airD,airBus,airWindow,airArrivals,airDepartures,airKerb,
   airportPaths,airportRamps,airportWalkable,airportYaw } from './airportLayout.ts'
@@ -12,9 +14,11 @@ import { islandPorts, islandPaths, islandRamps, islandWalkable, islandYaw } from
 import { admA, cabC, cenA, wacA5 } from './islandRailLayout.ts'
 
 export const [interchange,elizabeth,hkcec,star]=crossStops
-export const nextPaths=[...resortPaths,...airportPaths,...terminalPaths,...southPaths,...eastPaths,...shaTinPaths,...crossPaths,...admiraltyPaths,...islandPaths]
-export const nextRamps=[...resortRamps,...airportRamps,...southRamps,...eastRamps,...shaTinRamps,...crossRamps,...admiraltyRamps,...islandRamps]
+export const nextPaths=[...argylePaths,...mongKokPaths,...resortPaths,...airportPaths,...terminalPaths,...southPaths,...eastPaths,...shaTinPaths,...crossPaths,...admiraltyPaths,...islandPaths]
+export const nextRamps=[...mongKokRamps,...resortRamps,...airportRamps,...southRamps,...eastRamps,...shaTinRamps,...crossRamps,...admiraltyRamps,...islandRamps]
 export const newPlaces:[string, Point & {y?:number}][]=[
+  ['旺角站 D3',mokD3],['惠豐中心',waiFung],
+  ['旺角站 E2',mokE2],...mongKokPorts,
   ['迪士尼站 A',disA],['迎樂路廣場',disWalk],['迪士尼公共運輸交匯處',disHub],['迪欣湖',disLake],
   ['機場站 A',airA],['機場站 D',airD],['T1 抵港大堂',airArrivals],['T1 離港大堂',airDepartures],
   ['T1 觀景窗',airWindow],['T1 落客區',airKerb],['機場巴士總站',airBus],
@@ -30,7 +34,7 @@ export const newPlaces:[string, Point & {y?:number}][]=[
 export function nextWalkable(x:number,z:number,y:number) {
   if(z>9800)return airportWalkable(x,z,y)
   if(z>5000)return resortWalkable(x,z,y)
-  if(terminalWalkable(x,z,y))return true
+  if(argyleWalkable(x,z,y)||mongKokWalkable(x,z,y)||terminalWalkable(x,z,y))return true
   if(x>2300)return southWalkable(x,z,y)
   if(x<-3000)return shaTinWalkable(x,z,y)
   if(eastWalkable(x,z,y))return true
@@ -43,6 +47,8 @@ export function nextYaw(p:Point & {y:number}) {
   if(p.z>5000)return resortYaw(p)
   if(p.x>2300)return southYaw(p)
   if(p.x<-3000)return shaTinYaw(p)
+  const market=argyleYaw(p)??mongKokYaw(p)
+  if(market!==undefined)return market
   const sky=terminalYaw(p,islandYaw(p))
   if(sky!==undefined)return sky
   const east=eastYaw(p)

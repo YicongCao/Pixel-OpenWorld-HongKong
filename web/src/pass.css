@@ -59,6 +59,11 @@
 #rain[aria-pressed=true]{background:#396067}
 @media(max-width:410px){#services button{font-size:12px}#services{gap:3px!important}}
 #railTo{max-width:min(252px,84vw)}
+#tracker:has(#third:not([hidden])){width:max-content;max-width:95vw;flex-wrap:wrap;justify-content:center;gap:7px}
+@media(max-width:690px){
+  #tracker:has(#third:not([hidden])){max-width:min(95vw,378px)}
+  #tracker:has(#third:not([hidden])) #railTo{max-width:55vw}
+}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #resumeTrip{color:var(--gold);border-color:#ffdc9185;background:#28545a;height:auto;min-height:40px;padding:7px 10px;font-size:14px;border-radius:9px}
 #planner section{gap:10px}

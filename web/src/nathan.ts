@@ -110,6 +110,11 @@ function surface(scene:T.Object3D, art:Art, light:T.Material, road:T.MeshLambert
         }
         for(const [p,w,zh,en,side] of openings) {
           if(p<lo || p>=hi || side && s!==side) continue
+          if(s<0&&(p===-907||p===-952))continue // Authored Nelson / Shantung returns
+          if(s<0&&p===-998){
+            m.box(road,p-x,-.021,-11.27,7.5,.461,2.26)
+            continue // The full depth of Argyle now leads past D3.
+          }
           const u=p-x, branch=s>0 && (p===66 || p===-450 || p===-998)
           if (!branch && p!==-223 && p!==-298.53) {
             m.box(road,u,-0.02,s*21.25,w,0.46,22.4)
@@ -117,14 +122,18 @@ function surface(scene:T.Object3D, art:Art, light:T.Material, road:T.MeshLambert
               m.box('#8e8684',u+d*(w/2-0.067),0.28,s*21.22,0.134,0.14,21.6)
               m.box('#d79a44',u+d*(w/2-0.25),0.222,s*21.09,0.091,0.012,21.8)
             }
-            m.box('#605e63',u,6.2,s*31.73,w+3,12.4,1)
-            for(let r=0;r<3;r++) m.box('#34343f',u,2.75+r*3.04,s*31.1,w+1,1.93,0.39)
+            // From Nelson Street the camera can reach the opposite end of
+            // the block. Cut the returns independently, keeping the pavement.
+            const walls=s>0&&(p===-952||p===-907)?new Module():m
+            walls.box('#605e63',u,6.2,s*31.73,w+3,12.4,1)
+            for(let r=0;r<3;r++) walls.box('#34343f',u,2.75+r*3.04,s*31.1,w+1,1.93,0.39)
             for(let r=0;r<7;r++)m.box('#cb9138',u+(r-3)*w/7,0.223,s*10.161,w*0.064,0.008,1.166)
             m.box('#eae2c9',u,0.22,s*11.62,w-0.161,0.013,0.221)
             for(const d of [-1,1]) {
-              m.box('#9d8575',u+d*(w/2+3),9.69,s*25.11,6,19.57,12.86)
-              for(let j=0;j<5;j++)m.box('#3d4452',u+d*(w/2+2.99),3.91+j*3.031,s*18.601,5.66,1.95,0.182)
+              walls.box('#9d8575',u+d*(w/2+3),9.69,s*25.11,6,19.57,12.86)
+              for(let j=0;j<5;j++)walls.box('#3d4452',u+d*(w/2+2.99),3.91+j*3.031,s*18.601,5.66,1.95,0.182)
             }
+            if(walls!==m)walls.finish(cell(scene,'west alley',x),'Nathan Road · west return')
           }
           if (p===66 || p===-998) continue
           const sx=u+w/2-0.57

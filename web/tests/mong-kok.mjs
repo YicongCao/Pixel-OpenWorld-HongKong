@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict'
+import {sampleTour} from './sample-tour.mjs'
+import {manley,ports} from '../src/harbourLayout.ts'
+import {distance} from '../src/network.ts'
+
+await sampleTour('mong-kok',async({page,begin,shot,read,until,resumeSampling})=>{
+  const done='!rail && phase==="foot" && !itinerary.length'
+  const at=(title,name,r=3)=>{
+    const {x,y=.22,z}=ports.get(name)
+    return shot(title,'!rail && Math.hypot(x-('+x+'),y-('+y+'),z-('+z+'))<'+r)
+  }
+  await begin(33)
+  await shot('arrival','rail?.id==="MOK" && rail.phase==="leaving"')
+  // Stop the preset before exiting, then choose the new entrance by hand.
+  await page.click('#action')
+  await until('rail?.id==="MOK" && rail.phase==="hall"')
+  assert.equal(await page.innerText('#portal'),'E1 出口')
+  assert.equal(await page.innerText('#other'),'E2 出口')
+  assert.equal(await page.innerText('#third'),'D3 出口')
+  for(const [width,height] of [[320,568],[560,360],[700,380],[1152,648]]){
+    await page.setViewportSize({width,height})
+    for(const id of ['#portal','#other','#third','#action','#tracker']){
+      const ok=await page.locator(id).evaluate(el=>{
+        const r=el.getBoundingClientRect()
+        return r.width>31&&r.height>30&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&
+          el.scrollWidth<=el.clientWidth+1
+      })
+      assert(ok,width+' '+id)
+    }
+    await shot('choice-'+width)
+  }
+  await page.click('#other')
+  await shot('exit',done)
+  assert(distance(await read(),ports.get('旺角站 E2'))<.02)
+  await begin(34)
+  await at('bank','銀行中心廣場')
+  await at('shantung','山東街')
+  await at('tung-choi','女人街')
+  await at('pc','旺角電腦中心')
+  await at('shoes','波鞋街')
+  await shot('escalator','phase==="ramp"&&y>1')
+  await page.click('#pause')
+  const saved=await read()
+  await page.click('#save')
+  await page.reload({waitUntil:'networkidle'})
+  await page.click('#pause')
+  await page.click('#load')
+  assert.match(await page.textContent('#memory'),/已讀取/)
+  await until('phase==="ramp"&&x< -960')
+  const restored=await read()
+  assert.deepEqual(saved.p,restored.p)
+  assert.deepEqual(saved.waypoints,restored.waypoints)
+  assert.deepEqual(saved.itinerary,restored.itinerary)
+  await resumeSampling()
+  await page.click('#resume')
+  await shot('garden',done)
+  assert(distance(await read(),ports.get('空中花園'))<.03)
+  await page.click('#pause')
+  await page.click('#dusk')
+  await page.click('#rain')
+  await page.click('#resume')
+  await begin(35)
+  await at('night','波鞋街')
+  await at('rain','女人街')
+  await shot('southbound','phase==="seated"&&x< -830')
+  await shot('back',done)
+  assert(distance(await read(),manley)<.03)
+  await page.click('#pause')
+  await page.click('#rain')
+  await page.click('#dusk')
+  await page.click('#resume')
+  await begin(36)
+  await shot('northbound','phase==="seated"&&x< -830')
+  await at('nelson','NB 1906')
+  await at('mall','THE FOREST')
+  await shot('view','!rail&&y>5.99&&z< -282')
+  await shot('h2','phase==="seated"&&h2.index===4&&!h2.parked')
+  await shot('west','!rail&&phase==="approach"&&x< -156&&z>502')
+  await shot('return',done)
+  const g=await read()
+  assert(distance(g,manley)<.03&&!g.error)
+  assert.deepEqual([g.rides,g.trips],[1,4])
+  await begin(37)
+  await at('d3','旺角站 D3',1.8)
+  await shot('corner','!rail&&x< -967 && z> -222 && z< -220')
+  await at('plaza','惠豐中心',1.85)
+  await at('bank-return','銀行中心廣場')
+  await shot('final',done)
+  const final=await read()
+  assert(distance(final,manley)<.03&&!final.error)
+  assert.deepEqual([final.rides,final.trips],[3,4])
+},{port:4237})

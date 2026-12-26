@@ -44,7 +44,11 @@ npm run preview
 
 用 `npm run observe` 在观景窗、机场巴士总站、迪欣湖和圆方中庭各观察两分钟。也可用 `npm run observe -- '機場巴士總站'` 指定步行菜单中的地点。脚本会在测试浏览器写入起点存档，检查环境声主输出、暂停静音、人物位置、帧数和空帧。输出在 `.local/observe/`。
 
+「旺角 → 女人街 → 波鞋街」从广东道出发，坐港铁到 E2，走过摊档和球鞋橱窗，乘两段扶梯上天台，从 D3 坐回尖沙咀。「尖沙咀 → 奶路臣街 → 西九」则从九巴 2 换步行和 H2。站厅出口和路口转向可以自己选。用 `npm run mong-kok` 复测[旺角街段](../docs/08-blocks/tst-canton-demo/mong-kok.md)。
+
 ## 修改入口
+
+- [女人街与两段扶梯](src/mongKokLayout.ts)、[西洋菜南街北段](src/argyleLayout.ts)、[路口选择](src/sideStreets.ts)。
 
 - [香港与九龙站口](src/cityTerminalsLayout.ts)、[机场楼层](src/airportLayout.ts)、[迪欣湖步道](src/resortLayout.ts)、[列车沿线](src/railLandscape.ts)。
 

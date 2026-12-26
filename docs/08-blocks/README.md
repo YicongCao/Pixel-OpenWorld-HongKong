@@ -33,3 +33,5 @@
 [自由行](tst-canton-demo/day-trip.md)收录沙田、红磡、港岛南、周末活动、全港查询与三组实机长测。
 
 [机场和大屿山](tst-canton-demo/lantau.md)记录机场快线、东涌线与迪士尼线，另含站外和湖边步行。
+
+[旺角](tst-canton-demo/mong-kok.md)记录从弥敦道进入街市、D3 与 E2 站口和两层商业平台。

@@ -1,3 +1,4 @@
+import {crossingFrom} from './sideStreets'
 import { catalogue } from './catalogue'
 import { beginRoute,breakPoints,onward,rangeOf,resumeRoute } from './leisure'
 import {nextRamps,star,elizabeth,hkcec,interchange} from './islandNetwork'
@@ -239,7 +240,7 @@ export function pass(get: () => Game, release: () => void) {
       let prompt = '', message = '', action = '', fraction = 0
       const route = lines[g.line]
       const v = vehicleAt(g.line,g.clock)
-      el('portal').hidden=el('other').hidden=railTo.hidden=true
+      el('portal').hidden=el('other').hidden=el('third').hidden=railTo.hidden=true
       if(g.rail?.phase!=='hall')lastStation=''
       if(g.rail) {
         const r=g.rail
@@ -260,7 +261,7 @@ export function pass(get: () => Game, release: () => void) {
           }
           const options=stationExits(r)
           options.forEach((id,i)=>{
-            const btn=el(i?'other':'portal')
+            const btn=el(['portal','other','third'][i])
             btn.hidden=false
             btn.textContent=id==='L'?'往尖東':id.split('-').at(-1)+' 出口'
             btn.onclick=()=>{
@@ -273,12 +274,16 @@ export function pass(get: () => Game, release: () => void) {
         const link=linkNearby(p)
         const nearby = (Object.keys(lines) as Line[]).flatMap(line=>lines[line].stops.slice(0,-1)
           .map((stop,index)=>({line,stop,index}))).find(q=>gap(p,waitPoint(q.stop))<4.4 && p.y>0)
+        const arm=crossingFrom(p)
         const entrance=nearbyEntrance(g)
         const ramp=[...kowloonRamps,...nextRamps,austinCross].find(pair=>pair.some(pt=>distance(pt,p)<1.65))
         if(ramp){
           const other=distance(ramp[0],p)<1.65?ramp[1]:ramp[0]
           prompt=(other.y??.22)>p.y?'上樓':'落樓'
           interact=()=>go(g,other,false,'樓梯')
+        }else if(arm){
+          prompt='過'+arm.name
+          interact=()=>cross(g)
         }else if(entrance) {
           prompt='進入'+portals[entrance].name
           interact=()=>stationEntry(g,entrance)
@@ -338,7 +343,7 @@ export function pass(get: () => Game, release: () => void) {
         message = phase === 'signal' ? '等候綠燈' : g.board ? '步行往' + route.stops[g.from].name : g.destination?'步行往'+g.destination:'步行中'
         action = '取消'
       } else if (phase === 'crossing') message = '過馬路'
-      else if(phase==='ramp') message=p.z>9800?'機場 · 樓梯':p.z>5000?'大嶼山 · 步道':p.x<-3000?'沙田 · 樓梯':p.x>2300?'赤柱 · 平台':p.x>430?'港島 · 天橋':p.z<-540?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
+      else if(phase==='ramp') message=p.z>9800?'機場 · 樓梯':p.z>5000?'大嶼山 · 步道':p.x<-3000?'沙田 · 樓梯':p.x>2300?'赤柱 · 平台':p.x>430?'港島 · 天橋':p.z<-540?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x< -900?'旺角 · 扶手電梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
       else if(phase==='lift') message='升降機'
       else if (phase === 'queue') {
         const seconds = Math.ceil(waitSeconds(g))

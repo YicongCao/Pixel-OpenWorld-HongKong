@@ -1,3 +1,7 @@
+import {argyle} from './argyle'
+import {mongKok} from './mongKok'
+import {mongKokCrossings} from './mongKokLayout'
+import {activeArm} from './sideStreets'
 import {hideICCPost,hidesTower} from './cityTerminalsLayout'
 import { neighbourhoodDays } from './weekend'
 import {nathan} from './nathan'
@@ -18,6 +22,7 @@ export function districts(top:T.Group,art:Art) {
   const avenue=new T.Group(),drive=new T.Group()
   top.add(avenue,drive)
   const daily=nathan(avenue,art)
+  const market=mongKok(top,art),shops=argyle(top,art)
   const traffic=kowloonDrive(drive,art)
   const driveCells=drive.children.map(obj=>({obj,bounds:new T.Box3().setFromObject(obj)}))
   const west=new T.Group(), north=new T.Group()
@@ -35,7 +40,9 @@ export function districts(top:T.Group,art:Art) {
     const {x,y,z}=g.p
     v.set(x,y,z)
     hotel(x,z,g.time,yaw,close)
-    const life=daily(g.time,g.hour,g.rain,yaw,dusk,g.phase==='crossing'?g.crossing:undefined)
+    const arm=g.phase==='crossing'?activeArm(g.p,g.waypoints[0],mongKokCrossings):undefined
+    const marketCrowd=market(g.p,yaw,g.clock,g.hour,g.rain,g.day,arm)+shops(g.p,yaw,g.clock,g.hour,g.rain,g.day)
+    const life=daily(g.time,g.hour,g.rain,yaw,dusk,g.phase==='crossing'&&arm===undefined?g.crossing:undefined)
     avenue.visible=x>-1130 && x<323 && z<-29 && z>-365
     for(const obj of avenue.children){
       const center=Number(obj.name.split(' · ')[2])
@@ -67,6 +74,6 @@ export function districts(top:T.Group,art:Art) {
     const visitors=event(g.time,yaw,dt-Math.round(dt/period)*period,dusk,g.rainAmount)
     const staff=diners(g.time,yaw,dusk)
     for(const obj of north.children) obj.visible=(close && Math.abs(x+267)<145 && z<-94) || jordanVisible(obj.name,x,z,yaw)
-    return {...activity(g,yaw),...visitors,...staff,...life}
+    return {marketCrowd,...activity(g,yaw),...visitors,...staff,...life}
   }
 }

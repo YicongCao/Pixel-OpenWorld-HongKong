@@ -1,10 +1,11 @@
+import { mongKokTraffic } from './mongKokLayout'
 import { airLocal } from './airportLayout'
 import { apronMotion,groundBuses } from './airportTraffic'
 import { atDis,disLake } from './resortLayout'
 import { gap,clamp } from './road'
 import type { RailTrip } from './rail'
 export type AudioFrame = {
-  hour:number, events:{playing:boolean,marketVisitors:number,wiping:boolean},
+  clock:number, hour:number, marketCrowd:number, events:{playing:boolean,marketVisitors:number,wiping:boolean},
   tunnel:number, wet:number, rail: RailTrip|null, dt: number, time: number, listener: { x: number, y: number, z: number }, paused: boolean,
   seat: 'street' | 'lower' | 'upper' | 'open', walking: boolean, distance: number,
   buses: { x: number, z: number, speed: number, doors: number }[],
@@ -230,6 +231,25 @@ function streetSound(ctx: AudioContext) {
         if(f.hour>=18&&pulse(5.9))burst(master,223,.17,.44,.02)
       }
     }
+    // The market shutters, two traffic lanes and hand truck stay on the
+    // simulation clock through timetable skips and saved games.
+    const mk=!under&&x> -1011&&x< -868&&z< -183&&z> -307
+    if(mk&&continuous){
+      const stalls=clamp(1-Math.hypot(z+243.66,Math.max(0,x+915,-949-x))/19)
+      const crowd=stalls*clamp(f.marketCrowd/26)
+      if(crowd&&f.hour>=10.67&&f.hour<22.84&&pulse(1.037)){
+        burst(master,1680,crowd*.052,.12)
+        burst(master,2630,crowd*.037,.17,.092)
+        if(random()>.58)burst(master,483,crowd*.094,.29,.15)
+      }
+      if(f.hour>6.25&&f.hour<11){
+        const u=f.clock%32,cart=clamp(1-Math.hypot(z+230.21,x+912.36+.57*Math.min(u,6,32-u))/13)
+        if(cart&&(u<6||u>26)&&pulse(.41)){
+          burst(master,286,cart*.19,.133)
+          burst(master,963,cart*.119,.134,.056)
+        }
+      }
+    }
     const lake=clamp(1-gap({x,z},disLake)/49)
     const plaza=clamp(1-(gap({x,z},fountain)-6)/22)
     spray.gain.setTargetAtTime(plaza*(.102+.013*Math.sin(f.time*1.75)),t,.097)
@@ -273,7 +293,8 @@ function streetSound(ctx: AudioContext) {
     rumble.gain.setTargetAtTime(0.085 + 0.016 * Math.sin(f.time * 0.59), t, 0.2)
 
     // Vehicle slots keep their identity across frames, including while parked.
-    const buses=terminal&&f.listener.y<4?[...f.buses,...groundBuses(f.time)]:f.buses
+    const buses=terminal&&f.listener.y<4?[...f.buses,...groundBuses(f.time)]:mk?
+      [...f.buses,...mongKokTraffic(f.clock).map(v=>({...v,doors:0,speed:v.z< -240?5.8:5.2}))]:f.buses
     while (fleet.length > buses.length) {
       const tail = fleet.pop()!
       tail.engine.stop()

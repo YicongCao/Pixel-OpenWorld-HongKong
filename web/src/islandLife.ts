@@ -33,7 +33,7 @@ export function stream(scene:T.Object3D,art:Art,name:string,points:IslandNode[],
     prop.pipe('#4e5360',.093,1.507,0,.024,.701)
     return {person,umbrella:prop.finish(root,'umbrella')}
   })
-  return (time:number,active:number,rain:boolean,view:number,inbound=false,pause=0)=>{
+  return (time:number,active:number,rain:boolean,view:number,inbound=false,pause=0,viewer?:IslandNode)=>{
     const speed=1.21, duration=len/speed+pause, delay=len*.58/speed
     let visible=0
     for(const [j,{person,umbrella}] of team.entries()) {
@@ -54,7 +54,8 @@ export function stream(scene:T.Object3D,art:Art,name:string,points:IslandNode[],
       const q=local(p,0,edge)
       const y=lerp(getY(a),getY(b),u)
       const x=q.x-origin.x,z=q.z-origin.z
-      const opacity=smoothstep(Math.min(d,len-d),0,1.2)
+      const personal=viewer?smoothstep(gap(q,viewer),.76,1.43):1
+      const opacity=smoothstep(Math.min(d,len-d),0,1.2)*personal
       const forward=Math.cos(view-p.yaw)*(inbound?-1:1)>0
       person.mesh.material.opacity=opacity
       person(x,z,forward?'right':'left',meters,t<delay||t>delay+pause,y,view,false,opacity>.5)

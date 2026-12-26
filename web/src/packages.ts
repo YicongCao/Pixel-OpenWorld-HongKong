@@ -1,3 +1,4 @@
+import {mokE2} from './mongKokLayout.ts'
 import { disA } from './resortLayout.ts'
 import { airD } from './airportLayout.ts'
 import { kowD1,hokA } from './cityTerminalsLayout.ts'
@@ -45,6 +46,9 @@ const fromICC=[busLeg('h2',lines.h2.stops[4],lines.h2.stops[6]),'文利大廈']
 const viaHongKong=['>HOK','^HOK-A','中環站 A','@CEN-A',...railHome]
 const toResort=['>DIS','^DIS-A','迎樂路廣場','迪士尼公共運輸交匯處']
 const fromResort=['迪士尼站 A','@DIS-A']
+const viaNelson=['尖沙咀站 A1','@A1','>MOK','^MOK-E2','銀行中心廣場']
+const sports=['龍豐 Mall','旺角電腦中心','波鞋街','THE FOREST','空中花園']
+const marketHome=['旺角站 D3','@MOK-D3',...railHome]
 export const routes=[
   {title:'旺角 → 西九 → 尖東',summary:'荃灣綫 · H2 · 海防道',start:a1,
     steps:[...toMong,busLeg('h2',grand,eastTst),'尖東站 J','行人隧道','尖沙咀站','@L','^A1','文利大廈']},
@@ -105,6 +109,19 @@ export const routes=[
     steps:['迪欣湖',...fromResort,...viaHongKong]},
   {title:'大嶼山與機場',summary:'迎樂路 · 迪欣湖 · 圓方 · 機場快綫',start:a1,
     steps:[...toCentral,...toHongKong,...toResort,'迪欣湖',...fromResort,...viaKowloon,'九龍站 D1','@KOW-D1',...toAirport,...fromAirport,...viaHongKong]},
+  {title:'旺角 → 女人街 → 波鞋街',summary:'奶路臣街 · 通菜街 · 花園街',start:a1,
+    steps:[...viaNelson,'西洋菜南街','山東街','女人街',...sports,'NB 1906',...marketHome]},
+  {title:'山東街 → 空中花園',summary:'西洋菜南街 · 花園街',start:mokE2,
+    steps:['旺角站 E2','銀行中心廣場','山東街','女人街',...sports]},
+  {title:'波鞋街 → 旺角 → 尖沙咀',summary:'奶路臣街 · 九巴 2',start:ports.get('空中花園')!,
+    steps:['THE FOREST','波鞋街','旺角電腦中心','女人街','銀行中心廣場',
+      busLeg('s2',lines.s2.stops[0],lines.s2.stops.at(-1)!),'文利大廈']},
+  {title:'尖沙咀 → 奶路臣街 → 西九',summary:'九巴 2 · 女人街 · H2',start:waitPoint(lines.n2.stops[0]),
+    steps:[busLeg('n2',lines.n2.stops[0],lines.n2.stops.at(-1)!),'山東街','女人街','NB 1906',...sports,
+      '山東街',busLeg('h2',grand,lines.h2.stops[5]),'藝術公園','西九文化區站',
+      busLeg('h2',lines.h2.stops[5],lines.h2.stops[6]),'文利大廈']},
+  {title:'西洋菜南街 → 惠豐中心',summary:'旺角站 D3 · 奶路臣街 · E2',start:a1,
+    steps:['尖沙咀站 A1','@A1','>MOK','^MOK-D3','惠豐中心','銀行中心廣場','旺角站 E2','@MOK-E2',...railHome]},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

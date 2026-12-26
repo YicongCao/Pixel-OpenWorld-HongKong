@@ -73,9 +73,14 @@ test('each island and Hung Hom landing has two-way paths within its own precinct
     assert(path.length,name+' → '+other)
     assert(distance(path.at(-1),ports.get(other))<.01)
   }
+  // The Nathan corridor links both market pavements to Canton Road.
+  // Every other new district still needs a transfer across the water or a rail ride.
+  const direct=new Set(['星光大道站','尖東站 · 往天星碼頭','香港文化中心站',
+    '旺角站 D3','惠豐中心','旺角站 E2','銀行中心廣場','西洋菜南街','山東街','女人街',
+    '龍豐 Mall','NB 1906','旺角電腦中心','波鞋街','THE FOREST','空中花園'])
   for(const [name,p] of newPlaces){
     assert(walkable(p.x,p.z,p.y),JSON.stringify(p))
-    assert.equal(!!planWalk(p,manley).length,['星光大道站','尖東站 · 往天星碼頭','香港文化中心站'].includes(name),name)
+    assert.equal(!!planWalk(p,manley).length,direct.has(name),name)
   }
   for(const [a,b] of nextRamps){
     assert.equal(planWalk(a,b).filter(q=>q.link==='ramp').length,1)

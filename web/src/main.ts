@@ -157,7 +157,7 @@ async function start() {
       const stats = world.render(game, paused ? 0 : dt, glance || (game.phase === 'seated' ? Math.max(-1, Math.min(1,ax/60)) : 0))
       ticket.update(game)
       const tunnel=onboard(game)&&(game.line==='h2'||game.line==='h2k')?tunnelAmount(p.x,p.z):0
-      sound.update({ ...stats, hour:game.hour, tunnel, wet:game.rainAmount, dt, time: game.time, listener: p, paused, rail:game.rail,
+      sound.update({ ...stats, clock:game.clock, hour:game.hour, tunnel, wet:game.rainAmount, dt, time: game.time, listener: p, paused, rail:game.rail,
         seat: !onboard(game) ? 'street' : p.y-stats[game.line].y < 2 || stats.lens === 'lower' ? 'lower' : isOpen(game) ? 'open' : 'upper',
         walking: p.moving, distance: p.distance, buses: services.map(line=>{
           const v=stats[line]

@@ -1,3 +1,4 @@
+import {sideCrossings} from './sideStreets.ts'
 import { southCrossings } from './southLayout.ts'
 import {nextRamps,nextPaths} from './islandNetwork.ts'
 import {austinPath,austinCross} from './austinLayout.ts'
@@ -42,7 +43,7 @@ join(shopsCross,shopFar,'signal')
 join(shopFar,pathAt({...shops,crossing:28},9.6))
 chain(east(224),hotelPath[1],nathanPoint(224),nathanPoint(224,false),jTop,point(224,eastTst.z),point(224,-295))
 chain(...hotelPath)
-const major=[...new Set([...nathanSpine.map(([x])=>x),...nathanCrossings,61.83,-304.03,ymtC.x,mokE1.x,nathanMarket[0].x,224])].sort((a,b)=>a-b)
+const major=[...new Set([...nathanSpine.map(([x])=>x),...nathanCrossings,-949.2,61.83,-304.03,ymtC.x,mokE1.x,nathanMarket[0].x,224])].sort((a,b)=>a-b)
 for(const side of [true,false])chain(...major.map(x=>nathanPoint(x,side)))
 for(const x of nathanCrossings)join(nathanPoint(x),nathanPoint(x,false),'signal')
 join(nathanPoint(61.83),haiphongPath[5])
@@ -65,6 +66,7 @@ chain(...unpaidPath)
 chain(...austinPath.slice(0,4))
 join(...austinCross,'ramp')
 chain(...austinPath.slice(4))
+for(const [a,b] of sideCrossings)join(a,b,'signal')
 for(const [a,b] of southCrossings)join(a,b,'signal')
 for(const path of nextPaths)chain(...path)
 for(const [a,b] of nextRamps)join(a,b,'ramp')
