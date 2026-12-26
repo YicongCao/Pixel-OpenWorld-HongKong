@@ -1,8 +1,10 @@
 import * as T from 'three'
 import { actor } from './actor'
+import {railLandscape} from './railLandscape'
 import { type Art, Module } from './art'
 import { station, train, trainDoors, trainMap, transferDeck } from './railModels'
-import { type RailTrip, arrivalTime, axisZ, changing, defaultLeg, edgeOf, hallPhase, ramp, stations, stopTime, transferRise, waitTime } from './rail'
+import { type RailTrip, arrivalOnly, arrivalTime, axisZ, changeLevel, changing, defaultLeg, edgeOf,
+  expressLane, hallPhase, railLines, ramp, stations, stopTime, transferRise, waitTime } from './rail'
 
 type Person = ReturnType<typeof actor>
 type Key = [second: number, x: number, z: number]
@@ -23,7 +25,7 @@ function follow(draw: Person, t: number, at: number, keys: Key[]) {
   }
 }
 function sit(draw: Person, r: RailTrip, x: number, side: number) {
-  draw(r.trainX+x,axisZ+side*1.09,side<0?'right':'left',0,false,0.45,0,true)
+  draw(r.trainX+x,axisZ+side*1.09,side<0 && r.to!=='AIR' && r.from!=='AIR'?'right':'left',0,false,0.45,0,true)
 }
 
 function tunnel(group:T.Group) {
@@ -46,7 +48,7 @@ function tunnel(group:T.Group) {
       m.box('#e7dfbd',x+1.71,1.29,-9.232,0.14,0.29,0.09)
     }
   }
-  m.finish(group,'Running tunnel',center)
+  return m.finish(group,'Running tunnel',center)
 }
 
 export function railView(scene:T.Scene, art:Art) {
@@ -59,7 +61,8 @@ export function railView(scene:T.Scene, art:Art) {
   root.add(new T.HemisphereLight('#e8f6ff','#b5afab',1.99),key)
   const platform = new T.Group()
   root.add(platform)
-  tunnel(platform)
+  const tunnelWalls=tunnel(platform)
+  const openTrack=railLandscape(platform)
   const car=train(art)
   platform.add(car)
   const wall=car.getObjectByName('nearWall')!, roof=car.getObjectByName('roof')!
@@ -122,28 +125,32 @@ export function railView(scene:T.Scene, art:Art) {
       deck.visible=true
       for(const [i,draw] of changers.entries()) {
         const u=r.elapsed*.143+(i-1)*.54
-        const rise=height*ramp(1-u,.17,.83)
+        const rise=changeLevel(r.id,1-u,height)
         draw(x+15-11.62*u,-1.12,'left',(u+.54)*11.62,true,rise)
       }
       return
     }
     if (hall) {
-      const route=edgeOf(r)??defaultLeg(r.id)
+      const route=edgeOf(r)??defaultLeg(r.id),lane=expressLane(r)
       const st=stop(r.id)
-      st.direction(route.toward,r.id===route.to?route.arrival:route.platform,route.line)
+      const terminal=arrivalOnly(r)||r.id==='AIR' && r.phase==='gateOut'
+      if(terminal)st.direction(railLines.AEL.forward.toward,1,'AEL')
+      else st.direction(route.toward,r.id===route.to?route.arrival:route.platform,route.line)
       st.hall.visible=true
-      st.gate(r.gate)
+      st.gate(r.gate,lane,terminal)
       machines(x-8.2,-4.36,'back',0,false)
       guide(x+4.16,-3.91,'right',0,false)
-      if(r.phase==='hall' || r.phase==='queue') first(x-1.79,0,'right',0,false)
+      if(r.id==='AIR')first(x+7.524,-3.27,'right',0,false)
+      else if(r.phase==='hall' || r.phase==='queue') first(x-1.79,lane,'right',0,false)
       else if(r.phase==='gateIn' || r.phase==='toPlatform') {
         const t=r.elapsed+(r.phase==='toPlatform'?3.33:0)
-        follow(first,t,x,[[0.5,-1.79,0],[2.11,2.67,0],[3.12,5.2,1.84],[7.48,17.7,1.84]])
+        follow(first,t,x,[[0.5,-1.79,lane],[2.11,2.67,lane],[3.12,5.2,1.84],[7.48,17.7,1.84]])
       } else first(x-5.7,2.17,'left',0,false)
       return
     }
 
     const edge=edgeOf(r)!
+    tunnelWalls.visible=!openTrack(edge,r.trainX)
     const a=stations[edge.from].x, b=stations[edge.to].x
     const src=stop(edge.from), dest=stop(edge.to)
     // Cut the station foreground only once through the door, keeping the
@@ -166,6 +173,30 @@ export function railView(scene:T.Scene, art:Art) {
     // stops, exchange the seated pair through that section's two openings.
     for(const {s,exit,enter} of onward) {
       const seat=5*s
+      if(edge.line==='AEL') {
+        // At the urban stops airport-bound trains only pick up. City-bound
+        // trains only set down. Assign the two travellers different stops.
+        const outbound=r.to==='AIR',station=s===1?'TSY':'KOW'
+        const point=stations[station].x
+        const applies=outbound?stations[r.from].x>=point:stations[r.to].x>=point
+        exit.hide();enter.hide()
+        if(!applies)continue
+        const atStart=r.from===station||!outbound
+        const atEnd=r.to===station||outbound
+        if(r.phase==='platform'||r.phase==='waiting'||r.phase==='boarding') {
+          if(!atStart)continue
+          const t=r.phase==='waiting'?r.elapsed-stopTime:r.phase==='boarding'?r.elapsed+waitTime-stopTime:-10
+          exchange(exit,enter,r,a,t,s,7.5)
+          exit.hide()
+        } else if(r.phase==='seated'&&edge.to===station&&r.to!==station) {
+          if(outbound)exchange(exit,enter,r,b,r.elapsed-arrivalTime,s,2.5)
+          else exchange(enter,exit,r,b,r.elapsed-arrivalTime,s,2.5)
+          exit.hide()
+        } else if(r.phase==='leaving'||r.phase==='return') {
+          if(atEnd)alight(enter,r,s,b)
+        } else if(outbound?a<=point:a<point) sit(enter,r,seat,1)
+        continue
+      }
       const [onboard,next]=(r.leg??0)%2 ? [exit,enter] : [enter,exit]
       if (r.phase==='platform'||r.phase==='waiting'||r.phase==='boarding') {
         const t=r.phase==='waiting'?r.elapsed-stopTime:r.phase==='boarding'?r.elapsed+waitTime-stopTime:-10
@@ -175,14 +206,18 @@ export function railView(scene:T.Scene, art:Art) {
       } else {
         next.hide()
         if (r.phase==='leaving'||r.phase==='return') {
-          const door=7.5*s, t=r.elapsed+(r.phase==='return'?5.41:0)
-          follow(onboard,t,b,[[0,seat,axisZ+0.6],[0.32,seat,axisZ],
-            [1.58,door,axisZ],[3.43,door,-2.84],[4.86,door+1.21*s,-0.67],[9.03,door+6.57*s,0.88]])
+          alight(onboard,r,s,b)
         } else sit(onboard,r,seat,1)
       }
     }
   }
   return Object.assign(show,{prepare})
+}
+
+function alight(draw:Person,r:RailTrip,s:number,at:number) {
+  const door=7.5*s, t=r.elapsed+(r.phase==='return'?5.41:0)
+  follow(draw,t,at,[[0,5*s,axisZ+0.6],[0.32,5*s,axisZ],
+    [1.58,door,axisZ],[3.43,door,-2.84],[4.86,door+1.21*s,-0.67],[9.03,door+6.57*s,0.88]])
 }
 
 function exchange(exit:Person, enter:Person, r:RailTrip, at:number, t:number, s:number, width:number) {

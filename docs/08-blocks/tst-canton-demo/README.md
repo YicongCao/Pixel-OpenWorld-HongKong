@@ -61,3 +61,5 @@ Unity 场景：`Assets/HongKong/Generated/CantonDemo/CantonRoadDemo.unity`。
 Three.js 乘车版记录依次见[广东道](three-ride.md)、[尖东](harbour.md)、[西九至佐敦](interchange.md)、[九龙联程](kowloon.md)及[港岛联程](island.md)。
 
 [远三自由行](day-trip.md)收录可中途下车的行程、周末活动、交通目录与三组跨区回归。
+
+[大屿山联程](lantau.md)收录客运楼、一号航站楼外道路、机场铁路、欣澳换乘与迪欣湖。

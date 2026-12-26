@@ -95,14 +95,16 @@ function walkway(scene:T.Object3D,art:Art,stone:T.Texture,a:IslandNode,b:IslandN
     }
     if(len>6)for(const d of [-.05,.05])m.box('#dbac55',0,h+.005,1.888*s+d,len-4,.012,.066)
   }
-  if(h===6.6)for(const s of sides)m.box(metal,mid,h+3.688,2.748*s,rail+.08,.225,.347)
+  // Remove overhead brackets and upright glazing with the cutaway roof.
+  // A fixed shoulder beam can otherwise cross the white hat at bridge bends.
+  if(h===6.6)for(const s of sides)roof.box(metal,mid,h+3.688,2.748*s,rail+.08,.225,.347)
   const n=Math.max(1,Math.ceil(rail/6.25))
   for(let j=0;j<=n;j++) {
     const u=left+j*rail/n
     if(h===6.6){
       for(const s of sides){
-        m.pipe(metal,u,h+1.864,2.754*s,.17,3.73)
-        m.box(edge,u,h+3.37,2.704*s,.094,.883,.101,-s*.955)
+        roof.pipe(metal,u,h+1.864,2.754*s,.17,3.73)
+        roof.box(edge,u,h+3.37,2.704*s,.094,.883,.101,-s*.955)
         m.box('#66777e',u,h+.524,2.754*s,.271,1.056,.288)
       }
       roof.box(white,u,h+3.605,0,.119,.127,6.51)

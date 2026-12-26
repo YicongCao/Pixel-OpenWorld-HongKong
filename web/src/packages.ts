@@ -1,3 +1,6 @@
+import { disA } from './resortLayout.ts'
+import { airD } from './airportLayout.ts'
+import { kowD1,hokA } from './cityTerminalsLayout.ts'
 import { shtA3 } from './shaTinLayout.ts'
 import { ocpA, h3Stops, h4Stops } from './southLayout.ts'
 import { crossPorts } from './crossHarbourLayout.ts'
@@ -33,6 +36,15 @@ const ocean=['尖沙咀站 A1','@A1','>OCP','^OCP-A',busLeg('h3',h3Stops[0],h3St
 const fromPark=['海洋公園站 A','@OCP-A',...railHome]
 const waterWalk=['尖東站 J','行人隧道','海濱升降機','梳士巴利花園','星光大道','文化中心','天星碼頭','文利大廈']
 
+const toCentral=['尖沙咀站 A1','@A1','>CEN','^CEN-A']
+const toHongKong=['香港站 A','@HOK-A']
+const toAirport=['>AIR','^AIR-A','T1 離港大堂','T1 觀景窗']
+const fromAirport=['T1 抵港大堂','機場站 D','@AIR-D']
+const viaKowloon=['>KOW','^KOW-D1','圓方中庭']
+const fromICC=[busLeg('h2',lines.h2.stops[4],lines.h2.stops[6]),'文利大廈']
+const viaHongKong=['>HOK','^HOK-A','中環站 A','@CEN-A',...railHome]
+const toResort=['>DIS','^DIS-A','迎樂路廣場','迪士尼公共運輸交匯處']
+const fromResort=['迪士尼站 A','@DIS-A']
 export const routes=[
   {title:'旺角 → 西九 → 尖東',summary:'荃灣綫 · H2 · 海防道',start:a1,
     steps:[...toMong,busLeg('h2',grand,eastTst),'尖東站 J','行人隧道','尖沙咀站','@L','^A1','文利大廈']},
@@ -77,6 +89,22 @@ export const routes=[
       busLeg('h2',lines.h2.stops[5],lines.h2.stops[6]),'文利大廈']},
   {title:'藝術公園 → 草地球場',summary:'博物館道 · 草地 · 海旁',start:ports.get('藝術公園')!,
     steps:['藝術公園','草地球場邊','藝術公園','西九文化區站']},
+  {title:'中環 → 機場 → 圓方',summary:'機場快綫 · 一號客運大樓 · H2',start:a1,
+    steps:[...toCentral,...toHongKong,...toAirport,'T1 落客區','機場巴士總站',...fromAirport,...viaKowloon,...fromICC]},
+  {title:'機場 → 圓方 → 廣東道',summary:'機場快綫 · 九龍站 · H2',start:airD,
+    steps:[...fromAirport,...viaKowloon,...fromICC]},
+  {title:'圓方 → 中環 → 尖沙咀',summary:'東涌綫 · 交易廣場 · 荃灣綫',start:kowD1,
+    steps:['九龍站 D1','@KOW-D1',...viaHongKong]},
+  {title:'中環 → 圓方 → 西九海濱',summary:'東涌綫 · 藝術廣場天橋 · H2',start:hokA,
+    steps:[...toHongKong,...viaKowloon,'M+ 前地','藝術公園',busLeg('h2',lines.h2.stops[5],lines.h2.stops[6]),'文利大廈']},
+  {title:'香港站 → 機場 → 中環',summary:'機場快綫來回 · T1 觀景窗',start:hokA,
+    steps:[...toHongKong,...toAirport,...fromAirport,...viaHongKong]},
+  {title:'欣澳 → 迪士尼站 → 圓方',summary:'東涌綫 · 迪士尼綫 · H2',start:a1,
+    steps:[...toCentral,...toHongKong,...toResort,...fromResort,...viaKowloon,...fromICC]},
+  {title:'迪欣湖 → 中環 → 尖沙咀',summary:'幻想道 · 迪士尼綫 · 東涌綫',start:disA,
+    steps:['迪欣湖',...fromResort,...viaHongKong]},
+  {title:'大嶼山與機場',summary:'迎樂路 · 迪欣湖 · 圓方 · 機場快綫',start:a1,
+    steps:[...toCentral,...toHongKong,...toResort,'迪欣湖',...fromResort,...viaKowloon,'九龍站 D1','@KOW-D1',...toAirport,...fromAirport,...viaHongKong]},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

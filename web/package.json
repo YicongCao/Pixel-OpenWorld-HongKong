@@ -16,6 +16,8 @@
     "island": "node tests/island.mjs",
     "menu": "node tests/menu.mjs",
     "seat-cameras": "node tests/seat-cameras.mjs",
+    "observe": "node tests/observe.mjs",
+    "lantau": "node tests/lantau.mjs",
     "day-trip": "node tests/day-trip.mjs",
     "day-soak": "node tests/day-soak.mjs"
   },

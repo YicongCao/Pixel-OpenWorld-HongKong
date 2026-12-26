@@ -4,7 +4,7 @@ import { Box3, Euler, Matrix4, Ray, Scene, Texture, Triangle, Vector3 } from 'th
 import { ground } from '../src/walk.ts'
 
 // Keep the geometry and the actual coach timetable. Stub browser-only artwork.
-async function build(create) {
+export async function build(create) {
   const hooks = registerHooks({
     resolve(id, ctx, next) { return next(/^\.\/\w+$/.test(id) ? id + '.ts' : id, ctx) },
     load(url, ctx, next) {

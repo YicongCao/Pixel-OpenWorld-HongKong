@@ -3,7 +3,7 @@ import { edgeOf, stations } from './rail.ts'
 import { waitPoint, type Point } from './road.ts'
 import { timetable } from './transit.ts'
 import { walkable } from './walk.ts'
-import { portals } from './transfer.ts'
+import { portals, stationExits } from './transfer.ts'
 
 export const slot = 'hk.walk.saved'
 const version = '4.1'
@@ -19,7 +19,7 @@ export function encode(g:Game) {
   const line=lines[g.line]
   const bus=timetable(g.clock)[g.line]
   const last=onboard(g) ? Math.max(g.from,bus.index-Number(!bus.parked)) : g.phase==='queue'?g.from:g.to
-  const entrance=g.rail && Object.keys(portals).find(id=>portals[id].station===g.rail!.id)
+  const entrance=g.rail && (stationExits(g.rail)[0]??g.entrance)
   const fallback=entrance ? 'MTR:'+entrance : line.stops[last]?.id
   return JSON.stringify({version,route:format(g),fallback,game:g})
 }

@@ -31,3 +31,5 @@
 广东道浏览器版后续可查[九龙联程](tst-canton-demo/kowloon.md)和[港岛联程](tst-canton-demo/island.md)。
 
 [自由行](tst-canton-demo/day-trip.md)收录沙田、红磡、港岛南、周末活动、全港查询与三组实机长测。
+
+[机场和大屿山](tst-canton-demo/lantau.md)记录机场快线、东涌线与迪士尼线，另含站外和湖边步行。

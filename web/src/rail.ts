@@ -23,6 +23,15 @@ export function changing(r: RailTrip) {
   const next=planFor(r.from,r.route??r.to)?.legs[(r.leg??0)+1]
   return current && next && next.line!==current.line ? next:undefined
 }
+// Choose the stop where the passenger must get off this train. While walking
+// the interchange, the platform and waiting signs refer to the next train.
+export function legDestination(r:RailTrip):Id {
+  const legs=planFor(r.from,r.route??r.to)?.legs
+  if(!legs)return r.to
+  let index=(r.leg??0)+Number(r.phase==='transfer')
+  while(legs[index+1] && legs[index+1].line===legs[index]?.line)index++
+  return legs[index]?.to??r.to
+}
 export const hallPhase = (phase: RailPhase) => ['hall','queue','gateIn','toPlatform','down','up','gateOut'].includes(phase)
 export const edgeZ = -5, axisZ = -6.57, doorX = 2.5
 export const stopTime = 5.9, rollTime = 1.4, runTime = 11.6, waitTime = 9.2
@@ -42,9 +51,17 @@ export function enterRail(id:string):RailTrip {
 }
 
 export function railOptions(r: RailTrip): Array<{id:string,label:string}> {
-  if (r.phase !== 'hall') return []
+  if (r.phase !== 'hall'||arrivalOnly(r)) return []
   return optionsFor(r.id)
 }
+
+// The Airport concourse is one-way per level. A new entry from T1 is a
+// separate trip at L5, even when it immediately follows a train to L6.
+export const arrivalOnly=(r:RailTrip)=>r.id==='AIR'&&r.trips>0
+export const expressLane=(r:RailTrip)=>
+  (r.id==='HOK'||r.id==='KOW') && edgeOf(r)?.line==='AEL' ? 2.035:0
+export const changeLevel=(id:string,u:number,height:number)=>height*(id==='SUN'?
+  ramp(Math.min(u,1-u),.11,.453):ramp(u,.17,.83))
 
 function stage(r: RailTrip, phase: RailPhase) {
   r.phase = phase
@@ -54,6 +71,7 @@ function stage(r: RailTrip, phase: RailPhase) {
 export function chooseRail(r: RailTrip, action: string) {
   if (r.phase!=='hall') return
   if (action==='exit') { stage(r,'exit'); return }
+  if (arrivalOnly(r))return
   const plan=planFor(r.id,action)
   if (!plan) return
   const edge=plan.legs[0]
@@ -119,22 +137,31 @@ function step(r:RailTrip,dt:number,dx:number,dz:number,fast:boolean) {
   r.time+=dt
   const segment=r.phase==='seated' ? edge : undefined
   const exchange=segment && ((segment.to!==r.to && t>arrivalTime-1.5) || (segment.from!==r.from && t<rollTime))
-  const zoom = segment ? (exchange?20:13) : ['boarding','leaving'].includes(r.phase) ? 15.8 : 24
+  const wide=segment&&(segment.line==='AEL'||segment.line==='TCL'||segment.line==='DRL')
+  const zoom = segment ? (exchange?20:wide?18:13) : ['boarding','leaving'].includes(r.phase) ? 15.8 : 24
   r.zoom += (zoom-r.zoom)*(1-Math.exp(-3.4*dt))
   switch(r.phase) {
     case 'hall': manual(r,dt,dx,dz,fast); break
-    case 'queue':
-      if(Math.abs(r.p.z)>0.001) go(r,r.p.x,0,dt)
-      else if(go(r,x-3.4,0,dt)) stage(r,'gateIn')
+    case 'queue': {
+      const lane=expressLane(r)
+      if(Math.abs(r.p.z-lane)>0.001) go(r,r.p.x,lane,dt)
+      else if(go(r,x-3.4,lane,dt))stage(r,r.id==='AIR'?'toPlatform':'gateIn')
       break
+    }
     case 'gateIn':
       r.gate=smooth(ramp(t,0.14,0.51))-smooth(ramp(t,2.89,3.31))
-      move(r,x-3.4+5.62*ramp(t,0.9,3.17),0)
+      move(r,x-3.4+5.62*ramp(t,0.9,3.17),expressLane(r))
       r.paid=r.p.x>x
       if(t>=3.33) stage(r,'toPlatform')
       break
     case 'toPlatform':
-      if(go(r,x+15,0,dt)) stage(r,'down')
+      if(go(r,x+15,0,dt)) {
+        if(r.id==='AIR'){
+          r.p.z=1.81
+          stage(r,'platform')
+        } else stage(r,'down')
+      }
+      if(r.id==='AIR')r.paid=r.p.x>x
       break
     case 'down':
       stairs(r,t)
@@ -155,7 +182,7 @@ function step(r:RailTrip,dt:number,dx:number,dz:number,fast:boolean) {
       break
     case 'boarding':
       cabin(r,t)
-      if(t>=4.1) { stage(r,'seated'); r.p.facing='front' }
+      if(t>=4.1) { stage(r,'seated'); r.p.facing=edge?.line==='AEL'?'left':'front' }
       break
     case 'seated': {
       const {from,to}=segment!
@@ -185,7 +212,7 @@ function step(r:RailTrip,dt:number,dx:number,dz:number,fast:boolean) {
       const next=changing(r)!
       const rise=transferRise(edge!,next)
       const u=ramp(t,.24,rise?6.15:3.89)
-      const offset=ramp(u,.17,.83)*rise
+      const offset=changeLevel(r.id,u,rise)
       move(r,x+3.38+11.62*u,1.81*u,offset)
       if(u===1) {
         r.leg=(r.leg??0)+1
@@ -198,17 +225,21 @@ function step(r:RailTrip,dt:number,dx:number,dz:number,fast:boolean) {
     case 'return':
       r.trainX=x+dir*3.62*t*t
       if(go(r,x+15,0,dt)) {
-        stage(r,'up')
-        Object.assign(r.p,{z:-4.87,y:1.247})
+        if(r.id==='AIR')stage(r,'gateOut')
+        else {
+          stage(r,'up')
+          Object.assign(r.p,{z:-4.87,y:1.247})
+        }
       }
       break
     case 'up':
       stairs(r,2.45-t)
       if(t>=2.45) stage(r,'gateOut')
       break
-    case 'gateOut':
-      go(r,x-3.4,0,dt)
-      r.gate=smooth(ramp(r.p.x-x,3.39,2.17))-smooth(ramp(r.p.x-x,-1.72,-3.11))
+    case 'gateOut': {
+      const lane=expressLane(r)
+      go(r,lane&&r.p.x>x+4.001?x+4:x-3.4,lane,dt)
+      if(r.id!=='AIR')r.gate=smooth(ramp(r.p.x-x,3.39,2.17))-smooth(ramp(r.p.x-x,-1.72,-3.11))
       r.paid=r.p.x>x
       if(r.p.x<=x-3.399) {
         r.trips++
@@ -219,6 +250,7 @@ function step(r:RailTrip,dt:number,dx:number,dz:number,fast:boolean) {
         stage(r,'hall')
       }
       break
+    }
   }
 }
 

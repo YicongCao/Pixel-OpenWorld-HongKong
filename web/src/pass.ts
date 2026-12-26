@@ -6,8 +6,8 @@ import {routes,centralHome,bayHome,expoHome,available as canStart,eastAustin} fr
 import {shopGate} from './haiphongLayout'
 import {icc,nathanGate} from './cityLayout'
 import {kowloonRamps} from './kowloonDriveLayout'
-import {edgeOf,railLines} from './rail'
-import { jordanTrip, returnTrip, portals, nearbyEntrance, stationEntry, stationExit, railMessage } from './transfer'
+import {changing,edgeOf,railLines} from './rail'
+import { jordanTrip, returnTrip, portals, stationExits, nearbyEntrance, stationEntry, stationExit, railMessage } from './transfer'
 import { railOptions, chooseRail } from './rail'
 import { jordanPath } from './jordanLayout'
 import './pass.css'
@@ -258,7 +258,7 @@ export function pass(get: () => Game, release: () => void) {
             set('other','往尖沙咀')
             el('other').onclick=()=>{ stationExit(g,'J'); g.itinerary=['尖沙咀站','@L'] }
           }
-          const options=Object.keys(portals).filter(id=>portals[id].station===r.id)
+          const options=stationExits(r)
           options.forEach((id,i)=>{
             const btn=el(i?'other':'portal')
             btn.hidden=false
@@ -338,7 +338,7 @@ export function pass(get: () => Game, release: () => void) {
         message = phase === 'signal' ? '等候綠燈' : g.board ? '步行往' + route.stops[g.from].name : g.destination?'步行往'+g.destination:'步行中'
         action = '取消'
       } else if (phase === 'crossing') message = '過馬路'
-      else if(phase==='ramp') message=p.x<-3000?'沙田 · 樓梯':p.x>2300?'赤柱 · 平台':p.x>430?'港島 · 天橋':p.z<-540?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
+      else if(phase==='ramp') message=p.z>9800?'機場 · 樓梯':p.z>5000?'大嶼山 · 步道':p.x<-3000?'沙田 · 樓梯':p.x>2300?'赤柱 · 平台':p.x>430?'港島 · 天橋':p.z<-540?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
       else if(phase==='lift') message='升降機'
       else if (phase === 'queue') {
         const seconds = Math.ceil(waitSeconds(g))
@@ -356,7 +356,7 @@ export function pass(get: () => Game, release: () => void) {
       el('pace').hidden=['boarding','leaving','signal'].includes(phase)
       set('pace',g.speed+'×')
       set('context',prompt); el('context').hidden = !prompt
-      const edge=g.rail && edgeOf(g.rail)
+      const edge=g.rail && (g.rail.phase==='transfer'?changing(g.rail):edgeOf(g.rail))
       set('code', g.rail ? edge?railLines[edge.line].name:'港鐵' : g.board || ['queue','boarding','seated','leaving'].includes(phase) ? title(g.line) : '步行')
       set('notice',message)
       el('skip').hidden = phase !== 'queue' || waitSeconds(g) < 5

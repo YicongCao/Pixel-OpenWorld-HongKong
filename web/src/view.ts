@@ -193,7 +193,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       lift += loaded ? targetLift-lift : clamp(dt*1.65)*Math.sign(targetLift-lift)
       lift = clamp(lift)
       const blend = lift*lift*(3-2*lift)
-      const desired = (indoors ? 16 : basement ? 20 : !seated && p.x>430 ? [30,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
+      const desired = (indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
         Math.min(1.26, Math.max(1, .81 / camera.aspect))
       distance += (desired - distance) * (jump ? 1 : rate)
       rise += ((indoors || basement ? .98 : [2.65, 1.62, 3][zoom]) - rise) * (jump ? 1 : rate)

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { defaultLeg, railLines, stations, type RailLine } from './rail'
+import { changeLevel, defaultLeg, railLines, stations, type RailLine } from './rail'
 import type { Leg } from './railRoutes'
 import { type Art, Module, label, paint, print, repeated, seeded } from './art'
 
@@ -105,11 +105,47 @@ export function trainDoors(train: T.Group, openness: number, platformSide: 1 | -
   for (const side of sides) slide(train,side,!platformSide || platformSide === side ? openness : 0)
 }
 
+function expressSeats(root:T.Group) {
+  const m=new Module()
+  for(const cx of centers) {
+    m.box('#455465',cx,.009,0,19.661,.014,2.742)
+    for(const s of sides) {
+      for(const u of [-5,0,5])for(const row of [-1,0,1]){
+        const x=cx+u+row*.8
+        m.box('#4c5b61',x,.207,s*.918,.431,.369,.701)
+        for(const aisle of [.666,1.172]) {
+          m.box('#195e88',x,.396,s*aisle,.636,.109,.456)
+          m.box('#285475',x+.313,.804,s*aisle,.121,.864,.443,0,0,-.094)
+          m.box('#99aebb',x+.267,.986,s*aisle,.139,.358,.407,0,0,-.094)
+          m.box('#1a698e',x+.292,1.234,s*aisle,.138,.172,.436,0,0,-.094)
+        }
+        for(const z of [.414,.919,1.431])m.box(steel,x,.626,s*z,.464,.063,.055)
+      }
+      const x=cx+8.934*s
+      for(const h of [.107,.671,1.31])m.box(steel,x,h,-1,.971,.064,.867)
+      for(const k of sides) {
+        m.box(ink,x+.446*k,.714,-1.386,.065,1.421,.061)
+        const tone=k===1?'#bd6342':'#567186'
+        m.box(tone,x+.191*k,.391,-1,.366,.489,.647)
+        for(const j of sides)m.box('#d3b285',x+.191*k+j*.121,.391,-.672,.037,.468,.016)
+        m.box(rubber,x+.19*k,.581,-.641,.086,.026,.044)
+      }
+      m.box('#9a784a',x,.942,-.992,.672,.459,.548)
+      m.box(rubber,x,1.202,-.982,.319,.047,.076)
+    }
+  }
+  const seats=m.finish(root,'Express seating and luggage')
+  seats.visible=false
+  return seats
+}
+
 export function train(art: Art): T.Group {
   const root = new T.Group()
   root.name = 'Tsuen Wan Line · train'
   const m = new Module(), roof = new Module(), logo = roundel()
   const belt=new T.MeshLambertMaterial({color:red}),handles=new T.MeshLambertMaterial({color:'#24738a'})
+  const saloon=new Module(),railings=new Module(),express=expressSeats(root)
+  const fabric=new T.MeshLambertMaterial(),trim=new T.MeshLambertMaterial()
   const endCaps=new T.Group()
   endCaps.name='S/R driving ends'
   endCaps.visible=false
@@ -145,15 +181,15 @@ export function train(art: Art): T.Group {
     // Three transverse bays of facing longitudinal benches. Standing rails
     // stop short of door axes, leaving the middle of each vestibule clear.
     for (const s of sides) for (const u of [-5,0,5]) {
-      const suspended = s>0 ? roof : m
+      const suspended = s>0 ? railings : saloon
       const x = cx+u, z = s*1.09
-      m.box('#667782',x,0.244,s*1.22,2.41,0.298,0.41)
-      m.box(white,x,0.385,z,2.49,0.081,0.62)
+      saloon.box('#667782',x,0.244,s*1.22,2.41,0.298,0.41)
+      saloon.box(white,x,0.385,z,2.49,0.081,0.62)
       for (let i=-1;i<=1;i++) {
-        const c = u===-5 && i===-1 ? '#b74551' : '#bdced3'
-        m.box(c,x+i*0.8,0.429,z,0.774,0.042,0.57)
-        m.box(c,x+i*0.8,0.729,s*1.36,0.772,0.622,0.092,s*0.14)
-        m.box('#798984',x+i*0.8,0.73,s*1.306,0.63,0.043,0.065)
+        const c = u===-5 && i===-1 ? '#b74551' : fabric
+        saloon.box(c,x+i*0.8,0.429,z,0.774,0.042,0.57)
+        saloon.box(c,x+i*0.8,0.729,s*1.36,0.772,0.622,0.092,s*0.14)
+        saloon.box(trim,x+i*0.8,0.73,s*1.306,0.63,0.043,0.065)
       }
       for (const offset of [-1.2,-0.4,0.4,1.2]) {
         suspended.pipe('#3e7786',x+offset,2.117,s*0.678,0.039,0.194)
@@ -162,10 +198,10 @@ export function train(art: Art): T.Group {
       suspended.pipe(steel,x,2.229,s*0.678,0.061,2.91,0,pi/2)
       for (const t of sides) {
         const post = x+t*1.37
-        m.pipe(steel,post,1.093,s*0.75,0.051,2.183)
-        m.pipe(steel,post,0.826,s*1.023,0.051,0.6,pi/2)
-        m.pipe(steel,post,2.144,s*0.721,0.052,0.197,-s*0.41)
-        m.pipe('#4896a3',post,1.32,s*0.75,0.061,0.32)
+        saloon.pipe(steel,post,1.093,s*0.75,0.051,2.183)
+        saloon.pipe(steel,post,0.826,s*1.023,0.051,0.6,pi/2)
+        saloon.pipe(steel,post,2.144,s*0.721,0.052,0.197,-s*0.41)
+        saloon.pipe('#4896a3',post,1.32,s*0.75,0.061,0.32)
       }
     }
   }
@@ -254,27 +290,33 @@ export function train(art: Art): T.Group {
   }
   cabs.add(endCaps)
   m.finish(root,'Saloon')
-  roof.finish(root,'roof')
+  const grip=railings.finish(roof.finish(root,'roof'),'Overhead rails')
   const maps:T.Mesh[]=[], displays:T.Mesh[]=[]
   root.traverse(o=>{
     if(!(o instanceof T.Mesh)) return
     if(o.material===diagram) maps.push(o)
     if(o.material===led) displays.push(o)
   })
-  trainMaps.set(root,{maps,displays,leds:new Map([['荃灣',led]]),belt,handles,endCaps})
+  const benches=saloon.finish(root,'Suburban seating')
+  trainMaps.set(root,{maps,displays,leds:new Map([['荃灣',led]]),belt,handles,endCaps,express,benches,fabric,trim,grip})
   return root
 }
 const darkCab = '#1b252e'
 
 const trainMaps=new WeakMap<T.Group,{maps:T.Mesh[],displays:T.Mesh[],leds:Map<string,T.Material>,
-  belt:T.MeshLambertMaterial,handles:T.MeshLambertMaterial,endCaps:T.Group}>()
+  fabric:T.MeshLambertMaterial,trim:T.MeshLambertMaterial,grip:T.Group,
+  belt:T.MeshLambertMaterial,handles:T.MeshLambertMaterial,endCaps:T.Group,express:T.Group,benches:T.Group}>()
 export function trainMap(car:T.Group,line:RailLine,diagram:T.Material,toward:string) {
   const service=railLines[line]
   car.name=service.en+' · train'
-  const {maps,displays,leds,belt,handles,endCaps}=trainMaps.get(car)!
+  const {maps,displays,leds,belt,handles,endCaps,express,benches,fabric,trim,grip}=trainMaps.get(car)!
+  express.visible=line==='AEL'
+  grip.visible=benches.visible=!express.visible
+  fabric.color.set(line==='DRL'?'#34608c':'#bdced3')
+  trim.color.set(line==='DRL'?'#ecbd6e':'#798984')
   endCaps.visible=line==='EAL'||line==='SIL'
-  belt.color.set(endCaps.visible?steel:red)
-  handles.color.set(line==='EAL'?'#ecb330':line==='SIL'?'#2d4a74':'#24738a')
+  belt.color.set(express.visible?'#007c85':line==='DRL'?'#242f66':line==='TCL'?'#d47526':endCaps.visible?steel:red)
+  handles.color.set(line==='EAL'?'#ecb330':line==='SIL'?'#2d4a74':line==='DRL'?'#c6a16c':'#24738a')
   let led=leds.get(toward)
   if(!led) {
     const en=service.forward.toward===toward ? service.forward.en:service.reverse.en
@@ -303,6 +345,15 @@ const shades:Record<keyof typeof stations,string[]> = {
   TAW:['#17519f','#1a5689','#275488','#266da2'],
   SHT:['#dd96a6','#d38da6','#e297ac','#d798aa'],
   OCP:['#3b8c99','#328798','#45999a','#498f97'],
+  HOK:['#737e83','#97a2a7','#849799','#7a858a'],
+  KOW:['#667997','#7e8ba3','#728490','#637690'],
+  OLY:['#94b6c8','#a9c8d1','#829fb5','#81abc2'],
+  NAC:['#cac3be','#989491','#bdaa97','#bca895'],
+  LAK:['#b3422d','#9b3822','#af3825','#ab3829'],
+  TSY:['#489976','#3b8366','#3e7261','#4c9162'],
+  SUN:['#a09a7c','#a59578','#bbad85','#b7a279'],
+  AIR:['#61989b','#6a9599','#74a7a6','#72969d'],
+  DIS:['#9b654d','#925c47','#ab6b4f','#844b42'],
 }
 function tile(id: keyof typeof stations) {
   const rand = seeded(1979)
@@ -319,7 +370,7 @@ function tile(id: keyof typeof stations) {
   tex.magFilter = T.NearestFilter
   return new T.MeshLambertMaterial({map:tex})
 }
-function gateBank(m: Module) {
+function gateBank(m: Module, dual=false) {
   for (const s of sides) {
     for (let j=0; j<3; j++) {
       const z = (1.06+1.95*j)*s
@@ -330,11 +381,58 @@ function gateBank(m: Module) {
         m.box('#344456',t*0.63,1.1,z,0.48,0.087,0.381)
         m.box('#ecb93e',t*0.67,1.154,z,0.296,0.026,0.262)
         m.box('#548eb0',t*0.31,1.095,z,0.21,0.03,0.262)
-        m.box(j===0 ? mint:'!#ec5837',t*0.976,0.716,z,0.044,0.12,0.263)
+        m.box(j===0 || dual&&j===1&&s>0 ? mint:'!#ec5837',t*0.976,0.716,z,0.044,0.12,0.263)
       }
     }
-    for(let j=0;j<2;j++) m.box('#a34753',0,0.63,(2.03+1.95*j)*s,0.129,0.59,1.51)
+    for(let j=dual&&s>0?1:0;j<2;j++) m.box('#a34753',0,0.63,(2.03+1.95*j)*s,0.129,0.59,1.51)
   }
+}
+
+function branchGates(hall:T.Group) {
+  const m=new Module()
+  gateBank(m,true)
+  for(const lane of [0,2.035]) {
+    const bg=lane?'#006e71':'#b25911'
+    const header=lane?panel('機場快綫','Airport Express',bg):panel('東涌綫','Tung Chung Line',bg)
+    const height=lane?2.713:3.123
+    m.box(bg,0,height,lane,4.41,.737,.277)
+    m.panel(header,0,height,lane+.162,3.154,.643)
+    for(const s of sides) {
+      const vz=lane+1.01*s
+      m.pipe(steel,-1.938,3.77,vz,.081,1.36)
+      m.pipe(steel,-1.938,height,lane+.514*s,.091,1.052,pi/2)
+      m.box('#354757',-1.938,height,vz,.12,.69,.1)
+    }
+  }
+  m.box('#138b87',0,.009,2.035,7.141,.013,.308)
+  m.box('#70b4be',0,.011,2.035,6.989,.012,.071)
+  return m.finish(hall,'Separate fare gates')
+}
+
+function terminalCorridor(hall:T.Group,arriving:boolean) {
+  const m=new Module(),tint=arriving?'#235074':'#006e71'
+  const main=arriving?panel('A   往離港大堂  ←','To Departures   /   L6',tint):
+    panel('D   往市區  →','To city    L5',tint)
+  for(const x of [-10.76,.141,10.678]) {
+    m.box(tint,x,4.219,-3.036,4.776,.921,.161)
+    m.panel(main,x,4.219,-2.936,4.663,.873)
+    for(const s of sides)m.pipe(steel,x+s*2.218,4.941,-3.036,.063,.921)
+    m.box(light,x,5.355,-3.036,10.497,.073,.247)
+  }
+  for(let j=-9;j<=9;j++) {
+    for(const s of sides)m.box(tint,j*1.692,.017,s*.153,.487,.022,.095,0,(arriving?-1:1)*s*.708)
+  }
+  for(let i=0;i<=8;i++){
+    const z=2.671+i*.314
+    m.box(steel,-9.242,.428,z,.634,.488,.512)
+    m.box('#326578',-9.242,.663,z,.672,.095,.51)
+    m.box(ink,-9.242,1.017,z,.697,.067,.071)
+    for(const s of sides) {
+      m.box(steel,-9.242+.302*s,.766,z,.051,.508,.048)
+      m.pipe(rubber,-9.242+.302*s,.086,z,.156,.073,0,pi/2)
+    }
+  }
+  return m.finish(hall,'Airport level '+(arriving?6:5))
 }
 
 function slab() {
@@ -422,22 +520,25 @@ function template(art:Art) {
   // Tactile guiding line and card readers. Keep the central gate level.
   for(const z of [-0.09,0,0.09]) m.box('#b59245',0,0.005,z,30.38,0.009,0.047)
   for(const x of [-15,15]) m.box(amber,x,0.009,0,0.614,0.017,0.441)
-  m.box(ink,0,3.073,0,5.43,0.646,0.293)
-  m.panel(panel('入閘  →','Entry'),0,3.078,0.164,2.575,0.597)
-  for(const s of sides) {
-    m.pipe(steel,0,1.94,s*1.1,0.081,1.72)
-    m.box(steel,0,2.817,s*0.56,0.106,0.096,1.14)
-    m.box('#354757',0,3.119,s*1.08,0.12,0.69,0.1)
-    m.panel(logo,0,3.143,s*1.15,0.541,0.541,0,s>0 ? 0 : pi)
-  }
   const wallBase = new T.MeshLambertMaterial({map:repeated(art.mosaic,3,1),color:'#aeb9ba'})
   m.box(wallBase,-4.03,0.514,-5.55,4.04,1.02,0.28)
   m.box(ink,-4.03,2.11,-5.464,3.92,1.931,0.126)
   m.panel(heading,-4.03,2.52,-5.381,3.22,0.71)
   m.panel(diagram,-4.03,1.654,-5.381,3.68,0.613)
   ticketMachines(m)
-  gateBank(m)
-  escalator(m)
+  const stairs=new Module(),bank=new Module()
+  escalator(stairs)
+  stairs.finish(hall,'Hall stairs')
+  gateBank(bank)
+  bank.box(ink,0,3.073,0,5.43,0.646,0.293)
+  bank.panel(panel('入閘  →','Entry'),0,3.078,0.164,2.575,0.597)
+  for(const s of sides) {
+    bank.pipe(steel,-1.928,3.83,s*1.1,0.081,1.22)
+    bank.box(steel,-1.928,2.817,s*0.56,0.106,0.096,1.14)
+    bank.box('#354757',-1.928,3.119,s*1.08,0.12,0.69,0.1)
+    bank.panel(logo,-1.928,3.143,s*1.15,0.541,0.541,0,s>0 ? 0 : pi)
+  }
+  bank.finish(hall,'Fare barriers')
   m.finish(hall,'Hall fixtures')
   for(const s of sides){
     const leaf = new Module()
@@ -503,14 +604,59 @@ function template(art:Art) {
 }
 const templates=new WeakMap<Art,ReturnType<typeof template>>()
 
+// A short, repeatable section of the two open-air stations. In the cutaway
+// the far row of ribs stays on screen while the near half of the roof is off.
+function canopy(m:Module,sunny:boolean,center:number,z:number,count:number) {
+  const pitch=7.34,iron=sunny?'#687e87':'#1b514b',width=pitch*count
+  const shade=print(paint(512,96,c=>{
+    const rand=seeded(419)
+    c.fillStyle='#bcdde8';c.fillRect(0,0,512,96)
+    for(let j=0;j<3;j++)for(let i=0;i<512;i+=4){
+      const h=53+Math.cos(i*.046+j)*9+Math.cos(i*.077+j)*7+rand()*6+j*9
+      c.fillStyle=['#8cb2b3','#578c82','#4b7259'][j];c.fillRect(i,h,4,96)
+    }
+  }))
+  m.panel(shade,center,3.67,z,width,7.32)
+  m.box(iron,center,.316,z+.065,width,.616,.09)
+  m.box(iron,center,1.135,z+.061,width,.082,.073)
+  m.box(iron,center,5.716,z+.08,width,.248,.122)
+  m.box(light,center,5.582,z+.092,width,.037,.13)
+  const point=(u:number)=>3.37+1.921*Math.sin(u*pi)
+  for(let j=0;j<count;j++) {
+    const x=center+(j-count/2)*pitch
+    m.box(iron,x,3.014,z+.074,.132,5.913,.148)
+    for(let i=0;i<12;i++) {
+      const dx=pitch/12,a=point(i/12),b=point((i+1)/12),u=x+(i+.5)*dx
+      m.box(iron,u,(a+b)/2,z+.088,Math.hypot(dx,b-a)+.018,.126,.115,0,0,Math.atan2(b-a,dx))
+      if(sunny)m.box('!#f9f7e7',u,(a+b)/2+.11,z+.061,Math.hypot(dx,b-a)+.015,.128,.158,0,0,Math.atan2(b-a,dx))
+      else if(i%2)m.box(iron,u,2.915+(a+b)/4,z+.042,.053,5.83-(a+b)/2,.077)
+    }
+    if(sunny) {
+      for(const s of sides) m.box('#879897',x+s*.59,3.463,z+.054,.085,3.213,.091,0,0,-s*.38)
+    } else {
+      m.box('#a15239',x,1.051,z+.073,.66,2.091,.217)
+      m.box('#d6a45f',x,2.087,z+.103,.771,.165,.222)
+      for(const s of sides) {
+        const u=x+s*.632
+        m.box(iron,u,3.151,z+.084,.503,.092,.168)
+        m.box('!#ffdfa2',u,2.889,z+.083,.324,.454,.198)
+        m.box(iron,u,2.641,z+.091,.403,.113,.184)
+      }
+    }
+  }
+}
+
 function platformGates(fixtures:T.Object3D,id:string,stripe:T.Material) {
   const m=new Module(),pink=id==='SHT',blue=id==='OCP'
+  const open=id==='SUN'||id==='DIS'
+  if(open)canopy(m,id==='SUN',0,-8.354,11)
   fixtures.getObjectByName('Screen doors')!.scale.y=.653
   for(let j=-5;j<=5;j++) {
     const x=j*5
     m.box(steel,x,.469,-4.867,3.338,.859,.056)
     m.box(steel,x,1.625,-4.876,3.369,.044,.144)
     for(const s of sides)m.box(stripe,x+s*1.612,.873,-4.818,.136,1.66,.14)
+    if(open)continue
     m.box(pink?'#9d7353':'#92a2ac',x,3.683,-6.11,4.99,.262,2.171)
     for(let k=-4;k<=4;k++)m.box(blue?'#5392a9':pink?'#c58f62':'#adafaa',
       x+.455*k,3.439,-6.193,.169,.275,2.196)
@@ -531,8 +677,18 @@ export function station(art: Art, id: string, name: string, toward: string, plat
   hall.name=id+' concourse'
   deck.name=id+' platform'
   const fixtures=deck.getObjectByName('Platform fixtures')!
-  if(['MKK','KOT','TAW','SHT','OCP'].includes(id)) platformGates(fixtures,id,model.stripe)
+  if(['MKK','KOT','TAW','SHT','OCP','SUN','DIS'].includes(id)) platformGates(fixtures,id,model.stripe)
+  if(id==='DIS') {
+    const m=new Module()
+    canopy(m,false,0,-5.748,7)
+    m.finish(hall,'Arcade')
+  }
   const key=id as keyof typeof stations
+  const split=id==='HOK'||id==='KOW'
+  if(split||id==='AIR')hall.getObjectByName('Fare barriers')!.removeFromParent()
+  if(split)branchGates(hall)
+  const terminal=id==='AIR'?[terminalCorridor(hall,false),terminalCorridor(hall,true)]:[]
+  if(terminal.length)hall.getObjectByName('Hall stairs')!.removeFromParent()
   const primary=defaultLeg(key).line
   const diagrams=new Map<RailLine,T.Material>()
   for(const line of Object.keys(railLines) as RailLine[]) {
@@ -562,7 +718,8 @@ export function station(art: Art, id: string, name: string, toward: string, plat
     let sign=model.signs.get(id)
     if(!sign) {
       const en=[service.forward,service.reverse].find(t=>t.toward===cn)?.en ?? ''
-      const background={TML:'#78382b',ISL:'#055487',TWL:'#202e41',EAL:'#205577',SIL:'#596309'}
+      const background={TML:'#78382b',ISL:'#055487',TWL:'#202e41',EAL:'#205577',SIL:'#596309',
+        TCL:'#a55311',AEL:'#006b72',DRL:'#a72d63'}
       sign=panel(number+'  往'+cn,service.en+'  /  '+en,background[line])
       model.signs.set(id,sign)
     }
@@ -573,10 +730,23 @@ export function station(art: Art, id: string, name: string, toward: string, plat
   }
   direction(toward,platform)
   const flaps=sides.map(side=>hall.getObjectByName('Fare gate '+side)!)
+  const express=split?flaps.map((flap,i)=>{
+    const express=flap.clone()
+    express.name='Express gate '+sides[i]
+    hall.add(express)
+    return express
+  }):[]
+  if(terminal.length)for(const flap of flaps)flap.removeFromParent()
+  function barriers(gates:T.Object3D[],z:number,u:number) {
+    gates.forEach((f,i)=>{f.scale.z=Math.max(.001,1-u);f.position.z=z+.82*sides[i]*u})
+  }
+  if(split)barriers(express,2.035,0)
   return {
     hall, platform:deck, diagrams, fixtures, direction,
-    gate(open:number) {
-      flaps.forEach((f,i)=>{ f.scale.z=Math.max(0.001,1-clamp(open)); f.position.z=0.82*sides[i]*clamp(open) })
+    gate(open:number,lane=0,arriving=false) {
+      barriers(flaps,0,lane?0:clamp(open))
+      barriers(express,2.035,lane?clamp(open):0)
+      terminal.forEach((group,i)=>group.visible=i===Number(arriving))
     },
     screen(open:number) { slide(deck,0,open) },
   }
@@ -588,39 +758,50 @@ export function transferDeck(art:Art,next:Leg,height:number,map:T.Material) {
   const {from:id,line,platform}=next
   const m=new Module(), flat=height===0
   const service=railLines[line], tiles=tile(id)
-  const rise=height/18, low=Math.min(0,height)
-  const start=3.38+.17*11.62, end=3.38+.83*11.62
-  const delta=(end-start)/18
+  const low=Math.min(0,height),overpass=id==='SUN'&&height>0
+  const start=3.38+(overpass ? .11:.17)*11.62, end=18.38-start
+  const count=overpass?26:18,delta=(end-start)/count
+  const level=(x:number)=>changeLevel(id,(x-3.38)/11.62,height)
   const paver=new T.MeshLambertMaterial({map:repeated(art.mosaic,6,3),color:'#c1bfb9'})
   m.box(paver,(start-7)/2,-.094,0,start+7,.188,8.4)
-  m.box(paver,(end+26)/2,height-.094,0,26-end,.188,8.4)
+  m.box(paver,(end+26)/2,level(end)-.094,0,26-end,.188,8.4)
   m.box(ink,9,low-.411,0,32,.518,8.34)
   m.box(new T.MeshLambertMaterial({map:repeated(tiles.map!,13,3)}),9,2.13+low/2,-4.31,32,6.5-low,.3)
-  m.box(ink,9,4.84,-4.099,32,.467,.25)
-  m.box(light,9,4.603,-3.937,32,.064,.092)
-  for(let i=0;i<18;i++){
-    const x=start+(i+.5)*delta, y=(i+.5)*rise
+  if(id==='SUN')canopy(m,true,9.19,-4.148,5)
+  else {
+    m.box(ink,9,4.84,-4.099,32,.467,.25)
+    m.box(light,9,4.603,-3.937,32,.064,.092)
+  }
+  for(let i=0;i<count;i++){
+    const x=start+(i+.5)*delta, y=level(x)
     m.box(flat?'#b29e84':'#596567',x,y-.227,0,delta,.454,8.4)
     m.box(flat?'#beb5a3':'#9eaca9',x,y-.016,0,delta-.024,.034,8.39)
-    if(!flat)m.box(amber,x-Math.sign(height)*.19,y+.006,0,.036,.015,8.38)
+    if(!flat)m.box(amber,x-Math.sign(level(x+.12)-level(x-.12))*delta*.419,y+.006,0,.036,.015,8.38)
     if(i%4===2) {
       m.box('!'+service.color,x,y+.013,1,.344,.021,.186)
       for(const s of sides)m.box('!'+service.color,x+.107,y+.017,1+s*.126,.072,.022,.336,0,-s*.61)
     }
   }
   for(const x of [-3,2,16.52,21.5]) {
-    const y=x>9?height:0
+    const y=level(x)
     m.box(tiles,x,1.937+y,-3.314,1.143,4.014,.885)
     m.box(ink,x,.243+y,-3.314,1.155,.493,.892)
     m.panel(panel(stations[id].name,stations[id].en),x,1.99+y,-2.854,1.069,.436)
   }
-  const angle=Math.atan2(height,end-start),length=Math.hypot(height,end-start)
+  const stops=overpass?[start,8.644,9.736,end]:[start,end]
   for(const z of [-2.75,3.43]) {
-    m.box(steel,9.19,.93+height/2,z,length,.066,.093,0,0,angle)
-    for(let i=0;i<=6;i++) m.pipe(steel,start+(end-start)*i/6,.463+height*i/6,z,.062,.926)
+    for(let j=1;j<stops.length;j++){
+      const a=stops[j-1],b=stops[j],rise=level(b)-level(a)
+      m.box(steel,(a+b)/2,.93+(level(a)+level(b))/2,z,Math.hypot(rise,b-a),.066,.093,0,0,Math.atan2(rise,b-a))
+      const n=Math.ceil((b-a)/1.2)
+      for(let i=0;i<=n;i++) {
+        const x=a+(b-a)*i/n
+        m.pipe(steel,x,.463+level(x),z,.062,.926)
+      }
+    }
   }
   const toward=service.forward.toward===next.toward ? service.forward:service.reverse
-  const y=3.65+low*.517
+  const y=3.65+low*.517+(overpass ? .467:0)
   m.box(ink,9.19,y,-4.044,7.27,1.414,.21)
   m.panel(panel('轉車  '+service.name+'  →','Interchange  /  '+service.en,service.color,
     line==='SIL'||line==='EAL'?ink:white),8.062,y,-3.917,4.764,1.163)

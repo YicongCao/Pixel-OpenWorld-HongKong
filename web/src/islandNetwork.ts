@@ -1,3 +1,7 @@
+import { disA,disWalk,disHub,disLake,resortPaths,resortRamps,resortWalkable,resortYaw } from './resortLayout.ts'
+import { airA,airD,airBus,airWindow,airArrivals,airDepartures,airKerb,
+  airportPaths,airportRamps,airportWalkable,airportYaw } from './airportLayout.ts'
+import {hokA,kowD1,plaza,terminalPaths,terminalWalkable,terminalYaw} from './cityTerminalsLayout.ts'
 import { ocpA,southPaths,southRamps,southPorts,southWalkable,southYaw,southStops } from './southLayout.ts'
 import { eastPorts,eastPaths,eastRamps,eastWalkable,eastYaw } from './eastLinksLayout.ts'
 import { shtA3,newTown,shaTinPark,townHall,shaTinPaths,shaTinRamps,shaTinWalkable,shaTinYaw } from './shaTinLayout.ts'
@@ -8,9 +12,13 @@ import { islandPorts, islandPaths, islandRamps, islandWalkable, islandYaw } from
 import { admA, cabC, cenA, wacA5 } from './islandRailLayout.ts'
 
 export const [interchange,elizabeth,hkcec,star]=crossStops
-export const nextPaths=[...southPaths,...eastPaths,...shaTinPaths,...crossPaths,...admiraltyPaths,...islandPaths]
-export const nextRamps=[...southRamps,...eastRamps,...shaTinRamps,...crossRamps,...admiraltyRamps,...islandRamps]
+export const nextPaths=[...resortPaths,...airportPaths,...terminalPaths,...southPaths,...eastPaths,...shaTinPaths,...crossPaths,...admiraltyPaths,...islandPaths]
+export const nextRamps=[...resortRamps,...airportRamps,...southRamps,...eastRamps,...shaTinRamps,...crossRamps,...admiraltyRamps,...islandRamps]
 export const newPlaces:[string, Point & {y?:number}][]=[
+  ['迪士尼站 A',disA],['迎樂路廣場',disWalk],['迪士尼公共運輸交匯處',disHub],['迪欣湖',disLake],
+  ['機場站 A',airA],['機場站 D',airD],['T1 抵港大堂',airArrivals],['T1 離港大堂',airDepartures],
+  ['T1 觀景窗',airWindow],['T1 落客區',airKerb],['機場巴士總站',airBus],
+  ['香港站 A',hokA],['九龍站 D1',kowD1],['圓方中庭',plaza],
   ['海洋公園站 A',ocpA],...southPorts,
   ...southStops.map((s,i)=>[s.name+(i===1||i===2?' · 往赤柱':i>6?' · 往海洋公園':'')+'站',waitPoint(s)] as [string,Point]),
   ...eastPorts, ...crossPorts, ...islandPorts,
@@ -20,6 +28,9 @@ export const newPlaces:[string, Point & {y?:number}][]=[
   ...crossStops.slice(1).map(s=>[s.name,waitPoint(s)] as [string,Point]),
 ]
 export function nextWalkable(x:number,z:number,y:number) {
+  if(z>9800)return airportWalkable(x,z,y)
+  if(z>5000)return resortWalkable(x,z,y)
+  if(terminalWalkable(x,z,y))return true
   if(x>2300)return southWalkable(x,z,y)
   if(x<-3000)return shaTinWalkable(x,z,y)
   if(eastWalkable(x,z,y))return true
@@ -28,8 +39,12 @@ export function nextWalkable(x:number,z:number,y:number) {
   return admiraltyWalkable(x,z,y)||islandWalkable(x,z,y)
 }
 export function nextYaw(p:Point & {y:number}) {
+  if(p.z>9800)return airportYaw(p)
+  if(p.z>5000)return resortYaw(p)
   if(p.x>2300)return southYaw(p)
   if(p.x<-3000)return shaTinYaw(p)
+  const sky=terminalYaw(p,islandYaw(p))
+  if(sky!==undefined)return sky
   const east=eastYaw(p)
   if(east!==undefined)return east
   if(p.z<-540 && p.x<0)return crossYaw(p)

@@ -1,0 +1,278 @@
+[
+  {
+    "browser": "159.0.8154.113",
+    "place": "T1 觀景窗",
+    "duration": 120012.7,
+    "frames": 7202,
+    "peak": 16.80000000000291,
+    "blank": 0,
+    "lost": 0,
+    "paused": 0,
+    "fps": 60.010315574934985,
+    "audioPeak": 0.062906414270401,
+    "rmsMin": 0.007211419979878639,
+    "rmsMax": 0.020219326061875473,
+    "simSeconds": 120.01190000001426,
+    "first": {
+      "t": 0.7999999999999545,
+      "rms": 0.007905460340863254,
+      "level": 0.019222639501094818,
+      "time": 0.6333,
+      "x": -2519.748323816791,
+      "y": 18.2,
+      "z": 10551.332664035415,
+      "phase": "foot",
+      "error": "",
+      "calls": 133,
+      "speed": 1,
+      "crowd": {
+        "resortCrowd": 0,
+        "terminalCrowd": 0,
+        "airportCrowd": 10,
+        "southCrowd": 0,
+        "shaTinCrowd": 0,
+        "islandCrowd": 66
+      }
+    },
+    "last": {
+      "t": 120012.7,
+      "rms": 0.011382975420259815,
+      "level": 0.03096727468073368,
+      "time": 120.64520000001427,
+      "x": -2519.748323816791,
+      "y": 18.2,
+      "z": 10551.332664035415,
+      "phase": "foot",
+      "error": "",
+      "calls": 125,
+      "speed": 1,
+      "crowd": {
+        "resortCrowd": 0,
+        "terminalCrowd": 0,
+        "airportCrowd": 6,
+        "southCrowd": 0,
+        "shaTinCrowd": 0,
+        "islandCrowd": 74
+      }
+    },
+    "errors": [],
+    "count": 481,
+    "crowd": {
+      "airportCrowd": [
+        6,
+        10
+      ],
+      "islandCrowd": [
+        63,
+        77
+      ]
+    }
+  },
+  {
+    "browser": "159.0.8154.113",
+    "place": "機場巴士總站",
+    "duration": 120008.09999998807,
+    "frames": 7201,
+    "peak": 16.800000000017462,
+    "blank": 0,
+    "lost": 0,
+    "paused": 0,
+    "fps": 60.00428304423381,
+    "audioPeak": 0.04473280906677246,
+    "rmsMin": 0.0017090884448663747,
+    "rmsMax": 0.014248298174376126,
+    "simSeconds": 119.99510000001474,
+    "first": {
+      "t": 12.999999988081981,
+      "rms": 0.00435301644952347,
+      "level": 0.012675974518060684,
+      "time": 0.6,
+      "x": -2443.5993693850273,
+      "y": 0.22,
+      "z": 10458.099913679389,
+      "phase": "foot",
+      "error": "",
+      "calls": 73,
+      "speed": 1,
+      "crowd": {
+        "resortCrowd": 0,
+        "terminalCrowd": 0,
+        "airportCrowd": 6,
+        "southCrowd": 0,
+        "shaTinCrowd": 0,
+        "islandCrowd": 66
+      }
+    },
+    "last": {
+      "t": 120008.09999998807,
+      "rms": 0.004789040441663628,
+      "level": 0.011697504669427872,
+      "time": 120.59510000001474,
+      "x": -2443.5993693850273,
+      "y": 0.22,
+      "z": 10458.099913679389,
+      "phase": "foot",
+      "error": "",
+      "calls": 65,
+      "speed": 1,
+      "crowd": {
+        "resortCrowd": 0,
+        "terminalCrowd": 0,
+        "airportCrowd": 3,
+        "southCrowd": 0,
+        "shaTinCrowd": 0,
+        "islandCrowd": 74
+      }
+    },
+    "errors": [],
+    "count": 481,
+    "crowd": {
+      "airportCrowd": [
+        0,
+        6
+      ],
+      "islandCrowd": [
+        63,
+        77
+      ]
+    }
+  },
+  {
+    "browser": "159.0.8154.113",
+    "place": "迪欣湖",
+    "duration": 120011.69999998808,
+    "frames": 7202,
+    "peak": 16.800000000046566,
+    "blank": 0,
+    "lost": 0,
+    "paused": 0,
+    "fps": 60.010815612150445,
+    "audioPeak": 0.06690289080142975,
+    "rmsMin": 0.016373413373258462,
+    "rmsMax": 0.03157326876122318,
+    "simSeconds": 119.9953000000128,
+    "first": {
+      "t": 16.399999988090713,
+      "rms": 0.025308780216184983,
+      "level": 0.044865552335977554,
+      "time": 0.6332000000000118,
+      "x": -2013.64,
+      "y": 0.22,
+      "z": 5839.06,
+      "phase": "foot",
+      "error": "",
+      "calls": 185,
+      "speed": 1,
+      "crowd": {
+        "resortCrowd": 12,
+        "terminalCrowd": 0,
+        "airportCrowd": 0,
+        "southCrowd": 0,
+        "shaTinCrowd": 0,
+        "islandCrowd": 66
+      }
+    },
+    "last": {
+      "t": 120011.69999998808,
+      "rms": 0.027729014597006954,
+      "level": 0.052843913435935974,
+      "time": 120.62850000001282,
+      "x": -2013.64,
+      "y": 0.22,
+      "z": 5839.06,
+      "phase": "foot",
+      "error": "",
+      "calls": 188,
+      "speed": 1,
+      "crowd": {
+        "resortCrowd": 12,
+        "terminalCrowd": 0,
+        "airportCrowd": 0,
+        "southCrowd": 0,
+        "shaTinCrowd": 0,
+        "islandCrowd": 74
+      }
+    },
+    "errors": [],
+    "count": 481,
+    "crowd": {
+      "resortCrowd": [
+        8,
+        12
+      ],
+      "islandCrowd": [
+        63,
+        77
+      ]
+    }
+  },
+  {
+    "browser": "159.0.8154.113",
+    "place": "圓方中庭",
+    "duration": 120012.89999999403,
+    "frames": 7202,
+    "peak": 16.800000000046566,
+    "blank": 0,
+    "lost": 0,
+    "paused": 0,
+    "fps": 60.01021556849604,
+    "audioPeak": 0.005430168472230434,
+    "rmsMin": 5.0730872693066395e-05,
+    "rmsMax": 0.0028248484717661587,
+    "simSeconds": 120.01190000001243,
+    "first": {
+      "t": 0.9999999940628186,
+      "rms": 0.0028248484717661587,
+      "level": 0.005430168472230434,
+      "time": 0.5834000000000231,
+      "x": -330.25,
+      "y": 12.22,
+      "z": 342.51,
+      "phase": "foot",
+      "error": "",
+      "calls": 190,
+      "speed": 1,
+      "crowd": {
+        "resortCrowd": 0,
+        "terminalCrowd": 19,
+        "airportCrowd": 0,
+        "southCrowd": 0,
+        "shaTinCrowd": 0,
+        "islandCrowd": 66
+      }
+    },
+    "last": {
+      "t": 120012.89999999403,
+      "rms": 0.00013146895340731396,
+      "level": 0.0003754433710128069,
+      "time": 120.59530000001246,
+      "x": -330.25,
+      "y": 12.22,
+      "z": 342.51,
+      "phase": "foot",
+      "error": "",
+      "calls": 194,
+      "speed": 1,
+      "crowd": {
+        "resortCrowd": 0,
+        "terminalCrowd": 20,
+        "airportCrowd": 0,
+        "southCrowd": 0,
+        "shaTinCrowd": 0,
+        "islandCrowd": 74
+      }
+    },
+    "errors": [],
+    "count": 481,
+    "crowd": {
+      "terminalCrowd": [
+        18,
+        22
+      ],
+      "islandCrowd": [
+        63,
+        77
+      ]
+    }
+  }
+]

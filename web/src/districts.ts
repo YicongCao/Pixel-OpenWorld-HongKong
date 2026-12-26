@@ -1,3 +1,4 @@
+import {hideICCPost,hidesTower} from './cityTerminalsLayout'
 import { neighbourhoodDays } from './weekend'
 import {nathan} from './nathan'
 import {nathanVisible} from './nathanLayout'
@@ -46,7 +47,9 @@ export function districts(top:T.Group,art:Art) {
       // The pedestrian bridge remains visible from the bus and plaza.
       // Remove only its roof when the camera is looking down through it.
       const underArch = !close && x>-275 && x<-212 && z>352 && z<383
-      obj.visible=bounds.distanceToPoint(v)<radius+28 &&
+      const towerCut=obj.name.startsWith('kowloon · The Cullinan')&&hidesTower(g.p,yaw,obj.position)
+      const post=!close&&obj.name==='kowloon · ICC post'&&hideICCPost(g.p,yaw)
+      obj.visible=!towerCut && !post && bounds.distanceToPoint(v)<radius+28 &&
         !(underArch && obj.name==='kowloon · canopy')
     }
     west.visible=x<-67 && z>-150

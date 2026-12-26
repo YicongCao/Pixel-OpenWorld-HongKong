@@ -307,7 +307,9 @@ function forecourt(scene:T.Object3D,art:Art) {
       m.box('#536e69',i+.5,ground+.55,-.21,.079,1.1,.078)
     }
   }
-  stopPole(m,1.65,-.54,icc.x,icc,['雅翔道','Nga Cheung Road'])
+  const pole=new Module()
+  stopPole(pole,1.65,-.54,icc.x,icc,['雅翔道','Nga Cheung Road'])
+  pole.finish(scene,'kowloon · ICC post',icc.x,icc.z,icc.yaw)
   for(const x of [-31,-20,1,8,19,26]) {
     const z=-6.51
     m.box('#776e63',x,ground+.26,z,4.64,.52,1.61)
@@ -493,7 +495,8 @@ function links(scene:T.Object3D, art:Art) {
     deck.box('#a79a8d',x,5.91,z,1.07,11.82,4.69)
     deck.box('#c7b6a6',x,11.42,z,2.49,.96,5.74)
   }
-  handrail(deck,foyer,north,5.78,true)
+  // Open the first bay onto the public concourse at D1.
+  handrail(deck,axis(foyer,north)(4.14,0),north,5.78,true)
   handrail(deck,north,south,5.78,true)
   handrail(deck,plaza,end,5.81,true)
   deck.finish(scene,'kowloon · Artist Square deck')

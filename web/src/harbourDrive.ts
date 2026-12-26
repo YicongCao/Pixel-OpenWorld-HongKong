@@ -1,3 +1,6 @@
+import { resort } from './resort'
+import { cityTerminals } from './cityTerminals'
+import { airport } from './airport'
 import { south } from './south'
 import { oceanStation } from './oceanStation'
 import { eastLinks } from './eastLinks'
@@ -33,6 +36,9 @@ function cells(group:T.Group) {
 export function harbourDrive(top:T.Group,art:Art){
   const road=new T.Group(),blocks=new T.Group(),offices=new T.Group(),access=new T.Group()
   top.add(road,blocks,offices,access)
+  const halls=cityTerminals(top,art)
+  const park=resort(top,art)
+  const flights=airport(top,art)
   const coast=south(top,art)
   const station=oceanStation(top,art)
   const east=eastLinks(top,art)
@@ -48,6 +54,9 @@ export function harbourDrive(top:T.Group,art:Art){
   const point=new T.Vector3()
   return(g:Game,yaw:number,dusk:number,range:number,close:boolean)=>{
     const {x,y,z}=g.p
+    const resortCrowd=park(g.p,yaw,g.time,g.hour,g.rain,g.day)
+    const terminalCrowd=halls(g.p,yaw,g.time,g.hour,close)
+    const airportCrowd=flights(g.p,yaw,g.time,g.hour,g.rain,g.day)
     east(g.p,yaw,g.time,close)
     const shaTinCrowd=riverside(g.p,yaw,g.time,g.hour,g.rain,g.day)
     point.set(x,y,z)
@@ -75,6 +84,6 @@ export function harbourDrive(top:T.Group,art:Art){
       }
       for(const {obj,box} of doors)obj.visible=box.distanceToPoint(point)<range+8
     }
-    return {southCrowd,shaTinCrowd,exhibition:outcome.event,islandCrowd:outcome.crowd+admiraltyCrowd}
+    return {resortCrowd,terminalCrowd,airportCrowd,southCrowd,shaTinCrowd,exhibition:outcome.event,islandCrowd:outcome.crowd+admiraltyCrowd}
   }
 }

@@ -40,7 +40,13 @@ npm run preview
 
 在 web 目录构建后运行 `npm run menu` 检查触屏目录及横竖屏布局，`npm run seat-cameras` 对照有盖与露天座的四种机位，运行 `npm run day-trip` 测目录、中断、重载及换车。另分别运行 `npm run day-soak -- river`、`npm run day-soak -- coast`、`npm run day-soak -- night`，每次保留至少半小时，数据在 `.local/soak-*/`。三组均从新存档走普通界面。见[自由行记录](../docs/08-blocks/tst-canton-demo/day-trip.md)。
 
+在广东道选「中環 → 機場 → 圓方」可走完客运楼各层，经九龙站转 H2。选「大嶼山與機場」会在欣澳换车，步行到迪欣湖，原路回到交通交汇处。返抵九龙站后走出闸到圆方，再入站乘机场快线。两条都能回文利大厦。通过 `npm run lantau` 复验乘车、保存、重载及返程，[机场与大屿山记录](../docs/08-blocks/tst-canton-demo/lantau.md)列有开放边界。
+
+用 `npm run observe` 在观景窗、机场巴士总站、迪欣湖和圆方中庭各观察两分钟。也可用 `npm run observe -- '機場巴士總站'` 指定步行菜单中的地点。脚本会在测试浏览器写入起点存档，检查环境声主输出、暂停静音、人物位置、帧数和空帧。输出在 `.local/observe/`。
+
 ## 修改入口
+
+- [香港与九龙站口](src/cityTerminalsLayout.ts)、[机场楼层](src/airportLayout.ts)、[迪欣湖步道](src/resortLayout.ts)、[列车沿线](src/railLandscape.ts)。
 
 - [行程](src/packages.ts)、[续乘](src/leisure.ts)、[全港查询](src/directory.ts)、[常客](src/calendar.ts)、[周末街景](src/weekend.ts)和[南区](src/southLayout.ts)独立维护。
 

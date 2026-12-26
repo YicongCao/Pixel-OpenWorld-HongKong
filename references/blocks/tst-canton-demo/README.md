@@ -62,3 +62,5 @@
 港岛新增[红隧](cross-harbour.md)、[沿岸街区](island.md)、[铁路及金钟](rail-models.md)和[其他方向站序与中环海旁](sightseeing.md)。
 
 自由行新增[交通目录](network-index.md)、[港铁与沙田](east-rail.md)、[红磡与尖东](east-links.md)和[港岛南](south.md)。
+
+大屿山联程的依据分为[机场快线、东涌线与欣澳转车](airport-rail.md)、[香港站与九龙站出口](city-terminals.md)、[机场一号客运大楼](airport.md)和[迪士尼站外至迪欣湖](resort.md)。

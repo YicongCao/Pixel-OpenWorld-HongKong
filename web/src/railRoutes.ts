@@ -18,9 +18,18 @@ export const stations = {
   TAW: { x: -480, name: '大圍', en: 'Tai Wai' },
   SHT: { x: -600, name: '沙田', en: 'Sha Tin' },
   OCP: { x: 240, name: '海洋公園', en: 'Ocean Park' },
+  HOK: { x: 240, name: '香港', en: 'Hong Kong' },
+  KOW: { x: 50, name: '九龍', en: 'Kowloon' },
+  OLY: { x: -105, name: '奧運', en: 'Olympic' },
+  NAC: { x: -265, name: '南昌', en: 'Nam Cheong' },
+  LAK: { x: -425, name: '荔景', en: 'Lai King' },
+  TSY: { x: -625, name: '青衣', en: 'Tsing Yi' },
+  SUN: { x: -926, name: '欣澳', en: 'Sunny Bay' },
+  AIR: { x: -1098, name: '機場', en: 'Airport' },
+  DIS: { x: -1126, name: '迪士尼', en: 'Disneyland Resort' },
 }
 export type Id = keyof typeof stations
-export const stopOnly:ReadonlySet<string> = new Set(['EXC','MKK','KOT','TAW'])
+export const stopOnly:ReadonlySet<string> = new Set(['EXC','MKK','KOT','TAW','OLY','NAC','LAK','TSY','SUN'])
 export const railLines = {
   TWL: { name:'荃灣綫', en:'Tsuen Wan Line', color:'#d62238', stops:['CEN','ADM','TST','JOR','YMT','MOK'],
     forward:{platform:1,toward:'荃灣',en:'Tsuen Wan'}, reverse:{platform:2,toward:'中環',en:'Central'} },
@@ -32,6 +41,12 @@ export const railLines = {
     forward:{platform:1,toward:'羅湖／落馬洲',en:'Lo Wu / Lok Ma Chau'}, reverse:{platform:2,toward:'金鐘',en:'Admiralty'} },
   SIL: { name:'南港島綫', en:'South Island Line', color:'#bacb17', stops:['ADM','OCP'],
     forward:{platform:1,toward:'海怡半島',en:'South Horizons'}, reverse:{platform:2,toward:'金鐘',en:'Admiralty'} },
+  TCL: { name:'東涌綫', en:'Tung Chung Line', color:'#ed7d22', stops:['HOK','KOW','OLY','NAC','LAK','TSY','SUN'],
+    forward:{platform:1,toward:'東涌',en:'Tung Chung'}, reverse:{platform:2,toward:'香港',en:'Hong Kong'} },
+  AEL: { name:'機場快綫', en:'Airport Express', color:'#007e86', stops:['HOK','KOW','TSY','AIR'],
+    forward:{platform:1,toward:'機場／博覽館',en:'Airport / AsiaWorld-Expo'}, reverse:{platform:2,toward:'香港',en:'Hong Kong'} },
+  DRL: { name:'迪士尼綫', en:'Disneyland Resort Line', color:'#d65792', stops:['DIS','SUN'],
+    forward:{platform:1,toward:'欣澳',en:'Sunny Bay'}, reverse:{platform:3,toward:'迪士尼',en:'Disneyland Resort'} },
 } as const
 export type RailLine = keyof typeof railLines
 export type Leg = { from:Id, to:Id, line:RailLine, toward:string, platform:number, arrival:number }
@@ -39,6 +54,12 @@ type Plan = { legs:Leg[], label:string, via?:Id }
 const plans=new Map<Id,Map<string,Plan>>()
 
 function platform(id:Id,line:RailLine,n:number) {
+  if(line==='AEL' && id==='HOK') return 1
+  if(line==='DRL')return id==='SUN'?3:1
+  if(line==='TCL') {
+    if(id==='HOK')return 3
+    if(id!=='OLY'&&id!=='SUN')return n+2
+  }
   if(line==='SIL' && id==='ADM') return 5
   if(line==='EAL') {
     if(id==='ADM') return 7
@@ -53,6 +74,7 @@ function platform(id:Id,line:RailLine,n:number) {
   return line==='TWL' && id==='ADM' && n===2 ? 4:n
 }
 export function transferRise(current:Leg,next:Leg) {
+  if(next.from==='SUN')return next.line==='DRL'?0:1.68
   if(next.from==='CEN') return 2.16
   if(next.from==='HUH') return next.line==='EAL' ? -2.16:2.16
   // Admiralty platforms 1/2 and 3/4 share two levels. 5/6 are below 7/8.
@@ -74,7 +96,10 @@ for (const line of Object.keys(railLines) as RailLine[]) {
       for(let j=i+delta; stops[j]; j+=delta) {
         const from=stops[j-delta],to=stops[j]
         legs.push({from,to,line,toward,platform:platform(from,line,n),arrival:platform(to,line,n)})
-        if(stopOnly.has(to)) continue
+        // Airport Express has no city-to-city fare. Keep the stops in the
+        // train's timetable, including Kowloon for a through passenger.
+        if(line==='AEL' && origin!=='AIR' && to!=='AIR')continue
+        if(stopOnly.has(to)&&to!=='SUN')continue
         const earlier=choices.get(to)
         const label='往'+stations[to].name
         if(earlier) earlier.label=label+' · '+railLines[earlier.legs[0].line].name
@@ -88,7 +113,7 @@ for (const line of Object.keys(railLines) as RailLine[]) {
 // and ETS must still be joined by walking outside the gates.
 for(const choices of plans.values()) {
   const changes:Plan[]=[]
-  for(const via of ['ADM','CEN','HUH'] as const) {
+  for(const via of ['ADM','CEN','HUH','SUN'] as const) {
     const first=choices.get(via)
     if(!first || first.via) continue
     for(const [key,tail] of plans.get(via)!) {
@@ -103,6 +128,9 @@ for(const choices of plans.values()) {
     choices.set(choices.has(to)?to+'/'+plan.via:to,plan)
   }
 }
+// Sunny Bay is a paid interchange only. Remove it as a target after joining
+// the two services so a saved journey cannot drop a player without a portal.
+for(const choices of plans.values())choices.delete('SUN')
 export function defaultLeg(id:Id):Leg {
   return planFor(id,optionsFor(id)[0].id)!.legs[0]
 }

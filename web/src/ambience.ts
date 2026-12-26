@@ -1,3 +1,7 @@
+import { airLocal } from './airportLayout'
+import { apronMotion,groundBuses } from './airportTraffic'
+import { atDis,disLake } from './resortLayout'
+import { gap,clamp } from './road'
 import type { RailTrip } from './rail'
 export type AudioFrame = {
   hour:number, events:{playing:boolean,marketVisitors:number,wiping:boolean},
@@ -147,6 +151,17 @@ function streetSound(ctx: AudioContext) {
   loop(white, filter(rumble, 'bandpass', 315, 0.54))
   loop(white, filter(wind, 'lowpass', 490, -1))
 
+  // Through the glass the fan noise is mostly low frequencies. Keep the
+  // wheels on their own stereo bus to track the baggage train across the sill.
+  const groundService=spatial(), rollingCases=gain(groundService.inlet)
+  const fans=gain(master), intake=gain(master), spray=gain(master)
+  const whine=filter(intake,'bandpass',716,5.4)
+  loop(white,filter(fans,'lowpass',153,-1))
+  loop(white,whine)
+  loop(white,filter(rollingCases,'bandpass',362,.75))
+  loop(white,filter(spray,'bandpass',1710,.99))
+  const fountain=atDis(90.36,0)
+
   function vehicle() {
     const channel = spatial()
     const exhaust = gain(channel.inlet), road = gain(channel.inlet)
@@ -215,11 +230,34 @@ function streetSound(ctx: AudioContext) {
         if(f.hour>=18&&pulse(5.9))burst(master,223,.17,.44,.02)
       }
     }
+    const lake=clamp(1-gap({x,z},disLake)/49)
+    const plaza=clamp(1-(gap({x,z},fountain)-6)/22)
+    spray.gain.setTargetAtTime(plaza*(.102+.013*Math.sin(f.time*1.75)),t,.097)
+    if(lake>0&&continuous&&pulse(3.17)){
+      burst(master,296,lake*.086,.86)
+      burst(master,917,lake*.058,.44,.37)
+    }
+    const terminal=z>10350&&z<10670&&x> -2720&&x< -2320
+    const air=terminal?airLocal(f.listener):null
+    const apron=air?clamp((air.v-44)/18)*clamp((f.listener.y-12)/5):0
+    const motion=apronMotion(f.time)
+    fans.gain.setTargetAtTime(apron*(.206+.115*motion.haul),t,.24)
+    intake.gain.setTargetAtTime(apron*(.018+.021*motion.haul),t,.16)
+    whine.frequency.setTargetAtTime(714+192*motion.haul,t,.22)
+    rollingCases.gain.setTargetAtTime(apron*.178,t,.08)
+    if(air&&apron>0){
+      const dx=air.u-motion.baggageX+4.1
+      groundService.place(dx,7.2,false)
+      if(continuous&&Math.abs(dx)<19&&pulse(.469)){
+        burst(groundService.inlet,812,apron*.101,.104)
+        burst(groundService.inlet,502,apron*.079,.081,.063)
+      }
+    }
     const breezeAtShore=Math.max(0,1-Math.min(Math.hypot(295-x,Math.max(0,z-58,-295-z)),
       Math.hypot(542-x,463-z),Math.hypot(942-x,-60-z),
       Math.hypot(4276-x,-1273-z),Math.hypot(3158-x,-735-z),Math.hypot(2818-x,-437-z),
       Math.hypot(-3821-x,-1642-z))/63)
-    const water = (under ? .035 : inside ? .34 : 1) * breezeAtShore
+    const water = (under ? .035 : inside ? .34 : 1) * (breezeAtShore+.58*lake)
     tide.gain.setTargetAtTime(water*(.087+.027*Math.sin(f.time*1.31)), t, .23)
     ferry.place((fx-x)*.35,(fz-z)*.35,inside)
     ferryDiesel.gain.setTargetAtTime(.5+.34*Math.abs(Math.sin(a)),t,.24)
@@ -235,13 +273,14 @@ function streetSound(ctx: AudioContext) {
     rumble.gain.setTargetAtTime(0.085 + 0.016 * Math.sin(f.time * 0.59), t, 0.2)
 
     // Vehicle slots keep their identity across frames, including while parked.
-    while (fleet.length > f.buses.length) {
+    const buses=terminal&&f.listener.y<4?[...f.buses,...groundBuses(f.time)]:f.buses
+    while (fleet.length > buses.length) {
       const tail = fleet.pop()!
       tail.engine.stop()
       tail.tyres.stop()
     }
     let breeze = 0
-    f.buses.forEach((bus, i) => {
+    buses.forEach((bus, i) => {
       const active = continuous && !!fleet[i]
       const v = fleet[i] ??= vehicle()
       const dx = bus.x - x, dz = bus.z - z, d = Math.hypot(dx, dz)

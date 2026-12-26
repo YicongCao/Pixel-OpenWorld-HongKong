@@ -27,6 +27,13 @@ async function build() {
     const { westKowloon } = await import('../src/westKowloon.ts')
     const art = new Proxy({}, { get:()=>new Texture() })
     const scene = new Scene()
+    const { cityTerminals } = await import('../src/cityTerminals.ts')
+    cityTerminals(scene,art)
+    // The pedestrian streams use optional props, parked at their origin
+    // before the first frame. Neither they nor the people are street solids.
+    for(const obj of scene.getObjectByName('Kowloon · mall concourse').children.slice()){
+      if(obj.name.startsWith('Island · people · '))obj.removeFromParent()
+    }
     westKowloon(scene,art)
     kowloonDrive(scene,art)
     scene.updateMatrixWorld(true)
