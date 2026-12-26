@@ -15,13 +15,14 @@ function verify(path, hash) {
 }
 
 test('adopted textures and street layout match their source manifests', () => {
-  verify(data + '/layout.json', json(data + '/manifest.json').outputs['layout.json'])
+  const { outputs } = json(data + '/manifest.json')
+  for (const file of ['layout.json', 'buildings.geojson', 'bus.json']) verify(data + '/' + file, outputs[file])
   const polish = canton + '/generated/polish-v1'
   const hashes = json(polish + '/manifest.json').sha256
   for (const file of ['pedestrians.png', 'street-props.png', 'material-atlas.png']) {
     verify(polish + '/' + file, hashes[file])
   }
-  for (const directory of [hero, canton + '/authored/brands-v1', canton + '/generated/brands-v1']) {
+  for (const directory of [hero, canton + '/generated/apple-bay-v1', canton + '/authored/brands-v1', canton + '/generated/brands-v1']) {
     const manifest = json(directory + '/manifest.json')
     verify(directory + '/' + (manifest.asset ?? manifest.file), manifest.sha256)
   }

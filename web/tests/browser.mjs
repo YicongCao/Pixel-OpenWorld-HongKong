@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { route } from '../src/walk.ts'
 
 const seconds = Number(process.env.OBSERVE_SECONDS ?? 0)
-const out = '../.local/three-canton'
+const out = '../.local/three-frontages'
 await mkdir(out, { recursive: true })
 const server = await preview({ preview: { host: '127.0.0.1', port: 4196 } })
 const errors = []
@@ -23,8 +23,8 @@ try {
   const snap = async name => {
     await page.waitForTimeout(550)
     await page.screenshot({ path: out + '/' + name + '.png' })
-    const { x, z, facing, time } = await state()
-    checkpoints.push({ name, x, z, facing, time })
+    const { x, z, facing, time, yaw } = await state()
+    checkpoints.push({ name, x, z, facing, time, yaw })
     console.log(name, x, z)
   }
   const moveTo = async (axis, target) => {
@@ -40,6 +40,14 @@ try {
       await page.keyboard.up(key)
     }
     assert(Math.abs((await state())[axis] - target) < 0.36)
+  }
+  const glance = async (key, name) => {
+    await page.keyboard.down(key)
+    await snap(name)
+    await page.keyboard.up(key)
+    const yaw = checkpoints.at(-1).yaw
+    assert((key === 'KeyE' ? yaw : -yaw) > 0.29)
+    await page.waitForFunction(() => Math.abs(JSON.parse(document.querySelector('canvas').dataset.walk).yaw) < 0.01)
   }
   await snap('start')
   const renderer = await page.locator('canvas').evaluate(c => {
@@ -66,9 +74,36 @@ try {
   await page.waitForSelector('dialog:not([open])', { state:'attached' })
   await page.keyboard.down('Shift')
   for (const [i, point] of [...route, ...route.toReversed()].entries()) {
+    if (i === 1) {
+      await moveTo('x', -12)
+      await snap('apple')
+      await glance('KeyQ', 'showroom')
+    }
+    if (i === 2) {
+      for (const [x, name] of [[6, 'manley'], [14, 'plaza'], [22, 'imperial']]) {
+        await moveTo('x', x)
+        await snap(name)
+        if (x === 6) await glance('KeyQ', 'street')
+        if (x === 22) await glance('KeyE', 'corner')
+      }
+    }
     await moveTo('x', point.x)
     await moveTo('z', point.z)
     await snap('route-' + i)
+    if (i === 3) {
+      await page.keyboard.down('KeyE')
+      await page.waitForTimeout(480)
+      assert.equal(Math.abs((await state()).yaw), 0)
+      await page.keyboard.up('KeyE')
+    }
+    if (i === 0 || i === 5) {
+      // The widest lens at both ends exposes the limits of the background geometry.
+      await page.keyboard.press('KeyV')
+      await page.keyboard.press('KeyV')
+      await page.waitForTimeout(600)
+      await glance(i === 0 ? 'KeyE' : 'KeyQ', 'wide-' + i)
+      await page.keyboard.press('KeyV')
+    }
   }
   await page.keyboard.up('Shift')
   await page.locator('#pause').click()

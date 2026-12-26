@@ -11,9 +11,9 @@ export const stop = { x: traffic.stop.position[0], z: -traffic.stop.position[2] 
 export const trafficLanes = {
   bus: -traffic.bus.position[2], taxi: -traffic.urbanTaxis[0].position[2],
 }
-export const trees = [-28, -18.4, -1.15, 12.65, 21, 31.4]
-export const planters = [-21, -3, 8.4, 12.1, 17.2, 30.7]
-export const crates = [1, 7.8, 16, -24]
+export const trees = [-28, -18.4, -1.15, 14.48, 22.94, 37.85]
+export const planters = [-21, -3, 7.31, 10.18, 18.62, 30.7]
+export const crates = [1, 6.3, -24]
 export const bin = { x: -2.4, z: -1.05 }
 export const sign = { x: 19.6, z: -0.47 }
 
@@ -57,8 +57,8 @@ export function walk(p: ReturnType<typeof spawn>, dx: number, dz: number, fast: 
 export function delivery(t: number) {
   const phase = t % 14
   const carrying = phase >= 1 && phase < 7
-  const x = phase < 7 ? 1 + Math.min(5, Math.max(0, phase - 1)) * 1.36
-    : 7.8 - Math.min(5, Math.max(0, phase - 8)) * 1.36
+  const progress = Math.min(1, Math.max(0, (phase % 7 - 1) / 5))
+  const x = crates[0] + (crates[1] - crates[0]) * (phase < 7 ? progress : 1 - progress)
   const moving = (phase > 1 && phase < 6) || (phase > 8 && phase < 13)
   return { x, carrying, moving, right: phase < 8 }
 }

@@ -2,6 +2,7 @@ import * as T from 'three'
 import sheet from '../../assets/blocks/tst-nathan-haiphong/generated/hero/frames.json'
 import { type Art, shade } from './art'
 import { type Facing, delivery, ground, spawn, trafficLanes, vehicleX } from './walk'
+import { showroomLevel } from './showroom'
 import { createBus } from './bus'
 import { createTaxi } from './taxi'
 
@@ -16,7 +17,7 @@ const heroFrames = sheet.frames.map(({rect: r}) => [r.x, sheet.height - r.y - r.
 const unitPlane = new T.PlaneGeometry()
 const facing: Facing[] = ['front', 'right', 'back', 'left']
 
-function actor(scene: T.Object3D, art: Art, row = -1, h = 1.79) {
+function actor(scene: T.Object3D, art: Art, row = -1, h = 1.79, floor = ground) {
   const hero = row === -1
   const map = (hero ? art.hero : art.npc).clone()
   const material = new T.MeshLambertMaterial({
@@ -42,8 +43,8 @@ function actor(scene: T.Object3D, art: Art, row = -1, h = 1.79) {
     map.offset.set((u + (flip ? w : 0)) / iw, 1 - (v + height) / ih)
     map.repeat.set((flip ? -w : w) / iw, height / ih)
     mesh.scale.set(w * unit, height * unit, 1)
-    mesh.position.set(x, ground + height * unit / 2 + 0.015, z)
-    contact.position.set(x, ground + 0.023, z)
+    mesh.position.set(x, floor + height * unit / 2 + 0.015, z)
+    contact.position.set(x, floor + 0.023, z)
   }
 }
 
@@ -66,6 +67,10 @@ function vehicle(scene: T.Object3D, art: Art, body: T.Group, x: number, bus: boo
 
 export function life(scene: T.Object3D, art: Art) {
   const hero = actor(scene, art, -1, 1.9)
+  // Display-table customers on the far side of the glass, clear of the stair aisle.
+  actor(scene, art, 3, 1.72)(-15.3, -10.22, 'left', 0, false)
+  actor(scene, art, 0, 1.67)(-7.56, -10.28, 'right', 0, false)
+  actor(scene, art, 2, 1.75, ground + showroomLevel)(-16.8, -10.33, 'right', 0, false)
   const worker = actor(scene, art, 1)
   const parcel = new T.Mesh(new T.BoxGeometry(0.56, 0.43, 0.48), new T.MeshLambertMaterial({ color: '#d19c63' }))
   const tape = new T.Mesh(new T.BoxGeometry(0.09, 0.435, 0.49), new T.MeshLambertMaterial({ color: '#ffe1ad' }))

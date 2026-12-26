@@ -8,6 +8,8 @@
 
 已建立 [弥敦道 × 海防道／A1 街区计划](tst-nathan-haiphong/plan.md)、[来源](tst-nathan-haiphong/sources.md) 与 [三张 HD-2D 概念及资产检查](tst-nathan-haiphong/assets.md)。已进入 [实施批次 01](tst-nathan-haiphong/implementation.md)：有可走路线和 A1 早期实机样板，尚无完整 v0.1 的街道生活及验收。
 
+广东道浏览器版已完成[初版试走](tst-canton-demo/three-pilot.md)和[东侧八栋街面及转角小样](tst-canton-demo/three-frontages.md)。按住 Q 或 E 查看侧面。
+
 ## 新街区的归档约定
 
 每次按稳定 `block_id` 创建子目录。用 `plan.md` 记录范围、地图边界、镜头方向、主角路线、活动、依赖及缺口；`sources.md` 引用本仓库数据与真实街景证据；`assets.md` 记录资产清单与生产路径；`validation/` 保存真实实机记录。

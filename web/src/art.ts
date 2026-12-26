@@ -2,6 +2,7 @@ import * as T from 'three'
 import wizard from '../../assets/blocks/tst-nathan-haiphong/generated/hero/white-hat-sheet-v1.png'
 import people from '../../assets/blocks/tst-canton-demo/generated/polish-v1/pedestrians.png'
 import props from '../../assets/blocks/tst-canton-demo/generated/polish-v1/street-props.png'
+import display from '../../assets/blocks/tst-canton-demo/generated/apple-bay-v1/material-atlas.png'
 import atlas from '../../assets/blocks/tst-canton-demo/generated/polish-v1/material-atlas.png'
 import apple from '../../assets/blocks/tst-canton-demo/generated/brands-v1/apple-sign.png'
 import sasa from '../../assets/blocks/tst-canton-demo/authored/brands-v1/sasa-official.png'
@@ -12,8 +13,8 @@ export function seeded(seed: number) {
 
 export async function loadArt() {
   const loader = new T.TextureLoader()
-  const [hero, npc, items, tiles, fruit, cosmetics] = await Promise.all(
-    [wizard, people, props, atlas, apple, sasa].map(async url => {
+  const [hero, npc, items, tiles, fruit, cosmetics, interior] = await Promise.all(
+    [wizard, people, props, atlas, apple, sasa, display].map(async url => {
       const map = await loader.loadAsync(url)
       map.colorSpace = T.SRGBColorSpace
       map.magFilter = T.NearestFilter
@@ -28,6 +29,7 @@ export async function loadArt() {
   cosmetics.offset.set(0.0888889, 0.3409091)
   return {
     hero, npc, items, fruit, cosmetics,
+    oak: tile(interior, 0, 0), accessories: tile(interior, 0, 1), screen: tile(interior, 1, 1),
     paving: tile(tiles, 0, 0), mosaic: tile(tiles, 1, 0),
     shop: tile(tiles, 0, 1), window: tile(tiles, 1, 1),
     asphalt: paint(192, 192, ctx => {

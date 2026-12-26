@@ -14,6 +14,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   scene.background = new T.Color('#adc8d4')
   const camera = new T.PerspectiveCamera(24, 1, 1, 105)
   const angle = 25 * Math.PI / 180
+  camera.rotation.order = 'YXZ'
   camera.rotation.x = -angle
   const sun = new T.DirectionalLight('#ffe8bf', 3.95)
   sun.castShadow = true
@@ -70,6 +71,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       }`,
   }))
   let zoom = 0
+  let yaw = 0
   let distance = 41
   let rise = 2.65
   let focusX = -5
@@ -93,7 +95,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   return {
     changeZoom() { zoom = (zoom + 1) % 3 },
     toggleEffect() { uniforms.effect.value = !uniforms.effect.value },
-    render(p: ReturnType<typeof spawn>, time: number, dt: number) {
+    render(p: ReturnType<typeof spawn>, time: number, dt: number, orbit: number) {
       animate(time, p)
       const rate = 1 - Math.exp(-7 * dt)
       focusX += (p.x - focusX) * rate
@@ -101,8 +103,14 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const desired = [41, 28, 49][zoom] * Math.min(1.1, Math.max(1, 1.05 / camera.aspect))
       distance += (desired - distance) * rate
       rise += ([2.65, 1.62, 3][zoom] - rise) * rate
-      camera.position.set(focusX, ground + rise + Math.sin(angle) * distance,
-        focusZ + Math.cos(angle) * distance)
+      // A side glance reveals the shop returns. The narrow branch needs a
+      // front-facing view to keep the camera outside the corner buildings.
+      const room = T.MathUtils.smoothstep(focusZ, -6, -3)
+      yaw += (orbit * Math.PI / 9 - yaw) * rate
+      camera.rotation.y = yaw * room
+      const reach = Math.cos(angle) * distance
+      camera.position.set(focusX + Math.sin(camera.rotation.y) * reach, ground + rise + Math.sin(angle) * distance,
+        focusZ + Math.cos(camera.rotation.y) * reach)
       exposeHero(camera, p.x, ground + 0.96, p.z)
       uniforms.focal.value = distance + 0.36
       fog.near = distance + 12
@@ -114,6 +122,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       renderer.render(scene, camera)
       renderer.setRenderTarget(null)
       renderer.render(quad, screen)
+      return camera.rotation.y
     },
   }
 }

@@ -3,5 +3,10 @@ import { defineConfig } from 'vite'
 // Reuse the archived JSON and art directly, without serving the Unity project.
 export default defineConfig({
   server: { fs: { allow: ['.', '../assets/blocks', '../data/blocks/tst-canton-demo'] } },
-  build: { chunkSizeWarningLimit: 650 },
+  build: {
+    chunkSizeWarningLimit: 650,
+    rolldownOptions: { output: { codeSplitting: { groups: [
+      { name: 'three', test: /node_modules[\\/]three[\\/]/ },
+    ] } } },
+  },
 })

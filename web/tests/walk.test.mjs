@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { delivery, end, ground, half, junction, route, spawn, stop, trafficLanes, trees, vehicleX, walk, walkable } from '../src/walk.ts'
+import { crates, delivery, end, ground, half, junction, route, spawn, stop, trafficLanes, trees, vehicleX, walk, walkable } from '../src/walk.ts'
 
 test('Canton design coordinates and eastbound branch', () => {
   assert.equal(route.length, 6)
@@ -51,6 +51,9 @@ test('diagonal speed, facing and stop', () => {
 test('delivery has two dwells, a carried leg, and an empty return', () => {
   assert.deepEqual(delivery(0), delivery(14))
   assert.equal(delivery(0).moving, false)
+  assert.equal(delivery(0).x, crates[0])
+  assert.equal(delivery(7).x, crates[1])
+  assert.equal(delivery(13).x, crates[0])
   assert.ok(delivery(3).carrying && delivery(3).moving)
   assert.ok(!delivery(7.1).moving && !delivery(7.1).carrying)
   assert.ok(!delivery(10).right && !delivery(10).carrying)

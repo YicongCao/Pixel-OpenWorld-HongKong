@@ -86,8 +86,8 @@ async function start() {
         walk(player, dx, dz, !!down('ShiftLeft', 'ShiftRight') || dragLength > 46, dt)
         time += dt
       }
-      if (inspect) canvas.dataset.walk = JSON.stringify({ ...player, time })
-      world.render(player, time, dialog.open ? 0 : dt)
+      const yaw = world.render(player, time, dialog.open ? 0 : dt, down('KeyE') - down('KeyQ'))
+      if (inspect) canvas.dataset.walk = JSON.stringify({ ...player, time, yaw })
     }
     requestAnimationFrame(frame)
   }
