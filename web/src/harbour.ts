@@ -219,7 +219,7 @@ export function harbour(world:T.Group, below:T.Group, art:Art) {
   const cast=harbourLife(world,art)
   return (g:Game,yaw:number,radius:number,close:boolean,dusk:number,eye:T.Vector3)=>{
     const {p}=g
-    const lower = p.y<.2 || (g.phase==='ramp' && p.z<300) || g.phase==='lift'
+    const lower = undergroundPassage(g)
     below.visible=lower
     underpass.visible=!inUnpaid(p)
     passage(g.time,yaw,p)
@@ -240,4 +240,12 @@ export function harbour(world:T.Group, below:T.Group, art:Art) {
     }
     return cast(g.time,yaw,dusk)
   }
+}
+
+// A double-decker below sea level stays in the same road scene. Only the
+// J and F pedestrian access routes use the underground cutaway.
+export function undergroundPassage(g:Game) {
+  const {p,phase}=g
+  return phase==='lift'||(p.z>-325 && p.z<290 && p.x<300 &&
+    (p.y<.2 || phase==='ramp'))
 }

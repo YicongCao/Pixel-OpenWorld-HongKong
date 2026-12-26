@@ -58,3 +58,5 @@
 ## 2026-12-27 · 九龙段
 
 [半岛酒店至西九站序与桥面](kowloon-drive.md) · [汉口道楼宇与九巴 2](hankow.md) · [弥敦道与油麻地](nathan.md) · [柯士甸 F](austin.md) · [港铁站台与车型](rail-models.md)
+
+港岛新增[红隧](cross-harbour.md)、[沿岸街区](island.md)、[铁路及金钟](rail-models.md)和[其他方向站序与中环海旁](sightseeing.md)。

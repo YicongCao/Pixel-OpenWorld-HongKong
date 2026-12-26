@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 import { Scene, Texture } from 'three'
 import { ground, walkable } from '../src/walk.ts'
-import { frontDoor, middleDoor, tour, xiqu, timetable } from '../src/transit.ts'
+import { frontDoor, middleDoor, tour, xiqu, timetable, stopUse } from '../src/transit.ts'
 import { advance, book, lines, newGame, seats } from '../src/journey.ts'
 
 // Use the production actor transforms in Node, without loading image pixels.
@@ -35,7 +35,7 @@ function crowd() {
 
 const distance = (a, b) => Math.hypot(a.x-b.x, a.y-b.y, a.z-b.z)
 
-test('queues refill, two board and two leave through open doors at every stop', () => {
+test('queues refill, passengers use open doors where boarding and alighting are permitted', () => {
   const frame = crowd(), crossings = new Set()
   const ix=tour.stops.indexOf(xiqu)
   const queue = t => frame(tour.arrivals[ix] + t).people.filter(p =>
@@ -44,7 +44,14 @@ test('queues refill, two board and two leave through open doors at every stop', 
   for (let t = 0; t < 3*tour.duration; t += 0.05) {
     const { people } = frame(t)
     for (const [i, p] of people.entries()) {
-      if (p.y < ground + 1e-6 && !walkable(p.x,p.z)) assert.fail(JSON.stringify({p,t}))
+      // In the Cross-Harbour Tunnel a seat can be lower than the pavement.
+      // Identify occupied seats in the pitched local frame of the coach.
+      const x=(p.x-p.bus.x)*Math.cos(p.bus.yaw)-(p.z-p.bus.z)*Math.sin(p.bus.yaw)
+      const z=(p.x-p.bus.x)*Math.sin(p.bus.yaw)+(p.z-p.bus.z)*Math.cos(p.bus.yaw)
+      const height=p.y-p.bus.y-x*Math.sin(p.bus.pitch)
+      const seated=Math.abs(x)<5.7 && Math.abs(z)<1.24 &&
+        (Math.abs(height-.81)<.01 || Math.abs(height-2.91)<.01)
+      if (p.y < ground + 1e-6 && !seated && !walkable(p.x,p.z)) assert.fail(JSON.stringify({p,t}))
       for (let j = 0; j < i; j++) if(distance(p, people[j]) <= .59) assert.fail(JSON.stringify({p,q:people[j],t}))
       const dx = p.x-p.bus.x, dz = p.z-p.bus.z
       const c = Math.cos(p.bus.yaw), s = Math.sin(p.bus.yaw)
@@ -54,10 +61,13 @@ test('queues refill, two board and two leave through open doors at every stop', 
       assert.equal(p.bus.doors, 1)
       assert(p.bus.since < 3.6)
       assert(Math.min(Math.abs(door-frontDoor), Math.abs(door-middleDoor)) < 0.01)
+      const route=Object.values(lines).find(l=>l.code===p.bus.code)
+      assert(stopUse(route,p.bus.index)[Math.abs(door-frontDoor)<.01?'board':'alight'])
       crossings.add([p.id, p.bus.cycle, p.bus.index, Math.round(door)].join('/'))
     }
   }
-  assert.equal(crossings.size, 3 * 4 * Object.values(lines).reduce((n, line) => n + line.stops.length, 0))
+  const uses=Object.values(lines).flatMap(line=>line.stops.flatMap((_,i)=>Object.values(stopUse(line,i))))
+  assert.equal(crossings.size, 3 * 2 * uses.filter(Boolean).length)
 })
 
 test('each window seat and the entire boarding and exit path leave room for the hero', () => {

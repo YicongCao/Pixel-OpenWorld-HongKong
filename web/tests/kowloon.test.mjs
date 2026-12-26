@@ -56,7 +56,9 @@ test('each open pole has room at both doors, a known walking exit and a return p
     const next=waitPoint(s)
     for(const p of [arrival,next])assert(walkable(p.x,p.z),s.name)
     assert(planWalk(arrival,next).length>0,s.name)
-    const end=s===icc || s.name==='西九文化區'?museum:manley
+    const transfer=new Map([['CTB:001476','紅磡站 D1 外'],['CTB:002570','銅鑼灣站 C'],
+      ['CTB:002964','灣仔站 A5'],['CTB:001171','中環站 A']])
+    const end=transfer.has(s.id)?ports.get(transfer.get(s.id)):s===icc || s.name==='西九文化區'?museum:manley
     assert(planWalk(arrival,end).length && planWalk(end,next).length,s.name)
   }
   assert(!planWalk(waitPoint(icc),manley).length)

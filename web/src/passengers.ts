@@ -3,7 +3,7 @@ import { actor } from './actor'
 import { type Art, Module } from './art'
 import { ground } from './walk'
 import { berth, clamp, dock, frontDoor, local, localBus, middleDoor, tour,
-  lines, services, type Line, type Pose, type Service, type Vehicle } from './transit'
+  lines, services, stopUse, type Line, type Pose, type Service, type Vehicle } from './transit'
 
 type Person = ReturnType<typeof actor>
 type Key = [second: number, x: number, z: number, y: number]
@@ -90,6 +90,7 @@ export function passengers(scene: T.Object3D, art: Art) {
     const lens = route === tour ? camera(residents[1].draw) : null
 
     const tracks = route.legs.flatMap((_, i) => {
+      if((i && !stopUse(route,i-1).board) || (i<route.stops.length && !stopUse(route,i).alight))return []
       const from = i ? berth(route.stops[i-1]) : null
       const to = i < route.stops.length ? berth(route.stops[i]) : null
       const depart = from ? route.arrivals[i-1] : 0

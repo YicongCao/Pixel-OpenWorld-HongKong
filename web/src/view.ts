@@ -1,3 +1,4 @@
+import { harbourDrive } from './harbourDrive'
 import { austin } from './austin'
 import { rainField } from './weather'
 import { railPreview } from './rail'
@@ -9,7 +10,8 @@ import { type Art } from './art'
 import { buildings } from './shops'
 import { street } from './street'
 import { life } from './life'
-import { harbour } from './harbour'
+import { tunnelAmount } from './crossHarbourLayout'
+import { harbour,undergroundPassage } from './harbour'
 import { streetYaw } from './harbourLayout'
 import { type Game, seats, isOpen, lines } from './journey'
 import { local, timetable, clamp } from './transit'
@@ -49,6 +51,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   const animate = life(top, art, scene)
   const coast = harbour(top, below, art)
   const neighbourhood=districts(top, art)
+  const strait=harbourDrive(top,art)
   const metro=new T.Scene()
   const rail=railView(metro,art)
   let wasRail=false
@@ -56,6 +59,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   const exposeHero = keepHeroVisible(scene)
   const fog = new T.Fog('#a8cddd')
   scene.fog = fog
+  const tubeLight=new T.Color('#ffe5bb'), tubeMist=new T.Color('#3a3938')
   const sky = skyline(scene)
   const skyObject=scene.getObjectByName('Skyline · Victoria Harbour / Kowloon')!
   const storm=new T.Color('#728d9b')
@@ -165,7 +169,8 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       if (loaded) { yaw=0; dusk=Number(g.dusk); seatZoom=0 }
       const rate = 1 - Math.exp(-7 * dt * Math.sqrt(g.speed))
       const indoors = phase === 'boarding' || phase === 'leaving'
-      const basement = p.y<.2 || phase==='ramp'&&p.z<300 || phase==='lift'
+      const basement = undergroundPassage(g)
+      const shade=phase==='seated'?tunnelAmount(p.x,p.z):0
       const jump = loaded || wasRail || Math.hypot(p.x-focusX,p.z-focusZ)>20
       focusX += (p.x - focusX) * (jump ? 1 : rate)
       focusZ += (p.z - focusZ) * (jump ? 1 : rate)
@@ -179,7 +184,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       lift += loaded ? targetLift-lift : clamp(dt*1.65)*Math.sign(targetLift-lift)
       lift = clamp(lift)
       const blend = lift*lift*(3-2*lift)
-      const desired = (indoors ? 16 : basement ? 20 : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
+      const desired = (indoors ? 16 : basement ? 20 : !seated && p.x>430 ? [30,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
         Math.min(1.26, Math.max(1, .81 / camera.aspect))
       distance += (desired - distance) * (jump ? 1 : rate)
       rise += ((indoors || basement ? .98 : [2.65, 1.62, 3][zoom]) - rise) * (jump ? 1 : rate)
@@ -228,14 +233,21 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       sun.intensity=(3.95-1.56*dusk)*(1-.74*g.rainAmount)
       sun.color.copy(daySun).lerp(warm,dusk)
       fog.color.copy(dayFog).lerp(nightFog,dusk)
-      skyObject.visible=!basement
+      // Keep the bus, seat and street running under the harbour. Dim direct
+      // sunlight at the portals and pick up the pools of overhead lighting.
+      sun.intensity*=1-shade
+      ambient.intensity=mix(ambient.intensity,.83+.13*Math.cos(p.x*.65),shade)
+      ambient.color.lerp(tubeLight,shade)
+      skyObject.visible=!basement && (shade<.99 || !close)
       scene.background=basement ? underground : outside
       fog.color.lerp(storm,g.rainAmount*.72)
+      fog.color.lerp(tubeMist,shade*.95)
       fog.far-=g.rainAmount*(blend>.7?22:12)
       sky(camera,Math.min(1,dusk+g.rainAmount*.37))
       shower(g,bus)
       const port = coast(g,camera.rotation.y,radius,blend>.15,dusk,camera.position)
       const visitors=neighbourhood(g,camera.rotation.y,dusk,radius,blend>.76)
+      const otherShore=strait(g,camera.rotation.y,dusk,radius,blend>.76)
       const shadowX = Math.round(focusX / 8)*8
       const shadowZ = Math.round(focusZ / 8)*8
       sun.position.set(shadowX - 32, 47-23*dusk, shadowZ + 40)
@@ -256,7 +268,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const calls = renderer.info.render.calls
       renderer.setRenderTarget(null)
       renderer.render(quad, screen)
-      return { ...visitors,...port, ...stats, yaw: camera.rotation.y, calls, lens: seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
+      return { ...visitors,...otherShore,...port, ...stats, yaw: camera.rotation.y, calls, lens: seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
     },
   }
 }

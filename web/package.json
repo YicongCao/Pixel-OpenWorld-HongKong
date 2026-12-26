@@ -12,7 +12,8 @@
     "harbour": "node tests/harbour.mjs",
     "interchange": "node tests/interchange.mjs",
     "reload": "node tests/reload.mjs",
-    "kowloon": "node tests/kowloon.mjs"
+    "kowloon": "node tests/kowloon.mjs",
+    "island": "node tests/island.mjs"
   },
   "dependencies": {
     "three": "0.188.0"

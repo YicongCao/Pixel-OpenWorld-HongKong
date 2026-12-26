@@ -50,6 +50,11 @@ function routeMap(line:RailLine, id:string) {
       const x=176+width*(i+0.5)
       c.fillStyle='#132338';c.font='bold 39px "PingFang HK",sans-serif'
       c.fillText(stations[stop].name,x,39,width-10)
+      if(stop==='ADM'||stop==='CEN') {
+        c.fillStyle=railLines[line==='ISL'?'TWL':'ISL'].color
+        c.fillRect(x-10,67,20,61)
+      }
+      c.fillStyle='#132338'
       c.beginPath();c.arc(x,95,stop===id?23:17,0,2*pi);c.fill()
       c.fillStyle=stop===id?'#ffca2d':'#fbfcfb'
       c.beginPath();c.arc(x,95,stop===id?16:10,0,2*pi);c.fill()
@@ -101,7 +106,7 @@ export function train(art: Art): T.Group {
   root.name = 'Tsuen Wan Line · train'
   const m = new Module(), roof = new Module(), logo = roundel()
   const vinyl = new T.MeshLambertMaterial({map:repeated(art.mosaic,10,2),color:'#a5b5c0'})
-  const diagram = routeMap('TWL','TST')
+  const diagram = routeMap('TWL','TST'), led=panel('荃灣','Tsuen Wan','#171f26','#ffbf48')
   const board = new Module()
   board.box(ink,0,2.567,-1.38,3.57,0.622,0.11)
   board.panel(diagram,0,2.567,-1.311,3.42,0.56)
@@ -191,6 +196,10 @@ export function train(art: Art): T.Group {
     }
     for(const x of doors) {
       if(Math.abs(x)>2.5) side.panel(diagram,x,2.342,s*1.394,1.66,0.238,0,s>0?pi:0)
+      if (Math.abs(x)===2.5) {
+        side.box(ink,x,2.375,s*1.428,1.787,.338,.136)
+        side.panel(led,x,2.375,s*1.503,1.654,.298,0,s<0?pi:0)
+      }
       side.box(amber,x,0.006,s*1.423,1.56,0.012,0.121)
       side.box(light,x,2.188,s*1.478,0.389,0.034,0.031)
     }
@@ -202,7 +211,14 @@ export function train(art: Art): T.Group {
     nose.box(red,0,0.618,0.72,2.91,1.41,0.64)
     nose.box(ink,0,1.89,0.521,2.86,1.48,0.62,-0.26)
     nose.box('#334a57',0,1.874,0.857,2.54,1.14,0.045,-0.26)
-    nose.box(ink,0,2.292,0.778,1.54,0.215,0.049,-0.26)
+    nose.box(ink,0,2.292,0.778,1.64,0.315,0.064,-0.26)
+    nose.panel(led,0,2.292,0.818,1.553,0.277,-0.26)
+    nose.box('#657a86',0,2.583,0.273,2.661,.136,.926,-.166)
+    for(const s of sides) {
+      nose.pipe('#bcbdba',s*1.24,.93,1.07,.046,.378)
+      nose.box('#30393d',s*.662,.388,1.119,.278,.182,.026)
+      for(let j=0;j<3;j++) nose.box('#899a9f',s*.662,.326+j*.057,1.134,.243,.012,.013)
+    }
     nose.box(rubber,0,1.852,0.905,0.051,1.064,0.027,-0.26)
     nose.box(steel,0,-0.145,1.05,1.79,0.123,0.159)
     nose.box(ink,0,-0.388,1.063,0.69,0.339,0.381)
@@ -217,20 +233,37 @@ export function train(art: Art): T.Group {
   }
   m.finish(root,'Saloon')
   roof.finish(root,'roof')
-  const maps:T.Mesh[]=[]
-  root.traverse(o=>{ if(o instanceof T.Mesh && o.material===diagram) maps.push(o) })
-  trainMaps.set(root,maps)
+  const maps:T.Mesh[]=[], displays:T.Mesh[]=[]
+  root.traverse(o=>{
+    if(!(o instanceof T.Mesh)) return
+    if(o.material===diagram) maps.push(o)
+    if(o.material===led) displays.push(o)
+  })
+  trainMaps.set(root,{maps,displays,leds:new Map([['荃灣',led]])})
   return root
 }
 const darkCab = '#1b252e'
 
-const trainMaps=new WeakMap<T.Group,T.Mesh[]>()
-export function trainMap(car:T.Group, line:RailLine, diagram:T.Material) {
-  car.name=railLines[line].en+' · train'
-  for(const panel of trainMaps.get(car)!) panel.material=diagram
+const trainMaps=new WeakMap<T.Group,{maps:T.Mesh[],displays:T.Mesh[],leds:Map<string,T.Material>}>()
+export function trainMap(car:T.Group,line:RailLine,diagram:T.Material,toward:string) {
+  const service=railLines[line]
+  car.name=service.en+' · train'
+  const {maps,displays,leds}=trainMaps.get(car)!
+  let led=leds.get(toward)
+  if(!led) {
+    const en=service.forward.toward===toward ? service.forward.en:service.reverse.en
+    led=panel(toward,en,'#171f26','#ffbf48')
+    leds.set(toward,led)
+  }
+  for(const map of maps) map.material=diagram
+  for(const display of displays) display.material=led
 }
 
 const shades:Record<keyof typeof stations,string[]> = {
+  CEN:['#ba1e31','#c3283b','#bd3032','#a6132c'],
+  ADM:['#327bac','#29659b','#3286bc','#2379a4'],
+  WAC:['#b6be53','#bcc761','#b2c764','#98ac52'],
+  CAB:['#a786ae','#9e88b5','#a48bb3','#b597b9'],
   TST:['#dbab37','#f2bc3a','#e9ae24','#fcc549'],
   JOR:['#147461','#0b6957','#187966','#256f59'],
   YMT:['#aab1ad','#c3cbc9','#e0ddd9','#bdc0c2'],
@@ -442,38 +475,97 @@ export function station(art: Art, id: string, name: string, toward: string, plat
   hall.name=id+' concourse'
   deck.name=id+' platform'
   const key=id as keyof typeof stations
-  const {line}=defaultLeg(key)
-  const service=railLines[line]
-  const diagram=routeMap(line,id)
+  const primary=defaultLeg(key).line
+  const diagrams=new Map<RailLine,T.Material>()
+  for(const line of Object.keys(railLines) as RailLine[]) {
+    if((railLines[line].stops as readonly string[]).includes(id)) diagrams.set(line,routeMap(line,id))
+  }
   const bindings=new Map<T.Material,T.Material>([
     [model.tiles,tile(key)], [model.heading,panel(name,stations[key].en)],
-    [model.diagram,diagram], [model.stripe,new T.MeshBasicMaterial({color:service.color})],
   ])
-  const arrows:T.Mesh[]=[]
+  const arrows:T.Mesh[]=[], stripes:T.Mesh[]=[], maps:T.Mesh[]=[]
   for(const group of [hall,deck]) group.traverse(o=>{
     if(!(o instanceof T.Mesh)) return
     if(o.material===model.destinations) arrows.push(o)
+    else if(o.material===model.stripe) stripes.push(o)
+    else if(o.material===model.diagram) maps.push(o)
     else o.material=bindings.get(o.material)??o.material
   })
-  function direction(terminal:string,number:number) {
+  if(diagrams.size>1) {
+    const legend=new Module()
+    for(const [i,map] of [...diagrams.values()].entries())
+      legend.panel(map,6.25,1.03-.487*i,-5.656,3.31,.474)
+    legend.finish(hall,'Interchange lines')
+  }
+  function direction(terminal:string,number:number,line:RailLine=primary) {
+    const service=railLines[line]
     const cn=terminal.replace(/^往/,'')
     const id=line+'/'+number+'/'+cn
     let sign=model.signs.get(id)
     if(!sign) {
       const en=[service.forward,service.reverse].find(t=>t.toward===cn)?.en ?? ''
-      sign=panel(number+'  往'+cn,service.en+'  /  '+en,line==='TML'?'#78382b':'#202e41')
+      sign=panel(number+'  往'+cn,service.en+'  /  '+en,line==='TML'?'#78382b':line==='ISL'?'#055487':'#202e41')
       model.signs.set(id,sign)
     }
+    if(!model.signs.has(line)) model.signs.set(line,new T.MeshBasicMaterial({color:service.color}))
+    for(const stripe of stripes) stripe.material=model.signs.get(line)!
     for(const arrow of arrows) arrow.material=sign
+    for(const map of maps) map.material=diagrams.get(line)!
   }
   direction(toward,platform)
   const flaps=sides.map(side=>hall.getObjectByName('Fare gate '+side)!)
   const fixtures=deck.getObjectByName('Platform fixtures')!
   return {
-    hall, platform:deck, diagram, fixtures, direction,
+    hall, platform:deck, diagrams, fixtures, direction,
     gate(open:number) {
       flaps.forEach((f,i)=>{ f.scale.z=Math.max(0.001,1-clamp(open)); f.position.z=0.82*sides[i]*clamp(open) })
     },
     screen(open:number) { slide(deck,0,open) },
   }
+}
+
+// A same-level island at Admiralty, an escalator between levels at Central.
+// The onward platform is a separate cutaway, so the near train never hides
+// the walking character. The rise is compressed in the same way as the hall.
+export function transferDeck(art:Art,id:'ADM'|'CEN',line:'ISL'|'TWL') {
+  const m=new Module(), flat=id==='ADM'
+  const service=railLines[line], tiles=tile(id)
+  const height=flat?0:2.16, rise=height/18
+  const start=3.38+.17*11.62, end=3.38+.83*11.62
+  const delta=(end-start)/18
+  const paver=new T.MeshLambertMaterial({map:repeated(art.mosaic,6,3),color:'#c1bfb9'})
+  m.box(paver,(start-7)/2,-.094,0,start+7,.188,8.4)
+  m.box(paver,(end+26)/2,height-.094,0,26-end,.188,8.4)
+  m.box(ink,9,-.411,0,32,.518,8.34)
+  m.box(new T.MeshLambertMaterial({map:repeated(tiles.map!,13,3)}),9,2.13,-4.31,32,6.5,.3)
+  m.box(ink,9,4.84,-4.099,32,.467,.25)
+  m.box(light,9,4.603,-3.937,32,.064,.092)
+  for(let i=0;i<18;i++){
+    const x=start+(i+.5)*delta, y=(i+.5)*rise
+    m.box(flat?'#b29e84':'#596567',x,y-.227,0,delta,.454,8.4)
+    m.box(flat?'#beb5a3':'#9eaca9',x,y-.016,0,delta-.024,.034,8.39)
+    if(!flat)m.box(amber,x-.19,y+.006,0,.036,.015,8.38)
+    if(i%4===2) {
+      m.box('!'+service.color,x,y+.013,1,.344,.021,.186)
+      for(const s of sides)m.box('!'+service.color,x+.107,y+.017,1+s*.126,.072,.022,.336,0,-s*.61)
+    }
+  }
+  for(const x of [-3,2,16.52,21.5]) {
+    const y=x>9?height:0
+    m.box(tiles,x,1.937+y,-3.314,1.143,4.014,.885)
+    m.box(ink,x,.243+y,-3.314,1.155,.493,.892)
+    m.panel(panel(stations[id].name,stations[id].en),x,1.99+y,-2.854,1.069,.436)
+  }
+  const angle=Math.atan2(height,end-start),length=Math.hypot(height,end-start)
+  for(const z of [-2.75,3.43]) {
+    m.box(steel,9.19,.93+height/2,z,length,.066,.093,0,0,angle)
+    for(let i=0;i<=6;i++) m.pipe(steel,start+(end-start)*i/6,.463+height*i/6,z,.062,.926)
+  }
+  const toward=service.forward
+  const platform=line==='ISL'?3:1
+  m.box(ink,9.19,3.66,-4.044,7.27,1.414,.21)
+  m.panel(panel('轉車  '+service.name+'  →','Interchange  /  '+service.en,service.color),8.062,3.65,-3.917,4.764,1.163)
+  m.panel(print(label(platform+'  往'+toward.toward,toward.en,'#fff6da','#1d2b3f',298)),11.68,3.65,-3.917,2.264,1.067)
+  m.panel(routeMap(line,id),flat?9.19:7.64,2.45,-3.917,5.28,.859)
+  return m.finish(new T.Group(),id+' change to '+line,stations[id].x)
 }

@@ -1,8 +1,8 @@
 import * as T from 'three'
 import { actor } from './actor'
 import { type Art, Module } from './art'
-import { station, train, trainDoors, trainMap } from './railModels'
-import { type RailTrip, arrivalTime, axisZ, defaultLeg, edgeOf, hallPhase, ramp, stations, stopTime, waitTime } from './rail'
+import { station, train, trainDoors, trainMap, transferDeck } from './railModels'
+import { type RailTrip, arrivalTime, axisZ, changing, defaultLeg, edgeOf, hallPhase, ramp, stations, stopTime, waitTime } from './rail'
 
 type Person = ReturnType<typeof actor>
 type Key = [second: number, x: number, z: number]
@@ -65,6 +65,8 @@ export function railView(scene:T.Scene, art:Art) {
   const wall=car.getObjectByName('nearWall')!, roof=car.getObjectByName('roof')!
   const cabs=car.getObjectByName('Cabs')!
   const board=car.getObjectByName('Saloon map')!
+  const transfers=new Map<string,T.Group>()
+  const changers=[1,2,3].map(i=>actor(root,art,i,1.694,0))
   const stock = new Map<RailTrip['id'], ReturnType<typeof station>>()
   function stop(id:RailTrip['id']) {
     let result = stock.get(id)
@@ -76,6 +78,12 @@ export function railView(scene:T.Scene, art:Art) {
       root.add(result.hall)
       platform.add(result.platform)
       stock.set(id,result)
+      if(id==='ADM'||id==='CEN') for(const line of ['ISL','TWL'] as const) {
+        const deck=transferDeck(art,id,line)
+        deck.visible=false
+        transfers.set(id+line,deck)
+        root.add(deck)
+      }
     }
     return result
   }
@@ -99,16 +107,29 @@ export function railView(scene:T.Scene, art:Art) {
     root.visible=!!r && r.phase!=='exit'
     if(!r || !root.visible) return
     for(const st of stock.values()) st.hall.visible=st.platform.visible=false
-    const hall = hallPhase(r.phase)
-    platform.visible=!hall
+    const hall = hallPhase(r.phase), change=r.phase==='transfer'
+    for(const link of transfers.values()) link.visible=false
+    for(const person of changers) person.hide()
+    platform.visible=!hall&&!change
     foyer.visible=hall
-    const p=r.p, riding=r.phase==='seated'||p.y>0.225&&!hall
+    const p=r.p, riding=r.phase==='seated'||p.y>0.225&&!hall&&!change
     hero(p.x,p.z,p.facing,p.distance,p.moving,p.y,0,riding,!riding)
     const x=stations[r.id].x
+    if(change) {
+      stop(r.id)
+      const next=changing(r)!
+      transfers.get(r.id+next.line)!.visible=true
+      for(const [i,draw] of changers.entries()) {
+        const u=r.elapsed*.143+(i-1)*.54
+        const rise=r.id==='ADM'?0:2.16*ramp(1-u,.17,.83)
+        draw(x+15-11.62*u,-1.12,'left',(u+.54)*11.62,true,rise)
+      }
+      return
+    }
     if (hall) {
       const route=edgeOf(r)??defaultLeg(r.id)
       const st=stop(r.id)
-      st.direction(route.toward,route.platform)
+      st.direction(route.toward,r.id===route.to?route.arrival:route.platform,route.line)
       st.hall.visible=true
       st.gate(r.gate)
       machines(x-8.2,-4.36,'back',0,false)
@@ -127,12 +148,12 @@ export function railView(scene:T.Scene, art:Art) {
     // Cut the station foreground only once through the door, keeping the
     // platform edge, back wall and tiled station names visible in the car.
     for(const station of [src,dest]) {
-      station.direction(edge.toward,edge.platform)
+      station.direction(edge.toward,station===dest?edge.arrival:edge.platform,edge.line)
       station.platform.visible=true
       station.fixtures.visible=p.z>-5.66
       station.screen(station.platform.position.x===x ? r.doors:0)
     }
-    trainMap(car,edge.line,stop(r.id).diagram)
+    trainMap(car,edge.line,stop(r.id).diagrams.get(edge.line)!,edge.toward)
     board.visible=p.z<=-4.55
     car.position.set(r.trainX,0,axisZ)
     cabs.rotation.y=b>a ? Math.PI : 0
@@ -148,7 +169,7 @@ export function railView(scene:T.Scene, art:Art) {
       if (r.phase==='platform'||r.phase==='waiting'||r.phase==='boarding') {
         const t=r.phase==='waiting'?r.elapsed-stopTime:r.phase==='boarding'?r.elapsed+waitTime-stopTime:-10
         exchange(exit,enter,r,a,t,s,7.5)
-      } else if (r.phase==='seated' && edge.to!==r.to) {
+      } else if (r.phase==='seated' && edge.to!==r.to && !changing(r)) {
         exchange(onboard,next,r,b,r.elapsed-arrivalTime,s,2.5)
       } else {
         next.hide()

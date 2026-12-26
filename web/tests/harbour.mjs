@@ -25,7 +25,8 @@ try {
     await page.screenshot({path:out+'/'+name+'.png'})
   }
   await page.click('#tours')
-  await page.selectOption('#segment',tour.stops.indexOf(xiqu)+'-'+tour.stops.indexOf(eastTst))
+  await page.selectOption('#boardAt',String(tour.stops.indexOf(xiqu)))
+  await page.selectOption('#segment',String(tour.stops.indexOf(eastTst)))
   await page.selectOption('#after','harbour')
   await capture('route')
   await page.click('#start')

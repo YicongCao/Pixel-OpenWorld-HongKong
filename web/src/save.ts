@@ -10,7 +10,7 @@ const version = '4.1'
 const format = (g:Game)=>lines[g.line].stops.map(p=>p.id).join('/')
 const modes = ['rail','foot','approach','signal','crossing','ramp','lift','queue','boarding','seated','leaving']
 const railModes = ['hall','queue','gateIn','toPlatform','down','platform','waiting','boarding',
-  'seated','leaving','return','up','gateOut','exit']
+  'seated','leaving','return','transfer','up','gateOut','exit']
 const finite = (point:Point & {y?:number})=> [point?.x,point?.z].every(Number.isFinite) &&
   (point.y===undefined || Number.isFinite(point.y))
 const validActor = (p:Game['p']) => finite(p) && Number.isFinite(p.y) && Number.isFinite(p.distance) &&

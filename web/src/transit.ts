@@ -1,3 +1,4 @@
+import { crossStops,crossVia,crossHeight } from './crossHarbourLayout.ts'
 import { north2, south2, viaNathan } from './locals.ts'
 import { earlyStops,earlyVia,driveHeight } from './kowloonDriveLayout.ts'
 import { westDrive, westStop } from './westLayout.ts'
@@ -81,9 +82,12 @@ export function coach(route: Service, time: number): Vehicle {
   const l = route.legs[index], since = t - l.end
   const parked = since >= 0 && index < route.stops.length
   const pos = travel(l, Math.min(t, l.end))
-  const y=route.code==='H2'?driveHeight(pos.x,pos.z,pos.yaw):0
-  const sample=(d:number)=>driveHeight(pos.x+Math.cos(pos.yaw)*d,pos.z-Math.sin(pos.yaw)*d,pos.yaw)
-  const pitch=y>0?Math.atan2(sample(3)-sample(-3),6):0
+  const sample=(d:number)=>{
+    const x=pos.x+Math.cos(pos.yaw)*d,z=pos.z-Math.sin(pos.yaw)*d
+    return driveHeight(x,z,pos.yaw)+crossHeight(x,z,pos.yaw)
+  }
+  const y=route.code==='H2'?sample(0):0
+  const pitch=y!==0?Math.atan2(sample(3)-sample(-3),6):0
   return { ...pos, y, pitch, code: route.code, cycle, index, parked, since,
     meters: total + pos.meters, fraction: pos.meters / l.length, eta: Math.max(0, -since),
     doors: parked ? clamp(Math.min(since, dwell - since) / doorTime) : 0 }
@@ -97,11 +101,10 @@ const bend = Array.from({ length: 25 }, (_,i) => {
   const a = i * Math.PI/48
   return { x: 218.5 + 12*Math.sin(a), z: -9 + 12*Math.cos(a) }
 })
-const offstage = { x: 230.5, z: -365 }
 const initial = { x: -262, z: 3 }
-export const tour = service('H2', [...earlyStops, westStop, xiqu, peking, eastTst], [
+export const tour = service('H2', [...earlyStops, westStop, xiqu, peking, eastTst, ...crossStops], [
   ...earlyVia, [...westDrive, ...pull(xiqu,-1)], [...pull(xiqu,1), ...pull(peking,-1)],
-  [...pull(peking,1), ...bend, ...pull(eastTst,-1)], [...pull(eastTst,1), offstage],
+  [...pull(peking,1), ...bend, ...pull(eastTst,-1)], ...crossVia,
 ])
 // After the playable interval the ordinary bus is scenery only.
 export const localBus = service('271', [gateway, kmbPeking], [
@@ -118,6 +121,14 @@ n2.offset = -tour.arrivals[earlyStops.length-2]-20
 s2.offset = -84
 export const lines = { h2:tour, kmb:localBus, n2, s2 }
 export type Line = keyof typeof lines
+// 8221/1 in TD's complete RSTOP table. Other lines here are open sub-sections.
+export function stopUse(route:Service,index:number){
+  const present=Number.isInteger(index)&&index>=0&&index<route.stops.length
+  return {board:present&&(route!==tour||index<route.stops.length-1),
+    alight:present&&(route!==tour||index>0)}
+}
+export const validRide=(route:Service,from:number,to:number)=>
+  from<to && stopUse(route,from).board && stopUse(route,to).alight
 export const services = Object.keys(lines) as Line[]
 export const title = (line:Line)=>({h2:'H2',kmb:'271',n2:'2',s2:'2'})[line]
 export const openTop = (line:Line)=>line==='h2'

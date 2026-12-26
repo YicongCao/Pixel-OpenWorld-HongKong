@@ -1,3 +1,4 @@
+import {cenA,admA,cabC,wacA5} from './islandRailLayout.ts'
 import {ausF} from './austinLayout.ts'
 import type { Game } from './journey.ts'
 import { a1, jLower, manley, marketGate, jTop, passageY } from './harbourLayout.ts'
@@ -11,6 +12,10 @@ import { ground } from './walk.ts'
 export const tstSouth = unpaidPath.at(-1)!
 const b1 = jordanPath[0]
 export const portals: Record<string, {station:RailTrip['id'], point:Node, name:string}> = {
+  'CEN-A':{station:'CEN',point:cenA,name:'中環站 A'},
+  'ADM-A':{station:'ADM',point:admA,name:'金鐘站 A'},
+  'WAC-A5':{station:'WAC',point:wacA5,name:'灣仔站 A5'},
+  'CAB-C':{station:'CAB',point:cabC,name:'銅鑼灣站 C'},
   F:{station:'AUS',point:ausF,name:'柯士甸站 F'},
   C:{station:'YMT',point:ymtC,name:'油麻地站 C'},
   E1:{station:'MOK',point:mokE1,name:'旺角站 E1'},
@@ -80,6 +85,7 @@ export const railMessage=(r:RailTrip)=>{
   const dest=stations[edgeOf(r)?.to??r.to].name
   switch(r.phase) {
     case 'hall': return stations[r.id].name+'站 · 閘外'
+    case 'transfer': return stations[r.id].name+'站 · 轉車'
     case 'queue': case 'gateIn': return '入閘 · 往'+dest
     case 'down': case 'toPlatform': return '前往月台'
     case 'platform': case 'waiting': return '候車 · 往'+dest

@@ -13,3 +13,7 @@
 [西九、尖东和海防道接入派生](harbour-links.json)由 [build_harbour_links.py](../../../scripts/build_harbour_links.py) 使用归档和[来源索引](../../../references/blocks/tst-canton-demo/harbour-links.md)重算。用 `--check` 比较，不覆盖现有数据。
 
 [九龙行车与行人层](kowloon-drive.json)和[九巴 2 号沿线站柱](nathan-bus.json)的离线检查分别为 `python3 scripts/build_kowloon_drive.py --check`、`python3 scripts/build_nathan_bus.py --check`。在仓库根目录运行。九巴的离线检查对照运输署及归档的营办方编号。重新从九巴核对时，将[来源](../../../references/blocks/tst-canton-demo/hankow.md)中的三份完整回应保存为 outbound.json、inbound.json、stop.json，再将其目录传给 `--snapshot`。更新时间与站序须一道复核。
+
+## 红隧与港岛
+
+[cross-harbour.json](cross-harbour.json) 来自[红隧段](../../../references/blocks/tst-canton-demo/cross-harbour.md)的站序、道路、桥梯与方向，运行 `python3 scripts/build_cross_harbour.py --check` 核对。[sightseeing.json](sightseeing.json) 另存 H1、H2K、H3、H4 及运营方别名。执行 `python3 scripts/build_sightseeing.py --check` 离线检查，传 `--source` 加目录按清单内文件名、地址和时间版复算。保留运营方经纬度和图层平面坐标两列。换期后人工复核方向与差异项，不把新表覆盖到旧的线路实例。见[方向记录](../../../references/blocks/tst-canton-demo/sightseeing.md)。

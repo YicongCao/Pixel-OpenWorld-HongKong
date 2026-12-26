@@ -27,3 +27,5 @@
 [西九至佐敦](tst-canton-demo/interchange.md)记录 H2 四站、闸外步行、荃湾线首段及存读档。
 
 [九龙联程](tst-canton-demo/kowloon.md)记录旺角、西九、尖东、柯士甸间的车程和步行。
+
+广东道浏览器版后续可查[九龙联程](tst-canton-demo/kowloon.md)和[港岛联程](tst-canton-demo/island.md)。

@@ -1,3 +1,4 @@
+import { tunnelAmount } from './crossHarbourLayout'
 import {clockFace,hours,periods,period,setHour} from './day'
 import {services} from './transit'
 import { decode, encode, slot } from './save'
@@ -34,9 +35,11 @@ async function start() {
   window.addEventListener('keydown', enable, { once:true })
   function dayLabels() {
     button('dusk').textContent=periods[period(game.hour)]+' '+clockFace(game.hour)
+    button('date').textContent=['星期一','星期二','星期三','星期四','星期五','星期六','星期日'][game.day%7]
     button('rain').textContent=game.rain?'有雨':'天晴'
     button('rain').setAttribute('aria-pressed',String(game.rain))
   }
+  button('date').onclick=()=>{game.day++;dayLabels()}
   button('rain').onclick=()=>{
     game.rain=!game.rain
     game.weatherSince=0
@@ -152,10 +155,11 @@ async function start() {
       const glance = down('KeyE') - down('KeyQ')
       const stats = world.render(game, paused ? 0 : dt, glance || (game.phase === 'seated' ? Math.max(-1, Math.min(1,ax/60)) : 0))
       ticket.update(game)
-      sound.update({ ...stats, wet:game.rainAmount, dt, time: game.time, listener: p, paused, rail:game.rail,
-        seat: !onboard(game) ? 'street' : p.y < 2 || stats.lens === 'lower' ? 'lower' : isOpen(game) ? 'open' : 'upper',
+      const tunnel=onboard(game)?tunnelAmount(p.x,p.z):0
+      sound.update({ ...stats, tunnel, wet:game.rainAmount, dt, time: game.time, listener: p, paused, rail:game.rail,
+        seat: !onboard(game) ? 'street' : p.y-stats[game.line].y < 2 || stats.lens === 'lower' ? 'lower' : isOpen(game) ? 'open' : 'upper',
         walking: p.moving, distance: p.distance, buses: services.map(line=>stats[line]), ring: game.bell })
-      if (inspect) canvas.dataset.walk = JSON.stringify({ ...stats, goods: stats.phase, ...game, ...p })
+      if (inspect) canvas.dataset.walk = JSON.stringify({ ...stats, tunnel, goods: stats.phase, ...game, ...p })
     }
     requestAnimationFrame(frame)
   }

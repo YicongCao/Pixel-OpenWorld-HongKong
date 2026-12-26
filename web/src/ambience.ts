@@ -1,6 +1,6 @@
 import type { RailTrip } from './rail'
 export type AudioFrame = {
-  wet:number, rail: RailTrip|null, dt: number, time: number, listener: { x: number, y: number, z: number }, paused: boolean,
+  tunnel:number, wet:number, rail: RailTrip|null, dt: number, time: number, listener: { x: number, y: number, z: number }, paused: boolean,
   seat: 'street' | 'lower' | 'upper' | 'open', walking: boolean, distance: number,
   buses: { x: number, z: number, speed: number, doors: number }[],
   ring: boolean, deliveryX: number, deliveryPhase: number,
@@ -87,18 +87,29 @@ function streetSound(ctx: AudioContext) {
   walls.buffer = buffer(0.39, t => t < 0.023 ? 0 : (random() - 0.5) * 0.056 * Math.exp(-11*t), 2)
   walls.connect(filter(master, 'lowpass', 3200, -2))
 
+  // Very early reflections arrive before the slower street reverb. Feed
+  // only the listener's coach into these two short, filtered delays.
+  const concrete=gain(filter(master,'lowpass',2300,-1))
+  for(const [seconds,pan] of [[.014,-.71],[.037,.63]]) {
+    const tap=ctx.createDelay(.1),side=ctx.createStereoPanner()
+    tap.delayTime.value=seconds
+    side.pan.value=pan
+    concrete.connect(tap);tap.connect(side);side.connect(master)
+  }
   function spatial() {
     const pan = ctx.createStereoPanner()
     const inlet = filter(pan, 'lowpass', 4800, -2)
-    const dry = gain(master), wet = gain(walls)
+    const dry = gain(master), wet = gain(walls), echo=gain(concrete)
     pan.connect(dry)
     pan.connect(wet)
+    pan.connect(echo)
     return { inlet, place(dx: number, dz: number, inside: boolean, aboard = false) {
       const d = Math.hypot(dx, dz)
       const level = aboard ? 0.83 : 1 / (1 + (d / 7) ** 1.75)
       const t = ctx.currentTime
       pan.pan.setTargetAtTime(aboard ? 0 : 0.82 * dx / (d + 3), t, 0.066)
       dry.gain.setTargetAtTime(level * (inside && !aboard ? 0.36 : 1), t, 0.06)
+      echo.gain.setTargetAtTime(aboard?.165:0,t,.08)
       wet.gain.setTargetAtTime(Math.sqrt(level) * (inside ? 0.06 : 0.28), t, 0.085)
       inlet.frequency.setTargetAtTime(inside ? 1040 : 780 + 6300 * level, t, 0.075)
     } }
@@ -174,12 +185,15 @@ function streetSound(ctx: AudioContext) {
       if(!oldGate && r.gate>0) burst(master,831,.12,.13,0,14)
     }
     oldDoor=r?.doors??0;oldGate=r?.gate??0
-    const under = f.listener.y < 0 || !!r
+    const under = f.seat==='street' && f.listener.y < 0 || !!r
+    concrete.gain.setTargetAtTime(f.tunnel,t,.09)
+    const rain=f.wet*(1-f.tunnel)
     const inside = f.seat === 'lower' || f.seat === 'upper' || under
-    rainfall.gain.setTargetAtTime(f.wet*(under?.002:inside?.016:.067),t,.12)
-    drumming.gain.setTargetAtTime(f.wet*(under?0:inside?.113:.053),t,.19)
+    rainfall.gain.setTargetAtTime(rain*(under?.002:inside?.016:.067),t,.12)
+    drumming.gain.setTargetAtTime(rain*(under?0:inside?.113:.053),t,.19)
     const a = f.time*2*Math.PI/164, fx = 319+13*Math.sin(a)**2, fz = -112+185*Math.cos(a)
-    const breezeAtShore = Math.min(1, Math.max(0, (x-241)/47))
+    const breezeAtShore=Math.max(0,1-Math.min(Math.hypot(295-x,Math.max(0,z-58,-295-z)),
+      Math.hypot(542-x,463-z),Math.hypot(942-x,-60-z))/63)
     const water = (under ? .035 : inside ? .34 : 1) * breezeAtShore
     tide.gain.setTargetAtTime(water*(.087+.027*Math.sin(f.time*1.31)), t, .23)
     ferry.place((fx-x)*.35,(fz-z)*.35,inside)
@@ -231,7 +245,7 @@ function streetSound(ctx: AudioContext) {
       v.doors = bus.doors
       v.distance = d
     })
-    wind.gain.setTargetAtTime(breeze * (0.22 + 0.046*Math.sin(f.time * 2.3)), t, 0.26)
+    wind.gain.setTargetAtTime(breeze * (1-.94*f.tunnel) * (0.22 + 0.046*Math.sin(f.time * 2.3)), t, 0.26)
     if (f.ring && !ringing) {
       const hit = ctx.createBufferSource()
       hit.buffer = bell

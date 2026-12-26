@@ -40,3 +40,5 @@
 广东道交通补核：[H2 原始站序与广东道站点](blocks/tst-canton-demo/transport-v1/README.md)，保留城巴来源与哈希，九巴站牌复用既有运输署完整快照。
 
 [九龙行车、平台和九巴站柱](blocks/tst-canton-demo/README.md)分别保留来源投影和游戏坐标。营办方的站位编号与运输署编号分列。
+
+[红隧与港岛段](blocks/tst-canton-demo/README.md)附四条其他观光方向的对照表，运营方有差异的站位独立保留。

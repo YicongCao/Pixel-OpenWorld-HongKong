@@ -48,3 +48,43 @@
 [运行时](../../../web/src/rail.ts)仅从每条线路自身的站序构造单线行程，方向终点沿用真实服务标识，挂牌的荃湾、中环、屯门、乌溪沙均在本批可乘范围外。站名牌旁的站序图只显示可乘片段，黄色圆点跟随上次停稳站。车内经过中途站时保留付费、原座、起终点，停车开门后先下后上，每段重置行车时钟并在终点出闸后累加一次乘车数。站距统一压缩到 120 游戏米，时间仅为游戏编排。同站多线换乘、跨海线路与实时服务仍未接入。[港铁票务说明](https://www.mtr.com.hk/en/customer/tickets/about_sj.html)要求尖东与尖沙咀间出闸再入闸，保留中间道通道。
 
 [场景视图](../../../web/src/railView.ts)按站缓存独立开合机构，站厅、站台共享原型的几何、铺面及固定标牌。调用 `prepare(id)` 只预建对象，`railPreview` 给渲染器独立的站厅、候车、落座样本。实际编译与首帧耗时取决于渲染器预热及设备。[自动回归](../../../web/tests/rail.test.mjs)覆盖 14 对同线起终点、双向停靠、中途存取、闸门、上下客间距及预建幂等，另在 Chrome 抽查两条线共 16 处近景，未替代整线实机美术验收。
+
+## 远二 · 过海与两线站内换乘
+
+核对日期 2026-12-27，基线 `41a4c3f`。沿用 WF-SCENE 1.4、WF-PROPS 1.1，四个出口和金钟裙楼加用 WF-BUILDING 1.4。复用车体、站台原型及行走角色。未重新采集九龙数据、绘制新角色或启动 Unity。
+
+### 车站与班次依据
+
+按[港铁网络图](https://www.mtr.com.hk/en/customer/services/system_map.html)和各站位置图，荃湾线补中环、金钟、尖沙咀间双向服务，港岛线开放中环至铜锣湾四站。下表日期读取位置图右下角，括号内是本次下载文件 SHA-256 前 12 位。月台号以港铁图为准。
+
+| 站点 | 位置图及街道图 | 站内依据 | 本批地面入口 |
+| --- | --- | --- | --- |
+| 中環 | [位置 06/2026](https://www.mtr.com.hk/archive/ch/services/layouts/cen.pdf)（b5432970264d），[街道](https://www.mtr.com.hk/archive/ch/services/maps/cen.pdf)（a9e4a37b8b0c） | 荃湾线 L3 的 1、2 都标往荃湾。港岛线 L2 的 3 往柴湾，L4 的 4 往坚尼地城 | A 干諾道中 |
+| 金鐘 | [位置 10/2025](https://www.mtr.com.hk/archive/ch/services/layouts/adm.pdf)（6122b8abdf5c），[街道](https://www.mtr.com.hk/archive/ch/services/maps/adm.pdf)（c2eec223ad52） | L2 为 4 往中环与 3 往柴湾，L3 为 1 往荃湾与 2 往坚尼地城 | A 海富中心 |
+| 灣仔 | [位置 04/2026](https://www.mtr.com.hk/archive/ch/services/layouts/wac.pdf)（cc3e1f1fb49f），[街道](https://www.mtr.com.hk/archive/ch/services/maps/wac.pdf)（39bde8816b9a） | 1 往柴湾，2 往坚尼地城 | A5 往香港會議展覽中心的天桥 |
+| 銅鑼灣 | [位置 03/2026](https://www.mtr.com.hk/archive/ch/services/layouts/cab.pdf)（cfcdee725e67），[街道](https://www.mtr.com.hk/archive/ch/services/maps/cab.pdf)（254681fea34a） | 1 往柴湾，2 往坚尼地城。分设东、西、南大堂 | 西大堂 C 信和廣場 |
+
+参考[中环与金钟站色访谈](https://www.cmmedia.com.tw/home/articles/1849)、[湾仔](https://zh.wikipedia.org/wiki/灣仔站_(香港))及[铜锣湾](https://zh.wikipedia.org/wiki/銅鑼灣站)的颜色资料，分别采用深红、蓝、梨黄绿及紫丁香色。颜色、转车灯箱与室内层高均按游戏视距调整。金钟保留 4 转 3、2 转 1 的同层关系，中环保留经楼梯上行一层。为方便站台调度，游戏固定中环的荃湾线在 2 号到达、1 号出发，未模拟实时月台分派。中环与铜锣湾多大堂压缩为一个可达大堂。车厢改用动态目的地灯箱和线路图，仍共享三节银色车体，未还原不同车型、海底隧道长度和全部出入口。
+
+### 金钟与站口证据
+
+原仓库的入口包止于九龙。另取 [Geofabrik 香港公开 PBF](https://download.geofabrik.de/asia/china/hong-kong-latest.osm.pbf) 副本，复制时间戳 2026-12-25T21:21:35Z，SHA-256 `18d1953d00d87d316c9161b23215e33b310bbb657f1b6fc0f86de5872daf17d9`。© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)／Geofabrik，ODbL。用 osmium 选 `railway=subway_entrance`，经 EPSG:2326 和 [stage](../../../scripts/build_harbour_links.py) 计算[四个站口](../../../web/src/islandRailLayout.ts)，与街道图复核。CRS84 先经度后纬度，Y 为游戏米。
+
+| 入口与实景 | OSM 节点 | CRS84 | 游戏 X、Z、Y | 保留特征 |
+| --- | --- | --- | --- | --- |
+| [中環 A](https://commons.wikimedia.org/wiki/File:Central_Station_Exit_A_2024_06_part1.jpg) | 1442107006 | 114.1579391, 22.282714 | 719.62, 630.14, 0.22 | 环球大厦侧，银色包柱、深色顶面、扶梯 |
+| [金鐘 A](https://commons.wikimedia.org/wiki/File:Admiralty_Station_Exit_A_2022_05_part1.jpg) | 2556667486 | 114.1650694, 22.2793029 | 940.7, 331.21, 0.22 | 深色石柱、竖排站名、右侧扶梯 |
+| [灣仔 A5](https://commons.wikimedia.org/wiki/File:Wan_Chai_Station_Exit_A5_2023_04_part5.jpg) | 2556736117 | 114.1733047, 22.2772036 | 1105.52, −28.85, 6.6 | OSM level=1，桥面入口、三道扶梯、两侧开口 |
+| [銅鑼灣 C](https://commons.wikimedia.org/wiki/File:Causeway_Bay_Station_Exit_C_2023_04_part1.jpg) | 2977109015 | 114.182774, 22.2805041 | 1013.98, −488.77, 0.22 | 灰白墙、右侧悬挑标识和入口前的台阶 |
+
+实景链接仅供核对。未分发原照片、地图或标志图；港铁文字与标志独立以程序绘制，商标归其权利人。[站口](../../../web/src/islandRail.ts)面向各段游戏步道，梯口后用剖面切换至站厅，方向、进深及衔接距离为构图调整。
+
+[康文署](https://www.fa.gov.hk/zh/park/tamar-park.html)列金钟 A 为添马公园的港铁入口。[康文署 2024 年活动指引](https://www.museums.gov.hk/tc/web/portal/artatharbour2024-teamlab-continuous-visit.html)和[电影推广服务科 HF189 图集](https://fpf.ccidahk.gov.hk/tc/location/detail.php?id=1741)支持由夏慤道行人天桥前往政府总部方向。参照图 1、6 的玻璃顶、两股通道、栏杆、盆花和铺面，步行近景切掉顶棚。[香港旅游发展局](https://www.discoverhongkong.com/tc/themed-travel/hong-kong-good-take/action.html)与[香港自游乐在 18 区](https://www.gohk.gov.hk/tc/spots/spot_detail.php?spot=Tamar+Park)核对政府总部中央开口、草坪与水景。
+
+[金钟模型](../../../web/src/admiralty.ts)使用海富中心 way 47117859、夏慤道 32551381、天桥 242113699、添马公园 138602057、东翼 101959166 及立法会综合大楼 925188472 作相对位置参考。[动线](../../../web/src/admiraltyLayout.ts)以两个斜坡代替上行扶梯与公园方向的分级下行，未实测高度、无障碍通行、开放时段或连续行人网。省略内部办公区。草坪布置、池畔坐凳和公园牌为设计。[过桥人群、休闲活动与夏慤道小车](../../../web/src/admiraltyLife.ts)是分时段演出，不代表现场观察或新增可乘服务。主线龙和道车流单独管理。
+
+### 运行和检验
+
+[线路关系](../../../web/src/railRoutes.ts)保留双站同线多服务，仅在已核实的金钟、中环构造付费区转乘。普通站码优先直达，其次选较短的转乘组合。中环和金钟互往时，`/ISL` 指定港岛线。九龙至湾仔或铜锣湾的跨线行程默认经金钟，`/CEN` 指定经中环绕行，逆向也可选。两次登乘之间经 `transfer` 保留付费、原起点、目标站和所选路线，最后一次出闸才增加行程数。站距为各线独立的 120 游戏米，非相邻服务的站台可复用相同 X，不以几何重叠创建连接。
+
+[列车测试](../../../web/tests/rail.test.mjs)逐一运行 74 个荃湾线和港岛线动作及两项屯马线动作，覆盖换乘站与月台、付费状态、存读、门缝及角色间距。[金钟测试](../../../web/tests/admiralty.test.mjs)复核双向路径、天桥两端、地板和镜头净空、龙和道留空及雨天撤场。Chrome 单景抽查四个站口、两种转车、港岛线车内、金钟至添马公园的坡道与入口主视角。按首轮反馈调整车流、近景切顶、草坪边界、活动和指示牌。全线游历、整街光照和用户美术验收另行记录。

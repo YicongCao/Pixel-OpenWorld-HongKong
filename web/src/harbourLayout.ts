@@ -1,3 +1,4 @@
+import {newPlaces,nextYaw} from './islandNetwork.ts'
 import {ausF} from './austinLayout.ts'
 import {kowloonRamps,kowloonYaw} from './kowloonDriveLayout.ts'
 import {grand,icc,nearNathan,peninsula} from './cityLayout.ts'
@@ -35,7 +36,7 @@ export const ports = new Map([
   ['西九文化區站',westPath[0]],['藝術公園',westPath[6]],['香港故宮文化博物館',westPalacePath.at(-1)!],['M+ 前地',westPath.at(-1)!],
   ['佐敦站 B1',jordanPath[0]],['德成街 · 鍋心',jordanPath.at(-1)!],['德成街 · 咖啡店',jordanCafe],
   ['尖沙咀站 · 中間道通道',unpaidPath.at(-1)!],['尖東站 J · 地面',jTop],['尖東站 J · 地下',jLower],['海濱長廊',shore],['文化中心',culture],
-  ['鐘樓',clockTower],['天星碼頭',pier],['海防道',marketGate],['尖沙咀站 A1',a1],['文利大廈',manley],
+  ['鐘樓',clockTower],['天星碼頭',pier],['海防道',marketGate],['尖沙咀站 A1',a1],['文利大廈',manley],...newPlaces,
 ])
 
 export function subWalkable(x:number,z:number) {
@@ -58,6 +59,8 @@ export function harbourWalkable(x:number, z:number) {
 }
 
 export function streetYaw(p:Point & {y:number}, west:boolean, bay=false) {
+  const next=nextYaw(p)
+  if(next!==undefined)return next
   if(p.x<-165&&p.z>5&&p.z<25)return Math.PI
   if (p.y<0) return unpaidYaw(p.x,p.z)
   if (p.x<-124 && p.z>335 && p.z<411)return kowloonYaw(p.x,p.z)

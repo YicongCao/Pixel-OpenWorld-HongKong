@@ -47,7 +47,8 @@ try {
     await page.click('#resume')
   }
   await page.click('#tours')
-  await page.selectOption('#segment',tour.stops.indexOf(westStop)+'-'+tour.stops.indexOf(eastTst))
+  await page.selectOption('#boardAt',String(tour.stops.indexOf(westStop)))
+  await page.selectOption('#segment',String(tour.stops.indexOf(eastTst)))
   await page.selectOption('#after','round')
   await page.click('#start')
   await until('phase==="queue"')

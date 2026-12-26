@@ -1,3 +1,4 @@
+import {nextRamps,nextPaths} from './islandNetwork.ts'
 import {austinPath,austinCross} from './austinLayout.ts'
 import {kowloonPaths,kowloonRamps} from './kowloonDriveLayout.ts'
 import {hotelPath,inRoad,nathanPoint} from './cityLayout.ts'
@@ -63,6 +64,8 @@ chain(...unpaidPath)
 chain(...austinPath.slice(0,4))
 join(...austinCross,'ramp')
 chain(...austinPath.slice(4))
+for(const path of nextPaths)chain(...path)
+for(const [a,b] of nextRamps)join(a,b,'ramp')
 for(const path of kowloonPaths)chain(...path)
 for(const [a,b] of kowloonRamps)join(a,b,'ramp')
 chain(...westPath)

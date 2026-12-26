@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { Module, seeded } from './art'
+import { tunnelAmount } from './crossHarbourLayout'
 import type { Game } from './journey'
 import { local, type Pose } from './road'
 
@@ -34,7 +35,7 @@ export function rainField(parent:T.Group) {
   }
   const spray=m.finish(parent,'Rain · splashes')
   return(g:Game,bus:Pose)=>{
-    const wet=g.rainAmount
+    const wet=g.rainAmount*(1-tunnelAmount(g.p.x,g.p.z))
     const {x,y,z}=g.p
     const tunnel=x< -185 && x> -248 && z>=94 && z<333
     streaks.visible=spray.visible=wet>.02 && !g.rail && !tunnel && y>=.2

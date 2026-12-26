@@ -7,7 +7,7 @@ import { spots, stationEntry, trackRail } from './transfer.ts'
 import { planWalk, distance, type Node, type Waypoint } from './network.ts'
 import { ports, streetYaw, jTop, jLower, southLift, liftBottom, shore, culture, pier, a1, manley, marketGate } from './harbourLayout.ts'
 import { ground, spawn, walk, type Facing } from './walk.ts'
-import { clamp, crossings, dock, dwell, frontDoor, local, lines, type Line, vehicleAt, openTop, middleDoor, timetable, tour, xiqu,
+import { clamp, crossings, dock, dwell, frontDoor, local, lines, type Line, vehicleAt, openTop, validRide, middleDoor, timetable, tour, xiqu,
   waitPoint, type Point, type Vehicle } from './transit.ts'
 
 export {lines, type Line}
@@ -83,7 +83,7 @@ export function cross(g: Game) {
 
 export function book(g: Game, line: Line, from: number, to: number, seat: number, mode: 'start'|'walk'|'next') {
   const route = lines[line]
-  if (g.phase !== 'foot' || !route.stops[from] || !(to > from && route.stops[to]) || !seats[seat]) return
+  if (g.phase !== 'foot' || !validRide(route,from,to) || !seats[seat]) return
   Object.assign(g, { line, from, to, preferred: to, seat, bell: false })
   const stop = route.stops[from]
   if (mode === 'walk') {
@@ -182,7 +182,7 @@ export function canCross(g: Game) {
     const k=Math.min(1,t*3.45/length)
     const x=g.p.x+k*(way.x-g.p.x), z=g.p.z+k*(way.z-g.p.z)
     for (const v of Object.values(timetable(g.clock+t))) {
-      if(v.y>3)continue
+      if(Math.abs(v.y)>3)continue
       const c=Math.cos(v.yaw),s=Math.sin(v.yaw)
       if(Math.abs((x-v.x)*c-(z-v.z)*s)<7.5 && Math.abs((z-v.z)*c+(x-v.x)*s)<2.2)return false
     }
