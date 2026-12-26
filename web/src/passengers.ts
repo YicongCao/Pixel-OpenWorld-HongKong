@@ -1,9 +1,10 @@
+import { inShot } from './shoulder'
 import * as T from 'three'
 import { actor } from './actor'
 import { type Art, Module } from './art'
 import { ground } from './walk'
 import { berth, clamp, dock, frontDoor, local, localBus, middleDoor, tour,
-  lines, services, stopUse, type Line, type Pose, type Service, type Vehicle } from './transit'
+  afterRun, lines, services, stopUse, type Line, type Pose, type Service, type Vehicle } from './transit'
 
 type Person = ReturnType<typeof actor>
 type Key = [second: number, x: number, z: number, y: number]
@@ -78,7 +79,7 @@ export function passengers(scene: T.Object3D, art: Art) {
   const group = new T.Group()
   group.name = 'Bus passengers'
   scene.add(group)
-  let waiting = 0, riding = 0
+  let waiting = 0, riding = 0, cutaways = 0
   function cast(route: Service) {
     const person = (id: number) => {
       const draw = actor(group, art, (id + Number(route === localBus)) % 4, 1.66 + (id * 7 % 13)/100)
@@ -87,8 +88,9 @@ export function passengers(scene: T.Object3D, art: Art) {
     }
     const residents = [[-4.4,-0.83], [-1.1,0.83], [3.52,-0.83], [-4.95,0.832]]
       .map(([x,z], i) => ({ x, z, upper: i < 3, draw: person(i) }))
-    const lens = route === tour ? camera(residents[1].draw) : null
+    const lens = route.code.startsWith('H') ? camera(residents[1].draw) : null
 
+    const shared=(s?:string)=>s&&services.filter(l=>lines[l].stops.some(p=>p.id===s)).length>1
     const tracks = route.legs.flatMap((_, i) => {
       if((i && !stopUse(route,i-1).board) || (i<route.stops.length && !stopUse(route,i).alight))return []
       const from = i ? berth(route.stops[i-1]) : null
@@ -98,8 +100,11 @@ export function passengers(scene: T.Object3D, art: Art) {
       // Three alternating pairs let the next queue form before today's riders
       // finish walking away. Initial through passengers start at the map edge.
       return Array.from({ length: from ? 6 : 2 }, (_, slot) => {
-        const clearance = (stop?:string)=>stop==='CTB:003445'||stop==='td:BUS:stop:965'?11:stop==='CTB:001553'?18:30
-        const path = journey(slot%2 === 1, route.duration,clearance(route.stops[i-1]?.id),clearance(route.stops[i]?.id)-2)
+        const clearance = (stop?:string)=>stop==='CTB:003445'||stop==='td:BUS:stop:965'?11:stop==='CTB:001553'?18:stop==='CTB:001589'?20:30
+        // A shared pole has one queue lane. Release it between staggered
+        // services rather than holding a second group in the same spot.
+        const period=shared(route.stops[i-1]?.id)?69:route.duration
+        const path = journey(slot%2 === 1, period,clearance(route.stops[i-1]?.id),clearance(route.stops[i]?.id)-2)
         const draw = person(3*i + slot)
         // Dither in at the far end of the pavement, retaining depth writes
         // behind the vehicle glass and in front of the other pedestrians.
@@ -112,15 +117,22 @@ export function passengers(scene: T.Object3D, art: Art) {
         return { from, to, path, draw, cycle, offset, first, end, arrival }
       })
     })
-    return (bus: Vehicle, yaw: number, time: number, hideUpper: string, heroOn: string, cover:number) => {
+    return (bus: Vehicle, yaw: number, time: number, hideUpper: string, heroOn: string, cover:number,operating:boolean,seat?:{x:number,z:number}) => {
       const clock = bus.cycle * route.duration + route.legs[bus.index].end + bus.since
       for (const { x,z,upper,draw } of residents) {
+        if(!operating||afterRun(bus)){draw.hide();continue}
         riding++
         if (upper && hideUpper === bus.code) { draw.hide(); continue }
         const t=route===tour && upper && x<0 ? cover : 0
         const aisle=Math.min(1,t*8,(1-t)*8)
         const along=mix(x,x<-2?2.7:3.52,clamp((t-.125)/.75))
-        const p=local(bus,along,z*(1-aisle*.82))
+        const row=z*(1-aisle*.82)
+        if(upper && seat && inShot(seat,along,row)) {
+          draw.hide()
+          cutaways++
+          continue
+        }
+        const p=local(bus,along,row)
         const y=bus.y+along*Math.sin(bus.pitch)+(upper ? 2.91-.45*aisle : cushion)
         draw(p.x,p.z,'right',t*8,aisle>.5,y,yaw,aisle<.5)
       }
@@ -136,7 +148,7 @@ export function passengers(scene: T.Object3D, art: Art) {
         // The last pair and the first pair use the same seats at a cycle boundary.
         // Subtracting two service offsets can leave the old pair a few ulps short of end.
         const epsilon = 32 * Number.EPSILON * Math.max(cycle, Math.abs(clock))
-        if (age >= end - epsilon) { draw.hide(); continue }
+        if (!operating || age >= end - epsilon || (!to && afterRun(bus) && age>=0)) { draw.hide(); continue }
         draw.mesh.material.opacity = clamp(Math.min(age-first, end-age)/0.85)
         if (from && age < path.enter.at(-1)![0]) {
           if (age >= path.enter[2][0] && age < path.board) waiting++
@@ -152,9 +164,10 @@ export function passengers(scene: T.Object3D, art: Art) {
     }
   }
   const casts=services.map(line=>({line,sample:cast(lines[line])}))
-  return (time:number,fleet:Record<Line,Vehicle>,camYaw:number,hideUpper:string,heroOn:string,cover=0)=>{
-    waiting=riding=0
-    for(const {line,sample} of casts) sample(fleet[line],camYaw,time,hideUpper,heroOn,cover)
-    return { waiting,riding }
+  return (time:number,fleet:Record<Line,Vehicle>,camYaw:number,hideUpper:string,heroOn:string,cover=0,night=true,shoulder?:{line:Line,seat:{x:number,z:number}})=>{
+    waiting=riding=cutaways=0
+    for(const {line,sample} of casts) sample(fleet[line],camYaw,time,hideUpper,heroOn,cover,line!=='h2k'||night,
+      shoulder?.line===line?shoulder.seat:undefined)
+    return { waiting,riding,cutaways }
   }
 }

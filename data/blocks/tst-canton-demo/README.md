@@ -17,3 +17,7 @@
 ## 红隧与港岛
 
 [cross-harbour.json](cross-harbour.json) 来自[红隧段](../../../references/blocks/tst-canton-demo/cross-harbour.md)的站序、道路、桥梯与方向，运行 `python3 scripts/build_cross_harbour.py --check` 核对。[sightseeing.json](sightseeing.json) 另存 H1、H2K、H3、H4 及运营方别名。执行 `python3 scripts/build_sightseeing.py --check` 离线检查，传 `--source` 加目录按清单内文件名、地址和时间版复算。保留运营方经纬度和图层平面坐标两列。换期后人工复核方向与差异项，不把新表覆盖到旧的线路实例。见[方向记录](../../../references/blocks/tst-canton-demo/sightseeing.md)。
+
+## 全港查询
+
+[network-index.json](network-index.json)按[交通资料来源与字段](../../../references/blocks/tst-canton-demo/network-index.md)保存运输署巴士站、港铁及轻铁站序。与游戏开放区段按线路与方向关联。离线运行 `python3 scripts/build_transit_catalogue.py --check`，提供同版原件再加 `--source 目录` 逐字节核对。换期时先比对清单、站序和取值变化，再单独验乘车段及上下客规则。完整表不与增量表叠加。

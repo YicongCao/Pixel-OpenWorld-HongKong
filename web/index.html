@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>香港像素漫遊 · 九龍</title>
+  <title>香港像素漫遊</title>
   <link rel="icon" href="data:,">
   <style>
     *{box-sizing:border-box}
@@ -66,16 +66,30 @@
     材質改編自 <a href="https://commons.wikimedia.org/wiki/File:Haiphong_Road_13-04-2024.jpg" target="_blank" rel="noopener">LN9267</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></small>
   </dialog>
   <dialog id="planner" aria-labelledby="planTitle">
-    <header><h1 id="planTitle">自動遊歷</h1><button id="dismiss" aria-label="關閉">×</button></header>
+    <header><h1 id="planTitle">自動遊歷</h1><button id="catalogue">交通目錄</button><button id="dismiss" aria-label="關閉">×</button></header>
     <div id="ticket">
       <div><b id="origin"></b><span id="originEn"></span></div>
       <div class="end"><b id="destination"></b><span id="destinationEn"></span></div>
       <div class="path"><i></i><strong id="ticketLine"></strong><i></i></div>
     </div>
     <section>
-      <div class="choice" id="services"><button id="h2">H2 觀光</button><button id="kmb">271 九巴</button><button id="ordinary">2 九巴</button><button id="combo">聯程</button><button id="onFoot">步行</button></div>
+      <div class="choice" id="services"><button id="h2">觀光</button><button id="kmb">271 九巴</button><button id="ordinary">2 九巴</button><button id="combo">聯程</button><button id="onFoot">步行</button></div>
+      <button id="resumeTrip" hidden></button>
+      <select id="sight" aria-label="觀光路線">
+        <option value="h2">H2　半島酒店 → 中環碼頭</option>
+        <option value="h1">H1　紅磡海隧 → 香港文化中心</option>
+        <option value="h2k">H2K　尖東站 → 伊利莎伯大廈 · 夜遊</option>
+        <option value="h3">H3　海洋公園 → 赤柱警署</option>
+        <option value="h4">H4　赤柱警署 → 海洋公園</option>
+      </select>
       <select id="direction" hidden aria-label="行車方向"><option value="n2">2　北行 · 往蘇屋</option><option value="s2">2　南行 · 往尖沙咀碼頭</option></select>
+      <div class="filters" id="scope" hidden>
+        <select id="length" aria-label="行程長短"><option value="all">全部行程</option><option value="short">短途</option><option value="district">跨區</option><option value="day">半日遊</option></select>
+        <select id="period" aria-label="出發時段"><option value="-1">現在出發</option><option value="0">清晨</option><option value="1">中午</option><option value="2">午後</option><option value="3">黃昏</option><option value="4">晚上</option></select>
+      </div>
       <select id="preset" aria-label="組合行程" hidden></select>
+      <select id="finishAt" hidden aria-label="行程終點"></select>
+      <select id="appendPlan" aria-label="再接一程" hidden></select>
       <select id="boardAt" aria-label="上車站"></select>
       <select id="segment" aria-label="落車站"></select>
       <select id="walkTo" aria-label="步行目的地" hidden></select>
@@ -88,6 +102,14 @@
         <option data-stop="expo" value="expo">經灣仔站、金鐘回廣東道</option></select>
       <button id="start" >出發</button>
     </section>
+  </dialog>
+  <dialog id="directory" aria-labelledby="dirTitle">
+    <header><h1 id="dirTitle">交通目錄</h1><button id="closeDirectory" aria-label="關閉目錄">×</button></header>
+    <div class="lookup"><select id="transport" aria-label="交通種類"><option value="bus">巴士</option><option value="mtr">港鐵</option><option value="lrt">輕鐵</option></select>
+      <input type="search" id="lookup" aria-label="路線或車站" placeholder="路線或車站"></div>
+    <div class="totals"><button id="allLines" hidden>‹ 返回</button><span id="count" role="status"></span></div>
+    <div id="results"></div>
+    <small>運輸署 · 港鐵公司　金色為遊戲開放區間</small>
   </dialog>
   <script type="module" src="/src/main.ts"></script>
 </body>

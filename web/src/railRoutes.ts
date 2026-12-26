@@ -11,15 +11,27 @@ export const stations = {
   CEN: { x: 240, name: '中環', en: 'Central' },
   WAC: { x: 0, name: '灣仔', en: 'Wan Chai' },
   CAB: { x: -120, name: '銅鑼灣', en: 'Causeway Bay' },
+  EXC: { x: 0, name: '會展', en: 'Exhibition Centre' },
+  HUH: { x: -120, name: '紅磡', en: 'Hung Hom' },
+  MKK: { x: -240, name: '旺角東', en: 'Mong Kok East' },
+  KOT: { x: -360, name: '九龍塘', en: 'Kowloon Tong' },
+  TAW: { x: -480, name: '大圍', en: 'Tai Wai' },
+  SHT: { x: -600, name: '沙田', en: 'Sha Tin' },
+  OCP: { x: 240, name: '海洋公園', en: 'Ocean Park' },
 }
 export type Id = keyof typeof stations
+export const stopOnly:ReadonlySet<string> = new Set(['EXC','MKK','KOT','TAW'])
 export const railLines = {
   TWL: { name:'荃灣綫', en:'Tsuen Wan Line', color:'#d62238', stops:['CEN','ADM','TST','JOR','YMT','MOK'],
     forward:{platform:1,toward:'荃灣',en:'Tsuen Wan'}, reverse:{platform:2,toward:'中環',en:'Central'} },
-  TML: { name:'屯馬綫', en:'Tuen Ma Line', color:'#9d4335', stops:['ETS','AUS'],
+  TML: { name:'屯馬綫', en:'Tuen Ma Line', color:'#9d4335', stops:['HUH','ETS','AUS'],
     forward:{platform:1,toward:'屯門',en:'Tuen Mun'}, reverse:{platform:2,toward:'烏溪沙',en:'Wu Kai Sha'} },
   ISL: { name:'港島綫', en:'Island Line', color:'#0874b4', stops:['CEN','ADM','WAC','CAB'],
     forward:{platform:1,toward:'柴灣',en:'Chai Wan'}, reverse:{platform:2,toward:'堅尼地城',en:'Kennedy Town'} },
+  EAL: { name:'東鐵綫', en:'East Rail Line', color:'#49a8d9', stops:['ADM','EXC','HUH','MKK','KOT','TAW','SHT'],
+    forward:{platform:1,toward:'羅湖／落馬洲',en:'Lo Wu / Lok Ma Chau'}, reverse:{platform:2,toward:'金鐘',en:'Admiralty'} },
+  SIL: { name:'南港島綫', en:'South Island Line', color:'#bacb17', stops:['ADM','OCP'],
+    forward:{platform:1,toward:'海怡半島',en:'South Horizons'}, reverse:{platform:2,toward:'金鐘',en:'Admiralty'} },
 } as const
 export type RailLine = keyof typeof railLines
 export type Leg = { from:Id, to:Id, line:RailLine, toward:string, platform:number, arrival:number }
@@ -27,11 +39,25 @@ type Plan = { legs:Leg[], label:string, via?:Id }
 const plans=new Map<Id,Map<string,Plan>>()
 
 function platform(id:Id,line:RailLine,n:number) {
+  if(line==='SIL' && id==='ADM') return 5
+  if(line==='EAL') {
+    if(id==='ADM') return 7
+    if(n===2 && (id==='HUH'||id==='SHT')) return 4
+    if(n===2 && id==='MKK') return 3
+  }
+  if(line==='TML' && id==='HUH' && n===1) return 3
   if(line==='ISL') {
     if(id==='CEN') return n+2
     if(id==='ADM' && n===1) return 3
   }
   return line==='TWL' && id==='ADM' && n===2 ? 4:n
+}
+export function transferRise(current:Leg,next:Leg) {
+  if(next.from==='CEN') return 2.16
+  if(next.from==='HUH') return next.line==='EAL' ? -2.16:2.16
+  // Admiralty platforms 1/2 and 3/4 share two levels. 5/6 are below 7/8.
+  const levels=[0,3,3,2,2,6,6,5,5]
+  return Math.sign(levels[current.arrival]-levels[next.platform])*2.16
 }
 
 // Keep direct services separate, even if both endpoints are shared. A bare
@@ -48,6 +74,7 @@ for (const line of Object.keys(railLines) as RailLine[]) {
       for(let j=i+delta; stops[j]; j+=delta) {
         const from=stops[j-delta],to=stops[j]
         legs.push({from,to,line,toward,platform:platform(from,line,n),arrival:platform(to,line,n)})
+        if(stopOnly.has(to)) continue
         const earlier=choices.get(to)
         const label='往'+stations[to].name
         if(earlier) earlier.label=label+' · '+railLines[earlier.legs[0].line].name
@@ -57,15 +84,15 @@ for (const line of Object.keys(railLines) as RailLine[]) {
   }
 }
 
-// Only the two verified paid interchanges are linked. In particular TST and
-// ETS must still be joined by walking outside the gates.
+// Only the verified single paid interchanges are linked. In particular TST
+// and ETS must still be joined by walking outside the gates.
 for(const choices of plans.values()) {
   const changes:Plan[]=[]
-  for(const via of ['ADM','CEN'] as const) {
+  for(const via of ['ADM','CEN','HUH'] as const) {
     const first=choices.get(via)
-    if(!first) continue
-    for(const tail of plans.get(via)!.values()) {
-      if(tail.via || tail.legs[0].line===first.legs[0].line) continue
+    if(!first || first.via) continue
+    for(const [key,tail] of plans.get(via)!) {
+      if(key.includes('/') || tail.via || tail.legs[0].line===first.legs[0].line) continue
       const to=tail.legs.at(-1)!.to
       if(to===first.legs[0].from || choices.has(to)) continue
       changes.push({legs:first.legs.concat(tail.legs),via,label:'往'+stations[to].name+' · '+stations[via].name+'轉'})
@@ -81,7 +108,7 @@ export function defaultLeg(id:Id):Leg {
 }
 export const planFor=(from:Id,key:string)=>plans.get(from)?.get(key)
 export function optionsFor(id:Id) {
-  const order=(key:string)=>key.includes('/') ? 2:Number(id==='TST' && key==='ADM')
+  const order=(key:string)=>key.includes('/') ? 2:Number(id==='TST' && key==='ADM' || id==='ETS' && key==='HUH')
   return [...plans.get(id)!].sort((a,b)=>a[1].legs.length-b[1].legs.length ||
     order(a[0])-order(b[0])).map(([id,{label}])=>({id,label}))
 }

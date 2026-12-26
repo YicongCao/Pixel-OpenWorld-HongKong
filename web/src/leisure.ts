@@ -1,0 +1,57 @@
+import { manley } from './harbourLayout.ts'
+import { hours, setHour } from './day.ts'
+import { type Game } from './journey.ts'
+import { planWalk } from './network.ts'
+import { routes, available } from './packages.ts'
+import { portals } from './transfer.ts'
+import { lines, validRide, title, waitPoint, type Line } from './transit.ts'
+
+// An itinerary consists of real actions. Cutting one short never teleports
+// to a destination, and a following loop must start where we actually arrive.
+export const rangeOf=(i:number)=>[4,16,17,24].includes(i)?'short':[14,15,22].includes(i)?'day':'district'
+const direction=(s:string)=>{
+  const [,k,origin,destination]=s.split('!')
+  if(!k||!Object.hasOwn(lines,k))return
+  const line=k as Line, route=lines[line]
+  const a=route.stops.findIndex(p=>p.id===origin)
+  const b=route.stops.findIndex(p=>p.id===destination)
+  if(validRide(route,a,b))return {line,from:route.stops[a],to:route.stops[b]}
+}
+export function breakPoints(steps:string[]){
+  const result=new Map<number,string>()
+  for(const [i,s] of steps.entries()){
+    const ride=s.startsWith('!')?direction(s):undefined
+    if(ride)result.set(i+1,ride.to.name)
+    else if(s.startsWith('^'))result.set(i+1,portals[s.slice(1)].name)
+    else if(!'@>!'.includes(s[0]))result.set(i+1,s)
+  }
+  return result
+}
+export function onward(g:Game){
+  const next=direction(g.suspended[0]??'')
+  if(!next || !planWalk(g.p,waitPoint(next.from)).length)return
+  return '續乘 '+title(next.line)+'　'+next.from.name+' → '+next.to.name
+}
+export function resumeRoute(g:Game) {
+  if(g.phase!=='foot'||g.itinerary.length||!onward(g))return false
+  g.itinerary=g.suspended
+  g.suspended=[]
+  g.error=''
+  return true
+}
+export function beginRoute(g:Game,i:number,end:number,when:number,extra=-1){
+  if(g.phase!=='foot'||!available(g,i))return false
+  const steps=routes[i].steps
+  if(!breakPoints(steps).has(end))return false
+  const chosen=steps.slice(0,end)
+  if(extra>=0) {
+    if(chosen.at(-1)!=='文利大廈'||!routes[extra]||!available({...g,p:{...g.p,...manley,y:.22}},extra))return false
+    chosen.push(...routes[extra].steps)
+  }
+  if(hours[when]!==undefined)setHour(g,hours[when])
+  g.lastPlan=i
+  g.suspended=[]
+  g.itinerary=chosen
+  g.error=''
+  return true
+}

@@ -2,12 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 import { Scene, Texture } from 'three'
-import { changing, chooseRail, doorX, edgeOf, edgeZ, enterRail, hallPhase, railOptions, railPreview, stations, tickRail } from '../src/rail.ts'
+import { changing, chooseRail, doorX, edgeOf, edgeZ, enterRail, hallPhase, railOptions, railPreview, stations, stopOnly, tickRail, transferRise } from '../src/rail.ts'
 
 test('approaching a gate selects the nearest default, without a direct TST–ETS train', () => {
   assert.throws(() => enterRail('XXX'), RangeError)
   const r = enterRail('ETS')
-  assert.deepEqual(railOptions(r), [{id:'AUS',label:'往柯士甸'}])
+  assert.deepEqual(railOptions(r)[0], {id:'AUS',label:'往柯士甸'})
+  assert(!railOptions(r).some(o=>o.id==='TST'))
   chooseRail(r, 'TST')
   tickRail(r, 3, 0, 0, true)
   assert.equal(r.phase, 'hall')
@@ -128,7 +129,7 @@ test('the island extension keeps one paid trip, two terminal choices and either 
   const linked=['TST','JOR','YMT','MOK','ADM','CEN','WAC','CAB']
   let count=0
   for(const from of linked) {
-    const options=railOptions(enterRail(from))
+    const options=railOptions(enterRail(from)).filter(o=>linked.includes(o.id.split('/')[0]))
     assert.deepEqual(options.map(o=>o.id).filter(id=>!id.includes('/')).sort(),linked.filter(k=>k!==from).sort())
     assert.equal(new Set(options.map(o=>o.label)).size,options.length)
     for(const {id} of options) {
@@ -173,6 +174,58 @@ test('the island extension keeps one paid trip, two terminal choices and either 
   assert.equal(count,74)
 })
 
+test('East Rail and South Island stop in platform order with paid interchange only', () => {
+  for(const id of Object.keys(stations)){
+    const r=enterRail(id)
+    const choices=railOptions(r)
+    assert.equal(new Set(choices.map(o=>o.label)).size,choices.length)
+    for(const s of stopOnly) {
+      assert(!choices.some(o=>o.id===s))
+      chooseRail(r,s)
+      assert.equal(r.phase,'hall')
+    }
+  }
+  for(const [from,to,platforms,via,sign] of [
+    ['SHT','OCP','SHT4 TAW2 KOT2 MKK3 HUH4 EXC2 ADM7 ADM5 OCP1','ADM',-1],
+    ['OCP','SHT','OCP2 ADM5 ADM7 EXC1 HUH1 MKK1 KOT1 TAW1 SHT1','ADM',1],
+    ['AUS','SHT','AUS2 ETS2 HUH2 HUH1 MKK1 KOT1 TAW1 SHT1','HUH',-1],
+    ['SHT','AUS','SHT4 TAW2 KOT2 MKK3 HUH4 HUH3 ETS1 AUS1','HUH',1],
+    ['TST','SHT','TST2 ADM4 ADM7 EXC1 HUH1 MKK1 KOT1 TAW1 SHT1','ADM',-1],
+    ['SHT','CAB','SHT4 TAW2 KOT2 MKK3 HUH4 EXC2 ADM7 ADM3 WAC1 CAB1','ADM',1],
+  ]) {
+    const r=enterRail(from), visits=[], restore=[]
+    chooseRail(r,to)
+    const changes=new Set()
+    for(let i=0;i<3200&&!r.trips;i++) {
+      tickRail(r,.1,0,0,false)
+      if(r.trips)break
+      if(r.doors===1) {
+        const e=edgeOf(r)
+        assert.equal(r.trainX,stations[r.id].x)
+        const stop=r.id+(e.from===r.id?e.platform:e.arrival)
+        if(stop!==visits.at(-1)){
+          visits.push(stop)
+          restore.push(JSON.parse(JSON.stringify(r)))
+        }
+      }
+      if(r.phase==='transfer') {
+        assert.equal(r.id,via)
+        assert(r.paid && !r.doors)
+        if(r.elapsed>4)assert(r.p.y*sign>1)
+        if(!changes.size)restore.push(JSON.parse(JSON.stringify(r)))
+        changes.add(r.leg)
+      }
+      if(stopOnly.has(r.id)) assert.equal(r.phase,'seated')
+    }
+    assert.equal(visits.join(' '),platforms)
+    assert.equal(changes.size,1)
+    for(const trial of [r,...restore]){
+      tickRail(trial,300,0,0,false)
+      assert.deepEqual([trial.phase,trial.id,trial.trips],['hall',to,1])
+    }
+  }
+})
+
 // Exercise the production actors and door transforms without creating a renderer.
 test('station layers, cutaway, passengers and sliding leaves follow the same saved clock', async t => {
   const hooks = registerHooks({
@@ -199,7 +252,7 @@ test('station layers, cutaway, passengers and sliding leaves follow the same sav
     for(const phase of ['hall','platform','seated']) view(railPreview(id,phase))
     view(null)
   }
-  for(const [from,to,exchanges] of [['TST','JOR',0],['TST','MOK',2],['MOK','TST',2],['ETS','AUS',0],['AUS','ETS',0],['TST','CAB',1],['WAC','TST/CEN',2],['ADM','CEN/ISL',0]]) {
+  for(const [from,to,exchanges] of [['TST','JOR',0],['TST','MOK',2],['MOK','TST',2],['ETS','AUS',0],['AUS','ETS',0],['TST','CAB',1],['WAC','TST/CEN',2],['ADM','CEN/ISL',0],['AUS','SHT',4],['SHT','OCP',5]]) {
     const r = enterRail(from)
     view(r)
     assert(scene.getObjectByName(from+' concourse').visible)
@@ -209,9 +262,10 @@ test('station layers, cutaway, passengers and sliding leaves follow the same sav
       tickRail(r, 0.05, 0, 0, false)
       view(r)
       if(r.phase==='transfer') {
-        assert(scene.getObjectByName(r.id+' change to '+changing(r).line).visible)
-        if(r.id==='ADM') assert.equal(r.p.y,0)
-        else if(r.elapsed>3.5) assert(r.p.y>1)
+        assert(scene.getObjectsByProperty('name',r.id+' change to '+changing(r).line).some(o=>o.visible))
+        const h=transferRise(edgeOf(r),changing(r))
+        if(!h)assert.equal(r.p.y,0)
+        else if(r.elapsed>3.5)assert(r.p.y*Math.sign(h)>1)
       } else if (!hallPhase(r.phase)) {
         const deck = scene.getObjectByName(r.id+' platform')
         assert.equal(train.position.x, r.trainX)

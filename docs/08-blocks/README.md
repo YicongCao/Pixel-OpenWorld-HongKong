@@ -29,3 +29,5 @@
 [九龙联程](tst-canton-demo/kowloon.md)记录旺角、西九、尖东、柯士甸间的车程和步行。
 
 广东道浏览器版后续可查[九龙联程](tst-canton-demo/kowloon.md)和[港岛联程](tst-canton-demo/island.md)。
+
+[自由行](tst-canton-demo/day-trip.md)收录沙田、红磡、港岛南、周末活动、全港查询与三组实机长测。

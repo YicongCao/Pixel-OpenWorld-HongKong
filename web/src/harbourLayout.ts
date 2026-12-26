@@ -1,4 +1,6 @@
+import {gamesWalk} from './westLayout.ts'
 import {newPlaces,nextYaw} from './islandNetwork.ts'
+import {atSouthPole} from './eastLinksLayout.ts'
 import {ausF} from './austinLayout.ts'
 import {kowloonRamps,kowloonYaw} from './kowloonDriveLayout.ts'
 import {grand,icc,nearNathan,peninsula} from './cityLayout.ts'
@@ -27,10 +29,10 @@ export const promenadeLanes = [46,6,-128,-189.63]
 export const marketGate = {x:26.0655,z:-2.8}
 export const manley = {x:4.5,z:-2.8}
 export const northTrees = [-21,-38,-56,-68,-83,-105,-125,-166,-179,-200,-252,-266,-286]
-export const southTrees = [63,31,17,-14,-29,-52,-64,-90,-102,-113,-143,-164,-205,-225,-245,-272,-290]
+export const southTrees = [63,31,17,-14,-29,-52,-64,-90,-102,-113,-143,-164,-214,-225,-245,-272,-290]
 const trees = [...northTrees.map(z=>({x:226.5,z})),...southTrees.map(z=>({x:240.3,z}))]
 export const ports = new Map([
-  ['柯士甸站 F',ausF],['圓方 · 天橋',kowloonRamps[0][1]],['藝術廣場平台',kowloonRamps[2][1]],
+  ['草地球場邊',gamesWalk.at(-1)!],['柯士甸站 F',ausF],['圓方 · 天橋',kowloonRamps[0][1]],['藝術廣場平台',kowloonRamps[2][1]],
   ['半島酒店',waitPoint(peninsula)],['油麻地站 C',ymtC],['油麻地街市',nathanMarket.at(-1)!],
   ['旺角站 E1',mokE1],['雅蘭中心',waitPoint(grand)],['環球貿易廣場',waitPoint(icc)],
   ['西九文化區站',westPath[0]],['藝術公園',westPath[6]],['香港故宮文化博物館',westPalacePath.at(-1)!],['M+ 前地',westPath.at(-1)!],
@@ -49,7 +51,8 @@ export function harbourWalkable(x:number, z:number) {
   const south = x>=239.85 && x<=245.55 && z>=-296 && z<=69
   if (north || south) {
     if (trees.some(p=>Math.abs(x-p.x)<.9 && Math.abs(z-p.z)<.88)) return false
-    if (x>226.25 && Math.abs(z+235.01)<.85) return false
+    if (south && atSouthPole(x,z)) return false
+    if (north && x>226.25 && Math.abs(z+235.01)<.85) return false
     if (Math.abs(z+191)<2.45 && x<222.6) return false
     return true
   }

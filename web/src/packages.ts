@@ -1,6 +1,10 @@
+import { shtA3 } from './shaTinLayout.ts'
+import { ocpA, h3Stops, h4Stops } from './southLayout.ts'
+import { crossPorts } from './crossHarbourLayout.ts'
+import { h1Stops } from './eastLinksLayout.ts'
 import { elizabeth,hkcec,star } from './islandNetwork.ts'
 import { cenA,wacA5,admA,cabC } from './islandRailLayout.ts'
-import { eastTst, lines, type Line } from './transit.ts'
+import { eastTst, lines, waitPoint, type Line } from './transit.ts'
 import { grand } from './cityLayout.ts'
 import { a1, manley, ports } from './harbourLayout.ts'
 import type { Station } from './road.ts'
@@ -18,6 +22,17 @@ export const bayHome=['銅鑼灣站 C','@CAB-C',...railHome]
 export const expoHome=['灣仔站 A5','@WAC-A5',...railHome]
 const parkReturn=['添馬公園','金鐘站 A','@ADM-A',...railHome]
 export const continuations=[centralHome,bayHome,expoHome]
+const toShaTin=['尖沙咀站 A1','@A1','>SHT','^SHT-A3','新城市廣場','沙田大會堂','沙田公園']
+const riverWalk=['沙田站 A3','@SHT-A3','>HUH','^HUH-D1']
+const hungHom=['尖東站 J','行人隧道','@J','>HUH','^HUH-D1']
+const fromHungHom=[busLeg('h1',h1Stops[0],h1Stops[3]),'文化中心','鐘樓','文利大廈']
+const nightTour=[busLeg('h2k',eastTst,elizabeth),...bayHome]
+const islandTour=[busLeg('h2',eastTst,star),...centralHome]
+const bayReturn=['赤柱市場','赤柱大街','美利樓','卜公碼頭',busLeg('h4',h4Stops[0],h4Stops[4]),'海洋公園站 A','@OCP-A',...railHome]
+const ocean=['尖沙咀站 A1','@A1','>OCP','^OCP-A',busLeg('h3',h3Stops[0],h3Stops[6]),...bayReturn]
+const fromPark=['海洋公園站 A','@OCP-A',...railHome]
+const waterWalk=['尖東站 J','行人隧道','海濱升降機','梳士巴利花園','星光大道','文化中心','天星碼頭','文利大廈']
+
 export const routes=[
   {title:'旺角 → 西九 → 尖東',summary:'荃灣綫 · H2 · 海防道',start:a1,
     steps:[...toMong,busLeg('h2',grand,eastTst),'尖東站 J','行人隧道','尖沙咀站','@L','^A1','文利大廈']},
@@ -31,7 +46,7 @@ export const routes=[
   {title:'圓方 → 藝術廣場 → M+',summary:'天橋 · 平台 · 西九海濱',start:ports.get('環球貿易廣場')!,
     steps:['環球貿易廣場','M+ 前地','藝術公園','西九文化區站']},
   {title:'尖東 → 灣仔 → 中環碼頭',summary:'H2 過海 · 七號碼頭 · 荃灣綫',start:manley,
-    steps:[busLeg('h2',eastTst,star),...centralHome]},
+    steps:islandTour},
   {title:'銅鑼灣 → 灣仔會展 → 金鐘',summary:'港島綫 · H2 · 添馬公園',start:a1,
     steps:['尖沙咀站 A1','@A1','>CAB','^CAB-C',busLeg('h2',elizabeth,hkcec),
       '灣仔站 A5','@WAC-A5','>ADM','^ADM-A',...parkReturn]},
@@ -40,6 +55,28 @@ export const routes=[
   {title:'銅鑼灣 → 中環 → 尖沙咀',summary:'港島綫 · 中環轉車',start:cabC,
     steps:['銅鑼灣站 C','@CAB-C','>TST/CEN','^A1','文利大廈']},
   {title:'金鐘 → 添馬公園 → 尖沙咀',summary:'海富中心天橋 · 荃灣綫',start:admA,steps:parkReturn},
+  {title:'沙田 → 紅磡 → 文化中心',summary:'東鐵綫 · 沙田公園 · H1',start:a1,
+    steps:[...toShaTin,...riverWalk,...fromHungHom]},
+  {title:'尖東 → 麼地道 → 銅鑼灣',summary:'H2K 夜遊 · 港島綫 · 荃灣綫',start:manley,steps:nightTour},
+  {title:'紅磡 → 星光大道 → 鐘樓',summary:'屯馬綫 · H1 · 文化中心',start:manley,steps:[...hungHom,...fromHungHom]},
+  {title:'河畔、維港與中環碼頭',summary:'沙田 · H1 · H2 · 中環',start:a1,
+    steps:[...toShaTin,...riverWalk,...fromHungHom,...islandTour]},
+  {title:'海洋公園 → 赤柱 → 海洋公園',summary:'南港島綫 · H3 · H4',start:a1,steps:ocean},
+  {title:'海防道與尖沙咀海旁',summary:'步行 · 升降機 · 天星碼頭',start:manley,steps:waterWalk},
+  {title:'廣東道上層短遊',summary:'H2 · 戲曲中心至北京道',start:manley,
+    steps:[busLeg('h2',lines.h2.stops[6],lines.h2.stops[7]),'文利大廈']},
+  {title:'沙田河畔 → 紅磡',summary:'沙田大會堂 · 東鐵綫 · H1',start:shtA3,
+    steps:['沙田大會堂','沙田公園',...riverWalk,...fromHungHom]},
+  {title:'紅磡 → 尖沙咀海旁',summary:'H1 · 文化中心',start:crossPorts[1][1],steps:fromHungHom},
+  {title:'海洋公園 → 尖沙咀',summary:'南港島綫 · 荃灣綫',start:ocpA,steps:fromPark},
+  {title:'赤柱 → 深水灣 → 尖沙咀',summary:'H4 · 南港島綫 · 荃灣綫',start:waitPoint(h4Stops[0]),steps:bayReturn},
+  {title:'旺角、港島南與維港夜色',summary:'荃灣綫 · H3 · H4 · H2K',start:a1,
+    steps:[...toMong,...fromMong,...ocean,...nightTour]},
+  {title:'西九市集與草地球場',summary:'荃灣綫 · H2 · 藝術公園',start:a1,
+    steps:[...toMong,busLeg('h2',grand,lines.h2.stops[5]),'藝術公園','草地球場邊','西九文化區站',
+      busLeg('h2',lines.h2.stops[5],lines.h2.stops[6]),'文利大廈']},
+  {title:'藝術公園 → 草地球場',summary:'博物館道 · 草地 · 海旁',start:ports.get('藝術公園')!,
+    steps:['藝術公園','草地球場邊','藝術公園','西九文化區站']},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

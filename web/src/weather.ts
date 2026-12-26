@@ -2,6 +2,7 @@ import * as T from 'three'
 import { Module, seeded } from './art'
 import { tunnelAmount } from './crossHarbourLayout'
 import type { Game } from './journey'
+import { openTop } from './transit'
 import { local, type Pose } from './road'
 
 export function parasol(index:number) {
@@ -35,7 +36,7 @@ export function rainField(parent:T.Group) {
   }
   const spray=m.finish(parent,'Rain · splashes')
   return(g:Game,bus:Pose)=>{
-    const wet=g.rainAmount*(1-tunnelAmount(g.p.x,g.p.z))
+    const wet=g.rainAmount*(g.line==='h1'?1:1-tunnelAmount(g.p.x,g.p.z))
     const {x,y,z}=g.p
     const tunnel=x< -185 && x> -248 && z>=94 && z<333
     streaks.visible=spray.visible=wet>.02 && !g.rail && !tunnel && y>=.2
@@ -52,7 +53,7 @@ export function rainField(parent:T.Group) {
       const h=22-(v+g.time*speed)%22
       const a=center.x+u+h*.15,b=center.z+w
       if(seated && Math.abs((a-bus.x)*c-(b-bus.z)*s)<5.91 &&
-        Math.abs((a-bus.x)*s+(b-bus.z)*c)<1.29 && (g.line!=='h2' || (a-bus.x)*c-(b-bus.z)*s>2.2))continue
+        Math.abs((a-bus.x)*s+(b-bus.z)*c)<1.29 && (!openTop(g.line) || (a-bus.x)*c-(b-bus.z)*s>2.2))continue
       drops[k++]=a; drops[k++]=h; drops[k++]=b
       drops[k++]=a+len*.15; drops[k++]=h+len; drops[k++]=b
     }

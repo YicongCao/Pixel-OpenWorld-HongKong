@@ -2,7 +2,7 @@ import * as T from 'three'
 import { actor } from './actor'
 import { type Art, Module } from './art'
 import { station, train, trainDoors, trainMap, transferDeck } from './railModels'
-import { type RailTrip, arrivalTime, axisZ, changing, defaultLeg, edgeOf, hallPhase, ramp, stations, stopTime, waitTime } from './rail'
+import { type RailTrip, arrivalTime, axisZ, changing, defaultLeg, edgeOf, hallPhase, ramp, stations, stopTime, transferRise, waitTime } from './rail'
 
 type Person = ReturnType<typeof actor>
 type Key = [second: number, x: number, z: number]
@@ -78,12 +78,6 @@ export function railView(scene:T.Scene, art:Art) {
       root.add(result.hall)
       platform.add(result.platform)
       stock.set(id,result)
-      if(id==='ADM'||id==='CEN') for(const line of ['ISL','TWL'] as const) {
-        const deck=transferDeck(art,id,line)
-        deck.visible=false
-        transfers.set(id+line,deck)
-        root.add(deck)
-      }
     }
     return result
   }
@@ -116,12 +110,19 @@ export function railView(scene:T.Scene, art:Art) {
     hero(p.x,p.z,p.facing,p.distance,p.moving,p.y,0,riding,!riding)
     const x=stations[r.id].x
     if(change) {
-      stop(r.id)
       const next=changing(r)!
-      transfers.get(r.id+next.line)!.visible=true
+      const height=transferRise(edgeOf(r)!,next)
+      const key=[r.id,next.line,next.platform,height].join('/')
+      let deck=transfers.get(key)
+      if(!deck) {
+        deck=transferDeck(art,next,height,stop(r.id).diagrams.get(next.line)!)
+        root.add(deck)
+        transfers.set(key,deck)
+      }
+      deck.visible=true
       for(const [i,draw] of changers.entries()) {
         const u=r.elapsed*.143+(i-1)*.54
-        const rise=r.id==='ADM'?0:2.16*ramp(1-u,.17,.83)
+        const rise=height*ramp(1-u,.17,.83)
         draw(x+15-11.62*u,-1.12,'left',(u+.54)*11.62,true,rise)
       }
       return

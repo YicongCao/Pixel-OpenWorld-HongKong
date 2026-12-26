@@ -12,7 +12,7 @@ export const crossStops: Station[] = [
   {id:'CTB:001171',name:'中環碼頭 - 天星小輪',en:'Central Ferry - Star Ferry',
     x:546.37,z:488.4,yaw:1.04},
 ]
-const east: Station = {...harbour.design.authoredN2.eastDoor,name:'尖東站',en:'East Tsim Sha Tsui'}
+export const eastTst: Station = {...harbour.design.authoredN2.eastDoor,name:'尖東站',en:'East Tsim Sha Tsui Station'}
 const [tunnel,elizabeth,centre,star]=crossStops
 const pose=(x:number,z:number,yaw:number):Pose=>({x,z,yaw})
 const median=(s:Station,u:number):Pose=>({...local(s,u,5.9),yaw:s.yaw})
@@ -21,7 +21,7 @@ const lane=(s:Pose)=>local(s,0,-2.9)
 // Consecutive tangent controls. Interpolate the actual centre once, then use
 // the very same normals for the coach, opposing carriageway and platforms.
 type Knot = [Pose,number?,number?]
-function line(controls: Knot[]) {
+export function roadCurve(controls: Knot[]) {
   const path=[controls[0][0]]
   for(let j=1;j<controls.length;j++) {
     const a=path.at(-1)!, [b,out,enter]=controls[j], len=gap(a,b)
@@ -41,7 +41,7 @@ function line(controls: Knot[]) {
 // The former straight Salisbury Road pavement ends at -368. The two
 // Gloucester Road and Harbour Road approaches share the agreed station axes.
 const coast=pose(233.4,-368,Math.PI/2)
-const kowloon=line([
+const kowloon=roadCurve([
   [coast],[pose(182,-424,2.7),27,21],[pose(126,-462,2.21),26,24],
   [pose(68,-521,2.6),30,26],[pose(29,-532,Math.PI),13,16],
   [pose(-65,-518,Math.PI),36,31],[pose(-122,-543,2.35),22,20],
@@ -50,18 +50,18 @@ const kowloon=line([
   [pose(-273,-637,.24),10,16],[pose(-226,-629,-.38),16,15],
   [median(tunnel,-43),23,27],
 ])
-const crossing=line([
+const crossing=roadCurve([
   [median(tunnel,40)], [pose(-16,-547.3,-.007),19,21],
   [pose(32,-547.08,-.007)],[pose(810,-541.64,-.007)],
   [pose(856,-522,-.72),19,15],[median(elizabeth,-43),27,27],
 ])
-const wanchai=line([
+const wanchai=roadCurve([
   [median(elizabeth,40)],[pose(984,-363,-1.38),12,14],
   [pose(1001,-274,-1.44),28,32],[pose(993,-243,-2.81),15,11],
   [pose(961,-231,-2.37),12,11],[pose(953,-202,-1.656),13,12],
   [median(centre,-43)],
 ])
-const central=line([
+const central=roadCurve([
   [median(centre,40)],[pose(927,40,-1.74),23,23],
   [pose(901,85,-2.02),23,19],[pose(891,147,-1.71),19,22],
   [pose(872,174,2.97),15,11],[pose(834,164,Math.PI),13,12],
@@ -85,7 +85,7 @@ export const crossRoad: Pose[][] = [
 ]
 export const crossVia: Point[][] = [
   ...[kowloon,crossing,wanchai,central].map((road,i)=>[
-    ...pull(i ? crossStops[i-1] : east,1), ...road.map(lane), ...pull(crossStops[i],-1),
+    ...pull(i ? crossStops[i-1] : eastTst,1), ...road.map(lane), ...pull(crossStops[i],-1),
   ]),
   [...pull(star,1),lane(median(star,40))],
 ]

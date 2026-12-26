@@ -1,3 +1,6 @@
+import { ocpA } from './southLayout.ts'
+import { shtA3 } from './shaTinLayout.ts'
+import { crossPorts } from './crossHarbourLayout.ts'
 import {cenA,admA,cabC,wacA5} from './islandRailLayout.ts'
 import {ausF} from './austinLayout.ts'
 import type { Game } from './journey.ts'
@@ -12,6 +15,9 @@ import { ground } from './walk.ts'
 export const tstSouth = unpaidPath.at(-1)!
 const b1 = jordanPath[0]
 export const portals: Record<string, {station:RailTrip['id'], point:Node, name:string}> = {
+  'OCP-A':{station:'OCP',point:ocpA,name:'海洋公園站 A'},
+  'SHT-A3':{station:'SHT',point:shtA3,name:'沙田站 A3'},
+  'HUH-D1':{station:'HUH',point:crossPorts[1][1],name:'紅磡站 D1'},
   'CEN-A':{station:'CEN',point:cenA,name:'中環站 A'},
   'ADM-A':{station:'ADM',point:admA,name:'金鐘站 A'},
   'WAC-A5':{station:'WAC',point:wacA5,name:'灣仔站 A5'},

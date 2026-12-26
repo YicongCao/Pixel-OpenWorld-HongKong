@@ -2,7 +2,7 @@
 export const hours=[7,12,14,18,21]
 export const periods=['清晨','中午','午後','黃昏','晚上']
 export const newDay=()=>({
-  hour:14, day:0, dusk:false, rain:false, rainAmount:0, weatherSince:0,
+  recovering:false, hour:14, day:0, dusk:false, rain:false, rainAmount:0, weatherSince:0,
   shop:{worker:'文利店員',porter:'送貨員',elapsed:0,received:0,packed:0,stocked:0},
 })
 type Day=ReturnType<typeof newDay>
@@ -15,6 +15,7 @@ export function advanceDay(d:Day,dt:number){
   d.day+=Math.floor(h/24)
   setHour(d,h)
   d.weatherSince+=dt
+  if(d.rain||d.weatherSince>=36)d.recovering=false
   d.rainAmount=Math.max(0,Math.min(1,d.rainAmount+(d.rain?dt:-dt)/3))
   // The stockroom is part of the city simulation. The visible receiving,
   // opening and clearance actions keep their original duration. Stock remains

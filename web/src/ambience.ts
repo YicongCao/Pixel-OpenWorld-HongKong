@@ -1,5 +1,6 @@
 import type { RailTrip } from './rail'
 export type AudioFrame = {
+  hour:number, events:{playing:boolean,marketVisitors:number,wiping:boolean},
   tunnel:number, wet:number, rail: RailTrip|null, dt: number, time: number, listener: { x: number, y: number, z: number }, paused: boolean,
   seat: 'street' | 'lower' | 'upper' | 'open', walking: boolean, distance: number,
   buses: { x: number, z: number, speed: number, doors: number }[],
@@ -192,8 +193,32 @@ function streetSound(ctx: AudioContext) {
     rainfall.gain.setTargetAtTime(rain*(under?.002:inside?.016:.067),t,.12)
     drumming.gain.setTargetAtTime(rain*(under?0:inside?.113:.053),t,.19)
     const a = f.time*2*Math.PI/164, fx = 319+13*Math.sin(a)**2, fz = -112+185*Math.cos(a)
+    const court=Math.hypot(x+164,z-489),fair=Math.hypot(x+171,z-506)
+    const pulse=(seconds:number)=>Math.floor(last/seconds)!==Math.floor(f.time/seconds)
+    if(continuous && !under) {
+      if(f.events.playing&&court<34&&pulse(1.85)) {
+        const force=.22/(1+court*.127)
+        burst(master,141,force,.113)
+        burst(master,910,force*.57,.096,.027)
+      }
+      if(fair<27&&f.events.marketVisitors>0&&pulse(2.39)){
+        const amount=f.events.marketVisitors*.009/(1+fair*.21)
+        burst(master,2110,amount,.24)
+        burst(master,1860,amount*.72,.12,.092)
+      }
+      if(fair<18 && f.events.wiping && pulse(.66))burst(master,1553,.075,.32)
+      if(Math.abs(x)<52&&Math.abs(z)<14) {
+        if(f.hour<10&&f.hour>5&&pulse(3.7)){
+          burst(master,3279,.058,.089,0,3.7)
+          burst(master,3587,.045,.103,.11,4.1)
+        }
+        if(f.hour>=18&&pulse(5.9))burst(master,223,.17,.44,.02)
+      }
+    }
     const breezeAtShore=Math.max(0,1-Math.min(Math.hypot(295-x,Math.max(0,z-58,-295-z)),
-      Math.hypot(542-x,463-z),Math.hypot(942-x,-60-z))/63)
+      Math.hypot(542-x,463-z),Math.hypot(942-x,-60-z),
+      Math.hypot(4276-x,-1273-z),Math.hypot(3158-x,-735-z),Math.hypot(2818-x,-437-z),
+      Math.hypot(-3821-x,-1642-z))/63)
     const water = (under ? .035 : inside ? .34 : 1) * breezeAtShore
     tide.gain.setTargetAtTime(water*(.087+.027*Math.sin(f.time*1.31)), t, .23)
     ferry.place((fx-x)*.35,(fz-z)*.35,inside)

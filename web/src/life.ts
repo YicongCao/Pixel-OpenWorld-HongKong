@@ -7,8 +7,8 @@ import { showroomLevel } from './showroom'
 import { createBus, setDoors } from './bus'
 import { createKmb } from './kmb'
 import { createTaxi } from './taxi'
-import { type Game, facing, onboard, taxis } from './journey'
-import { type Pose, type Vehicle, type Line, services, timetable } from './transit'
+import { type Game, facing, onboard, seats, taxis } from './journey'
+import { type Pose, type Vehicle, type Line, afterRun,nightService,openTop,title,services, timetable } from './transit'
 import {parasol} from './weather'
 import {deliveryTime} from './day.ts'
 import { stock } from './stock'
@@ -37,7 +37,8 @@ function busActor(scene: T.Object3D, art: Art, bus: T.Group) {
   const roof = bus.getObjectByName('canopy')!
   const deck = bus.getObjectByName('upperDeck')!
   let last = 0
-  return (v: Vehicle, cut: boolean, upstairs: boolean) => {
+  return (v: Vehicle, cut: boolean, upstairs: boolean, operating:boolean) => {
+    bus.visible=operating&&!afterRun(v)
     move(v, v.meters)
     if (last !== v.doors) setDoors(bus, v.doors)
     last = v.doors
@@ -58,7 +59,7 @@ export function life(scene: T.Object3D, art: Art, actors: T.Object3D) {
   const cart = scene.getObjectByName('Manley House · daytime deliveries')!
   const crowd = passengers(scene, art)
   const vehicles = Object.fromEntries(services.map(line=>[line,busActor(scene,art,
-    line==='h2' ? createBus() : createKmb(line==='n2'?'長沙灣（蘇屋邨）':line==='s2'?'尖沙咀碼頭':undefined))])) as
+    openTop(line) ? createBus(title(line)) : createKmb(line==='n2'?'長沙灣（蘇屋邨）':line==='s2'?'尖沙咀碼頭':undefined))])) as
     Record<Line,ReturnType<typeof busActor>>
   const car = createTaxi()
   const drivers = taxis(0).map(() => vehicle(scene, art, car.clone(), false))
@@ -84,13 +85,15 @@ export function life(scene: T.Object3D, art: Art, actors: T.Object3D) {
     const vehicle=fleet[g.line]
     const own = riding ? vehicle.code : ''
     const cut = riding && !sit, up = p.y >= 1.86
+    const night=nightService(g.hour)||g.line==='h2k'&&(riding||phase==='queue')
     for (const line of services) {
       const v=fleet[line]
-      vehicles[line](v, cut && v.code === own, up)
+      vehicles[line](v, cut && v.code === own, up,line!=='h2k'||night)
     }
     if (first && sit) hero.hide()
     else hero(p.x, p.z, facing(p.facing, sit ? yaw-vehicle.yaw : yaw), p.distance, p.moving, p.y, yaw, sit, !riding)
-    const stats = crowd(g.clock, fleet, yaw, cut && !up ? own : '', own, g.coverProgress)
+    const stats = crowd(g.clock, fleet, yaw, cut && !up ? own : '', own, g.coverProgress,night,
+      sit&&close&&!first?{line:g.line,seat:seats[g.seat]}:undefined)
     showroom.visible = cart.visible = !hideEast && Math.abs(p.x) < 130
     const pool=p.z<-45 && p.x<330 && p.x>-1200 ? avenueTaxis(g.clock) : []
     for(const [i,{mesh,place}] of cabs.entries()){
@@ -98,7 +101,7 @@ export function life(scene: T.Object3D, art: Art, actors: T.Object3D) {
       mesh.visible=!!cab&&Math.hypot(cab.x-p.x,cab.z-p.z)<126
       if(mesh.visible)place(cab,cab.meters)
     }
-    const goods = delivery(deliveryTime(g.shop),time)
+    const goods = delivery(deliveryTime(g.shop),time,g.hour)
     taxis(g.clock).forEach((v,i) => drivers[i](v, g.clock*(v.yaw < Math.PI ? 7 : 6)))
     for (const { draw, umbrella,z, speed, start, dir, pause, west } of walkers) {
       if(umbrella)umbrella.visible=false

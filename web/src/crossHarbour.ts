@@ -15,7 +15,7 @@ const slope=(p:Pose):Way=>({...p,y:crossHeight(p.x,p.z,p.yaw)})
 const sub=(p:Way,t:number,v:number,h=0):Way=>({...local(p,t,v),yaw:p.yaw,y:p.y+h})
 const top=(x:number,z:number,yaw:number,y=g):Way=>({x,z,yaw,y})
 
-function span(m:Module,a:Node,b:Node,paint:string|T.Material,w:number,h:number,up:number,lap=.015) {
+export function span(m:Module,a:Node,b:Node,paint:string|T.Material,w:number,h:number,up:number,lap=.015) {
   const d=gap(a,b),v=level(b)-level(a)
   m.box(paint,(a.x+b.x)/2,(level(a)+level(b))/2+up,(a.z+b.z)/2,
     Math.hypot(d,v)+lap,h,w,0,Math.atan2(a.z-b.z,b.x-a.x),Math.atan2(v,d))
@@ -23,7 +23,7 @@ function span(m:Module,a:Node,b:Node,paint:string|T.Material,w:number,h:number,u
 
 // Smooth, indexed strips. The lane, wall tiles and portal shell use the same
 // section tangent and absolute surface height as the coach and its cameras.
-function strip(m:Module,line:Way[],surface:T.Material,v0:number,y0:number,v1:number,y1:number,tile=4) {
+export function strip(m:Module,line:Way[],surface:T.Material,v0:number,y0:number,v1:number,y1:number,tile=4) {
   const positions:number[]=[],uv:number[]=[],index:number[]=[]
   let d=0
   for(const [i,p] of line.entries()) {
@@ -57,12 +57,18 @@ function highway(scene:T.Object3D,art:Art) {
     strip(m,way,road,-5.9,.008,5.9,.008,5.16)
     for (const side of sides) {
       const v=5.9*side
-      strip(m,way,concrete,v,.008,v,.196)
-      strip(m,way,concrete,v-.046,.196,v+.046,.196)
-      strip(m,way,line,v-side*.35-.05,.019,v-side*.35+.05,.019)
-      if(k===0) {
-        const edge=side<0?-10.73:9.21
-        strip(m,way,paving,Math.min(edge,v),.192,Math.max(edge,v),.192)
+      // Slip roads for the northbound service and Mody Road. Leave
+      // openings rather than burying the old pavement in a new road.
+      const edges=k===0 ? side<0 ? [way.slice(0,164),way.slice(188)] :
+        [way.slice(0,201),way.slice(286)] : [way]
+      for(const way of edges) {
+        strip(m,way,concrete,v,.008,v,.196)
+        strip(m,way,concrete,v-.046,.196,v+.046,.196)
+        strip(m,way,line,v-side*.35-.05,.019,v-side*.35+.05,.019)
+        if(k===0) {
+          const edge=side<0?-10.73:9.21
+          strip(m,way,paving,Math.min(edge,v),.192,Math.max(edge,v),.192)
+        }
       }
     }
     let d=0,next=1.4
@@ -202,7 +208,7 @@ function stop(scene:T.Object3D,art:Art) {
     m.box(steel,i+.5,g+1.04,-.22,1.014,.071,.085)
     m.box('#708383',i+.5,g+.43,-.22,1.014,.071,.085)
   }
-  stopPole(m,1.72,-.52,station.x,station,['康莊道','Hong Chong Road'])
+  stopPole(m,1.72,-.52,station.x,station,['康莊道','Hong Chong Road'],'H2  H2K')
   for(let i=-34;i<26;i+=4) {
     m.box('#536562',i,1.79,-5.56,.17,3.54,.178)
     m.box('#81918a',i,3.38,-4.84,.174,.23,2.16)
@@ -215,6 +221,7 @@ function stop(scene:T.Object3D,art:Art) {
         for(let k=0;k<6;k++)m.box('#637679',i+.49+j*.56,1.42+k*.151,-5.563,.42,.043,.02)
       }
     }
+    if(i===-14)continue // Access to the northbound footbridge
     m.box('#acb296',i+2,1.03,-6.23,4.1,.91,.17)
     m.box(steel,i+2,1.54,-6.23,4.1,.077,.16)
   }
@@ -313,10 +320,10 @@ function easternRoad(scene:T.Object3D,art:Art) {
   slab.box('#898f7b',862,-.61,-617,153,.99,107)
   slab.box('#898f7b',894,-.61,-520,72,.99,111)
   slab.box('#9aa08c',895,-.61,-467,81,.98,124)
-  const harbour=coast.filter(p=>p.x>=93)
+  const harbour=coast.filter(p=>p.x>=80)
   strip(slab,harbour,paintFace('#a79e86'),9.2,.116,19,.116)
   strip(slab,harbour,paintFace('#4f6065'),19,.116,19,-1.1)
-  strip(slab,harbour,texture(water),19,-.73,193,-.73,15)
+  strip(slab,harbour,texture(water),19,-.032,193,-.032,15)
   // Trim the coast at the covered approach. The sea surface must stay clear
   // of the tunnel as the bore descends beneath the waterline.
   const wave=(slab.root.children.at(-1) as T.Mesh).geometry.attributes.position
@@ -336,7 +343,7 @@ function easternRoad(scene:T.Object3D,art:Art) {
       m.box(steel,v.x,.68,v.z,.088,1.14,.083,0,p.yaw)
     }
     if(i>coast.length-5)break
-    if(d>lamp) {
+    if(d>lamp && (p.x>57||p.x< -172&&i<384||p.z> -525&&p.x> -45)) {
       const s=(i%2)?1:-1, r=sub(p,0,7.47*s),head=sub(r,0,-s*2.41)
       m.pipe('#596465',r.x,3.91,r.z,.137,7.82)
       m.pipe('#697879',r.x,.93,r.z,.237,1.63)
@@ -348,6 +355,7 @@ function easternRoad(scene:T.Object3D,art:Art) {
     if(d>plant) {
       for(const side of sides) {
         const t=sub(p,0,side*(p.x>49?11.68:8.44))
+        if(side===1 && i>=201&&i<=286 || side===-1&&i>=161&&i<190)continue
         if(side===-1 && p.x< -218 || p.x<-126 && p.z<-606)continue
         if(random()<.72)tree(m,t.x,t.z,i*3+side)
         for(let j=-4;j<4;j++) {
@@ -358,7 +366,7 @@ function easternRoad(scene:T.Object3D,art:Art) {
       }
       plant=d+8.7
     }
-    if(d<lot || p.x<56)continue
+    if(d<lot || p.x<80)continue
     const [clad,glass,trim]=tones[Math.floor(random()*4)]
     const width=17+random()*18, height=25+random()*29
     const t=sub(p,0,-21)
@@ -384,7 +392,7 @@ function easternRoad(scene:T.Object3D,art:Art) {
   }
   for(const [k,m] of sets.entries())m.finish(scene,'cross · east streets '+k)
   const bridge=new Module()
-  for(const [x,z,yaw,width] of [[38,-541,1.39,78],[-140,-575,1.18,65],[-61,-554,1.31,59]]) {
+  for(const [x,z,yaw,width] of [[47,-541,1.39,78],[-53,-558,1.31,56]]) {
     const p=top(x,z,yaw,7.2)
     const west=sub(p,-width/2,0),east=sub(p,width/2,0)
     span(bridge,west,east,beam,4.46,.81,0)
@@ -424,7 +432,7 @@ function easternRoad(scene:T.Object3D,art:Art) {
       if (index===1 && (tube(q) || q.x>890 || q.x<-37))continue
       for(const s of sides) {
         const t=sub(q,0,s*(21+random()*5))
-        if(t.x<-35 && t.z<-566 && t.x>-185)continue
+        if(t.x<-35 && t.z<-528 && t.x>-185)continue
         if(t.x<0 && t.z<-553 && t.z>-608)continue
         if(coast.some(p=>gap(p,t)<11) || tunnel.some(p=>gap(p,t)<11))continue
         tree(land,t.x,t.z,i*3+s)
@@ -556,7 +564,7 @@ function interchange(scene:T.Object3D,art:Art) {
     const p=sub(station,k*6.4,-13)
     m.box('#b8b8ab',p.x,.034,p.z,2.3,.026,.11,0,p.yaw)
     const t=sub(station,k*6.4,-10.48)
-    if(k<2)tree(m,t.x,t.z,k*21-6)
+    if(k<2&&(k< -5||k>=-1))tree(m,t.x,t.z,k*21-6)
   }
   for(let n=0;n<2;n++) {
     const center=sub(station,n===0?-29.2:-.94,-29.6)

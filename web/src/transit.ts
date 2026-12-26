@@ -1,11 +1,13 @@
-import { crossStops,crossVia,crossHeight } from './crossHarbourLayout.ts'
+import { h3Stops,h4Stops,h3Via,h4Via,southHeight } from './southLayout.ts'
+import { h1Stops,h1Via,nightStops,nightVia,eastHeight } from './eastLinksLayout.ts'
+import { eastTst,crossStops,crossVia,crossHeight } from './crossHarbourLayout.ts'
 import { north2, south2, viaNathan } from './locals.ts'
 import { earlyStops,earlyVia,driveHeight } from './kowloonDriveLayout.ts'
 import { westDrive, westStop } from './westLayout.ts'
 import archive from '../../data/blocks/tst-canton-demo/tour-v1.json' with { type: 'json' }
 import traffic from '../../data/blocks/tst-canton-demo/transport-v1/design-instances.json' with { type: 'json' }
 
-import harbour from '../../data/blocks/tst-canton-demo/harbour-links.json' with { type: 'json' }
+export { eastTst }
 import { berth, clamp, cruise, doorTime, dwell, gap, pull, type Station, type Pose, type Point } from './road.ts'
 export * from './road.ts'
 
@@ -84,9 +86,12 @@ export function coach(route: Service, time: number): Vehicle {
   const pos = travel(l, Math.min(t, l.end))
   const sample=(d:number)=>{
     const x=pos.x+Math.cos(pos.yaw)*d,z=pos.z-Math.sin(pos.yaw)*d
+    if(route.code==='H3'||route.code==='H4')return southHeight(x,z,pos.yaw)
+    if(route.code==='H1')return eastHeight(x,z,pos.yaw)
+    if(route.code==='H2K')return crossHeight(x,z,pos.yaw)
     return driveHeight(x,z,pos.yaw)+crossHeight(x,z,pos.yaw)
   }
-  const y=route.code==='H2'?sample(0):0
+  const y=route.code.startsWith('H')?sample(0):0
   const pitch=y!==0?Math.atan2(sample(3)-sample(-3),6):0
   return { ...pos, y, pitch, code: route.code, cycle, index, parked, since,
     meters: total + pos.meters, fraction: pos.meters / l.length, eta: Math.max(0, -since),
@@ -94,7 +99,7 @@ export function coach(route: Service, time: number): Vehicle {
 }
 
 
-export const eastTst: Station = { ...harbour.design.authoredN2.eastDoor, name: '尖東站', en: 'East Tsim Sha Tsui Station' }
+
 
 // Staged 12 m radius left turn, joining the archived surface route rather than the underpass.
 const bend = Array.from({ length: 25 }, (_,i) => {
@@ -119,21 +124,36 @@ export const localOffset = -42 + 32/cruise
 localBus.offset = localOffset
 n2.offset = -tour.arrivals[earlyStops.length-2]-20
 s2.offset = -84
-export const lines = { h2:tour, kmb:localBus, n2, s2 }
+export const h1=service('H1',h1Stops,h1Via)
+export const night=service('H2K',nightStops,nightVia)
+// All runs use the same cycle. Stagger shared bays on Salisbury Road and
+// the southbound tunnel approach. A service is offstage between runs.
+export const h3=service('H3',h3Stops,h3Via)
+export const h4=service('H4',h4Stops,h4Via)
+h3.offset=-45
+h4.offset=-1008
+h1.offset=-241
+night.offset=-320
+export const lines = { h2:tour, kmb:localBus, n2, s2, h1, h2k:night, h3, h4 }
 export type Line = keyof typeof lines
 // 8221/1 in TD's complete RSTOP table. Other lines here are open sub-sections.
 export function stopUse(route:Service,index:number){
   const present=Number.isInteger(index)&&index>=0&&index<route.stops.length
-  return {board:present&&(route!==tour||index<route.stops.length-1),
-    alight:present&&(route!==tour||index>0)}
+  return {board:present&&((route!==tour && route!==h3)||index<route.stops.length-1),
+    alight:present&&((route!==tour && route!==h4)||index>0)}
 }
 export const validRide=(route:Service,from:number,to:number)=>
   from<to && stopUse(route,from).board && stopUse(route,to).alight
 export const services = Object.keys(lines) as Line[]
-export const title = (line:Line)=>({h2:'H2',kmb:'271',n2:'2',s2:'2'})[line]
-export const openTop = (line:Line)=>line==='h2'
-for (const line of services) lines[line].duration = tour.duration
+export const title = (line:Line)=>({h2:'H2',kmb:'271',n2:'2',s2:'2',h1:'H1',h2k:'H2K',h3:'H3',h4:'H4'})[line]
+export const openTop = (line:Line)=>line.startsWith('h')
+export const afterRun=(v:Vehicle)=>!v.parked&&v.since>=0
+export const nightService=(hour:number)=>hour>=18||hour<6
+for (const line of services) {
+  if(lines[line].duration>tour.duration)throw new Error('Increase the shared service cycle')
+  lines[line].duration=tour.duration
+}
 export const vehicleAt = (line:Line,time:number)=>coach(lines[line],time+lines[line].offset)
 export const timetable = (time: number) => ({
-  h2:vehicleAt('h2',time),kmb:vehicleAt('kmb',time),n2:vehicleAt('n2',time),s2:vehicleAt('s2',time),
+  h3:vehicleAt('h3',time),h4:vehicleAt('h4',time),h1:vehicleAt('h1',time),h2k:vehicleAt('h2k',time),h2:vehicleAt('h2',time),kmb:vehicleAt('kmb',time),n2:vehicleAt('n2',time),s2:vehicleAt('s2',time),
 })

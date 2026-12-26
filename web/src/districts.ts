@@ -1,3 +1,4 @@
+import { neighbourhoodDays } from './weekend'
 import {nathan} from './nathan'
 import {nathanVisible} from './nathanLayout'
 import {kowloonDrive} from './kowloonDrive'
@@ -25,6 +26,7 @@ export function districts(top:T.Group,art:Art) {
   const diners=jordan(north,art)
   westKowloon(west,art)
   const cells=west.children.map(obj=>({obj,bounds:new T.Box3().setFromObject(obj)}))
+  const activity=neighbourhoodDays(top,art)
   const event=westLife(west,art)
   const index=tour.stops.findIndex(s=>s.id===westStop.id)
   const v=new T.Vector3()
@@ -62,6 +64,6 @@ export function districts(top:T.Group,art:Art) {
     const visitors=event(g.time,yaw,dt-Math.round(dt/period)*period,dusk,g.rainAmount)
     const staff=diners(g.time,yaw,dusk)
     for(const obj of north.children) obj.visible=(close && Math.abs(x+267)<145 && z<-94) || jordanVisible(obj.name,x,z,yaw)
-    return {...visitors,...staff,...life}
+    return {...activity(g,yaw),...visitors,...staff,...life}
   }
 }

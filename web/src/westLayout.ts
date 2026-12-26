@@ -109,8 +109,9 @@ export const plazas = [
   [-127.4, 430, 5.6, 16.2], [-205.1, 577, 11.3, 3.5], [-162, 505, 7.2, 4.7],
   [-174.7, 539, 3, 4.6],
 ]
+export const gamesWalk=[westPath[6],point(-158.23,502.9),point(-155.58,499.83),point(-155.58,489.22)]
 export const footways: [Point[], number][] = [
-  [westPath.slice(2), 3.2], [westPalacePath, 3.1], [shorePath, 5.35], [galleryPath, 3.9],
+  [westPath.slice(2), 3.2], [westPalacePath, 3.1], [shorePath, 5.35], [galleryPath, 3.9],[gamesWalk,1.72],
 ]
 export const seats = [
   [-112,472,pi/2],[-112,487,pi/2],[-112,509,pi/2],[-112,427,pi/2],

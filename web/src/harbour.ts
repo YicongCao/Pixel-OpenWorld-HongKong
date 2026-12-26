@@ -59,7 +59,9 @@ function esplanade(scene:T.Group,art:Art) {
   m.panel(paving(85,168,'#c3b4a3'),-5,-.07,-67,85,168,-pi/2)
   m.panel(road,217,-.045,3.5,54,24,-pi/2)
   m.panel(road,233.4,.002,-142,452,11.8,-pi/2,pi/2)
-  m.panel(paving(361,7,'#e2e3df'),224,g,-187.5,361,7,-pi/2,pi/2)
+  // Leave the Mody Road turn open on the north side.
+  for(const [a,b] of [[-368,-347],[-326,-7]])
+    m.panel(paving(b-a,7,'#e2e3df'),224,g,(a+b)/2,b-a,7,-pi/2,pi/2)
   m.panel(paving(66,7,'#dfdbd3'),224,g,51,66,7,-pi/2,pi/2)
   m.panel(paving(6.2,7,'#d6d2c0'),224,g,14.9,6.2,7,-pi/2,pi/2)
   m.panel(paving(452,56.7,'#f5e5c6'),267.65,g,-142,452,56.7,-pi/2,pi/2)
@@ -101,11 +103,13 @@ function esplanade(scene:T.Group,art:Art) {
       tree(kit,-z,side?12.8:-1,Math.abs(z)*127)
       lamp(kit,-z-2,side?pi:0,side?11.98:-.16)
     }
-    for(const [a,b] of [[32,70],[78,122],[153,180],[188,215],[257,284]]) railing(kit,a,b,side?11.98:-.18)
+    const spans=side ? [[32,68],[83,122],[153,180],[188,198],[257,284]] :
+      [[32,70],[78,122],[153,180],[188,215],[257,284]]
+    for(const [a,b] of spans)railing(kit,a,b,side?11.98:-.18)
     kit.finish(scene,'Salisbury · trees '+Number(side),227.5,0,pi/2)
   }
   const stop=new Module()
-  stopPole(stop,1.8,-.47,eastTst.x,eastTst,['梳士巴利道','Salisbury Rd'])
+  stopPole(stop,1.8,-.47,eastTst.x,eastTst,['梳士巴利道','Salisbury Rd'],'H2  H2K')
   const marker=board('巴 士 站','BUS STOP','#555861')
   stop.panel(marker,0,.022,1.8,4.6,1.55,-pi/2)
   stop.box('#eee9d9',0,.012,3.18,17,.015,.1)

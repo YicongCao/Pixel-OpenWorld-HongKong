@@ -73,9 +73,9 @@ test('each island and Hung Hom landing has two-way paths within its own precinct
     assert(path.length,name+' → '+other)
     assert(distance(path.at(-1),ports.get(other))<.01)
   }
-  for(const [,p] of newPlaces){
+  for(const [name,p] of newPlaces){
     assert(walkable(p.x,p.z,p.y),JSON.stringify(p))
-    assert(!planWalk(p,manley).length)
+    assert.equal(!!planWalk(p,manley).length,['星光大道站','尖東站 · 往天星碼頭','香港文化中心站'].includes(name),name)
   }
   for(const [a,b] of nextRamps){
     assert.equal(planWalk(a,b).filter(q=>q.link==='ramp').length,1)

@@ -27,7 +27,7 @@ export async function sampleTour(name,test,{port=4201,viewport={width:1280,heigh
       await page.screenshot({path:out+'/'+name+'.png'})
     }
     const started=Date.now(), initial=await read()
-    await page.evaluate(()=>{
+    const resumeSampling=()=>page.evaluate(()=>{
       let last=performance.now(),at=last,pauses=0,frames=0,peak=0
       const canvas=document.querySelector('canvas')
       function frame(now){
@@ -48,6 +48,7 @@ export async function sampleTour(name,test,{port=4201,viewport={width:1280,heigh
       }
       requestAnimationFrame(frame)
     })
+    await resumeSampling()
     page.on('console',m=>{if(m.text().startsWith('HKCHECK:'))samples.push(JSON.parse(m.text().slice(8)))})
     const begin=async i=>{
       await page.click('#tours')
@@ -60,7 +61,7 @@ export async function sampleTour(name,test,{port=4201,viewport={width:1280,heigh
       await until('speed===6')
     }
     try {
-      await test({page,shot,begin,until,read,initial,samples,shots,out})
+      await test({page,shot,begin,until,read,initial,samples,shots,out,resumeSampling})
     }catch(e){
       await page.screenshot({path:out+'/failure.png'})
       const {x,y,z,error,phase,rail,itinerary}=await read()

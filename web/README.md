@@ -36,7 +36,13 @@ npm run preview
 
 想坐车过海，在文利大厦按 B 选「聯程 → 尖東 → 灣仔 → 中環碼頭」，上车前选露天座。另一条「銅鑼灣 → 灣仔會展 → 金鐘」先在金钟换港岛线。雨天可坐有盖座，按 Esc 换天气。详见[港岛联程](../docs/08-blocks/tst-canton-demo/island.md)。运行 `npm run island` 在普通界面复验两次往返和海底读档，截图与报告输出到 `.local/island/`。
 
+在「聯程」按旅程长短筛选，选出发时间和最后一站。想在红磡多逛一会儿，可在过海前按铃下车，到 D1 外走走，之后打开行程选「續乘」。先选「西九市集與草地球場」，再接「尖東 → 麼地道 → 銅鑼灣」，可以从市集逛到开篷夜游。按 Esc 切到周六或周日看摊位。查站名或线路请开「交通目錄」。目录含尚未开放的路段，只有已开通的巴士方向会出现乘车按钮。
+
+在 web 目录构建后运行 `npm run menu` 检查触屏目录及横竖屏布局，`npm run seat-cameras` 对照有盖与露天座的四种机位，运行 `npm run day-trip` 测目录、中断、重载及换车。另分别运行 `npm run day-soak -- river`、`npm run day-soak -- coast`、`npm run day-soak -- night`，每次保留至少半小时，数据在 `.local/soak-*/`。三组均从新存档走普通界面。见[自由行记录](../docs/08-blocks/tst-canton-demo/day-trip.md)。
+
 ## 修改入口
+
+- [行程](src/packages.ts)、[续乘](src/leisure.ts)、[全港查询](src/directory.ts)、[常客](src/calendar.ts)、[周末街景](src/weekend.ts)和[南区](src/southLayout.ts)独立维护。
 
 - [过海路段](src/crossHarbourLayout.ts)、[港岛站区](src/islandNetwork.ts)、[海岸](src/foreshore.ts)、[金钟](src/admiralty.ts)、[铁路路径](src/railRoutes.ts)和[换乘步骤](src/transfer.ts)分别维护。
 

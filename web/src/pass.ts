@@ -1,3 +1,5 @@
+import { catalogue } from './catalogue'
+import { beginRoute,breakPoints,onward,rangeOf,resumeRoute } from './leisure'
 import {nextRamps,star,elizabeth,hkcec,interchange} from './islandNetwork'
 import {austinCross} from './austinLayout'
 import {routes,centralHome,bayHome,expoHome,available as canStart,eastAustin} from './packages'
@@ -10,7 +12,7 @@ import { railOptions, chooseRail } from './rail'
 import { jordanPath } from './jordanLayout'
 import './pass.css'
 import { book, cancel, cross, go, isOpen, lines, nearestCrossing, requestStop, seats, seafront, skipWait, waitSeconds, type Game, type Line } from './journey'
-import { a1, jTop, linkNearby, marketGate, pier, ports, shore } from './harbourLayout'
+import { manley, a1, jTop, linkNearby, marketGate, pier, ports, shore } from './harbourLayout'
 import { planWalk, distance } from './network'
 import { eastTst, validRide, gap, vehicleAt, waitPoint, title, openTop } from './transit'
 
@@ -30,9 +32,33 @@ export function pass(get: () => Game, release: () => void) {
   const direction=el('direction') as HTMLSelectElement
   const preset=el('preset') as HTMLSelectElement
   const railTo=el('railTo') as HTMLSelectElement
+  const selectBox=(id:string)=>el(id) as HTMLSelectElement
+  const sight=selectBox('sight'),range=selectBox('length'),period=selectBox('period')
+  const finish=selectBox('finishAt'),append=selectBox('appendPlan')
+  function endingsOfPlan(){
+    const route=routes[Number(preset.value)]
+    finish.replaceChildren(...[...breakPoints(route.steps)].reverse().map(([key,name],i)=>
+      new Option((i?'遊至　':'全程　')+name,String(key))))
+    append.value='-1'
+    refresh()
+  }
+  function accessiblePlans(){
+    const g=get()
+    const show=routes.map((_,i)=>(range.value==='all'||range.value===rangeOf(i))&&canStart(g,i))
+    for(const o of preset.options)o.hidden=o.disabled=!show[Number(o.value)]
+    if(!show[Number(preset.value)])preset.selectedIndex=Math.max(0,show.indexOf(true))
+    endingsOfPlan()
+  }
   let combined=false, lastStation=''
   routes.forEach((r,i)=>preset.add(new Option(r.title,String(i))))
-  preset.onchange=()=>refresh()
+  append.add(new Option('不加行程','-1'))
+  const home={...get(),p:{...get().p,...manley}}
+  routes.forEach((r,i)=>{if(canStart(home,i))append.add(new Option('再接　'+r.title,String(i)))})
+  range.onchange=accessiblePlans
+  preset.onchange=endingsOfPlan
+  finish.onchange=()=>{append.value='-1';refresh()}
+  append.onchange=()=>refresh()
+  sight.onchange=()=>select(sight.value as Line)
   direction.onchange=()=>{line=direction.value as Line;list()}
   const indices=()=>[Number(boardAt.value),Number(segment.value)]
   function endings(selected?:number){
@@ -64,27 +90,34 @@ export function pass(get: () => Game, release: () => void) {
   })
   function refresh() {
     const ordinary=line==='n2'||line==='s2'
-    const tab=combined?'combo':walking?'onFoot':ordinary?'ordinary':line
+    const tab=combined?'combo':walking?'onFoot':ordinary?'ordinary':openTop(line)?'h2':line
     for(const id of ['h2','kmb','ordinary','onFoot','combo']) el(id).setAttribute('aria-pressed',String(tab===id))
     direction.hidden=tab!=='ordinary'
     if(ordinary) direction.value=line
-    preset.hidden=!combined
+    sight.hidden=tab!=='h2'
+    if(!sight.hidden)sight.value=line
+    preset.hidden=el('scope').hidden=finish.hidden=!combined
+    append.hidden=true
     for(const id of ['seatTitle','seats','departure']) el(id).hidden=walking
     boardAt.hidden=segment.hidden=combined||walking||boardAt.options.length===1
     destination.hidden=!walking
     if(combined) {
       const selection=routes[Number(preset.value)]
       segment.hidden=destination.hidden=after.hidden=departure.hidden=true
-      const bus=selection.steps.find(s=>s.startsWith('!'))
+      const chosen=selection.steps.slice(0,Number(finish.value))
+      append.hidden=chosen.at(-1)!=='文利大廈'
+      const continuation=!append.hidden&&routes[Number(append.value)]
+      if(continuation)chosen.push(...continuation.steps)
+      const bus=chosen.find(s=>s.startsWith('!'))
       el('seatTitle').hidden=el('seats').hidden=!bus
       places.forEach((button,i)=>{
-        button.textContent=(bus?.startsWith('!h2!')&&i<2?'露天':'有蓋')+' · '+seats[i].label
+        button.textContent=(bus?.startsWith('!h')&&i<2?'露天':'有蓋')+' · '+seats[i].label
         button.setAttribute('aria-pressed',String(i===seat))
       })
       set('origin','目前位置'); set('originEn','')
-      set('destination',selection.steps.at(-1)!); set('destinationEn','')
-      const ok=canStart(get(),Number(preset.value))
-      set('ticketLine',ok?selection.summary:'從目前位置未能步行至起點')
+      set('destination',continuation?continuation.steps.at(-1)!:breakPoints(selection.steps).get(Number(finish.value))??''); set('destinationEn','')
+      const ok=!preset.selectedOptions[0]?.disabled && canStart(get(),Number(preset.value))
+      set('ticketLine',ok?selection.summary:'此處沒有可出發的行程')
       el('start').toggleAttribute('disabled',!ok)
       return
     }
@@ -129,20 +162,26 @@ export function pass(get: () => Game, release: () => void) {
     if (service) line = service
     departure.value = service ? 'walk' : 'start'
     after.value='stop'
+    const next=onward(get())
+    el('resumeTrip').hidden=!next
+    set('resumeTrip',next??'')
+    period.value='-1'
+    if(get().lastPlan>=0 && routes[get().lastPlan])preset.value=String(get().lastPlan)
     list(index)
     dialog.showModal()
   }
+  el('resumeTrip').onclick=()=>{if(resumeRoute(get()))dialog.close()}
   el('dismiss').onclick = () => dialog.close()
   el('tours').onclick = () => show()
   el('start').onclick = () => {
     const g=get()
     if(combined){
       g.seat=seat
-      g.itinerary=[...routes[Number(preset.value)].steps]
-      g.error=''
+      if(!beginRoute(g,Number(preset.value),Number(finish.value),Number(period.value),append.hidden?-1:Number(append.value)))return
     }else if(walking) go(g,ports.get(destination.value)!,false,destination.value)
     else {
       const [from,to]=indices()
+      g.suspended=[]
       book(g,line,from,to,seat,departure.value as 'walk'|'start'|'next')
       g.itinerary=after.value==='central'?[...centralHome]:after.value==='bay'?[...bayHome]:
         after.value==='expo'?[...expoHome]:after.value==='tml'?[...eastAustin]:after.value==='harbour' ? Object.keys(seafront) :
@@ -151,6 +190,7 @@ export function pass(get: () => Game, release: () => void) {
     dialog.close()
   }
   function select(l:Line){combined=walking=false;line=l;list()}
+  catalogue(select)
   el('h2').onclick=()=>select('h2')
   el('kmb').onclick=()=>select('kmb')
   el('ordinary').onclick=()=>select(direction.value as Line)
@@ -163,9 +203,8 @@ export function pass(get: () => Game, release: () => void) {
   }
   el('combo').onclick=()=>{
     combined=true;walking=false
-    for(const o of preset.options)o.disabled=!canStart(get(),Number(o.value))
-    if(!canStart(get(),Number(preset.value)))preset.selectedIndex=Math.max(0,routes.findIndex((_,i)=>canStart(get(),i)))
-    refresh()
+    range.value='all'
+    accessiblePlans()
   }
   el('pace').onclick=()=>{const g=get();g.speed=g.speed===1?3:g.speed===3?6:1}
   el('skip').onclick = () => skipWait(get())
@@ -299,7 +338,7 @@ export function pass(get: () => Game, release: () => void) {
         message = phase === 'signal' ? '等候綠燈' : g.board ? '步行往' + route.stops[g.from].name : g.destination?'步行往'+g.destination:'步行中'
         action = '取消'
       } else if (phase === 'crossing') message = '過馬路'
-      else if(phase==='ramp') message=p.x>430?'港島 · 天橋':p.z<-540?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
+      else if(phase==='ramp') message=p.x<-3000?'沙田 · 樓梯':p.x>2300?'赤柱 · 平台':p.x>430?'港島 · 天橋':p.z<-540?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
       else if(phase==='lift') message='升降機'
       else if (phase === 'queue') {
         const seconds = Math.ceil(waitSeconds(g))

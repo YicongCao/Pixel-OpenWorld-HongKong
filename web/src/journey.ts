@@ -1,5 +1,5 @@
 import { avenueTaxis } from './nathanTraffic.ts'
-import { newDay, advanceDay } from './day.ts'
+import { newDay, advanceDay,setHour } from './day.ts'
 import { shopGate } from './haiphongLayout.ts'
 import { nathanGate } from './cityLayout.ts'
 import { type RailTrip } from './rail.ts'
@@ -7,7 +7,7 @@ import { spots, stationEntry, trackRail } from './transfer.ts'
 import { planWalk, distance, type Node, type Waypoint } from './network.ts'
 import { ports, streetYaw, jTop, jLower, southLift, liftBottom, shore, culture, pier, a1, manley, marketGate } from './harbourLayout.ts'
 import { ground, spawn, walk, type Facing } from './walk.ts'
-import { clamp, crossings, dock, dwell, frontDoor, local, lines, type Line, vehicleAt, openTop, validRide, middleDoor, timetable, tour, xiqu,
+import { clamp, crossings, dock, dwell, frontDoor, local, lines, afterRun,nightService, type Line, vehicleAt, openTop, validRide, middleDoor, timetable, tour, xiqu,
   waitPoint, type Point, type Vehicle } from './transit.ts'
 
 export {lines, type Line}
@@ -19,6 +19,7 @@ export type Phase = 'rail' | 'foot' | 'approach' | 'signal' | 'crossing' | 'ramp
 export function newGame() {
   return {
     ...newDay(), coverProgress:0, p: spawn(), clock: tour.arrivals[tour.stops.indexOf(xiqu)] + dwell + 11, time: 0, phase: 'foot' as Phase,
+    suspended:[] as string[], lastPlan:-1,
     rail: null as RailTrip|null, rides:0, entrance:'',
     line: 'h2' as Line, from: 0, to: tour.stops.length - 1, preferred: tour.stops.length - 1,
     pass: 0, seat: 0, bell: false, waypoints: [] as Waypoint[], board: false,
@@ -84,6 +85,7 @@ export function cross(g: Game) {
 export function book(g: Game, line: Line, from: number, to: number, seat: number, mode: 'start'|'walk'|'next') {
   const route = lines[line]
   if (g.phase !== 'foot' || !validRide(route,from,to) || !seats[seat]) return
+  if(line==='h2k'&&!nightService(g.hour))setHour(g,20)
   Object.assign(g, { line, from, to, preferred: to, seat, bell: false })
   const stop = route.stops[from]
   if (mode === 'walk') {
@@ -115,7 +117,7 @@ export function requestStop(g: Game) {
   if (g.phase !== 'seated') return
   const bus = vehicleAt(g.line,g.clock)
   const index = bus.index + Number(bus.parked && (bus.index === g.from || bus.since > leaveStart))
-  if (index >= lines[g.line].stops.length) return
+  if (index >= lines[g.line].stops.length || index>g.preferred && !g.bell) return
   g.bell = !g.bell
   g.to = g.bell ? index : g.preferred
 }
@@ -168,7 +170,11 @@ function stairs(g: Game, bus: Vehicle, exit: boolean) {
   g.p.facing = exit ? 'back' : 'right'
   if (exit) {
     g.trips++; g.board = false
-    if (g.to!==g.preferred) g.itinerary=[]
+    if (g.to<g.preferred){
+      const stops=lines[g.line].stops
+      g.suspended=[['',g.line,stops[g.to].id,stops[g.preferred].id].join('!'),...g.itinerary]
+      g.itinerary=[]
+    }
     if(!g.itinerary.length) g.speed=1
   }
 }
@@ -182,7 +188,7 @@ export function canCross(g: Game) {
     const k=Math.min(1,t*3.45/length)
     const x=g.p.x+k*(way.x-g.p.x), z=g.p.z+k*(way.z-g.p.z)
     for (const v of Object.values(timetable(g.clock+t))) {
-      if(Math.abs(v.y)>3)continue
+      if(afterRun(v)||v.code==='H2K'&&!nightService(g.hour)||Math.abs(v.y)>3)continue
       const c=Math.cos(v.yaw),s=Math.sin(v.yaw)
       if(Math.abs((x-v.x)*c-(z-v.z)*s)<7.5 && Math.abs((z-v.z)*c+(x-v.x)*s)<2.2)return false
     }

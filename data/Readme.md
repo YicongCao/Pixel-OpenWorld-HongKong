@@ -42,3 +42,5 @@
 [九龙行车、平台和九巴站柱](blocks/tst-canton-demo/README.md)分别保留来源投影和游戏坐标。营办方的站位编号与运输署编号分列。
 
 [红隧与港岛段](blocks/tst-canton-demo/README.md)附四条其他观光方向的对照表，运营方有差异的站位独立保留。
+
+[交通查询目录](blocks/tst-canton-demo/network-index.json)收录运输署巴士全表及港铁、轻铁的站序。字段与重建见[数据说明](blocks/tst-canton-demo/README.md)。

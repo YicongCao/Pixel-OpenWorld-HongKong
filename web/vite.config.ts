@@ -6,6 +6,7 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 650,
     rolldownOptions: { output: { codeSplitting: { groups: [
+      { name: 'district-data', test: /[\\/]data[\\/]blocks[\\/].*\.json$/ },
       { name: 'three', test: /node_modules[\\/]three[\\/]/ },
     ] } } },
   },

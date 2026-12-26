@@ -1,7 +1,8 @@
+import { setback,aisleFraction } from './shoulder'
 import { harbourDrive } from './harbourDrive'
 import { austin } from './austin'
 import { rainField } from './weather'
-import { railPreview } from './rail'
+import { railPreview,stations,stopOnly } from './rail'
 import { districts } from './districts'
 import { railView } from './railView'
 import { keepHeroVisible } from './occlusion'
@@ -54,6 +55,13 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   const strait=harbourDrive(top,art)
   const metro=new T.Scene()
   const rail=railView(metro,art)
+  const pedestrian=scene.getObjectByName('White hat')!,commuter=metro.getObjectByName('White hat')!
+  function heroTracked(g:Game){
+    const body=g.rail?commuter:pedestrian
+    const p=g.rail?.p??g.p
+    const gap=Math.hypot(body.position.x-p.x,body.position.z-p.z,body.position.y-body.scale.y/2-.015-p.y)
+    return body.visible&&gap<.01
+  }
   let wasRail=false
   const shower=rainField(top)
   const exposeHero = keepHeroVisible(scene)
@@ -109,11 +117,12 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   // Use an independent camera and sample so the active save never advances.
   const probe = new T.PerspectiveCamera(24,16/9,.08,180)
   const tiny=new T.WebGLRenderTarget(48,27)
-  const waiting=['TST','ETS','JOR','YMT','MOK','AUS'].flatMap(id=>
+  const waiting=Object.keys(stations).filter(id=>!stopOnly.has(id)).flatMap(id=>
     (['hall','platform','seated'] as const).map(phase=>({id,phase})))
+  let railReady=false
   function prepare(){
     const item=waiting.shift()
-    if(!item){tiny.dispose();return}
+    if(!item){tiny.dispose();railReady=true;return}
     rail.prepare(item.id)
     const r=railPreview(item.id,item.phase)
     rail(r)
@@ -170,7 +179,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const rate = 1 - Math.exp(-7 * dt * Math.sqrt(g.speed))
       const indoors = phase === 'boarding' || phase === 'leaving'
       const basement = undergroundPassage(g)
-      const shade=phase==='seated'?tunnelAmount(p.x,p.z):0
+      const shade=phase==='seated'&&(g.line==='h2'||g.line==='h2k')?tunnelAmount(p.x,p.z):0
       const jump = loaded || wasRail || Math.hypot(p.x-focusX,p.z-focusZ)>20
       focusX += (p.x - focusX) * (jump ? 1 : rate)
       focusZ += (p.z - focusZ) * (jump ? 1 : rate)
@@ -204,7 +213,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const side = Math.sign(seat.z)
       const seatYaw = bus.yaw - Math.PI/2 - (lower ? -1.13 : side*.25) - yaw*1.26
       const shoulder = lower ? local(bus, 2.31, -.16) :
-        local(bus, seat.x-(first ? -.24 : 2.52), seat.z*(first ? 1 : .34))
+        local(bus, seat.x-(first ? -.24 : setback), seat.z*(first ? 1 : aisleFraction))
       const eye = bus.y+Math.sin(bus.pitch)*(lower?2.31:seat.x-(first?-.24:2.52))+(lower ? 1.83 : first ? 3.95 : isOpen(g) ? 4.73 : 4.08)
       const mix = T.MathUtils.lerp
       camera.position.set(mix(streetX, shoulder.x, blend), mix(streetY, eye, blend), mix(streetZ, shoulder.z, blend))
@@ -223,7 +232,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       for (const obj of streetProps) obj.visible = Math.abs(focusX - obj.position.x)<radius+12 && Math.abs(focusZ)<radius+10
       signal(g.phase === 'crossing' ? g.crossing : undefined)
       const stats = animate(g, camera.rotation.y, close, first, hideEast)
-      exposeHero(camera, p.x, blend>.72 ? 300 : p.y+.96, p.z)
+      exposeHero(camera, p.x, blend>.72 || g.rail ? 300 : p.y+.96, p.z)
       uniforms.focal.value = blend > .08 ? -1 : distance + .36
       fog.near = mix(distance + 12, 26, blend)
       fog.far = mix(distance + 44, 117, blend)
@@ -268,7 +277,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const calls = renderer.info.render.calls
       renderer.setRenderTarget(null)
       renderer.render(quad, screen)
-      return { ...visitors,...otherShore,...port, ...stats, yaw: camera.rotation.y, calls, lens: seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
+      return { railReady,heroTracked:first||heroTracked(g),gpu:{...renderer.info.memory},...visitors,...otherShore,...port, ...stats, yaw: camera.rotation.y, calls, lens: seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
     },
   }
 }

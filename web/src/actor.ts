@@ -22,6 +22,7 @@ export function actor(scene: T.Object3D, art: Art, row = -1, h = 1.79, floor = g
     emissiveMap: map, emissiveIntensity: hero ? 0.42 : 0.18,
   })
   const mesh = new T.Mesh(unitPlane, material)
+  if(hero)mesh.name='White hat'
   mesh.castShadow = mesh.receiveShadow = true
   const contact = new T.Mesh(unitPlane, shade(art.contact))
   contact.rotation.x = -Math.PI / 2
@@ -52,6 +53,7 @@ export function actor(scene: T.Object3D, art: Art, row = -1, h = 1.79, floor = g
     mesh.position.set(x, y + visible / 2 + 0.015, z)
     contact.position.set(x, y + 0.023, z)
   }
+  pose.shift = (index:number) => { if(!hero && cuts[index]) row=index }
   pose.hide = () => { mesh.visible = contact.visible = false }
   pose.mesh = mesh
   return pose

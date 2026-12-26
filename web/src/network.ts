@@ -1,10 +1,11 @@
+import { southCrossings } from './southLayout.ts'
 import {nextRamps,nextPaths} from './islandNetwork.ts'
 import {austinPath,austinCross} from './austinLayout.ts'
 import {kowloonPaths,kowloonRamps} from './kowloonDriveLayout.ts'
 import {hotelPath,inRoad,nathanPoint} from './cityLayout.ts'
 import {nathanCrossings,nathanSpine,ymtC,mokE1,nathanMarket} from './nathanLayout.ts'
 import { unpaidPath } from './unpaidLayout.ts'
-import { westPath, westPalacePath, galleryPath, shorePath } from './westLayout.ts'
+import { gamesWalk, westPath, westPalacePath, galleryPath, shorePath } from './westLayout.ts'
 import { jordanPath, jordanCafe } from './jordanLayout.ts'
 import { clamp, gap, type Point } from './road.ts'
 import { crossings, eastTst, waitPoint } from './transit.ts'
@@ -64,11 +65,13 @@ chain(...unpaidPath)
 chain(...austinPath.slice(0,4))
 join(...austinCross,'ramp')
 chain(...austinPath.slice(4))
+for(const [a,b] of southCrossings)join(a,b,'signal')
 for(const path of nextPaths)chain(...path)
 for(const [a,b] of nextRamps)join(a,b,'ramp')
 for(const path of kowloonPaths)chain(...path)
 for(const [a,b] of kowloonRamps)join(a,b,'ramp')
 chain(...westPath)
+chain(...gamesWalk)
 chain(...westPalacePath)
 chain(shorePath[0],westPath[11],westPath[10],shorePath[1])
 chain(galleryPath[0],westPath[12],...galleryPath.slice(1))
@@ -82,6 +85,7 @@ function clear(a:Node,b:Node) {
   for(let i=1;i<=count;i++) {
     const t=i/count
     const x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t
+    if(x>2300&&southCrossings.some(([l,r])=>Math.hypot(x-(l.x+r.x)/2,z-(l.z+r.z)/2)<2.2))return false
     if((height(a)>0 && inRoad(x,z)) || !walkable(x,z,height(a))) return false
   }
   return true

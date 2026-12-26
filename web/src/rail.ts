@@ -1,7 +1,7 @@
 import type { spawn } from './walk.ts'
 
-import {defaultLeg, optionsFor, planFor, stations, type Id} from './railRoutes.ts'
-export {defaultLeg, railLines, stations, type RailLine} from './railRoutes.ts'
+import {optionsFor, planFor, stations, transferRise, type Id} from './railRoutes.ts'
+export {defaultLeg, railLines, stations, stopOnly, transferRise, type RailLine} from './railRoutes.ts'
 
 export type RailPhase = 'hall'|'queue'|'gateIn'|'toPlatform'|'down'|'platform'|'waiting'|
   'boarding'|'seated'|'leaving'|'transfer'|'return'|'up'|'gateOut'|'exit'
@@ -183,9 +183,9 @@ function step(r:RailTrip,dt:number,dx:number,dz:number,fast:boolean) {
       break
     case 'transfer': {
       const next=changing(r)!
-      const flat=r.id==='ADM'
-      const u=ramp(t,.24,flat?3.89:6.15)
-      const offset=flat?0:Math.max(0,Math.min(1,(u-.17)/.66))*2.16
+      const rise=transferRise(edge!,next)
+      const u=ramp(t,.24,rise?6.15:3.89)
+      const offset=ramp(u,.17,.83)*rise
       move(r,x+3.38+11.62*u,1.81*u,offset)
       if(u===1) {
         r.leg=(r.leg??0)+1
@@ -236,7 +236,7 @@ export function tickRail(r: RailTrip, dt:number, dx:number, dz:number, fast:bool
 export function railPreview(id:string, phase:'hall'|'platform'|'seated'):RailTrip {
   const r=enterRail(id)
   if(phase==='hall') return r
-  chooseRail(r,defaultLeg(r.id).to)
+  chooseRail(r,optionsFor(r.id)[0].id)
   // Include the train, both sets of sliding doors and a waiting passenger.
   const scene=phase==='platform' ? 'waiting' : 'seated'
   while(r.phase!==scene && r.time<60) tickRail(r,0.1,0,0,false)

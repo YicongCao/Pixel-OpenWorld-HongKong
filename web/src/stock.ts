@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { regulars } from './calendar'
 import { actor } from './actor'
 import { type Art, Module, shade } from './art'
 import { receivingBay } from './manley'
@@ -173,12 +174,15 @@ export function stock(scene: T.Object3D, art: Art) {
   scene.add(root)
   staging(root, art)
   const cart = handcart(root, art), doors = receivingBay(root)
-  const porter = actor(root, art, 1), clerk = actor(root, art, 3, 1.71)
+  const porter=actor(root,art,1),clerk=actor(root,art,3,1.71)
   const bag = orderBag(root)
   const cartons = colours.map((_, i) => carton(root, i))
   const shelves = colours.map((_, i) => [0, 1, 2].map(j => tray(root, i, j)))
 
-  return (time: number,city=time) => {
+  return (time: number,city=time,hour=14) => {
+    const onShift=(i:number)=>hour>=regulars[i].start&&hour<regulars[i].end
+    porter.shift(onShift(1)?1:2)
+    clerk.shift(onShift(0)?3:0)
     const t = T.MathUtils.euclideanModulo(time, 112), u = t % 14
     const c = courierAt(t, u), s = clerkAt(t)
     if (t===68) {

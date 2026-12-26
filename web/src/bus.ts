@@ -36,15 +36,15 @@ export function setDoors(bus: T.Group, open: number) {
  * forward, -Z kerb. The passenger layout is design staging, not a survey.
  * Axles 0…2 rotate around local Z by -distance / 0.49 radians.
  */
-export function createBus(): T.Group {
-  return doubleDecker('H2')
+export function createBus(code = 'H2'): T.Group {
+  return doubleDecker(code)
 }
 
-export function doubleDecker(route: 'H2' | '271'): T.Group {
+export function doubleDecker(route: string): T.Group {
   const enclosed = route === '271'
   const body = enclosed ? 0xd71f36 : yellow
   const bus = new T.Group()
-  bus.name = enclosed ? 'KMB-271' : 'Sightseeing-H2'
+  bus.name = enclosed ? 'KMB-271' : 'Sightseeing-'+route
   const deck = new T.Group()
   deck.name = 'upperDeck'
   bus.add(deck)
@@ -119,14 +119,19 @@ export function doubleDecker(route: 'H2' | '271'): T.Group {
       part(new T.PlaneGeometry(w, h).rotateY(s < 0 ? Math.PI : 0).translate(x, y, s * z), c)
     }
     function routeNumber(x: number, y: number, unit: number, c: number, z: number) {
-      const route = ['101 111', '101 001', '111 111', '101 100', '101 111']
-      route.forEach((row, j) => {
+      const digits:Record<string,string[]> = {
+        H:['101','101','111','101','101'], K:['101','101','110','101','101'],
+        '1':['010','110','010','010','111'], '2':['111','001','111','100','111'],
+        '3':['111','001','111','001','111'], '4':['101','101','111','001','001'],
+      }
+      for(let j=0;j<5;j++) {
+        const row=[...route].map(c=>digits[c][j]).join(' ')
         for (const run of row.matchAll(/1+/g)) {
           const w = run[0].length
           const dx = run.index + (w - row.length) / 2
           decal(c, x + s * dx * unit, y + (2 - j) * unit, w * unit, unit, z)
         }
-      })
+      }
     }
     const ranges = s > 0 ? [[-5.73, 5.64]] : [
       [-5.73, doors[1] - doorHalf], [doors[1] + doorHalf, doors[0] - doorHalf], [doors[0] + doorHalf, 5.64],

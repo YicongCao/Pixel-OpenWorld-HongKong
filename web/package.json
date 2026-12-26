@@ -13,7 +13,11 @@
     "interchange": "node tests/interchange.mjs",
     "reload": "node tests/reload.mjs",
     "kowloon": "node tests/kowloon.mjs",
-    "island": "node tests/island.mjs"
+    "island": "node tests/island.mjs",
+    "menu": "node tests/menu.mjs",
+    "seat-cameras": "node tests/seat-cameras.mjs",
+    "day-trip": "node tests/day-trip.mjs",
+    "day-soak": "node tests/day-soak.mjs"
   },
   "dependencies": {
     "three": "0.188.0"

@@ -63,6 +63,9 @@ try {
   await snap('baseline')
   await page.keyboard.press('KeyV')
   await page.keyboard.press('KeyF')
+  // The offscreen station queue warms even while paused. Wait until
+  // its last render target has been released for the full-state comparison.
+  await page.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.walk).railReady)
   await page.keyboard.press('Escape')
   await page.waitForSelector('dialog[open]')
   const paused = await state()

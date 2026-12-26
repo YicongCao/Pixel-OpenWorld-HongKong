@@ -1,3 +1,7 @@
+import { south } from './south'
+import { oceanStation } from './oceanStation'
+import { eastLinks } from './eastLinks'
+import { shaTin } from './shaTin'
 import { foreshore } from "./foreshore"
 import * as T from 'three'
 import { type Art, Module } from './art'
@@ -15,7 +19,7 @@ function piers(group:T.Group){
   const streets=[['告士打道','Gloucester Road'],['港灣道','Harbour Road'],['只供落客','Alighting only']]
   for(const [i,s] of crossStops.slice(1).entries()){
     const m=new Module(),p=local(s,1.6,-.56)
-    stopPole(m,0,0,s.x,s,streets[i],'H2')
+    stopPole(m,0,0,s.x,s,streets[i],i===0?'H2  H2K':'H2')
     m.finish(group,'H2 · '+s.id,p.x,p.z,s.yaw)
   }
 }
@@ -29,6 +33,10 @@ function cells(group:T.Group) {
 export function harbourDrive(top:T.Group,art:Art){
   const road=new T.Group(),blocks=new T.Group(),offices=new T.Group(),access=new T.Group()
   top.add(road,blocks,offices,access)
+  const coast=south(top,art)
+  const station=oceanStation(top,art)
+  const east=eastLinks(top,art)
+  const riverside=shaTin(top,art)
   const cars=crossHarbour(road,art)
   const traffic=cells(road)
   const waterfront=foreshore(top,art)
@@ -40,7 +48,11 @@ export function harbourDrive(top:T.Group,art:Art){
   const point=new T.Vector3()
   return(g:Game,yaw:number,dusk:number,range:number,close:boolean)=>{
     const {x,y,z}=g.p
+    east(g.p,yaw,g.time,close)
+    const shaTinCrowd=riverside(g.p,yaw,g.time,g.hour,g.rain,g.day)
     point.set(x,y,z)
+    station(point)
+    const southCrowd=coast(g.time,g.hour,g.rain,yaw,dusk,g.day,g.p,close).crowd
     waterfront(g.p,g.time,yaw,close)
     road.visible=z<-240||x>370
     if(road.visible){
@@ -63,6 +75,6 @@ export function harbourDrive(top:T.Group,art:Art){
       }
       for(const {obj,box} of doors)obj.visible=box.distanceToPoint(point)<range+8
     }
-    return {exhibition:outcome.event,islandCrowd:outcome.crowd+admiraltyCrowd}
+    return {southCrowd,shaTinCrowd,exhibition:outcome.event,islandCrowd:outcome.crowd+admiraltyCrowd}
   }
 }

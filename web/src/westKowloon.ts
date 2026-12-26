@@ -550,6 +550,7 @@ function park(scene: T.Object3D, art: Art) {
     const grove = new Module()
     for (let n=0;n<Math.floor((xmax-xmin)*(zmax-zmin)/92);n++) {
       const x=xmin+rand()*(xmax-xmin), z=zmin+rand()*(zmax-zmin), q={x,z}
+      if (x>-179&&x< -153 && z>477 && z<516)continue
       if ((x > -163 && x < -136 && z>512 && z<534) || (z>569 && x< -188 && x> -245)) continue
       if ([museumDrive,austinRoad,westRing].some(line =>
         line.some((b,i) => i && beside(q,line[i-1],b)<11))) continue

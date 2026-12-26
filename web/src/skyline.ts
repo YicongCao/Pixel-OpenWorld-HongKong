@@ -122,7 +122,7 @@ function panorama() {
 
 export function skyline(scene: T.Scene) {
   const uniforms = {
-    strip: { value: panorama() }, dusk: { value: 0 },
+    strip: { value: panorama() }, dusk: { value: 0 }, urban: { value: true },
     mist: { value: new T.Color('#a8cddd') },
   }
   const material = new T.ShaderMaterial({
@@ -138,6 +138,7 @@ export function skyline(scene: T.Scene) {
     fragmentShader: `
       uniform sampler2D strip;
       uniform float dusk;
+      uniform bool urban;
       uniform vec3 mist;
       varying vec3 ray;
       void main() {
@@ -150,6 +151,18 @@ export function skyline(scene: T.Scene) {
         dx.x -= floor(dx.x + .5);
         dy.x -= floor(dy.x + .5);
         vec4 mask = textureGrad(strip, uv, dx, dy);
+        if (!urban) {
+          // Headlands, offshore islands and sheltered channels replace the
+          // Victoria Harbour office towers, preserving the same cloud layer.
+          float a = floor(turn * 1536.) * (6.28318530718/1536.);
+          float ridge = .05 + .043*sin(3.*a+.6) + .037*cos(8.*a) + .017*sin(17.*a)
+                      + .006*cos(43.*a) + .002*sin(99.*a);
+          float nearRidge = .034 + .029*cos(5.*a) + .013*cos(13.*a+.7)
+                         + .008*sin(29.*a) + .002*sin(82.*a);
+          mask.a = step(elev,max(ridge,nearRidge));
+          mask.r = mix(.264,.408,step(elev,nearRidge));
+          mask.g = 0.;
+        }
         vec3 haze = mix(vec3(.64,.75,.77), vec3(.77,.46,.31), dusk);
         vec3 blue = mix(vec3(.145,.392,.604), vec3(.177,.222,.413), dusk);
         vec3 sky = mix(haze, blue, smoothstep(-.06,.55,elev));
@@ -173,7 +186,8 @@ export function skyline(scene: T.Scene) {
   sky.frustumCulled = false
   sky.renderOrder = 1000
   scene.add(sky)
-  return (_camera: T.Camera, sunset: number) => {
+  return (camera: T.Camera, sunset: number, urban = camera.position.x <= 2300 && camera.position.z <= 5000) => {
+    uniforms.urban.value = urban
     uniforms.dusk.value = T.MathUtils.clamp(sunset, 0, 1)
     if (scene.fog) uniforms.mist.value.copy(scene.fog.color)
   }

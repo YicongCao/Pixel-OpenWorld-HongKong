@@ -38,14 +38,18 @@ export function decode(data:string):Game {
     fresh.error='線路已更新，已返回步行區'
     return fresh
   }
+  g.recovering??=false
+  g.suspended??=[]
+  g.lastPlan??=-1
   g.coverProgress??=Number(g.rain)
   const r=g.rail
-  if(!modes.includes(g.phase) || !validActor(g.p) || !Array.isArray(g.waypoints) ||
+  if(!Array.isArray(g.suspended) || !g.suspended.every(s=>typeof s==='string') ||
+    !Number.isSafeInteger(g.lastPlan) || !modes.includes(g.phase) || !validActor(g.p) || !Array.isArray(g.waypoints) ||
     !g.waypoints.every(q=>finite(q) && [undefined,'signal','ramp','lift'].includes(q.link)) ||
     !Array.isArray(g.itinerary) || !g.itinerary.every(s=>typeof s==='string') ||
     ![g.coverProgress,g.hour,g.day,g.rainAmount,g.weatherSince,g.shop?.elapsed,g.shop?.received,g.shop?.packed,g.shop?.stocked,g.clock,g.time,g.elapsed,g.crossing].every(Number.isFinite) ||
     ![g.seat,g.pass,g.from,g.to,g.preferred,g.rides,g.trips].every(Number.isSafeInteger) ||
-    ![g.express,g.rain,g.board,g.west,g.bell,g.dusk,g.bay].every(v=>typeof v==='boolean') ||
+    ![g.recovering,g.express,g.rain,g.board,g.west,g.bell,g.dusk,g.bay].every(v=>typeof v==='boolean') ||
     ![1,3,6].includes(g.speed) || !seats[g.seat] || !line.stops[g.from] || !line.stops[g.to] ||
     !line.stops[g.preferred] || g.to<=g.from || g.preferred<=g.from ||
     (g.phase==='rail')!==!!r ||
