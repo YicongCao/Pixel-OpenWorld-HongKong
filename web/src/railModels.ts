@@ -1,0 +1,407 @@
+import * as T from 'three'
+import { type Art, Module, label, paint, print, repeated, seeded } from './art'
+
+// Reversible cutaways. Coordinates are local metres with floor Y=0.
+// This three-car staging and the station plans are not full-scale MTR surveys.
+const sides = [-1,1], centers = [-20,0,20]
+const doors = centers.flatMap(c => [-7.5,-2.5,2.5,7.5].map(x => x+c))
+const pi = Math.PI, ink = '#202934', steel = '#a2b2bd', white = '#ebeee6', red = '#c81c38'
+const amber = '#efb635', light = '!#fff4cb', rubber = '#303538', mint = '!#6af5b2'
+const glass = new T.MeshPhongMaterial({ color:'#77abb9', specular:'#d5e3e7', transparent:true,
+  opacity:0.26, side:T.DoubleSide, depthWrite:false })
+glass.forceSinglePass = true
+const ring = new T.TorusGeometry(0.41,0.089,6,12)
+const tire = new T.CylinderGeometry(0.5,0.5,1,20).rotateX(pi/2)
+const clamp = (x: number) => T.MathUtils.clamp(x,0,1)
+
+function roundel() {
+  return print(paint(128,128,c => {
+    c.fillStyle = '#bf1436'
+    c.beginPath(); c.arc(64,64,63,0,pi*2); c.fill()
+    c.strokeStyle = '#fff'
+    c.lineWidth = 7.5
+    c.lineCap = 'round'
+    c.beginPath(); c.moveTo(64,18); c.lineTo(64,110); c.stroke()
+    for (const s of sides) {
+      c.beginPath(); c.moveTo(25,64+s*37)
+      c.bezierCurveTo(25,64-s*12,103,64-s*12,103,64+s*37)
+      c.stroke()
+    }
+  }))
+}
+function panel(top: string, sub = '', bg = '#1d2b3f', color = '#fff7e8') {
+  return print(label(top,sub,color,bg,512))
+}
+
+// Sliding pairs share a transform across all twelve openings. The panels leave
+// a full 1.60 m aperture, with narrow sills outside the walking envelope.
+function sliding(parent: T.Group, side: number, screen = false) {
+  for (const half of sides) {
+    const m = new Module()
+    const z = screen ? -4.965 : 1.49*side
+    for (const d of doors) {
+      const x = d + 0.4*half
+      const h = screen ? 2.53 : 2.17
+      for (const s of sides) {
+        m.box(ink,x+0.377*s,h/2,z,0.048,h,0.048)
+        m.box(screen ? ink : steel,x,h/2+s*(h/2-0.066),z,0.72,0.132,0.048)
+      }
+      if (screen) {
+        m.panel(glass,x,1.26,z,0.735,2.41)
+        m.box(amber,x-half*0.35,1.27,z,0.026,2.48,0.055)
+        m.box('#9baeb8',x,1.09,z,0.718,0.044,0.047)
+        for (let i=0;i<4;i++) m.box(white,x-0.27+0.18*i,1.45,z,0.072,0.063,0.031)
+      } else {
+        m.box(steel,x,0.49,z,0.717,0.945,0.042)
+        m.box(steel,x,1.999,z,0.717,0.299,0.042)
+        m.box(red,x,0.804,z,0.714,0.158,0.053)
+        m.panel(glass,x,1.405,z,0.65,0.858)
+        for (const s of sides) {
+          m.box(rubber,x+s*0.34,1.406,z,0.028,0.893,0.039)
+          m.box(rubber,x,1.406+s*0.441,z,0.699,0.032,0.049)
+        }
+      }
+    }
+    m.finish(parent,'Leaf '+side+' '+half)
+  }
+}
+function slide(parent: T.Group, side: number, open: number) {
+  for (const half of sides) parent.getObjectByName('Leaf '+side+' '+half)!.position.x = half*0.837*clamp(open)
+}
+export function trainDoors(train: T.Group, openness: number, platformSide: 1 | -1 | 0 = 1) {
+  for (const side of sides) slide(train,side,!platformSide || platformSide === side ? openness : 0)
+}
+
+export function train(art: Art): T.Group {
+  const root = new T.Group()
+  root.name = 'Tsuen Wan Line · train'
+  const m = new Module(), roof = new Module(), logo = roundel()
+  const vinyl = new T.MeshLambertMaterial({map:repeated(art.mosaic,10,2),color:'#a5b5c0'})
+  const diagram = print(paint(256,38,c=>{
+    c.fillStyle='#f6f3db';c.fillRect(0,0,256,38)
+    c.fillStyle='#bf1931';c.fillRect(7,16,242,6)
+    for(let i=0;i<16;i++) {
+      c.fillStyle=i===5 ? '#1baa76' : '#313d48'
+      c.fillRect(8+15.48*i,12,7,14)
+      c.fillRect(7+15.48*i,i%2 ? 4:29,10,3)
+    }
+  }))
+  for (const cx of centers) {
+    m.box(vinyl,cx,-0.067,0,19.76,0.134,2.99)
+    m.box('#5e6567',cx,-0.35,0,19.55,0.42,2.81)
+    m.box('#333b45',cx,-0.656,0,11.83,0.31,1.82)
+    for (const s of sides) {
+      const x = cx+s*6.66
+      m.box(rubber,x,-0.601,0,3.51,0.5,2.16)
+      for (const t of sides) for (const a of sides) {
+        m.add(tire,ink,x+t*1.18,-0.739,a*0.83,0.759,0.759,0.22)
+        m.add(tire,steel,x+t*1.18,-0.739,a*0.98,0.439,0.439,0.115)
+      }
+      m.box(steel,cx,0.003,s*0.619,19.61,0.006,0.028)
+      roof.box(light,cx,2.509,s*0.76,18.77,0.03,0.13)
+      roof.box('#7f8c96',cx,2.507,s*1.08,19.31,0.049,0.24)
+      for (let j=-1;j<=1;j++) roof.box('#40505a',cx,2.476,s*1.08+j*0.067,19.07,0.018,0.028)
+      roof.box(steel,cx,2.58,s*1.315,19.69,0.36,0.31,s*0.33)
+      for (const t of sides) {
+        const a = cx+t*4.67
+        roof.box('#8a9ca0',a,2.867,s*0.53,4.73,0.25,0.95)
+        for (let i=0;i<12;i++) roof.box('#46545d',a-2.1+i*0.375,3.002,s*0.53,0.128,0.043,0.81)
+      }
+    }
+    roof.box(white,cx,2.617,0,19.68,0.164,2.72)
+    // Three transverse bays of facing longitudinal benches. Standing rails
+    // stop short of door axes, leaving the middle of each vestibule clear.
+    for (const s of sides) for (const u of [-5,0,5]) {
+      const suspended = s>0 ? roof : m
+      const x = cx+u, z = s*1.09
+      m.box('#667782',x,0.244,s*1.22,2.41,0.298,0.41)
+      m.box(white,x,0.385,z,2.49,0.081,0.62)
+      for (let i=-1;i<=1;i++) {
+        const c = u===-5 && i===-1 ? '#b74551' : '#bdced3'
+        m.box(c,x+i*0.8,0.429,z,0.774,0.042,0.57)
+        m.box(c,x+i*0.8,0.729,s*1.36,0.772,0.622,0.092,s*0.14)
+        m.box('#798984',x+i*0.8,0.73,s*1.306,0.63,0.043,0.065)
+      }
+      for (const offset of [-1.2,-0.4,0.4,1.2]) {
+        suspended.pipe('#3e7786',x+offset,2.117,s*0.678,0.039,0.194)
+        suspended.add(ring,'#24738a',x+offset,1.951,s*0.678,0.187,0.186,0.171)
+      }
+      suspended.pipe(steel,x,2.229,s*0.678,0.061,2.91,0,pi/2)
+      for (const t of sides) {
+        const post = x+t*1.37
+        m.pipe(steel,post,1.093,s*0.75,0.051,2.183)
+        m.pipe(steel,post,0.826,s*1.023,0.051,0.6,pi/2)
+        m.pipe(steel,post,2.144,s*0.721,0.052,0.197,-s*0.41)
+        m.pipe('#4896a3',post,1.32,s*0.75,0.061,0.32)
+      }
+    }
+  }
+  for (const x of [-10,10]) {
+    m.box('#65717b',x,-0.046,0,0.248,0.092,2.91)
+    for (const s of sides) for(let j=-1;j<=1;j++) m.box(ink,x+j*0.102,1.14,s*1.408,0.081,2.46,0.221)
+    roof.box(rubber,x,2.563,0,0.39,0.264,2.89)
+  }
+  const cabs = new T.Group()
+  cabs.name = 'Cabs'
+  root.add(cabs)
+  for (const s of sides) {
+    const side = new Module()
+    for (const cx of centers) {
+      side.box(white,cx,2.359,s*1.443,19.68,0.366,0.082)
+      side.box(red,cx,2.49,s*1.487,19.68,0.076,0.024)
+      for (const x of [-5,0,5]) {
+        const u = cx+x
+        side.box(steel,u,0.457,s*1.422,3.39,1.11,0.093)
+        side.box(red,u,0.804,s*1.45,3.39,0.16,0.062)
+        side.box(white,u,2.044,s*1.428,3.39,0.283,0.106)
+        side.box('#89949a',u,0.217,s*1.464,3.38,0.067,0.026)
+        side.box('#d5ded9',u,0.125,s*1.464,3.38,0.056,0.026)
+        side.panel(glass,u,1.46,s*1.426,3.18,0.91)
+        for (const v of sides) {
+          side.box(ink,u,1.46+v*0.447,s*1.441,3.24,0.062,0.058)
+          side.box('#7f939f',u+v*1.61,1.57,s*1.429,0.164,1.23,0.069)
+        }
+      }
+      for(const t of sides) {
+        const x=cx+9.06*t
+        side.box(steel,x,1.027,s*1.42,1.52,2.29,0.082)
+        side.box(red,x,0.804,s*1.467,1.52,0.16,0.023)
+        side.panel(logo,x,1.55,s*1.467,0.52,0.52,0,s>0?0:pi)
+      }
+    }
+    for(const x of doors) {
+      side.panel(diagram,x,2.342,s*1.394,1.66,0.238,0,s>0?pi:0)
+      side.box(amber,x,0.006,s*1.423,1.56,0.012,0.121)
+      side.box(light,x,2.188,s*1.478,0.389,0.034,0.031)
+    }
+    const wall = side.finish(root,s>0?'nearWall':'farWall')
+    sliding(wall,s)
+    // Tapered driving end, sloped dark windscreen, red mask and running lamps.
+    const nose = new Module()
+    nose.box(darkCab,0,1.12,0,2.91,2.25,1.12)
+    nose.box(red,0,0.618,0.72,2.91,1.41,0.64)
+    nose.box(ink,0,1.89,0.521,2.86,1.48,0.62,-0.26)
+    nose.box('#334a57',0,1.874,0.857,2.54,1.14,0.045,-0.26)
+    nose.box(ink,0,2.292,0.778,1.54,0.215,0.049,-0.26)
+    nose.box(rubber,0,1.852,0.905,0.051,1.064,0.027,-0.26)
+    nose.box(steel,0,-0.145,1.05,1.79,0.123,0.159)
+    nose.box(ink,0,-0.388,1.063,0.69,0.339,0.381)
+    nose.box(ink,0,0.442,1.033,2.79,0.64,0.12)
+    for (const a of sides) {
+      nose.box('#92989a',a*0.61,1.58,0.983,0.774,0.043,0.043,-0.26,0,-a*0.23)
+      nose.box(red,a*1.353,1.872,0.771,0.149,1.37,0.172,-0.26)
+      nose.box(s<0?light:'!#e8362d',a*1.087,0.512,1.122,0.42,0.152,0.057,0,0,a*0.16)
+    }
+    nose.panel(logo,0,0.947,1.054,0.383,0.383)
+    nose.finish(cabs,'Cab',29.34*s,0,s*pi/2)
+  }
+  m.finish(root,'Saloon')
+  roof.finish(root,'roof')
+  return root
+}
+const darkCab = '#1b252e'
+
+function tile(id: string) {
+  const rand = seeded(1979)
+  const shade = id==='TST' ? ['#dbab37','#f2bc3a','#e9ae24','#fcc549'] :
+    id==='JOR' ? ['#147461','#0b6957','#187966','#256f59'] :
+    ['#536b77','#5f8293','#7e9da7','#617e8e']
+  const tex = paint(96,96,c=>{
+    c.fillStyle = '#36424a'
+    c.fillRect(0,0,96,96)
+    for(let i=0;i<12;i++) for(let j=0;j<12;j++) {
+      c.fillStyle = shade[Math.floor(rand()*4)]
+      c.fillRect(i*8,j*8,7,7)
+    }
+  })
+  tex.magFilter = T.NearestFilter
+  return new T.MeshLambertMaterial({map:tex})
+}
+function gateBank(m: Module) {
+  for (const s of sides) {
+    for (let j=0; j<3; j++) {
+      const z = (1.06+1.95*j)*s
+      m.box(steel,0,0.47,z,1.94,0.94,0.48)
+      m.box(ink,0,0.997,z,1.95,0.138,0.49)
+      m.box('#697981',0,0.061,z,1.97,0.12,0.5)
+      for (const t of sides) {
+        m.box('#344456',t*0.63,1.1,z,0.48,0.087,0.381)
+        m.box('#ecb93e',t*0.67,1.154,z,0.296,0.026,0.262)
+        m.box('#548eb0',t*0.31,1.095,z,0.21,0.03,0.262)
+        m.box(j===0 ? mint:'!#ec5837',t*0.976,0.716,z,0.044,0.12,0.263)
+      }
+    }
+    for(let j=0;j<2;j++) m.box('#a34753',0,0.63,(2.03+1.95*j)*s,0.129,0.59,1.51)
+  }
+}
+
+function slab() {
+  const rand = seeded(1998)
+  return paint(128,128,c=>{
+    c.fillStyle = '#7b868d'
+    c.fillRect(0,0,128,128)
+    for(let i=0;i<4;i++) for(let j=0;j<4;j++) {
+      c.fillStyle = ['#aeb6b8','#babfc0','#c1c3bf','#b8bfbe'][Math.floor(rand()*4)]
+      c.fillRect(i*32,j*32,31,31)
+    }
+    for(let i=0;i<2400;i++){
+      c.fillStyle = i%2 ? '#e2e3db72':'#525f6633'
+      c.fillRect(Math.floor(rand()*128),Math.floor(rand()*128),1,1)
+    }
+  })
+}
+function ticketMachines(m: Module) {
+  for (let i=0;i<3;i++) {
+    const x = -9.58+i*1.34
+    m.box(steel,x,1.021,-5.24,1.27,2.04,0.83)
+    m.box('#334151',x,1.37,-4.808,1.146,1.14,0.11)
+    m.box('!#6bc4d2',x-0.169,1.477,-4.74,0.61,0.487,0.067)
+    m.box('#5989ba',x-0.2,1.595,-4.699,0.413,0.078,0.023)
+    m.box(amber,x+0.344,1.36,-4.71,0.212,0.215,0.129)
+    m.box(ink,x,0.657,-4.801,0.564,0.171,0.104)
+    m.box(red,x,2.046,-5.179,1.266,0.155,0.823)
+  }
+}
+function escalator(m: Module) {
+  // First steps and newels at the rear of the atrium. The transition between
+  // levels belongs to the game, so the walking lane at Z=0 stays level.
+  for(let j=0;j<12;j++) {
+    const h = 0.131*(j+1), z = -1.93-j*0.341
+    m.box('#545d65',15,h/2,z,2.78,h,0.344)
+    m.box(amber,15,h,z+0.14,2.78,0.021,0.04)
+  }
+  for(const s of sides) {
+    m.box(steel,15+s*1.48,1.16,-3.72,0.184,1.49,4.28,0.35)
+    m.box(ink,15+s*1.48,1.912,-3.5,0.197,0.112,4.29,0.35)
+    m.box(mint,15+s*1.48,0.72,-1.52,0.13,0.198,0.061)
+  }
+}
+
+export function station(art: Art, id: string, name: string, toward: string, platform: number) {
+  const hall = new T.Group(), deck = new T.Group()
+  hall.name = id+' concourse'
+  deck.name = id+' platform'
+  const m = new Module(), p = new Module()
+  const tiles = tile(id), logo = roundel()
+  const en = ({TST:'Tsim Sha Tsui',JOR:'Jordan',ETS:'East Tsim Sha Tsui'} as Record<string,string>)[id] ?? id
+  const heading = panel(name,en)
+  const destinations = panel(platform+'  '+(toward.startsWith('往') ? toward : '往'+toward),
+    toward.includes('荃灣')?'Tsuen Wan':toward.includes('中環')?'Central':'')
+  const exit = panel('出口  ↓','EXIT','#2b543e')
+  const stone = slab()
+  const pavement = (w:number,d:number) => new T.MeshLambertMaterial({map:repeated(stone,w,d)})
+  m.box(pavement(19,5),0,-0.084,0,46,0.168,12)
+  for(const [x,w] of [[-21,4],[-15,8],[1.07,24.12],[19.92,6.12]]) {
+    const count = Math.round(w/1.9)
+    for(let i=0;i<count;i++) m.box(tiles,x-w/2+(i+0.5)*w/count,1.99,-5.861,w/count,3.98,0.248)
+    m.box(ink,x,0.173,-5.69,w,0.346,0.16)
+    m.box(white,x,3.67,-5.57,w,0.357,0.531)
+    m.box(light,x,3.481,-5.35,w-0.2,0.037,0.214)
+  }
+  // No front wall. The X=-15 street link is clear through the whole hall.
+  m.box(ink,-15,3.57,-5.71,8.26,0.83,0.42)
+  m.panel(exit,-15,3.59,-5.2,2.47,0.72)
+  // Keep the entrance recognisable on a portrait screen when both the
+  // ticket machines and the far end of the concourse are out of frame.
+  m.box(ink,-15,2.02,-5.62,5.42,1.27,0.13)
+  m.panel(logo,-17.03,2.02,-5.535,0.96,0.96)
+  m.panel(heading,-14.44,2.02,-5.536,4.01,1.16)
+  for(const s of sides) {
+    m.box(steel,-15+3.74*s,1.59,-5.51,0.23,3.18,0.39)
+    m.box('#354757',-15+3.74*s,0.24,-5.48,0.34,0.48,0.48)
+    m.box(light,-15+2.53*s,3.11,-5.455,1.94,0.055,0.35)
+  }
+  for(const dx of [-0.09,0,0.09]) m.box('#b59245',-15+dx,0.005,3.11,0.047,0.009,5.76)
+  m.box(ink,15,3.62,-5.42,4.26,0.817,0.342)
+  m.panel(destinations,15,3.64,-5.23,3.52,0.756)
+  m.panel(heading,6.3,2.32,-5.68,7.23,1.64)
+  m.panel(logo,1.68,2.31,-5.678,1.34,1.34)
+  m.panel(panel('售票機','Ticket machines'),-8.24,2.77,-5.676,3.84,0.847)
+  m.panel(heading,-21,2.12,-5.677,3.62,1.09)
+  // Tactile guiding line and card readers. Keep the central gate level.
+  for(const z of [-0.09,0,0.09]) m.box('#b59245',0,0.005,z,30.38,0.009,0.047)
+  for(const x of [-15,15]) m.box(amber,x,0.009,0,0.614,0.017,0.441)
+  m.box(ink,0,3.073,0,5.43,0.646,0.293)
+  m.panel(panel('入閘  →','Entry'),0,3.078,0.164,2.575,0.597)
+  for(const s of sides) {
+    m.pipe(steel,0,1.94,s*1.1,0.081,1.72)
+    m.box(steel,0,2.817,s*0.56,0.106,0.096,1.14)
+    m.box('#354757',0,3.119,s*1.08,0.12,0.69,0.1)
+    m.panel(logo,0,3.143,s*1.15,0.541,0.541,0,s>0 ? 0 : pi)
+  }
+  const wallBase = new T.MeshLambertMaterial({map:repeated(art.mosaic,3,1),color:'#aeb9ba'})
+  m.box(wallBase,-4.03,0.514,-5.55,4.04,1.02,0.28)
+  m.box(ink,-4.03,2.11,-5.464,3.92,1.931,0.126)
+  m.panel(heading,-4.03,2.52,-5.381,3.22,0.71)
+  for(let i=0;i<11;i++) {
+    m.box('#f4eecc',-5.71+i*0.338,1.635,-5.361,0.29,0.38,0.027)
+    m.box(red,-5.71+i*0.338,1.79,-5.335,0.266,0.06,0.02)
+  }
+  ticketMachines(m)
+  gateBank(m)
+  escalator(m)
+  m.finish(hall,'Hall fixtures')
+  const flaps = sides.map(s=>{
+    const leaf = new Module()
+    leaf.box('#b32335',0,0.623,0.41*s,0.086,0.67,0.821)
+    leaf.box(white,0,0.834,0.41*s,0.092,0.081,0.725)
+    return leaf.finish(hall,'Fare gate '+s)
+  })
+
+  const base = new Module()
+  base.box(pavement(30,3),0,-0.118,-1.25,80,0.236,7.5)
+  base.box('#373e4c',0,-0.637,-4.829,80,1.217,0.321)
+  base.box('#252931',0,-1.42,-6.72,80,0.243,3.51)
+  base.box('#303f49',0,1.135,-8.58,80,5.33,0.23)
+  for (const s of sides) base.box(steel,0,-1.198,-6.57+0.83*s,80,0.159,0.1)
+  for (let j=0;j<87;j++) base.box('#515659',j*0.917-39.45,-1.29,-6.57,0.21,0.104,2.38)
+  // The wall is visible through the windows as the train enters a station.
+  for (let j=-7;j<=7;j++) {
+    base.box(tiles,j*5,1.46,-8.438,4.99,2.85,0.039)
+    if (j%2) base.panel(logo,j*5,1.45,-8.411,0.711,0.711)
+    else base.panel(heading,j*5+0.66,1.345,-8.411,1.462,0.555)
+  }
+  for (let j=-6;j<=6;j++) {
+    const x = 5*j, w = Math.abs(j)===6 ? 1.7:3.4, u = x + (Math.abs(j)===6 ? -Math.sign(j)*0.85:0)
+    p.panel(glass,u,1.26,-4.995,w,2.52)
+    p.box(ink,u,0.141,-4.946,w,0.28,0.105)
+    p.box(steel,u,1.059,-4.939,w,0.048,0.073)
+    for (const s of sides) p.box(ink,u+s*(w/2-0.065),1.264,-4.96,0.116,2.53,0.127)
+  }
+  for (const s of sides) {
+    p.box(ink,s*35,1.29,-4.925,10,2.58,0.15)
+    for (let j=0;j<5;j++) p.box('#4f5f6a',s*(30.7+2*j),1.28,-4.79,0.31,2.47,0.27)
+    p.panel(heading,s*34.86,1.541,-4.76,5.36,1.29)
+  }
+  p.box('#334453',0,2.677,-4.934,80,0.325,0.197)
+  p.box(red,0,2.73,-4.823,80,0.096,0.035)
+  p.box(light,0,2.494,-4.811,80,0.036,0.099)
+  for(const z of [-4.48,-4.37,-4.26]) base.box(amber,0,0.009,z,79.86,0.017,0.065)
+  for (const x of doors) {
+    base.box(amber,x,0.011,-4.738,1.6,0.018,0.219)
+    p.box('!#e49524',x,2.676,-4.781,0.254,0.149,0.059)
+    for (const s of sides) {
+      base.box('#ebdfb3',x+1.16*s,0.007,-3.59,0.079,0.013,0.964,0,s*0.411)
+      base.box('#e7a143',x+0.914*s,0.009,-4.02,0.37,0.014,0.094)
+    }
+  }
+  for (const x of [-29.95,-10,10,29.95]) {
+    p.box(tiles,x,1.777,-2.515,1.52,3.55,0.84)
+    p.box(ink,x,0.181,-2.5,1.56,0.362,0.912)
+    p.panel(heading,x,1.866,-2.071,1.457,0.576)
+    p.panel(logo,x,2.643,-2.071,0.574,0.574)
+    p.box(ink,x,3.298,-2.384,3.77,0.751,0.627)
+    p.panel(destinations,x,3.304,-2.055,3.688,0.674)
+    for(const s of sides) p.panel(heading,x+s*0.772,1.862,-2.515,0.821,0.426,0,s*pi/2)
+  }
+  base.finish(deck,'Platform base')
+  const fixtures = p.finish(deck,'Platform fixtures')
+  sliding(fixtures,0,true)
+  return {
+    hall, platform:deck,
+    gate(open: number) {
+      flaps.forEach((f,i) => { f.scale.z = Math.max(0.001,1-clamp(open)); f.position.z=0.82*sides[i]*clamp(open) })
+    },
+    screen(open: number) { slide(deck,0,open) },
+  }
+}

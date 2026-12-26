@@ -47,3 +47,8 @@
 #sound,#dusk{width:100%;margin-top:7px}
 #start:disabled{opacity:.48;cursor:default}
 @media(max-width:480px){#tracker{width:max-content;max-width:97vw;gap:4px;padding:7px}#notice{max-width:34vw}#tracker button{padding:0 7px}#planner select{font-size:14px}}
+.memory{display:flex;gap:8px}
+.memory button{flex:1;padding:0 8px}
+#memory{font-size:13px;color:var(--gold);text-align:center}
+#memory:not(:empty){margin-top:8px}
+@media(max-width:550px){#tracker{flex-wrap:wrap;justify-content:center;row-gap:7px}#tracker:has(#portal:not([hidden])) #notice{max-width:65vw}#tracker:has(#portal:not([hidden])){width:min(360px,95vw)}}

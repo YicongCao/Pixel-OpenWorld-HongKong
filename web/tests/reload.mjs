@@ -1,0 +1,81 @@
+// Portrait layout, covered bus, hard reload, then a normal walk back to the hotel.
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+import { mkdir, writeFile } from 'node:fs/promises'
+import assert from 'node:assert/strict'
+import { gap, localBus, waitPoint } from '../src/transit.ts'
+import { walkable } from '../src/walk.ts'
+const out='../.local/covered'
+await mkdir(out,{recursive:true})
+const server=await preview({preview:{host:'127.0.0.1',port:4205}})
+const browser=await chromium.launch({channel:'chrome',headless:true})
+const errors=[], shots=[]
+try {
+  const page=await browser.newPage({viewport:{width:390,height:844}})
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+  page.on('requestfailed',r=>errors.push(new URL(r.url()).pathname))
+  const read=()=>page.locator('canvas').evaluate(c=>JSON.parse(c.dataset.walk))
+  const until=phase=>page.waitForFunction(phase=>JSON.parse(document.querySelector('canvas').dataset.walk).phase===phase,phase,{timeout:65000})
+  async function snapshot(name) {
+    const g=await read()
+    const fit=await page.evaluate(()=> Array.from(document.querySelectorAll('button,select')).filter(e=>{
+      const box=e.getBoundingClientRect()
+      return box.width && (box.left<0||box.right>innerWidth+1)
+    }).map(e=>e.id))
+    assert.deepEqual(fit,[])
+    shots.push({name,phase:g.phase,seat:g.seat,clock:g.clock,pass:g.pass,x:g.x,z:g.z})
+    console.log(name,g.phase,g.clock)
+    await page.screenshot({path:out+'/'+name+'.png'})
+  }
+  await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
+  await page.waitForSelector('[data-walk]')
+  await page.click('#tours')
+  await page.click('#kmb')
+  await page.locator('#seats button').nth(1).click()
+  await snapshot('ticket')
+  await page.click('#start')
+  await until('queue')
+  await page.click('#pace')
+  await until('seated')
+  await page.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.walk).kmb.speed>2)
+  await snapshot('inside')
+  await page.click('#pause')
+  await page.click('#save')
+  await snapshot('pause')
+  const keep=g=>({line:g.line,pass:g.pass,phase:g.phase,clock:g.clock,p:g.p,seat:g.seat,kmb:g.kmb,waiting:g.waiting,time:g.time})
+  const saved=keep(await read())
+  assert.equal(saved.line,'kmb')
+  assert.equal(saved.seat,1)
+  await page.reload({waitUntil:'networkidle'})
+  await page.waitForSelector('[data-walk]')
+  await until('foot')
+  await page.click('#pause')
+  await page.click('#load')
+  await page.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.walk).phase==='seated')
+  assert.deepEqual(keep(await read()),saved)
+  await page.click('#resume')
+  await snapshot('restored')
+  await until('foot')
+  const end=await read()
+  assert.equal(end.trips,1)
+  assert(walkable(end.x,end.z) && gap(end,localBus.stops[1])<6)
+  await snapshot('alighted')
+  await page.click('#tours')
+  await page.click('#kmb')
+  await page.selectOption('#departure','walk')
+  await page.click('#start')
+  await until('approach')
+  await page.click('#pace')
+  await page.click('#pace')
+  await until('queue')
+  assert(gap(await read(),waitPoint(localBus.stops[0]))<.01)
+  await snapshot('back')
+  await page.click('#action')
+  await until('foot')
+  assert.deepEqual(errors,[])
+  await writeFile(out+'/result.json',JSON.stringify({browser:browser.version(),shots,errors},null,2)+'\n')
+}finally{
+  await browser.close()
+  await server.close()
+}

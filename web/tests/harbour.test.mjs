@@ -50,7 +50,8 @@ test('ringing before the intermediate stop ends the itinerary on its pavement',(
 })
 
 test('all walking destinations connect in both directions, with explicit portals and no projected shortcuts',()=>{
-  const values=[...ports.values()]
+  const values=[...ports.values()].filter(p=>p.x>-100)
+  assert(values.length>=9)
   const failures=[]
   for(const start of values)for(const end of values){
     if(start===end)continue

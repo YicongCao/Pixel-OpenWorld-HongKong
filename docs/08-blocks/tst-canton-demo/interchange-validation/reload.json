@@ -1,0 +1,60 @@
+{
+  "browser": "159.0.8154.113",
+  "shots": [
+    {
+      "name": "ticket",
+      "phase": "foot",
+      "seat": 0,
+      "clock": 177.96094934754717,
+      "pass": 0,
+      "x": -5,
+      "z": -2
+    },
+    {
+      "name": "inside",
+      "phase": "seated",
+      "seat": 1,
+      "clock": 395.7746191547175,
+      "pass": 1,
+      "x": -2.67266768838104,
+      "z": 2.33
+    },
+    {
+      "name": "pause",
+      "phase": "seated",
+      "seat": 1,
+      "clock": 396.0242191547176,
+      "pass": 1,
+      "x": -2.1014660755766092,
+      "z": 2.33
+    },
+    {
+      "name": "restored",
+      "phase": "seated",
+      "seat": 1,
+      "clock": 396.0242191547176,
+      "pass": 1,
+      "x": -2.1014660755766092,
+      "z": 2.33
+    },
+    {
+      "name": "alighted",
+      "phase": "foot",
+      "seat": 1,
+      "clock": 429.42291915473413,
+      "pass": 1,
+      "x": 168.98999999999998,
+      "z": -2.8
+    },
+    {
+      "name": "back",
+      "phase": "queue",
+      "seat": 0,
+      "clock": 477.5881191547455,
+      "pass": 2,
+      "x": 3.35,
+      "z": -1.8
+    }
+  ],
+  "errors": []
+}

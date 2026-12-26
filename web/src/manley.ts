@@ -82,7 +82,8 @@ function cosmetics(scene: T.Object3D, art: Art) {
   // Sorting bench, standing inside the glazing and clear of both entrances.
   m.box('#77203c', 0.68, ground + 0.35, -1.27, 0.77, 0.7, 0.66)
   m.box('#e0bd91', 0.68, ground + 0.725, -1.27, 0.82, 0.05, 0.69)
-  m.box(ink, -0.16, 1.95, -0.23, 0.69, 3.48, 0.64)
+  // Flush cladding between the doors leaves a continuous aisle behind it.
+  m.box(ink, -0.16, 1.95, 0.025, 0.69, 3.48, 0.15)
   m.panel(mirror, -0.16, 1.95, 0.101, 0.67, 3.48)
   m.panel(print(art.cosmetics), -0.16, 2.78, 0.122, 0.61, 0.22)
   for (const x of [-4, -2.04, -0.52, 0.21, 1.11, 3.16, 3.94]) {

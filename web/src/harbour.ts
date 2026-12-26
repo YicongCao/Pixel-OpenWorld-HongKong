@@ -1,3 +1,5 @@
+import { unpaid } from './unpaid'
+import { inUnpaid } from './unpaidLayout'
 import * as T from 'three'
 import { Module, type Art, label, paint, print, repeated, seeded } from './art'
 import { ground as g } from './walk'
@@ -194,7 +196,10 @@ function subway(top:T.Group, below:T.Group, art:Art) {
 export function harbour(world:T.Group, below:T.Group, art:Art) {
   const sea=ocean(world)
   esplanade(world,art)
-  const cabin=subway(world,below,art)
+  const underpass=new T.Group()
+  below.add(underpass)
+  const cabin=subway(world,underpass,art)
+  const passage=unpaid(below,art)
   type Section='water'|'hotels'|'market'
   const blocks:{obj:T.Object3D, box:T.Box3, area:Section}[]=[]
   function section(area:Section,build:()=>void) {
@@ -214,6 +219,8 @@ export function harbour(world:T.Group, below:T.Group, art:Art) {
     const {p}=g
     const lower = p.y<.2 || g.phase==='ramp' || g.phase==='lift'
     below.visible=lower
+    underpass.visible=!inUnpaid(p)
+    passage(g.time,yaw,p)
     world.visible=!lower
     cabin.position.y=g.phase==='lift'?p.y:passageY
     sea(g.time)

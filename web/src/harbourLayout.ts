@@ -1,3 +1,6 @@
+import { unpaidPath, unpaidWalkable, unpaidYaw } from './unpaidLayout.ts'
+import { jordanPath,jordanCafe,jordanYaw } from './jordanLayout.ts'
+import { westPath, westPalacePath, westStop } from './westLayout.ts'
 import { haiphongPath, haiphongWalkable } from './haiphongLayout.ts'
 import { clamp, gap, type Point } from './road.ts'
 import harbour from '../../data/blocks/tst-canton-demo/harbour-links.json' with {type:'json'}
@@ -21,12 +24,14 @@ export const northTrees = [-21,-38,-56,-68,-83,-105,-125,-166,-179,-200,-252,-26
 export const southTrees = [63,31,17,-14,-29,-52,-64,-90,-102,-113,-143,-164,-205,-225,-245,-272,-290]
 const trees = [...northTrees.map(z=>({x:226.5,z})),...southTrees.map(z=>({x:240.3,z}))]
 export const ports = new Map([
-  ['尖東站 J · 地面',jTop],['尖東站 J · 地下',jLower],['海濱長廊',shore],['文化中心',culture],
+  ['西九文化區站',westPath[0]],['藝術公園',westPath[6]],['香港故宮文化博物館',westPalacePath.at(-1)!],['M+ 前地',westPath.at(-1)!],
+  ['佐敦站 B1',jordanPath[0]],['德成街 · 鍋心',jordanPath.at(-1)!],['德成街 · 咖啡店',jordanCafe],
+  ['尖沙咀站 · 中間道通道',unpaidPath.at(-1)!],['尖東站 J · 地面',jTop],['尖東站 J · 地下',jLower],['海濱長廊',shore],['文化中心',culture],
   ['鐘樓',clockTower],['天星碼頭',pier],['海防道',marketGate],['尖沙咀站 A1',a1],['文利大廈',manley],
 ])
 
 export function subWalkable(x:number,z:number) {
-  return x >= 235.6 && x <= 254.3 && z>=-192.2 && z<=-188.65
+  return unpaidWalkable(x,z) || x >= 235.6 && x <= 254.3 && z>=-192.2 && z<=-188.65
 }
 export function harbourWalkable(x:number, z:number) {
   if (haiphongWalkable(x,z)) return true
@@ -45,7 +50,14 @@ export function harbourWalkable(x:number, z:number) {
 }
 
 export function streetYaw(p:Point & {y:number}, west:boolean, bay=false) {
-  if (p.y<0) return 0
+  if (p.y<0) return unpaidYaw(p.x,p.z)
+  if (p.x<-180 && p.z<-150) return jordanYaw(p.x,p.z)
+  if (p.z>370) {
+    if (p.z>554) return -Math.PI
+    if (p.x<-170) return westStop.yaw
+    if (p.x>-137) return bay ? -Math.PI/2 : Math.PI/2
+    return 0
+  }
   if (p.x>239) return p.x>=285 && !bay ? Math.PI/2 : -Math.PI/2
   if (p.x>=220) return Math.PI/2
   if (p.x>19 && p.x<80 && p.z<-19.5) {

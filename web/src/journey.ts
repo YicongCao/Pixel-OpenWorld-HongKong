@@ -1,7 +1,9 @@
+import { type RailTrip } from './rail.ts'
+import { spots, stationEntry, trackRail } from './transfer.ts'
 import { planWalk, distance, type Node, type Waypoint } from './network.ts'
 import { streetYaw, jTop, jLower, southLift, liftBottom, shore, culture, pier, a1, manley, marketGate } from './harbourLayout.ts'
 import { ground, spawn, walk, type Facing } from './walk.ts'
-import { clamp, crossings, dock, dwell, frontDoor, local, localBus, middleDoor, timetable, tour,
+import { clamp, crossings, dock, dwell, frontDoor, local, localBus, localOffset, middleDoor, timetable, tour, xiqu,
   waitPoint, type Point, type Vehicle } from './transit.ts'
 
 export const lines = { h2: tour, kmb: localBus }
@@ -10,10 +12,11 @@ export const seats = [
   { x: -2.2, z: -0.83, label: '後排左窗' }, { x: -2.2, z: 0.83, label: '後排右窗' },
   { x: 4.4, z: -0.83, label: '前排左窗' }, { x: 4.4, z: 0.83, label: '前排右窗' },
 ]
-export type Phase = 'foot' | 'approach' | 'signal' | 'crossing' | 'ramp' | 'lift' | 'queue' | 'boarding' | 'seated' | 'leaving'
+export type Phase = 'rail' | 'foot' | 'approach' | 'signal' | 'crossing' | 'ramp' | 'lift' | 'queue' | 'boarding' | 'seated' | 'leaving'
 export function newGame() {
   return {
-    p: spawn(), clock: tour.arrivals[0] + dwell + 11, time: 0, phase: 'foot' as Phase,
+    p: spawn(), clock: tour.arrivals[tour.stops.indexOf(xiqu)] + dwell + 11, time: 0, phase: 'foot' as Phase,
+    rail: null as RailTrip|null, rides:0, entrance:'',
     line: 'h2' as Line, from: 0, to: tour.stops.length - 1, preferred: tour.stops.length - 1,
     pass: 0, seat: 0, bell: false, waypoints: [] as Waypoint[], board: false,
     crossing: 0, west: false, elapsed: 0, trips: 0, speed: 1, bay:false, dusk: false, destination: '', error: '', itinerary: [] as string[],
@@ -24,12 +27,21 @@ export const onboard = (g: Game) => ['boarding','seated','leaving'].includes(g.p
 export const isOpen = (g: Game) => g.line === 'h2' && seats[g.seat].x < 0
 const boardStart = 3.6, leaveStart = 0.88, gateClose = 4.4
 const serviceClock = (line: Line, cycle: number, index: number) =>
-  (cycle - (line === 'h2' ? 0 : 0.5)) * lines[line].duration + lines[line].arrivals[index]
+  cycle * lines[line].duration + lines[line].arrivals[index] - (line==='h2' ? 0 : localOffset)
 export const waitSeconds = (g: Game) => Math.max(0, serviceClock(g.line, g.pass, g.from) - g.clock)
-export const taxis = (clock: number) => [-12, 38, 182, 304, 402].map((x,i) => ({
-  x: ((x + clock * (i < 3 ? 7 : -6)) % 480 + 480) % 480 - 240, z: i < 3 ? 6.55 : 9.48,
-  yaw: i < 3 ? 0 : Math.PI,
-}))
+// Follow the outside two lanes of the bend onto Salisbury Road. Wrap beyond
+// both pedestrian areas, never in front of a rider at the junction.
+export const taxis = (clock: number) => [-12, 38, 182, 304, 402, 512, 710, 688, 770].map((offset,i) => {
+  const out = i < 3 || i===5 || i===6
+  const radius = out ? 15.55 : 18.48
+  const d = ((offset + clock * (out ? 7 : -6)) % 860 + 860) % 860 - 458.5
+  const angle = clamp(d / (Math.PI/2 * radius)) * Math.PI/2
+  return {
+    x: 218.5 + Math.min(d, 0) + radius*Math.sin(angle),
+    z: -9 + radius*Math.cos(angle) - Math.max(0, d - radius*Math.PI/2),
+    yaw: (out ? 0 : Math.PI) + angle,
+  }
+})
 
 function nextCoach(g: Game, skip = false) {
   const bus = timetable(g.clock)[g.line]
@@ -50,7 +62,7 @@ export const nearestCrossing = (p: Point) => crossings.reduce((a, b) =>
 export function go(g: Game, target: Node, board = false, name = '') {
   if (g.phase !== 'foot') return
   const path = planWalk(g.p,target)
-  if (!path.length) { g.error = '請先回到通道再出發'; return }
+  if (!path.length) { g.itinerary=[]; g.error = '請先回到通道再出發'; return }
   g.error = ''
   g.destination = name
   g.board = board
@@ -179,10 +191,17 @@ export function advance(g: Game, dt: number, dx = 0, dz = 0, fast = false) {
   g.time += dt
   g.elapsed += dt
   const p = g.p
+  if (g.rail) {
+    trackRail(g,dt,dx,dz,fast)
+    return
+  }
   if (g.phase === 'foot') {
     if(g.itinerary.length) {
       const name=g.itinerary.shift()!
-      go(g,seafront[name],false,name)
+      if(name.startsWith('@')) {
+        if(!stationEntry(g,name.slice(1)))g.error='請先前往站口'
+      } else if(spots[name]||seafront[name]) go(g,spots[name]??seafront[name],false,name)
+      else g.error='行程已變更'
       if(g.error) g.itinerary=[]
       return
     }

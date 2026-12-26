@@ -1,5 +1,6 @@
+import type { RailTrip } from './rail'
 export type AudioFrame = {
-  dt: number, time: number, listener: { x: number, y: number, z: number }, paused: boolean,
+  rail: RailTrip|null, dt: number, time: number, listener: { x: number, y: number, z: number }, paused: boolean,
   seat: 'street' | 'lower' | 'upper' | 'open', walking: boolean, distance: number,
   buses: { x: number, z: number, speed: number, doors: number }[],
   ring: boolean, deliveryX: number, deliveryPhase: number,
@@ -117,6 +118,11 @@ function streetSound(ctx: AudioContext) {
   }
 
   const street = spatial(), delivery = spatial(), ferry = spatial()
+  const clatter=gain(master), carriage=gain(master), trainRoom=gain(master)
+  loop(white,filter(clatter,'bandpass',831,1.71))
+  loop(white,filter(carriage,'lowpass',168,-2))
+  loop(white,filter(trainRoom,'bandpass',360,.41))
+  let oldDoor=0, oldGate=0
   const tide = gain(master), ferryDiesel = gain(ferry.inlet)
   loop(white, filter(tide,'bandpass',714,-1))
   loop(white, filter(ferryDiesel,'lowpass',105,-1))
@@ -152,9 +158,20 @@ function streetSound(ctx: AudioContext) {
       return
     }
     const t = ctx.currentTime
-    const { x, z } = f.listener
+    const { x, z } = f.rail ? {x:-1400,z:-1400}:f.listener
     const continuous = last >= 0 && f.time >= last && f.time - last < 0.35
-    const under = f.listener.y < 0
+    const r=f.rail
+    const rolling=r?.phase==='seated'?Math.max(0,Math.min(1,(r.elapsed-1.2)/2,(13-r.elapsed)/2)):0
+    trainRoom.gain.setTargetAtTime(r?.phase ? .036 : 0,t,.13)
+    carriage.gain.setTargetAtTime(rolling*.33,t,.19)
+    clatter.gain.setTargetAtTime(rolling*(.029+.022*Math.sin(f.time*17.3)),t,.021)
+    if(r && last>=0) {
+      if(!oldDoor && r.doors>0) burst(master,1890,.104,.9)
+      if(oldDoor>.01 && r.doors<=.01) burst(master,173,.38,.35)
+      if(!oldGate && r.gate>0) burst(master,831,.12,.13,0,14)
+    }
+    oldDoor=r?.doors??0;oldGate=r?.gate??0
+    const under = f.listener.y < 0 || !!r
     const inside = f.seat === 'lower' || f.seat === 'upper' || under
     const a = f.time*2*Math.PI/164, fx = 319+13*Math.sin(a)**2, fz = -112+185*Math.cos(a)
     const breezeAtShore = Math.min(1, Math.max(0, (x-241)/47))

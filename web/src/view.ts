@@ -1,3 +1,5 @@
+import { districts } from './districts'
+import { railView } from './railView'
 import { keepHeroVisible } from './occlusion'
 import * as T from 'three'
 import { type Art } from './art'
@@ -6,7 +8,7 @@ import { street } from './street'
 import { life } from './life'
 import { harbour } from './harbour'
 import { streetYaw } from './harbourLayout'
-import { type Game, seats, isOpen } from './journey'
+import { type Game, seats, isOpen, lines } from './journey'
 import { local, timetable, clamp } from './transit'
 import { skyline } from './skyline'
 
@@ -42,6 +44,10 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
 
   const animate = life(top, art, scene)
   const coast = harbour(top, below, art)
+  const neighbourhood=districts(top, art)
+  const metro=new T.Scene()
+  const rail=railView(metro,art)
+  let wasRail=false
   const exposeHero = keepHeroVisible(scene)
   const fog = new T.Fog('#a8cddd')
   scene.fog = fog
@@ -100,6 +106,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   let rise = 2.65
   let focusX = -5
   let focusZ = -2
+  let lastGame: Game | undefined
   function resize() {
     const ratio = innerWidth / innerHeight
     const w = Math.min(Math.round(innerWidth * devicePixelRatio), 1920)
@@ -124,10 +131,15 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
     toggleEffect() { uniforms.effect.value = !uniforms.effect.value },
     render(g: Game, dt: number, orbit: number) {
       const { p, phase } = g
+      // Reset only transient camera easing on a new game or a restored save.
+      // Never sweep through intervening city blocks behind the pause sheet.
+      const loaded = lastGame!==g
+      lastGame=g
+      if (loaded) { yaw=0; dusk=Number(g.dusk); seatZoom=0 }
       const rate = 1 - Math.exp(-7 * dt * Math.sqrt(g.speed))
       const indoors = phase === 'boarding' || phase === 'leaving'
       const basement = p.y<.2 || phase==='ramp' || phase==='lift'
-      const jump = Math.hypot(p.x-focusX,p.z-focusZ)>20
+      const jump = loaded || wasRail || Math.hypot(p.x-focusX,p.z-focusZ)>20
       focusX += (p.x - focusX) * (jump ? 1 : rate)
       focusZ += (p.z - focusZ) * (jump ? 1 : rate)
       seated = phase === 'seated'
@@ -137,16 +149,16 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const bus = timetable(g.clock)[g.line]
       const targetLift = close ? 1 : 0
       // Ease up from the entrance cutaway to a stable over-the-shoulder view.
-      lift += clamp(dt*1.65)*Math.sign(targetLift-lift)
+      lift += loaded ? targetLift-lift : clamp(dt*1.65)*Math.sign(targetLift-lift)
       lift = clamp(lift)
       const blend = lift*lift*(3-2*lift)
-      const desired = (indoors ? 16 : basement ? 20 : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
+      const desired = (indoors ? 16 : basement ? 20 : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
         Math.min(1.26, Math.max(1, .81 / camera.aspect))
       distance += (desired - distance) * (jump ? 1 : rate)
-      rise += ((indoors || basement ? .98 : [2.65, 1.62, 3][zoom]) - rise) * rate
+      rise += ((indoors || basement ? .98 : [2.65, 1.62, 3][zoom]) - rise) * (jump ? 1 : rate)
       const room = p.x<85 && p.z>-21 ? T.MathUtils.smoothstep(focusZ, -6, -3) : 1
       yaw += (orbit - yaw) * rate
-      const angleToStreet = seated || indoors || phase==='queue' ? bus.yaw : basement ? 0 : streetYaw(p,g.west,g.bay)
+      const angleToStreet = seated || indoors ? bus.yaw : phase==='queue' ? lines[g.line].stops[g.from].yaw : streetYaw(p,g.west,g.bay)
       const diff = angleToStreet-heading
       heading += Math.atan2(Math.sin(diff),Math.cos(diff))*(jump || basement ? 1 : rate)
       if(Math.abs(heading-angleToStreet)<.0001) heading=angleToStreet
@@ -161,7 +173,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const seatYaw = bus.yaw - Math.PI/2 - (lower ? -1.13 : side*.25) - yaw*1.26
       const shoulder = lower ? local(bus, 2.31, -.16) :
         local(bus, seat.x-(first ? -.24 : 2.52), seat.z*(first ? 1 : .34))
-      const eye = lower ? 1.83 : first ? 3.95 : isOpen(g) ? 4.73 : 4.24
+      const eye = lower ? 1.83 : first ? 3.95 : isOpen(g) ? 4.73 : 4.08
       const mix = T.MathUtils.lerp
       camera.position.set(mix(streetX, shoulder.x, blend), mix(streetY, eye, blend), mix(streetZ, shoulder.z, blend))
       camera.rotation.y = mix(footYaw, seatYaw, blend)
@@ -179,7 +191,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       for (const obj of streetProps) obj.visible = Math.abs(focusX - obj.position.x)<radius+12 && Math.abs(focusZ)<radius+10
       signal(g.phase === 'crossing' ? g.crossing : undefined)
       const stats = animate(g, camera.rotation.y, close, first, hideEast)
-      exposeHero(camera, p.x, first ? 300 : p.y+.96, p.z)
+      exposeHero(camera, p.x, blend>.72 ? 300 : p.y+.96, p.z)
       uniforms.focal.value = blend > .08 ? -1 : distance + .36
       fog.near = mix(distance + 12, 26, blend)
       fog.far = mix(distance + 44, 117, blend)
@@ -193,16 +205,28 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       scene.background=basement ? underground : outside
       sky(camera,dusk)
       const port = coast(g,camera.rotation.y,radius,blend>.15,dusk,camera.position)
+      const visitors=neighbourhood(g,camera.rotation.y,dusk,radius,blend>.76)
       const shadowX = Math.round(focusX / 8)*8
       const shadowZ = Math.round(focusZ / 8)*8
       sun.position.set(shadowX - 32, 47-23*dusk, shadowZ + 40)
       sun.target.position.set(shadowX, 0, shadowZ)
+      rail(g.rail)
+      wasRail=!!g.rail
+      if(g.rail) {
+        const r=g.rail
+        const d=r.zoom*Math.min(1.3, Math.max(1,.84/camera.aspect))
+        camera.position.set(r.p.x,r.p.y+1.1+Math.sin(angle)*d,r.p.z+Math.cos(angle)*d)
+        camera.rotation.set(-angle,0,0,'YXZ')
+        camera.fov=baseFov
+        camera.updateProjectionMatrix()
+        uniforms.focal.value=d
+      }
       renderer.setRenderTarget(target)
-      renderer.render(scene, camera)
+      renderer.render(g.rail ? metro : scene, camera)
       const calls = renderer.info.render.calls
       renderer.setRenderTarget(null)
       renderer.render(quad, screen)
-      return { ...port, ...stats, yaw: camera.rotation.y, calls, lens: seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
+      return { ...visitors,...port, ...stats, yaw: camera.rotation.y, calls, lens: seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
     },
   }
 }

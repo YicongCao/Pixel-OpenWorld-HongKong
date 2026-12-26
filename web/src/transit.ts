@@ -1,3 +1,4 @@
+import { westApproach, westDrive, westStop } from './westLayout.ts'
 import archive from '../../data/blocks/tst-canton-demo/tour-v1.json' with { type: 'json' }
 import traffic from '../../data/blocks/tst-canton-demo/transport-v1/design-instances.json' with { type: 'json' }
 
@@ -93,18 +94,19 @@ const bend = Array.from({ length: 25 }, (_,i) => {
 })
 const offstage = { x: 230.5, z: -365 }
 const initial = { x: -230, z: 3 }
-export const tour = service('H2', [xiqu, peking, eastTst], [
-  [initial, ...pull(xiqu,-1)], [...pull(xiqu,1), ...pull(peking,-1)],
+export const tour = service('H2', [westStop, xiqu, peking, eastTst], [
+  westApproach, [...westDrive, ...pull(xiqu,-1)], [...pull(xiqu,1), ...pull(peking,-1)],
   [...pull(peking,1), ...bend, ...pull(eastTst,-1)], [...pull(eastTst,1), offstage],
 ])
 // After the playable interval the ordinary bus is scenery only.
 export const localBus = service('271', [gateway, kmbPeking], [
   [initial, ...pull(gateway,-1)], [...pull(gateway,1), ...pull(kmbPeking,-1)],
-  [...pull(kmbPeking,1), ...bend, offstage],
+  [...pull(kmbPeking,1), ...bend, {x:230.5,z:-436}],
 ])
 // Idle outside the playable road until the next departure. All door, stair
 // and passenger paths run at one second per simulated second on either service.
 localBus.duration = tour.duration
+export const localOffset = -42
 export const timetable = (time: number) => ({
-  h2: coach(tour, time), kmb: coach(localBus, time + localBus.duration / 2),
+  h2: coach(tour, time), kmb: coach(localBus, time + localOffset),
 })

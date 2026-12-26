@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 import { Scene, Texture } from 'three'
 import { ground, walkable } from '../src/walk.ts'
-import { frontDoor, middleDoor, tour, timetable } from '../src/transit.ts'
+import { frontDoor, middleDoor, tour, xiqu, timetable } from '../src/transit.ts'
 import { advance, book, lines, newGame, seats } from '../src/journey.ts'
 
 // Use the production actor transforms in Node, without loading image pixels.
@@ -37,8 +37,9 @@ const distance = (a, b) => Math.hypot(a.x-b.x, a.y-b.y, a.z-b.z)
 
 test('queues refill, two board and two leave through open doors at every stop', () => {
   const frame = crowd(), crossings = new Set()
-  const queue = t => frame(tour.arrivals[0] + t).people.filter(p =>
-    Math.abs(p.x - tour.stops[0].x) < 3.3 && p.z < -1 && p.z > -1.5).length
+  const ix=tour.stops.indexOf(xiqu)
+  const queue = t => frame(tour.arrivals[ix] + t).people.filter(p =>
+    Math.abs(p.x - tour.stops[ix].x) < 3.3 && p.z < -1 && p.z > -1.5).length
   assert.deepEqual([0, 9, 26, tour.duration-23].map(queue), [3, 1, 2, 3])
   for (let t = 0; t < 3*tour.duration; t += 0.05) {
     const { people } = frame(t)
@@ -64,7 +65,7 @@ test('each window seat and the entire boarding and exit path leave room for the 
   for (const [line, route] of Object.entries(lines)) for (const seat of seats.keys()) {
     const g = newGame()
     book(g, line, 0, 1, seat, 'start')
-    for (let i = 0; i < 2200 && !g.trips; i++) {
+    for (let i = 0; i < 4200 && !g.trips; i++) {
       advance(g, 0.05)
       for (const p of frame(g.clock, '', route.code).people) assert(distance(p, g.p) > 0.6, JSON.stringify({p,g:g.p,t:g.clock}))
     }

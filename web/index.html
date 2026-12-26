@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>香港像素漫遊 · 廣東道</title>
+  <title>香港像素漫遊 · 西九與尖沙咀</title>
   <link rel="icon" href="data:,">
   <style>
     *{box-sizing:border-box}
@@ -39,7 +39,7 @@
   <button id="context" hidden></button>
   <div id="tracker" hidden>
     <b id="code"></b><span id="notice"></span>
-    <button id="pace" hidden>1×</button><button id="skip" hidden>快進</button><button id="action" hidden></button><i id="progress"></i>
+    <button id="portal" hidden></button><button id="other" hidden></button><button id="pace" hidden>1×</button><button id="skip" hidden>快進</button><button id="action" hidden></button><i id="progress"></i>
   </div>
   <button class="glance" id="left" aria-label="向左望" hidden>‹</button>
   <button class="glance" id="right" aria-label="向右望" hidden>›</button>
@@ -57,6 +57,8 @@
       <dt>自動遊歷</dt><dd>B</dd><dt>過路 ／ 落車鐘</dt><dd>空格</dd>
       <dt>側看街景</dt><dd>按住 Q ／ E</dd>
       <dt>切換鏡頭</dt><dd>V</dd><dt>景深及調色</dt><dd>F</dd><dt>暫停或繼續</dt><dd>Esc</dd></dl>
+    <div class="choice memory"><button id="save">儲存行程</button><button id="load">讀取行程</button></div>
+    <div id="memory" role="status"></div>
     <button id="dusk">時段　午后</button>
     <button id="sound" aria-pressed="true">環境聲　開</button>
     <footer><button id="reset">回到起點</button><button id="resume">繼續</button></footer>
@@ -77,7 +79,7 @@
       <h2 id="seatTitle">上層座位</h2>
       <div class="choice" id="seats"></div>
       <select id="departure" aria-label="出發方式"><option value="start">從站牌開始</option><option value="walk">步行到站候車</option><option value="next">從站牌等下一班</option></select>
-      <select id="after" aria-label="落車後"><option value="stop">下車後自由行走</option><option value="harbour">經 J 出口、海濱、天星碼頭步行至 A1</option></select>
+      <select id="after" aria-label="落車後"><option value="stop">下車後自由行走</option><option value="harbour">經 J 出口、海濱、天星碼頭步行至 A1</option><option value="jordan">轉荃灣綫往佐敦，步行至德成街</option><option value="round">往返佐敦，經 A1 回廣東道</option></select>
       <button id="start">出發</button>
     </section>
   </dialog>

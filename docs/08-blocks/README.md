@@ -23,3 +23,5 @@
 - [广东道 30 米精修与烘焙](tst-canton-demo/polish-v1.md)：独立 authored 场景、生产图集、浅室内、像素人流与 GPU lightmap／探针。
 
 [尖东与海防道](tst-canton-demo/harbour.md)开放 H2 第三站、海滨、天星码头、尖东 J 和海防道步行至尖沙咀 A1。
+
+[西九至佐敦](tst-canton-demo/interchange.md)记录 H2 四站、闸外步行、荃湾线首段及存读档。

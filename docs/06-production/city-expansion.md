@@ -4,7 +4,7 @@
 
 玩家从广东道的橱窗前走过，抬头看见一辆开篷巴士。下一次从戏曲中心出发时，白帽小巫师坐在开篷车的二层，平常仰头看的楼名、招牌背架和窗台到了眼前。到站后可以沿海边慢走，或钻进港铁站，到下一个街区再出发。回来时，早上的货箱已经拆完，店员在收门口的货架，刚下班的人开始在站前排队。
 
-当前已有 [68.131 游戏米的广东道切片](../../data/blocks/tst-canton-demo/layout.json)、八栋可见街面、海防道口与经过的 H2。用户认可这一轮建模方向。下文保留制定时的计划口径。[近一交付与回归](../08-blocks/tst-canton-demo/three-ride.md)、[近二尖东与海防道](../08-blocks/tst-canton-demo/harbour.md)单独记录。沿用 Three.js 与 TypeScript，保留 Unity 样板作参考。原 v0.1 步行验收范围单独保留，本计划增加乘客体验，不引入玩家驾驶、战斗或强制任务。
+当前已有 [68.131 游戏米的广东道切片](../../data/blocks/tst-canton-demo/layout.json)、八栋可见街面、海防道口与经过的 H2。用户认可这一轮建模方向。下文保留制定时的计划口径。[近一交付与回归](../08-blocks/tst-canton-demo/three-ride.md)、[近二尖东与海防道](../08-blocks/tst-canton-demo/harbour.md)、[近三西九至佐敦](../08-blocks/tst-canton-demo/interchange.md)单独记录。沿用 Three.js 与 TypeScript，保留 Unity 样板作参考。原 v0.1 步行验收范围单独保留，本计划增加乘客体验，不引入玩家驾驶、战斗或强制任务。
 
 ## 近期三阶段
 

@@ -20,7 +20,7 @@ npm run preview
 
 ## 自动游历
 
-点左上角或按 B，选择 H2 戏曲中心经北京道至尖东站，或 271 港威酒店至北京道。H2 后排为露天，前排和 271 上层有盖。可从站牌开始、步行到站或等下一班。步行到站不改变城市时钟，快进会推进全街活动。按空格或点屏幕动作可在横道前过街，车上可按钟或取消。到终点自动下车，可点提示步行回文利大厦。
+点左上角或按 B，选择 H2 西九文化区经戏曲中心、北京道至尖东站的任一区间，或 271 港威酒店至北京道。H2 后排为露天，前排和 271 上层有盖。可从站牌开始、步行到站或等下一班。步行到站不改变城市时钟，快进会推进全街活动。按空格或点屏幕动作可在横道前过街，车上可按钟或取消。到终点自动下车，可点提示步行回文利大厦。
 
 车上按住 Q、E 或拖动侧看，V 轮换座后、座位视线、下层观察窗和车外跟拍。下层观察窗只切机位，白帽的座位保留。首次按键或点击后播放合成环境音，暂停菜单可关闭。
 
@@ -28,7 +28,13 @@ npm run preview
 
 选 H2 至尖东站后，可在出发前把后续步行设为「經 J 出口、海濱、天星碼頭步行至 A1」。B 还可选步行目的地。途中点 1× 加速或恢复，Esc 切换午后和黄昏。海滨步行时可转身看维港。构建后用 `npm run harbour` 重走[尖东至海防道](../docs/08-blocks/tst-canton-demo/harbour.md)。港铁 J 斜道和升降机需按提示换层。
 
+选 H2 西九文化区至尖东站，在「落車後」选「往返佐敦，經 A1 回廣東道」。从 J 经中间道通道走到尖沙咀站，进入荃湾线，体验来回两个方向。单独进入站厅时可自行选出口和方向。Esc 里的储存与读取使用当前浏览器、本网站下的一个本地存档。文件格式变化时回到已确认站点或起始步行区。
+
+在生产构建后运行 `npm run interchange` 测试[换乘旅程](../docs/08-blocks/tst-canton-demo/interchange.md)。设 `SOAK=1 npm run interchange` 以原速跑十分钟及三个中途存读档点。另用 `npm run reload` 在竖屏上测试 271、整页重载和步行返站。
+
 ## 修改入口
+
+- [西九](src/westKowloon.ts)与[佐敦](src/jordan.ts)由 [districts.ts](src/districts.ts) 调度。[步行规划](src/network.ts)通过[出入口](src/transfer.ts)衔接[港铁](src/rail.ts)，独立[站内渲染](src/railView.ts)和[闸外通道](src/unpaid.ts)。[save.ts](src/save.ts) 校验版本与行程。
 
 - [walk.ts](src/walk.ts) 统一设计坐标和通行范围。[线路](src/transit.ts)、[自动行程](src/journey.ts)、[乘客](src/passengers.ts)、[派货](src/stock.ts)和[声场](src/ambience.ts)共用游戏时钟。[main.ts](src/main.ts) 处理输入、暂停与 WebGL 恢复。
 - [art.ts](src/art.ts) 装载图集，按材质和几何体实例化重复件。[street.ts](src/street.ts) 摆放地面和树木，[furniture.ts](src/furniture.ts) 提供站牌、路牌、路灯和栏杆。

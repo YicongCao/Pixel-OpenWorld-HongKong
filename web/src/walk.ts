@@ -1,3 +1,5 @@
+import { westWalkable } from './westLayout.ts'
+import { jordanWalkable } from './jordanLayout.ts'
 import { harbourWalkable, subWalkable } from './harbourLayout.ts'
 import { obstacles as avenueObstacles } from './avenueLayout.ts'
 import street from '../../data/blocks/tst-canton-demo/layout.json' with { type: 'json' }
@@ -30,7 +32,7 @@ export const obstacles = [
 ]
 export function walkable(x: number, z: number, y = ground) {
   if (y < 0) return subWalkable(x,z)
-  if (harbourWalkable(x,z)) return true
+  if (westWalkable(x,z) || jordanWalkable(x,z) || harbourWalkable(x,z)) return true
   const sidewalk = x >= bounds.north && x <= bounds.south && (
     (z >= -5.52 && z <= -0.52) || (z >= 12.32 && z <= 17.02))
   const pekingStreet = Math.abs(x - 141) <= 3.18 && z >= -23.52 && z <= -4

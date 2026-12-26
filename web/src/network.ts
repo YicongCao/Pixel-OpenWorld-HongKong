@@ -1,3 +1,6 @@
+import { unpaidPath } from './unpaidLayout.ts'
+import { westPath, westPalacePath, galleryPath, shorePath } from './westLayout.ts'
+import { jordanPath, jordanCafe } from './jordanLayout.ts'
 import { clamp, gap, type Point } from './road.ts'
 import { crossings, eastTst, waitPoint } from './transit.ts'
 import { haiphongPath, market, shops } from './haiphongLayout.ts'
@@ -40,6 +43,14 @@ chain(point(243,shore.z),southLift,shore)
 chain(west(224),point(224,21.6),point(224,66))
 chain(point(224,21.6),point(233.4,21.6),point(243,21.6))
 function pointWithHeight(x:number,z:number,y:number) {return {x,z,y}}
+
+chain(...unpaidPath)
+chain(...westPath)
+chain(...westPalacePath)
+chain(shorePath[0],westPath[11],westPath[10],shorePath[1])
+chain(galleryPath[0],westPath[12],...galleryPath.slice(1))
+chain(...jordanPath)
+join(jordanPath[3],jordanCafe)
 
 const key=(n:Node)=>[n.x,n.z,height(n)].join('/')
 function clear(a:Node,b:Node) {

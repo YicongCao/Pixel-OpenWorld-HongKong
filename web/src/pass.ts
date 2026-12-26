@@ -1,3 +1,6 @@
+import { jordanTrip, returnTrip, portals, nearbyEntrance, stationEntry, stationExit, railMessage } from './transfer'
+import { railOptions, chooseRail } from './rail'
+import { jordanPath } from './jordanLayout'
 import './pass.css'
 import { book, cancel, cross, go, isOpen, lines, nearestCrossing, requestStop, seats, seafront, skipWait, waitSeconds, type Game, type Line } from './journey'
 import { a1, jTop, linkNearby, marketGate, pier, ports, shore } from './harbourLayout'
@@ -23,7 +26,7 @@ export function pass(get: () => Game, release: () => void) {
     for(let i=0;i<stops.length-1;i++) for(let j=i+1;j<stops.length;j++) {
       segment.add(new Option(stops[i].name+' → '+stops[j].name,i+'-'+j))
     }
-    if(selected) segment.value=selected
+    segment.value=selected || '0-'+(stops.length-1)
     refresh()
   }
   segment.onchange=destination.onchange=()=>refresh()
@@ -60,16 +63,21 @@ export function pass(get: () => Game, release: () => void) {
       button.textContent = (open ? '露天' : '有蓋') + ' · ' + seats[i].label
       button.setAttribute('aria-pressed', String(i === seat))
     })
-    const d = gap(get().p,a)
-    departure.options[1].text = '步行到站候車　約 ' + Math.ceil(d) + ' 米'
+    const walk=planWalk(get().p,waitPoint(a))
+    const available=walk.length>0
+    departure.options[1].disabled=!available
+    if(!available && departure.value==='walk') departure.value='start'
+    const d = walk.reduce((total,p,i)=>total+distance(i?walk[i-1]:get().p,p),0)
+    departure.options[1].text = available ? '步行到站候車　約 ' + Math.ceil(d) + ' 米' : '目前所在街區未接通此站'
   }
-  function show(service?: Line) {
+  function show(service?: Line, index=0) {
     if (get().phase !== 'foot') return
     release()
     walking=false
     if (service) line = service
     departure.value = service ? 'walk' : 'start'
-    list()
+    after.value='stop'
+    list(index+'-'+(lines[line].stops.length-1))
     dialog.showModal()
   }
   el('dismiss').onclick = () => dialog.close()
@@ -80,7 +88,8 @@ export function pass(get: () => Game, release: () => void) {
     else {
       const [from,to]=indices()
       book(g,line,from,to,seat,departure.value as 'walk'|'start'|'next')
-      g.itinerary=after.value==='harbour' ? Object.keys(seafront) : []
+      g.itinerary=after.value==='harbour' ? Object.keys(seafront) :
+        after.value==='jordan' ? [...jordanTrip] : after.value==='round' ? [...jordanTrip,...returnTrip] : []
     }
     dialog.close()
   }
@@ -91,7 +100,15 @@ export function pass(get: () => Game, release: () => void) {
   el('skip').onclick = () => skipWait(get())
   el('action').onclick = () => {
     const g = get()
-    if (g.phase === 'seated') requestStop(g)
+    if(g.rail) {
+      const option=railOptions(g.rail)[0]
+      if(g.itinerary.length) g.itinerary=[]
+      else if(option) chooseRail(g.rail,option.id)
+      else if(g.rail.id==='ETS') {
+        stationExit(g,'J')
+        g.itinerary=['尖沙咀站','@L']
+      }
+    } else if (g.phase === 'seated') requestStop(g)
     else cancel(g)
   }
   let interact = () => {}
@@ -111,10 +128,36 @@ export function pass(get: () => Game, release: () => void) {
       let prompt = '', message = '', action = '', fraction = 0
       const route = lines[g.line]
       const v = timetable(g.clock)[g.line]
-      if (phase === 'foot') {
+      el('portal').hidden=el('other').hidden=true
+      if(g.rail) {
+        const r=g.rail
+        message=railMessage(r)
+        if(g.itinerary.length) action='停止接駁'
+        else if(r.phase==='hall') {
+          action=railOptions(r)[0]?.label ?? '步行往尖沙咀'
+          const options=Object.keys(portals).filter(id=>portals[id].station===r.id)
+          options.forEach((id,i)=>{
+            const btn=el(i?'other':'portal')
+            btn.hidden=false
+            btn.textContent=id==='L'?'往尖東':id+' 出口'
+            btn.onclick=()=>{
+              stationExit(g,id)
+              if(id==='L')g.itinerary=['行人隧道','@J']
+            }
+          })
+        }
+      } else if (phase === 'foot') {
         const link=linkNearby(p)
-        const nearby = (Object.keys(lines) as Line[]).find(id => gap(p,waitPoint(lines[id].stops[0])) < 4.4)
-        if(link) {
+        const nearby = (Object.keys(lines) as Line[]).flatMap(line=>lines[line].stops.slice(0,-1)
+          .map((stop,index)=>({line,stop,index}))).find(q=>gap(p,waitPoint(q.stop))<4.4 && p.y>0)
+        const entrance=nearbyEntrance(g)
+        if(entrance) {
+          prompt='進入'+portals[entrance].name
+          interact=()=>stationEntry(g,entrance)
+        } else if(gap(p,jordanPath.at(-1)!)<4) {
+          prompt='乘港鐵返回廣東道'
+          interact=()=>{g.itinerary=[...returnTrip]}
+        } else if(link) {
           prompt = p.y<0 ? link===jTop?'上斜道 · J':'升降機 · 海濱' : link.x>245?'升降機 · 地下':'沿斜道落大堂'
           interact = ()=>go(g,link)
         } else if(gap(p,marketGate)<3.6) {
@@ -123,7 +166,7 @@ export function pass(get: () => Game, release: () => void) {
         } else if(gap(p,a1)<4) {
           prompt='步行回廣東道'
           interact=()=>go(g,marketGate,false,'廣東道')
-        } else if(p.x>=285) {
+        } else if(p.x>=285 || (p.z>396 && p.x>-125)) {
           prompt=g.bay?'望向岸邊':'望向維港'
           interact=()=>{g.bay=!g.bay}
         } else if(gap(p,shore)<4) {
@@ -133,8 +176,8 @@ export function pass(get: () => Game, release: () => void) {
           prompt='步行回廣東道'
           interact=()=>go(g,marketGate,false,'廣東道')
         } else if (nearby) {
-          prompt = lines[nearby].code + '　' + lines[nearby].stops[0].name + ' 上車'
-          interact = () => show(nearby)
+          prompt = lines[nearby.line].code + '　' + nearby.stop.name + ' 上車'
+          interact = () => show(nearby.line,nearby.index)
         } else if (Math.abs(nearestCrossing(p)-p.x) < 2.6 && p.z > -5) {
           prompt = '過馬路'
           interact = () => cross(g)
@@ -165,11 +208,11 @@ export function pass(get: () => Game, release: () => void) {
         fraction = (v.index-g.from-(v.parked ? 0 : 1-v.fraction))/(g.to-g.from)
         action = g.bell ? '取消響鐘' : '按鐘'
       }
-      if(g.error) prompt=g.error
+      if(g.error) {prompt=g.error;interact=()=>{g.error=''}}
       el('pace').hidden=['boarding','leaving','signal'].includes(phase)
       set('pace',g.speed+'×')
       set('context',prompt); el('context').hidden = !prompt
-      set('code', g.board || ['queue','boarding','seated','leaving'].includes(phase) ? route.code : '步行')
+      set('code', g.rail ? '港鐵' : g.board || ['queue','boarding','seated','leaving'].includes(phase) ? route.code : '步行')
       set('notice',message)
       el('skip').hidden = phase !== 'queue' || waitSeconds(g) < 5
       set('action',action); el('action').hidden = !action

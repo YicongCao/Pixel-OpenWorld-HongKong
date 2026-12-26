@@ -81,7 +81,7 @@ export function life(scene: T.Object3D, art: Art, actors: T.Object3D) {
     const stats = crowd(g.clock, h2, kmb, yaw, cut && !up ? own : '', own)
     showroom.visible = cart.visible = !hideEast && Math.abs(p.x) < 130
     const goods = delivery(time)
-    taxis(g.clock).forEach((v,i) => drivers[i](v, g.clock*(i < 3 ? 7 : 6)))
+    taxis(g.clock).forEach((v,i) => drivers[i](v, g.clock*(v.yaw < Math.PI ? 7 : 6)))
     for (const { draw, z, speed, start, dir, pause, west } of walkers) {
       const t = (time + start / speed) % (480 / speed + 4)
       const elapsed = t - Math.min(4, Math.max(0, t - pause))

@@ -3,7 +3,7 @@ import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import { mkdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import { gap, peking } from '../src/transit.ts'
+import { gap, peking, tour, xiqu } from '../src/transit.ts'
 import { walkable } from '../src/walk.ts'
 
 const out = '../.local/three-ride'
@@ -35,6 +35,7 @@ try {
   await page.keyboard.up('a')
   await shot('pavement')
   await page.click('#tours')
+  await page.selectOption('#segment',tour.stops.indexOf(xiqu)+'-'+tour.stops.indexOf(peking))
   await shot('ticket')
   await page.click('#start')
   await until('queue')

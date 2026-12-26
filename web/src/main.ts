@@ -1,3 +1,4 @@
+import { decode, encode, slot } from './save'
 import { loadArt } from './art'
 import { view } from './view'
 import { advance, isOpen, newGame, onboard } from './journey'
@@ -46,7 +47,25 @@ async function start() {
     }
     button(id).onlostpointercapture = () => keys.delete(key)
   }
+  const restore = () => {
+    const data=localStorage.getItem(slot)
+    if (!data) throw new Error('未有存檔')
+    game=decode(data)
+    button('dusk').textContent='時段　'+(game.dusk?'黃昏':'午后')
+  }
+  const remember = (write:boolean) => {
+    try {
+      if(write) localStorage.setItem(slot,encode(game))
+      else restore()
+      button('memory').textContent=write?'行程已儲存在此瀏覽器':'已讀取行程'
+    } catch (e) {
+      button('memory').textContent=e instanceof Error && !(e instanceof DOMException) ? e.message : '此瀏覽器無法使用本機存檔'
+    }
+  }
+  button('save').onclick=()=>remember(true)
+  button('load').onclick=()=>remember(false)
   const toggle = () => {
+    button('memory').textContent=''
     release()
     if (dialog.open) dialog.close()
     else dialog.showModal()
@@ -117,11 +136,11 @@ async function start() {
         const steps=Math.max(1,Math.ceil(span/.05))
         for(let n=0;n<steps;n++) advance(game, span/steps, dx, dz, !!down('ShiftLeft', 'ShiftRight') || dragLength > 46)
       }
-      const p = game.p
+      const p = game.rail?.p ?? game.p
       const glance = down('KeyE') - down('KeyQ')
       const stats = world.render(game, paused ? 0 : dt, glance || (game.phase === 'seated' ? Math.max(-1, Math.min(1,ax/60)) : 0))
       ticket.update(game)
-      sound.update({ ...stats, dt, time: game.time, listener: p, paused,
+      sound.update({ ...stats, dt, time: game.time, listener: p, paused, rail:game.rail,
         seat: !onboard(game) ? 'street' : p.y < 2 || stats.lens === 'lower' ? 'lower' : isOpen(game) ? 'open' : 'upper',
         walking: p.moving, distance: p.distance, buses: [stats.h2,stats.kmb], ring: game.bell })
       if (inspect) canvas.dataset.walk = JSON.stringify({ ...stats, goods: stats.phase, ...game, ...p })

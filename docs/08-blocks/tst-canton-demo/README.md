@@ -53,3 +53,5 @@ Unity 场景：`Assets/HongKong/Generated/CantonDemo/CantonRoadDemo.unity`。
 [交通精修 v1](transport-v1.md)：九巴站牌、H2 半开篷观光巴士、三色的士预制体及独立 Player 验证；当前 authored 场景采用此版本，早期 demo 停靠说明属于历史。
 
 [近二 · 尖东与海防道](harbour.md)记录地面、地下及返回路径的自动化测试。
+
+[近三 · 西九至佐敦](interchange.md)记录西九、尖东至尖沙咀闸外通道、港铁双向行程和存档。

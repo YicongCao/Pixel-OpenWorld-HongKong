@@ -7,6 +7,8 @@ import { ground } from './walk'
 // Authored daytime shift. No public-road vehicle, destination or timetable is implied.
 // All events are sampled from the same clock, including the return through the stockroom.
 const lane = -3.9, bay = -4.92, deck = 0.49
+// The opaque strips at z=-8.33 screen the turn before the rear shelving.
+const behindCurtain = -8.64
 const kraft = '#d29a62', tape = '#faddaa', steel = '#586375'
 const colours = ['#ed4e74', '#50c8be', '#ea9e3a']
 const mix = T.MathUtils.lerp
@@ -182,8 +184,8 @@ export function stock(scene: T.Object3D, art: Art) {
     const active = t < 42
     const shopDoor = active ? pulse(u, 4.24, 5.02, 11.93, 12.63) : pulse(t, 46.92, 47.71, 53.7, 54.57)
     doors(pulse(t, 55.3, 56.1, 58.73, 59.5) + pulse(t, 98.8, 99.5, 102.46, 103.13), shopDoor)
-    cart(c.x, c.z, c.angle, c.z > -9.11)
-    if (c.workerZ < -8.91) porter.hide()
+    cart(c.x, c.z, c.angle, c.z > behindCurtain)
+    if (c.workerZ <= behindCurtain) porter.hide()
     else drawWorker(porter, c.workerX, c.workerZ, active ? u > 7.8 && u < 13.59 :
       t > 51.55 && t < 62 || t > 104.38 && t < 106.3, c.moving, c.lift)
     drawWorker(clerk, s.x, s.z, s.left, s.moving, s.bend)
@@ -191,8 +193,9 @@ export function stock(scene: T.Object3D, art: Art) {
     const pack = progress(t, 73.2, 74), carried = progress(t, 91.4, 92.19)
     bag.visible = pack > 0 && t < 96.7
     bag.scale.y = Math.max(0.01, pack)
-    bag.position.set(mix(3.98, s.x - 0.33, carried), ground + 0.75 - 0.39 * carried,
-      mix(-7.39, s.z + 0.114, carried))
+    // Clear the front edge of the bench before lowering the bag.
+    bag.position.set(mix(3.98, s.x - 0.33, carried), ground + 0.75 - 0.39 * progress(carried, 0.61, 1),
+      mix(-7.39, s.z + 0.07, carried))
 
     let stocked = 0, boxes = 0
     for (let i = 0; i < 3; i++) {
@@ -214,7 +217,8 @@ export function stock(scene: T.Object3D, art: Art) {
       if (t >= 46) {
         // The clerk returns the flattened stack to the same handcart.
         const pickUp = progress(t, 46.19, 47.06), putBack = progress(t, 49.47, 51.44)
-        x = mix(mix(3.98, s.x - 0.274 * progress(t, 48.52, 49.39), pickUp), c.x, putBack)
+        // Lift straight off the bench until the clerk is centred in the doorway.
+        x = mix(mix(3.98, Math.min(3.98, s.x) - 0.274 * progress(t, 48.52, 49.39), pickUp), c.x, putBack)
         y = mix(0.754 + 0.13 * Math.sin(Math.PI * pickUp), deck, putBack) + 0.025 * i
         z = mix(mix(-7.39, s.z + 0.119, pickUp), c.z, putBack)
       }
@@ -227,7 +231,7 @@ export function stock(scene: T.Object3D, art: Art) {
         y = mix(deck + i * 0.339, stacked, unload) + 0.37 * Math.sin(Math.PI * unload)
         z = mix(c.z, bay, unload)
       }
-      const visible = t < 60 || next && c.z > -9.11
+      const visible = (t < 60 || next) && c.z > behindCurtain
       cartons[i](x, z, y, next ? 0 : open, next ? 0 : flat, visible, t >= 51.44 ? c.angle : 0)
       if (visible && (next || age < 12.68)) boxes++
 
@@ -240,12 +244,15 @@ export function stock(scene: T.Object3D, art: Art) {
         const taken = progress(order, 2.01 + (2 - j) * 0.89, 3.84 + (2 - j) * 0.89)
         obj.visible = age > 13.56 && taken < 1
         if (!obj.visible) continue
-        const reach = Math.sin(Math.PI * placed) + Math.sin(Math.PI * taken)
-        const show = Math.max(0.01, placed - taken)
+        // Move out in front of the stile, across the display, then over
+        // the brass lip and down onto the shelf. Reverse for collection.
+        const show = placed - taken
+        const slide = T.MathUtils.clamp((show - 0.14) / 0.68, 0, 1)
+        const lift = progress(show, 0, 0.64)
         obj.scale.set(0.81 + 0.19 * show, 0.36 + 0.64 * show, 1)
-        obj.position.set(mix(3.98, 4.83 + j * 0.566, show),
-          mix(ground + 0.879, 1.061 + i * 0.45, show) + reach * 0.37,
-          mix(-7.39, -6.988, show) + reach * 0.394)
+        obj.position.set(mix(3.98, 4.83 + j * 0.566, slide),
+          mix(ground + 0.879, 1.102 + i * 0.45, lift) - 0.041 * progress(show, 0.95, 1),
+          -7.39 + 0.756 * progress(show, 0, 0.195) - 0.354 * progress(show, 0.82, 1))
       }
     }
 
