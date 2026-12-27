@@ -209,6 +209,12 @@ export const routes=[
   {title:'修頓 → 菲林明道 → 銅鑼灣',summary:'41E 盧押道 · 45E 菲林明道 · 駱克道 · 港鐵',start:a1,
     steps:[...toJohnston,'修頓看台',tramNames[0],tramLeg(0,2),'菲林明道','譚臣道','史釗域道',
       '杜老誌道','馬師道','堅拿道天橋底','駱克道',...bayHome]},
+  {title:'會展 → 金鐘海濱 → 尖沙咀',summary:'H2 · 港灣道天橋 · 添馬公園 · 港鐵',start:manley,
+    steps:[busLeg('h2',eastTst,hkcec),'會展港灣道入口','港灣道天橋','分域碼頭街','龍合街安全島',
+      '立法會道','添馬公園平台','金鐘海濱','添馬公園','金鐘站 A','@ADM-A',...railHome]},
+  {title:'金鐘 → 分域碼頭街 → 灣仔',summary:'港鐵 · 添馬公園 · 港灣道天橋',start:a1,
+    steps:['尖沙咀站 A1','@A1','>ADM','^ADM-A','添馬公園','金鐘海濱','立法會道','分域碼頭街',
+      '港灣道天橋','會展港灣道入口',...expoHome]},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

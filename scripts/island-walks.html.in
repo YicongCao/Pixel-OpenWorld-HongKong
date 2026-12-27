@@ -17,7 +17,7 @@ header strong{font-size:16px;color:#1c5553}button em{font-size:13px;font-weight:
 <main>
 <header><h1>港岛北岸扩图计划</h1><small><strong id="current"></strong><br><span id="change"></span></small></header>
 <div class="map">
-<svg viewBox="0 0 1200 450" role="img" aria-label="铜锣湾到湾仔的首段步道已开通。会展至添马、金钟至中环是待核实的候选线路。用下方按钮选择阶段。">
+<svg viewBox="0 0 1200 450" role="img" aria-label="铜锣湾经湾仔到金钟已开通，金钟至中环待扩展。用下方按钮选择阶段。">
 <defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path stroke="#28505a" fill="none" opacity=".44" d="M0 100V0H100"/></pattern></defs>
 <rect width="1200" height="450" fill="url(#grid)"/>
 <path stroke="#63848a" stroke-width=".92" fill="none" opacity=".64" d="__CONTEXT__"/>
@@ -39,11 +39,11 @@ const data=__ROUTES__
 const audit=__COVERAGE__
 const notes=[
  ['铜锣湾 ↔ 湾仔','从波斯富街走到菲林明道','沿骆克道向西，在坚拿道桥下换到南侧，经史钊域道和轩尼诗道安全岛抵达菲林明道。反向可从卢押道 41E 乘东行电车，在菲林明道 45E 下车，再步行回铜锣湾。','#ffc66b',['波斯富街','菲林明道 · 45E 过路处'],[-16,33],'已开通'],
- ['湾仔 → 金钟','下一段从会展走向添马公园','候选路线从港湾道地面出发，经龙汇道和立法会道到添马公园。需核实临时花园围封、三段楼梯和公园平台高差，再接上金钟站。','#68deca',['会展 · 港湾道','添马公园'],[34,-22],'待扩展'],
- ['金钟 → 中环','先核查夜间绕行路线','海富中心靠德立街的一段记录为每日 09:00–17:00 开放。需核实室外绕行，在晚间通道开放前保留港铁接驳。','#f8a3a0',['中环站 A 附近','金钟站 A 附近'],[-22,33],'待核查']
+ ['湾仔 ↔ 金钟','从会展走到添马公园','经港湾道安全岛、会展花园和分域码头街过龙合街。公园平台有一条支路到海边，可折返金钟站 A。图中另画出会展接驳和海滨支线，里程只计港湾道地面到公园的主线。','#68deca',['港湾道','添马公园'],[34,-22],'已开通'],
+ ['金钟 → 中环','沿夏悫道绕开限时通道','海富中心靠德立街的一段记录为每日 09:00–17:00 开放。图中候选改走夏悫道室外楼梯，连到原有金钟天桥。待验证两端接驳及晚间通行。','#f8a3a0',['中环站 A 附近','金钟天桥'],[-22,33],'待扩展']
 ]
 const nav=document.querySelector('nav'),map=document.querySelector('.map'),lines=document.querySelector('#lines')
-document.querySelector('#current').textContent='铜锣湾与湾仔已有 '+audit.merged+' 个地点可步行往返'
+document.querySelector('#current').textContent='铜锣湾、湾仔和金钟已有 '+audit.merged+' 个地点可步行往返'
 document.querySelector('#change').textContent='沿线新增 '+audit.added+' 个地点，全图从 '+audit.original+' 增至 '+audit.current+' 个'
 let selection=1
 function centerMap(){
@@ -56,19 +56,20 @@ function pick(k){
  nav.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(k===i)))
  lines.innerHTML=data.map(({d,pins},i)=>{
    const [,,,color,names,offset]=notes[i]
-   return '<g><path d="'+d+'" fill="none" stroke="#102931" stroke-width="10"/><path d="'+d+'" stroke="'+color+'" fill="none" stroke-linejoin="round" stroke-width="'+(i===k?5.5:3.5)+'" stroke-dasharray="'+(i===0?'none':'8 5')+'"/>'+
+   return '<g><path d="'+d+'" fill="none" stroke="#102931" stroke-width="10"/><path d="'+d+'" stroke="'+color+'" fill="none" stroke-linejoin="round" stroke-width="'+(i===k?5.5:3.5)+'" stroke-dasharray="'+(i<audit.stages.length?'none':'8 5')+'"/>'+
     pins.map(([x,y],j)=>(i===k?'<circle cx="'+x+'" cy="'+y+'" fill="#102931" r="10" stroke="'+color+'" stroke-width="2"/>':'')+
      '<circle cx="'+x+'" cy="'+y+'" fill="'+color+'" r="7" stroke="#102931" stroke-width="3"/><text text-anchor="middle" x="'+x+'" y="'+(y+offset[j])+'">'+names[j]+'</text>').join('')+'</g>'
  }).join('')
  document.querySelector('#title').textContent=n[1]
  document.querySelector('#info').textContent=n[2]
- const {left,right}=row,updated=audit.merged+(k===2?data[1].right:0)
- document.querySelector('#basis').textContent=k===0?'当前 '+audit.current+' 个地点实测，含沿线新地点':
-  '按当前 '+audit.current+' 个地点估算，假设'+(k===1?'本段':'第二、三段')+'全天双向开放'
- document.querySelector('#gain').innerHTML=k===0?
-  '<b>'+audit.merged+' 个地点互通</b>新增 '+audit.pairs+' 对':
-  '<b>'+updated+' + '+right+' → '+(updated+right)+'</b> 个地点互通，新增 '+updated*right+' 对'
- document.querySelector('#comparison').textContent='原 '+audit.original+' 个地点'+(k?'估算':'实测')+'　'+left+' + '+right+' → '+(left+right)+' 个，新增 '+left*right+' 对'
+ const {left,right}=row,record=audit.stages[k]
+ document.querySelector('#basis').textContent=record?
+  '开放时按 '+record.ports+' 个地点实测，含沿线新增的 '+record.added+' 个地点':
+  '按当前 '+audit.current+' 个地点估算，假设本段全天双向开放'
+ document.querySelector('#gain').innerHTML=record?
+  '<b>'+record.merged+' 个地点互通</b>新增 '+record.pairs+' 对':
+  '<b>'+audit.merged+' + '+right+' → '+(audit.merged+right)+'</b> 个地点互通，新增 '+audit.merged*right+' 对'
+ document.querySelector('#comparison').textContent='原 '+audit.original+' 个地点'+(record?'实测':'估算')+'　'+left+' + '+right+' → '+(left+right)+' 个，新增 '+left*right+' 对'
  centerMap()
 }
 data.forEach(({metres,edges,stairs},i)=>{

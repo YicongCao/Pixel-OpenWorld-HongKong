@@ -1,0 +1,104 @@
+{
+  "times": [
+    {
+      "index": 67,
+      "title": "會展 → 金鐘海濱 → 尖沙咀",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 5,
+      "hour": 7,
+      "rain": false,
+      "endRain": false,
+      "seat": 0,
+      "seconds": 934.25,
+      "rail": 1,
+      "buses": [
+        "H2"
+      ]
+    },
+    {
+      "index": 68,
+      "title": "金鐘 → 分域碼頭街 → 灣仔",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 5,
+      "hour": 7,
+      "rain": false,
+      "endRain": false,
+      "seat": 0,
+      "seconds": 607.95,
+      "rail": 2,
+      "buses": []
+    }
+  ],
+  "night": [
+    {
+      "index": 67,
+      "title": "會展 → 金鐘海濱 → 尖沙咀",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 6,
+      "hour": 21,
+      "rain": false,
+      "endRain": false,
+      "seat": 1,
+      "seconds": 934.25,
+      "rail": 1,
+      "buses": [
+        "H2"
+      ]
+    },
+    {
+      "index": 68,
+      "title": "金鐘 → 分域碼頭街 → 灣仔",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 6,
+      "hour": 21,
+      "rain": false,
+      "endRain": false,
+      "seat": 1,
+      "seconds": 607.95,
+      "rail": 2,
+      "buses": []
+    }
+  ],
+  "wet": [
+    {
+      "index": 67,
+      "title": "會展 → 金鐘海濱 → 尖沙咀",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 0,
+      "hour": 18,
+      "rain": true,
+      "endRain": true,
+      "seat": 2,
+      "seconds": 934.25,
+      "rail": 1,
+      "buses": [
+        "H2"
+      ]
+    },
+    {
+      "index": 68,
+      "title": "金鐘 → 分域碼頭街 → 灣仔",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 0,
+      "hour": 18,
+      "rain": true,
+      "endRain": true,
+      "seat": 2,
+      "seconds": 607.95,
+      "rail": 2,
+      "buses": []
+    }
+  ]
+}

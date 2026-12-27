@@ -1,8 +1,11 @@
+import {expoReserve} from './expoLayout'
+import {shoreRoad,oncoming} from './expoTraffic'
+export {shoreRoad} from './expoTraffic'
 import {lockhartReserve} from './lockhartLayout'
 import { inLeeGallery } from './wanChaiLayout'
 import * as T from 'three'
 import { Module, paint, repeated, seeded, type Art } from './art'
-import { crossRoad,crossStops } from './crossHarbourLayout'
+import { crossStops } from './crossHarbourLayout'
 import { gap,local, type Point, type Pose } from './road'
 import { islandPaths } from './islandLayout'
 import { pierFrame } from './starCentralLayout'
@@ -19,7 +22,7 @@ const opening=quay(16.8)
 const shore=[
   [833,-772],[840,-553],[840,-514],[814,-448],[816,-277],[808,-213],[821,-172],
   [757,-154],[739,-68],[779,-49],[817,-46],[828,34],[811,104],[763,173],
-  [749,208],[680,298],[584,363],[542,384],
+  [749,208],[745.87,257.30],[747.47,262.09],[741.06,272.69],[735.09,282.55],[680,298],[584,363],[542,384],
 ].map(([x,z])=>({x,z})).concat(quay(43),opening,quay(2.63),quay(-46),
   {x:485,z:508},{x:442,z:575},{x:401,z:755})
 
@@ -116,25 +119,6 @@ function plant(m:Module,p:Point,seed:number) {
   }
 }
 
-function boulevard() {
-  const [_,exit,wan,central]=crossRoad
-  const chain=[...exit.filter(p=>p.x>856),...wan,...central]
-  const d=[0]
-  for(let i=1;i<chain.length;i++)d.push(d[i-1]+gap(chain[i],chain[i-1]))
-  const length=d.at(-1)!
-  function at(m:number) {
-    let lo=0,hi=chain.length-1
-    while(hi-lo>1){
-      const k=(hi+lo)>>1
-      if(d[k]>m)hi=k
-      else lo=k
-    }
-    const a=chain[lo],b=chain[hi],t=(m-d[lo])/(d[hi]-d[lo])
-    return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,yaw:yaw(a,b)}
-  }
-  return {chain,length,at}
-}
-export const shoreRoad=boulevard()
 const distanceTo=(p:Point,a:Point,b:Point)=>{
   const dx=b.x-a.x,dz=b.z-a.z
   const k=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1)))
@@ -157,7 +141,7 @@ function pavement(group:T.Group,art:Art) {
     for(const k of [-1,1]){
       const i=Math.round(d/4.7)
       const p=local(base,0,k*7.15), tree=local(base,0,k*9.23)
-      if(!protectedArea(p,.46)){
+      if(!expoReserve(p)&&!protectedArea(p,.46)){
         if(i%5===(k<0?2:0))lamp(m,p.x,base.yaw+(k===1?Math.PI:0),p.z)
         else if(i%3){
           for(const yy of [.62,1])m.box(steel,p.x,yy,p.z,4.28,.068,.085,0,base.yaw)
@@ -167,7 +151,7 @@ function pavement(group:T.Group,art:Art) {
           }
         }
       }
-      if(protectedArea(tree,2.79))continue
+      if(expoReserve(tree)||protectedArea(tree,2.79))continue
       if(i%3===1||i%8===2)plant(m,tree,Math.round(rand()*1e6))
       else if(i%4===2){
         m.box(kerb,tree.x,.443,tree.z,3.54,.52,.87,0,base.yaw)
@@ -281,7 +265,7 @@ export function ordinaryLots() {
       lots.push({...p,width,depth,floors:Math.floor((tall?16:4)+rand()*(tall?19:12)),style:Math.floor(rand()*5),yaw:q.yaw})
     }
   }
-  return lots.filter(p=>!lockhartReserve(p))
+  return lots.filter(p=>!lockhartReserve(p)&&!expoReserve(p))
 }
 
 function counterflow(group:T.Group) {
@@ -309,15 +293,12 @@ function counterflow(group:T.Group) {
     }
     return m.finish(group,'Island · counterflow '+i)
   })
-  const {at,length}=shoreRoad
-  const span=length-73
   return (p:Point,time:number)=>{
     for(const [i,car] of cars.entries()) {
-      const t=length-(time*7.16+i*span/cars.length)%span
-      const pose=at(t),q=local(pose,0,2.88)
+      const q=oncoming(i,time)
       car.visible=gap(p,q)<121
       car.position.set(q.x,.01,q.z)
-      car.rotation.y=pose.yaw+Math.PI
+      car.rotation.y=q.yaw
     }
   }
 }
@@ -364,13 +345,13 @@ export function foreshore(parent:T.Group,art:Art) {
   const far=offshore(lots.map(o=>o.p),group)
   const wheel=observationWheel(group)
   const taxis=counterflow(group)
-  return (p:Point,time:number,angle:number,close:boolean,sailing=false,dusk=0) => {
+  return (p:Point,time:number,angle:number,close:boolean,sailing=false,dusk=0,clock=time) => {
     group.visible=sailing||((p.x>698 || p.x>340 && p.z>-432)&&!inLeeGallery(p))
     if(!group.visible)return
     far(dusk,sailing)
     wheel(p.x,p.z,time)
     water(time)
-    taxis(p,time)
+    taxis(p,clock)
     const c=Math.cos(angle),s=Math.sin(angle)
     for(const {p:q,m} of lots){
       const dx=q.x-p.x,dz=q.z-p.z

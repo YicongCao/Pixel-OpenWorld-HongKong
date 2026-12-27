@@ -140,6 +140,14 @@ export function planWalk(start:Node,target:Node):Waypoint[] {
     const {a,b}=graph[i]
     graph.splice(i,1,{a,b:q},{a:q,b},{a:p,b:q})
   }
+  // Build adjacency after the two endpoint splits, retaining edge order
+  // for equal-cost walks. Avoid rescanning the whole city at every stop.
+  const links=new Map<string,Edge[]>()
+  for(const edge of graph)for(const id of [key(edge.a),key(edge.b)]){
+    const adjacent=links.get(id)
+    if(adjacent)adjacent.push(edge)
+    else links.set(id,[edge])
+  }
   const remaining = new Map<string,{cost:number,path:Waypoint[]}>()
   remaining.set(key(startPoint),{cost:0,path:[]})
   const visited=new Set<string>()
@@ -148,7 +156,7 @@ export function planWalk(start:Node,target:Node):Waypoint[] {
     if(here===key(target)) return path
     remaining.delete(here)
     visited.add(here)
-    for(const {a,b,link} of graph) {
+    for(const {a,b,link} of links.get(here)??[]) {
       const next = here===key(a)?b:here===key(b)?a:undefined
       if(!next || visited.has(key(next))) continue
       const sum=cost+distance(a,b)

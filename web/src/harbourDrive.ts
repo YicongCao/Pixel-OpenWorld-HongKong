@@ -1,3 +1,5 @@
+import {expoFront} from './expoFront'
+import {expoStreet} from './expoStreet'
 import {lockhartFront} from './lockhartFront'
 import {lockhartStreet} from './lockhartStreet'
 import {lockhartLife} from './lockhartLife'
@@ -55,6 +57,7 @@ export function harbourDrive(top:T.Group,art:Art){
   const station=oceanStation(top,art)
   const east=eastLinks(top,art),mody=modyLife(top,art)
   const transfer=hungHom(top,art)
+  const shoreWalk=expoStreet(top,art),exhibition=expoFront(top,art)
   const lockhart=lockhartStreet(top,art),workers=lockhartLife(top,art),fronts=lockhartFront(top,art)
   const street=modyStreet(top,art),passage=modyPassage(top,art)
   const centre=top.getObjectByName('Mody · Tsim Sha Tsui Centre')!
@@ -76,9 +79,10 @@ export function harbourDrive(top:T.Group,art:Art){
     const resortCrowd=park(g.p,yaw,g.time,g.hour,g.rain,g.day,g.clock,!close&&g.phase==='seated'&&g.line.startsWith('r8'))
     const terminalCrowd=halls(g.p,yaw,g.time,g.hour,close)
     const airportCrowd=flights(g.p,yaw,g.time,g.hour,g.rain,g.day,g.clock)+airportBus(g,yaw,close)
+    exhibition(g,yaw,eye)
     lockhart(g,eye)
     fronts(g,yaw,eye)
-    const localCrowd=workers(g,yaw)
+    const localCrowd=workers(g,yaw)+shoreWalk(g,yaw,eye)
     transfer(g,yaw,close,eye)
     east(g.p,yaw,g.time,close,eye)
     street(g.p,yaw,g.time,g.hour,g.rainAmount,close)
@@ -88,7 +92,7 @@ export function harbourDrive(top:T.Group,art:Art){
     point.set(x,y,z)
     station(point)
     const southCrowd=coast(g.time,g.hour,g.rain,yaw,dusk,g.day,g.p,close,g.clock).crowd
-    waterfront(g.p,g.time,yaw,close,afloat,dusk)
+    waterfront(g.p,g.time,yaw,close,afloat,dusk,g.clock)
     road.visible=z<-240||x>370
     if(road.visible){
       cars(g.time)

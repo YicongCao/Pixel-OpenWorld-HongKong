@@ -271,6 +271,7 @@ function grounds(scene:T.Object3D,art:Art) {
       m.box('#ebdfce',x+sx*2.683,.232,z+sz*2.683,length,.041,.202,0,angle)
       for(let i=1;i<length-2;i+=4.43) {
         const px=a.x+dx*i/length+sx*4.619, pz=a.z+dz*i/length+sz*4.619
+        if(j===3&&pz<278)continue
         m.pipe(steel,px,.583,pz,.194,.828)
         m.pipe(lit,px,.942,pz,.208,.115)
         if((j===2 && s<0)||i>length-7)continue

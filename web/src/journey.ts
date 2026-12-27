@@ -1,3 +1,4 @@
+import {expoCrossings,expoSurface} from './expoLayout.ts'
 import {type DayPlan,checkDay,pauseDay} from './dayState.ts'
 import {sailDue,parseSail,startSail,tickSail,type SailTrip} from './starTrip.ts'
 import {tramDue,parseTram,startTram,tickTram,type TramTrip} from './tramRide.ts'
@@ -312,7 +313,9 @@ function tick(g:Game,dt:number,dx:number,dz:number,fast:boolean){
     move(g, t === 1 ? next : { x: p.x+(next.x-p.x)*t, z: p.z+(next.z-p.z)*t },
       t===1 ? y : p.y+(y-p.y)*t, g.phase!=='lift')
     if(g.phase==='crossing'&&t<1){
-      if(islandGreen(p,next,g.clock,0)!==undefined)p.y=islandSurface(p.x,p.z)??railSurface(p.x,p.z)
+      const arm=activeArm(p,next,expoCrossings)
+      if(arm===4||arm===8||arm===9)p.y=expoSurface(p,arm)
+      else if(islandGreen(p,next,g.clock,0)!==undefined)p.y=islandSurface(p.x,p.z)??railSurface(p.x,p.z)
       else if(activeArm(p,next,wanCrossings)!==undefined)p.y=railSurface(p.x,p.z)
     }
     if (t < 1) return

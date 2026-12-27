@@ -431,7 +431,6 @@ function convention(scene:T.Object3D,art:Art) {
   m.add(arch,'#536060',11,1.994,6.156,3.32,2.816,3.885,.18,.38,.08)
   place(scene,m,'wall','HKCEC',pos(912,-52),half)
   tower(scene,pos(917,-92,half),31,15,15,'#767783','Convention Plaza')
-  tower(scene,pos(919,-5,half),28,18,18,'#668796','Harbour Road')
   tower(scene,pos(954,-69,-half),28,20,21,'#94705d','Central Plaza','中 環 廣 場','CENTRAL PLAZA')
   tower(scene,pos(965,-28,Math.PI),27,14,16,'#7c919b','Gloucester Road')
   tower(scene,pos(965,-46,0),22,19,13,'#94705d','Wan Chai')

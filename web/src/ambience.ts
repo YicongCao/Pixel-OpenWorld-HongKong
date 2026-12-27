@@ -1,3 +1,4 @@
+import {expoGreen,oncoming} from './expoTraffic'
 import {canal,lockCar,lockAxis} from './lockhartLayout'
 import {deliveryPeriod} from './lockhartActivity'
 import {sailing} from './starSailing'
@@ -329,6 +330,16 @@ function streetSound(ctx: AudioContext) {
           burst(master,286,cart*.19,.133)
           burst(master,963,cart*.119,.134,.056)
         }
+      }
+    }
+    if(continuous&&!under&&x>733&&x<956&&z> -45&&z<288){
+      const lamp=clamp(1-Math.hypot(x-860,z-171)/23)
+      if(lamp&&pulse(expoGreen(4,f.clock)?.142:.9))burst(master,1240,.072*lamp,.047,0,5)
+      const sea=clamp(1-Math.hypot(x-751,z-265)/45)
+      if(sea&&pulse(.94))burst(master,420+random()*328,.218*sea,.804)
+      for(let i=0;i<16;i++){
+        const car=oncoming(i,f.clock),level=clamp(1-gap({x,z},car)/15)
+        if(level&&pulse(.171))burst(master,238+random()*55,level*.138,.25)
       }
     }
     if(continuous&&!under&&x>990&&x<1090&&z< -184&&z> -459){

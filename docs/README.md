@@ -1,5 +1,7 @@
 # 香港 HD-2D 研究总目录
 
+[会展至金钟海滨](08-blocks/tst-canton-demo/north-walk.md) · 港湾道天桥、龙合街安全岛、添马公园平台和海墙。铜锣湾经湾仔至金钟已连通 46 个步行地点。[50 秒实机录像](08-blocks/tst-canton-demo/north-walk-validation/north.mp4)
+
 [铜锣湾至湾仔](08-blocks/tst-canton-demo/lockhart-walk.md) · 从波斯富街沿骆克道走到菲林明道，经坚拿道桥底和轩尼诗道安全岛。两端共 37 个地点可以互相步行到达。 [63 秒实机录像](08-blocks/tst-canton-demo/lockhart-walk-validation/lockhart.mp4)
 
 [第四轮扩图计划](06-production/map-expansion.md) · [尖东至红磡、深水湾泳滩](08-blocks/tst-canton-demo/map-expansion.md) · [61 秒实机短片](08-blocks/tst-canton-demo/map-expansion-validation/coverage.mp4)

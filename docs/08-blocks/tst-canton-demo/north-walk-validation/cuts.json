@@ -1,0 +1,234 @@
+{
+  "rate": 30,
+  "total": 1500,
+  "manifest": [
+    {
+      "shot": 0,
+      "source": [
+        5,
+        535,
+        "H2　港灣道",
+        8,
+        1,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "eye",
+        "phase": "seated",
+        "line": "h2",
+        "time": 1753.3048930383527
+      }
+    },
+    {
+      "shot": 1,
+      "source": [
+        5,
+        582,
+        "添馬公園",
+        8,
+        1,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "eye",
+        "phase": "seated",
+        "line": "h2",
+        "time": 1800.30489303831
+      }
+    },
+    {
+      "shot": 2,
+      "source": [
+        -1,
+        40,
+        "避雨",
+        16,
+        0,
+        true,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 40.83333333333358
+      }
+    },
+    {
+      "shot": 3,
+      "source": [
+        -1,
+        49,
+        "會展平台",
+        12,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 49.833333333333066
+      }
+    },
+    {
+      "shot": 4,
+      "source": [
+        -1,
+        59,
+        "港灣道天橋",
+        12,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 59.8333333333325
+      }
+    },
+    {
+      "shot": 5,
+      "source": [
+        -1,
+        83,
+        "分域碼頭街",
+        12,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 83.83333333333114
+      }
+    },
+    {
+      "shot": 6,
+      "source": [
+        -1,
+        112,
+        "安全島",
+        12,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "crossing",
+        "line": "h2",
+        "time": 112.83333333332949
+      }
+    },
+    {
+      "shot": 7,
+      "source": [
+        -1,
+        152,
+        "引橋",
+        12,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 152.83333333332723
+      }
+    },
+    {
+      "shot": 8,
+      "source": [
+        -1,
+        162,
+        "步道",
+        12,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 162.83333333332666
+      }
+    },
+    {
+      "shot": 9,
+      "source": [
+        -1,
+        175,
+        "海濱",
+        12,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 175.83333333332592
+      }
+    },
+    {
+      "shot": 10,
+      "source": [
+        68,
+        182,
+        "公園",
+        18,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 182.83333333332553
+      }
+    },
+    {
+      "shot": 11,
+      "source": [
+        68,
+        349,
+        "會展",
+        19,
+        0,
+        true,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 349.833333333396
+      }
+    }
+  ]
+}

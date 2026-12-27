@@ -9,7 +9,8 @@ ARCHIVE = ROOT / '.local/bbi/3dpn.zip'
 PLAN = ROOT / 'docs/06-production/island-walks.html'
 BLOCK = ROOT / 'docs/08-blocks/tst-canton-demo'
 BASELINE = BLOCK / 'map-expansion-validation/coverage.json'
-CURRENT = BLOCK / 'lockhart-walk-validation/coverage.json'
+REPORTS = [BLOCK / (name+'-validation/coverage.json') for name in ('lockhart-walk', 'north-walk')]
+SURVEY = ROOT / 'data/blocks/tst-canton-demo/north-walk.json'
 
 
 def point(p):
@@ -31,24 +32,25 @@ def areas(report):
 
 def coverage():
     baseline = json.loads(BASELINE.read_bytes())
-    current = json.loads(CURRENT.read_bytes())
-    before, now = baseline['current'], current['current']
-    shared = current['shared']
-    assert before == shared['before'] and not shared['ports']['removed']
-    old, new = areas(baseline), areas(current)
-    added = set(shared['ports']['added'])
-    assert all(a.isdisjoint(b) for i, a in enumerate(old) for b in old[i+1:])
-    assert old[0] | old[1] | added == new[0] == new[1]
-    assert old[2:] == new[2:]
-    counts = list(map(len, old))
-    pairs = shared['after']['pairs'] - before['pairs']
-    assert pairs == counts[0]*counts[1]
-    # Only the first connection is observed. Later stages assume previously
-    # merged groups remain walkable without adding any further destinations.
-    stats = dict(original=before['ports'], current=now['ports'], added=len(added),
-                 merged=len(new[0]), pairs=now['pairs']-before['pairs'])
-    assert stats['merged'] == counts[0]+counts[1]+stats['added']
-    return counts, stats
+    original = areas(baseline)
+    counts = list(map(len, original))
+    before, old = baseline['current'], original
+    stages = []
+    for k, report in enumerate(REPORTS, 1):
+        current = json.loads(report.read_bytes())
+        now, shared, new = current['current'], current['shared'], areas(current)
+        assert before == shared['before'] and not shared['ports']['removed']
+        assert not old[0] & old[k]
+        added = set(shared['ports']['added'])
+        assert old[0] | old[k] | added == new[0] == new[k]
+        assert old[k+1:] == new[k+1:]
+        assert shared['after']['pairs']-before['pairs'] == len(old[0])*len(old[k])
+        stages.append(dict(ports=now['ports'], pairs=now['pairs']-before['pairs'],
+                           merged=len(new[0]), added=len(added)))
+        before, old = now, new
+    n = baseline['current']['ports']
+    return counts, dict(original=n, current=before['ports'], added=before['ports']-n,
+                        merged=len(old[0]), stages=stages)
 
 
 def build():
@@ -64,17 +66,30 @@ def build():
     context = ''.join(line(points) for points in paths.values()
                       if any(-5 < x < 1205 and -5 < y < 455 for x, y in points))
     counts, stats = coverage()
+    routes = json.loads(SURVEY.read_bytes())['routes']
     details = []
     for k, i in enumerate([0, 2, 1]):
         _, a, b = PAIRS[i]
-        length, ids = shortest(graph, ends[a][0], ends[b][0])
+        if k == 0:
+            length, ids = shortest(graph, ends[a][0], ends[b][0])
+        else:
+            # The platform goes round the steep edge. The west link ends
+            # on Harcourt Road, outside the time-limited office lobby.
+            legs = (routes['expo']['legs'][:61] + routes['platform']['legs'] if k == 1
+                    else routes['harcourt']['legs'] + routes['admiraltyBridge']['legs'])
+            ids = [(-1 if p['reverse'] else 1)*p['id'] for p in legs]
+            length = sum(p['lengthM'] for p in legs)
         pts = []
         for n in ids:
             part = paths[abs(n)][::1 if n > 0 else -1]
             assert not pts or pts[-1] == part[0]
             pts.extend(part[1:] if pts else part)
         left, right = sum(counts[:k+1]), counts[k+1]
-        details.append(dict(d=line(pts), pins=[pts[0], pts[-1]], metres=round(length),
+        draw = line(pts)
+        if k == 1:
+            for route in ['promenade', 'expoBridge']:
+                draw += line([point(p) for p in routes[route]['lonLatH']])
+        details.append(dict(d=draw, pins=[pts[0], pts[-1]], metres=round(length),
                             edges=len(ids), stairs=sum(attrs[abs(t)]['FeatureType'] == 12 for t in ids),
                             left=left, right=right))
     template = Path(__file__).with_name('island-walks.html.in').read_text()

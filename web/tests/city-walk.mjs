@@ -56,6 +56,8 @@ try{
        const g=window.tick()
        const {p,phase,time,line,speed,trips,rides,calls,error,heroTracked}=g
        const save=!reloaded&&(
+         g.lastPlan===67?phase==='crossing'&&p.z>165&&p.z<176:
+         g.lastPlan===68?phase==='ramp'&&p.x>754&&p.x<775:
          g.lastPlan===65?phase==='crossing'&&p.x>1022&&p.x<1032&&p.z< -399:
          g.lastPlan===66?phase==='crossing'&&p.x>1096&&p.x<1101&&p.z< -186:
          g.lastPlan===64?phase==='crossing'&&p.x>2839&&p.x<2844:
@@ -111,6 +113,11 @@ try{
  }
  assert.deepEqual(errors,[])
  assert(restored&&end&&gap(end.p,ports.get(routes[id].steps.at(-1)))<.02)
+ if(id===67||id===68){
+   assert.deepEqual(seats,id===67?['h2']:[])
+   assert.equal(events.find(e=>e.save).phase,id===67?'crossing':'ramp')
+   assert.equal(end.rides,id===67?1:2)
+ }
  if(id===65||id===66){
    assert.deepEqual(seats,id===65?['h2']:[])
    assert.equal(events.find(e=>e.save).phase,'crossing')
