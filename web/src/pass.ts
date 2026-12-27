@@ -1,3 +1,4 @@
+import {westLifts,westLiftName} from './westWalkLayout'
 import {bbiLifts} from './lantauBBILayout'
 import {wanLift,wanRamps} from './wanChaiLayout'
 import {h1Stops,nightStops} from './eastLinksLayout'
@@ -299,13 +300,13 @@ export function pass(get: () => Game, release: () => void) {
           .map((stop,index)=>({line,stop,index}))).find(q=>gap(p,waitPoint(q.stop))<4.4 && p.y>0)
         const arm=crossingFrom(p)
         const entrance=nearbyEntrance(g)
-        const ramp=[...kowloonRamps,...nextRamps,austinCross,wanLift,...bbiLifts]
+        const ramp=[...westLifts,...kowloonRamps,...nextRamps,austinCross,wanLift,...bbiLifts]
           .map(pair=>({pair,d:Math.min(...pair.map(pt=>distance(pt,p)))}))
           .filter(c=>c.d<1.65).sort((a,b)=>a.d-b.d)[0]?.pair
         if(ramp){
           const other=distance(ramp[0],p)<1.65?ramp[1]:ramp[0]
           const up=(other.y??.22)>p.y
-          prompt=modyStairs.some(s=>s===ramp)?(up?'上梳士巴利道天橋':'沿樓梯落街'):bbiLifts.some(pair=>ramp===pair)?(up?'乘升降機到月台':'乘升降機到隧道'):ramp===wanLift?(up?'乘升降機上天橋':'乘升降機落街'):
+          prompt=westLifts.some(s=>s===ramp)?westLiftName(ramp[0].z,up):modyStairs.some(s=>s===ramp)?(up?'上梳士巴利道天橋':'沿樓梯落街'):bbiLifts.some(pair=>ramp===pair)?(up?'乘升降機到月台':'乘升降機到隧道'):ramp===wanLift?(up?'乘升降機上天橋':'乘升降機落街'):
             ramp===wanRamps[1]?(up?'乘扶手電梯上樓':'乘扶手電梯落樓'):up?'上樓':'落樓'
           interact=()=>go(g,other,false,prompt)
         }else if(arm){

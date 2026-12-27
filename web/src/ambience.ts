@@ -14,6 +14,7 @@ import { gap,clamp } from './road'
 import type { RailTrip } from './rail'
 export type AudioFrame = {
   modyScene?:ModyScene|null
+  insideWest?:boolean
   highway?:number,clock:number, hour:number, day:number, rain:boolean, marketCrowd:number, events:{playing:boolean,marketVisitors:number,wiping:boolean},
   tunnel:number, wet:number, rail: RailTrip|null, dt: number, time: number, listener: { x: number, y: number, z: number }, paused: boolean,
   seat: 'street' | 'lower' | 'upper' | 'open', walking: boolean, distance: number,
@@ -218,7 +219,7 @@ function streetSound(ctx: AudioContext) {
     passage(f,continuous)
     const r=f.rail
     const rolling=r?.phase==='seated'?Math.max(0,Math.min(1,(r.elapsed-1.2)/2,(13-r.elapsed)/2)):0
-    trainRoom.gain.setTargetAtTime(r?.phase ? .036 : 0,t,.13)
+    trainRoom.gain.setTargetAtTime(r?.phase ? .036 : f.insideWest?.018:0,t,.13)
     carriage.gain.setTargetAtTime(rolling*.33,t,.19)
     clatter.gain.setTargetAtTime(rolling*(.029+.022*Math.sin(f.time*17.3)),t,.021)
     if(r && last>=0) {
@@ -227,9 +228,9 @@ function streetSound(ctx: AudioContext) {
       if(!oldGate && r.gate>0) burst(master,831,.12,.13,0,14)
     }
     oldDoor=r?.doors??0;oldGate=r?.gate??0
-    const under = f.seat==='street' && f.listener.y < 0 || !!r
+    const under = f.seat==='street' && f.listener.y < 0 || !!r || !!f.insideWest
     concrete.gain.setTargetAtTime(f.tunnel,t,.09)
-    const rain=f.wet*(1-f.tunnel)
+    const rain=f.insideWest?0:f.wet*(1-f.tunnel)
     const inside = f.seat === 'lower' || f.seat === 'upper' || under
     const s=f.highway
     const subway=under&&!r&&bbiBelow(f.listener)

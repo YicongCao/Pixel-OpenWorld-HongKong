@@ -181,6 +181,9 @@ export const routes=[
     steps:[shuttle('r8b',1),'迪士尼站 A','迎樂路廣場']},
   {title:'尖東夜行 → 星光大道 → 文化中心',summary:'H2K · 梳士巴利道天橋 · H1（遊戲夜班）',start:manley,
     steps:[busLeg('h2k',eastTst,nightStops[1]),'星光大道站',busLeg('h1',h1Stops[1],h1Stops[3]),'文化中心']},
+  {title:'戲曲中心 → 圓方 → M+ → 北京道',summary:'西九龍站 · 藝術廣場天橋 · H2',start:manley,
+    steps:['柯士甸站 F','柯士甸站 C','香港西九龍站 A','香港西九龍站 M','圓方 · 金區','M+ 前地','藝術公園','草地球場邊','西九文化區站',
+      busLeg('h2',lines.h2.stops[5],lines.h2.stops[7]),'北京道站']},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

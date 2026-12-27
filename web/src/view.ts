@@ -1,3 +1,5 @@
+import { westInterior } from './westWalkLayout'
+import { westRooms } from './westInterior'
 import { cantonLights } from './cantonLights'
 import { SolarLight } from './solar'
 import { afterglow } from './afterglow'
@@ -60,6 +62,8 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   const coast = harbour(top, below, art)
   const neighbourhood=districts(top, art)
   const strait=harbourDrive(top,art)
+  const rooms=westRooms(scene,art)
+  const galleryLight=new T.Color(0xfff2d9),galleryBounce=new T.Color(0xc3c6ce)
   const metro=new T.Scene()
   const rail=railView(metro,art)
   const pedestrian=scene.getObjectByName('White hat')!,commuter=metro.getObjectByName('White hat')!
@@ -192,7 +196,8 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       if (loaded) { yaw=0; seatZoom=0 }
       const rate = 1 - Math.exp(-7 * dt * Math.sqrt(g.speed))
       const indoors = phase === 'boarding' || phase === 'leaving'
-      const basement = undergroundPassage(g)||inLeeGallery(p)||bbiBelow(p)
+      const insideWest=!g.rail&&westInterior(p)
+      const basement = insideWest||undergroundPassage(g)||inLeeGallery(p)||bbiBelow(p)
       const jump = loaded || wasRail || Math.hypot(p.x-focusX,p.z-focusZ)>20
       focusX += (p.x - focusX) * (jump ? 1 : rate)
       focusZ += (p.z - focusZ) * (jump ? 1 : rate)
@@ -214,10 +219,11 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const gallery=!seated&&!indoors&&p.x>50&&p.x<254&&p.z< -332&&p.z> -485
       const vista=gallery?T.MathUtils.smoothstep(p.y,3.8,6.42)*T.MathUtils.smoothstep(p.x,215,224)*(1-T.MathUtils.smoothstep(p.x,235,243)):0
       const heritage=seated||zoom===1?0:pawnView(p)
-      const desired = (express? 28 : gallery?[29,21,36][zoom]: indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30+5*heritage,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
+      const atrium=insideWest&&p.y< -8?clamp((p.z-91)/10)*clamp((162-p.z)/11):0
+      const desired = (insideWest?[28,20,38][zoom]+4*atrium:express? 28 : gallery?[29,21,36][zoom]: indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30+5*heritage,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
         Math.min(1.26, Math.max(1, .81 / camera.aspect))
       distance += (desired - distance) * (jump ? 1 : rate)
-      rise += ((indoors || basement ? .98 : [2.65, 1.62, 3][zoom]+heritage*1.773) - rise) * (jump ? 1 : rate)
+      rise += ((indoors || basement ? .98+2.52*atrium : [2.65, 1.62, 3][zoom]+heritage*1.773) - rise) * (jump ? 1 : rate)
       const room = p.x<85 && p.z>-21 ? T.MathUtils.smoothstep(focusZ, -6, -3) : 1
       yaw += (orbit - yaw) * rate
       const angleToStreet = seated || indoors ? bus.yaw : phase==='queue' ? lines[g.line].stops[g.from].yaw : streetYaw(p,g.west,g.bay)
@@ -298,6 +304,18 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const port = coast(g,camera.rotation.y,radius,blend>.15,dusk,camera.position)
       const visitors=neighbourhood(g,camera.rotation.y,dusk,radius,blend>.76)
       const otherShore=strait(g,camera.rotation.y,dusk,radius,blend>.76,camera.position)
+      const westVisitors=rooms(g,camera.rotation.y)
+      if(insideWest){
+        top.visible=below.visible=false
+        ambient.color.copy(galleryLight)
+        ambient.groundColor.copy(galleryBounce)
+        ambient.intensity=2.38
+        heroMaterial.emissiveIntensity=.41
+        fog.color.copy(galleryBounce)
+        fog.near=42
+        fog.far=83
+        scene.background=galleryBounce
+      }
       // Snap in light-space, so a moving vehicle does not pull the shadow
       // grid through storefronts or jump the entire frustum every eight metres.
       const {shadowDir}=light
@@ -329,7 +347,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       }
       renderer.setRenderTarget(null)
       renderer.render(quad, screen)
-      return { light:{night:dusk,twilight:light.twilight,key:sun.intensity,sky:light.sky.getHex(),
+      return { insideWest,westVisitors,light:{night:dusk,twilight:light.twilight,key:sun.intensity,sky:light.sky.getHex(),
         fog:fog.color.getHex(),elevation:light.dir.y,bloom:uniforms.effect.value?uniforms.brilliance.value:0,
         indoor:1-outdoor},railReady,heroTracked:first||heroTracked(g),gpu:{...renderer.info.memory},...visitors,...otherShore,...port, ...stats, yaw: camera.rotation.y, calls, lens: seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
     },

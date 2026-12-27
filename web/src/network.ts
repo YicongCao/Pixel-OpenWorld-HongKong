@@ -1,3 +1,4 @@
+import {westWalks,westLifts} from './westWalkLayout.ts'
 import {airBus} from './airportLayout.ts'
 import {flightPavements} from './flyoverService.ts'
 import {bbiLifts} from './lantauBBILayout.ts'
@@ -67,6 +68,8 @@ chain(point(224,21.6),point(233.4,21.6),point(243,21.6))
 function pointWithHeight(x:number,z:number,y:number) {return {x,z,y}}
 
 chain(...unpaidPath)
+for(const path of westWalks)chain(...path)
+for(const [a,b] of westLifts)join(a,b,'lift')
 chain(...austinPath.slice(0,4))
 join(...austinCross,'ramp')
 chain(...austinPath.slice(4))

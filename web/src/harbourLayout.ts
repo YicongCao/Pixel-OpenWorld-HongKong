@@ -1,3 +1,5 @@
+import {peking} from './transit.ts'
+import {westIndoorYaw,ausPublic,wekHall,wekBridge,elementsOne,elementsTwo} from './westWalkLayout.ts'
 import {gamesWalk} from './westLayout.ts'
 import {newPlaces,nextYaw} from './islandNetwork.ts'
 import {atSouthPole} from './eastLinksLayout.ts'
@@ -39,6 +41,8 @@ export const ports = new Map([
   ['佐敦站 B1',jordanPath[0]],['德成街 · 鍋心',jordanPath.at(-1)!],['德成街 · 咖啡店',jordanCafe],
   ['尖沙咀站 · 中間道通道',unpaidPath.at(-1)!],['尖東站 J · 地面',jTop],['尖東站 J · 地下',jLower],['海濱長廊',shore],['文化中心',culture],
   ['鐘樓',clockTower],['天星碼頭',pier],['海防道',marketGate],['尖沙咀站 A1',a1],['文利大廈',manley],...newPlaces,
+  ['北京道站',waitPoint(peking)],['柯士甸站 C',ausPublic.at(-2)!],['香港西九龍站 A',wekHall[0]],
+  ['香港西九龍站 M',wekBridge[4]],['圓方 · 西九龍站入口',elementsOne[0]],['圓方 · 金區',elementsTwo.at(-3)!],
 ])
 
 export function subWalkable(x:number,z:number) {
@@ -62,7 +66,7 @@ export function harbourWalkable(x:number, z:number) {
 }
 
 export function streetYaw(p:Point & {y:number}, west:boolean, bay=false) {
-  const next=nextYaw(p)
+  const next=westIndoorYaw(p)??nextYaw(p)
   if(next!==undefined)return next
   if(p.x<-165&&p.z>5&&p.z<25)return Math.PI
   if (p.y<0) return unpaidYaw(p.x,p.z)

@@ -1,5 +1,7 @@
 # 广东道实景核对 · 2026-11-01
 
+[西九选线](west-walk.md)和[香港西九龙站](west-kowloon-hall.md)记录 F、C、A、M 口之间的闸外通道、商场与天桥依据。
+
 [尖东接驳步行](mody-walk.md)列出站位、行人网、天桥、门廊、商铺与运营时间证据。
 
 - [Apple 广东道官方页](https://www.apple.com/hk/en/retail/cantonroad/)：地址 100 Canton Road；实际查看官方外观照片，核对两层通高玻璃、细金属框、右侧楼梯、路边栏杆。照片年代未注明，不推断全街今日状态。

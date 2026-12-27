@@ -1,5 +1,7 @@
 # 08 · 街区档案
 
+[从广东道走到西九](tst-canton-demo/west-walk.md) · 经三部升降机和两段天桥到西九文化区，再乘 H2 回北京道。 [实机短片](tst-canton-demo/west-walk-validation/west.mp4)
+
 [尖东夜行](tst-canton-demo/mody-walk.md)接通麼地道至星光大道站的分层步行与 H1 接驳。
 
 [广东道昼夜](tst-canton-demo/daylight.md)含光照、天气、露天上层和地上铁路的同机位对照。

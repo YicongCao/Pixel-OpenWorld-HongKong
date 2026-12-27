@@ -41,7 +41,7 @@ try{
    }
    click('tours');click('combo')
    select('preset',index)
-   select('period',index===56?'4':'0')
+   select('period',index==='56'?'4':'2')
    click('start')
    window.tick()
    click('pace');click('pace')
@@ -55,13 +55,14 @@ try{
      for(let j=0;j<10;j++){
        const g=window.tick()
        const {p,phase,time,line,speed,trips,rides,calls,error,heroTracked}=g
-       const save=!reloaded&&phase==='approach'&&(g.lastPlan===56?p.y>6&&Math.abs(p.x-231)<1:p.y>11)
+       const save=!reloaded&&(g.lastPlan===57?phase==='lift'&&p.z>160&&p.z<178&&Math.abs(p.y)<.32:
+         phase==='approach'&&(g.lastPlan===56?p.y>6&&Math.abs(p.x-231)<1:p.y>11))
        const done=!g.itinerary.length&&phase==='foot'
        const changed=window.old!==phase
        window.old=phase
        if(!heroTracked||error||!calls)throw Error(JSON.stringify({p,phase,error,heroTracked,calls}))
        if(changed||save||done||j===9){
-         return {p,phase,line,trips,rides,speed,time,save,done,calls,n:j+1,crowd:g.modyCrowd??0,
+         return {p,phase,line,trips,rides,speed,time,save,done,calls,n:j+1,crowd:g.insideWest?g.westVisitors:g.modyCrowd??0,
           image:save||done?document.querySelector('canvas').toDataURL('image/png').split(',')[1]:''}
        }
      }
@@ -101,6 +102,14 @@ try{
  }
  assert.deepEqual(errors,[])
  assert(restored&&end&&gap(end.p,ports.get(routes[id].steps.at(-1)))<.02)
+ if(id===57){
+   assert.deepEqual(seats,['h2'])
+   assert(stats.visible>0&&stats.apex>=12.21)
+   await page.keyboard.down('ArrowRight')
+   const moved=await page.evaluate(()=>window.tick().p)
+   await page.keyboard.up('ArrowRight')
+   assert(gap(moved,end.p)>.04)
+ }
  if(id===56){
    assert.deepEqual(seats,['h2k','h1'])
    assert(stats.visible>0)

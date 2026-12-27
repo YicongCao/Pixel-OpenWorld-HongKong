@@ -1,5 +1,7 @@
 # 广东道 demo 数据
 
+[西九公共通道](west-walk.json)收录站口和分层折线。运行 [build_west_walk.py](../../../scripts/build_west_walk.py) 的 `--check` 可离线校核。
+
 [尖东步行](mody-walk.json)含 33 段行人网、两端短接和核对编号。用 [build_mody_walk.py](../../../scripts/build_mody_walk.py) 的 `--check` 离线复算。
 
 本包从本仓库已归档的 `game-research` 香港快照中提取；不修改上游。`manifest.json` 记录来源哈希、窗口、原始几何与输出哈希。OSM 经纬度为 CRS84，行人网为 EPSG:2326 / HKPD；公交来自完整表，站序仍仅为局部。港铁街道图存 `tst-street.pdf`。

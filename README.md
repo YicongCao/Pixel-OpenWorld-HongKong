@@ -1,5 +1,7 @@
 # 香港像素漫游
 
+[从广东道走到西九](docs/08-blocks/tst-canton-demo/west-walk.md) · 经三部升降机和两段天桥到西九文化区，再乘 H2 回北京道。 [实机短片](docs/08-blocks/tst-canton-demo/west-walk-validation/west.mp4)
+
 [尖东夜行](docs/08-blocks/tst-canton-demo/mody-walk.md) · [66 秒实机录像](docs/08-blocks/tst-canton-demo/mody-walk-validation/mody.mp4)　从 H2K 转步行天桥，海旁续乘 H1 游戏夜班。
 
 [光照与昼夜试玩说明](docs/08-blocks/tst-canton-demo/daylight.md) · [50 秒实机昼夜变化](docs/08-blocks/tst-canton-demo/daylight-validation/daylight.mp4)　按 T 调时间、天气和星期。

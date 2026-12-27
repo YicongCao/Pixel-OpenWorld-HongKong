@@ -1,3 +1,4 @@
+import {sideline,toWestStop} from './parkExit'
 import * as T from 'three'
 import { Module, type Art } from './art'
 import { actor } from './actor'
@@ -159,9 +160,14 @@ export function neighbourhoodDays(parent:T.Group,art:Art){
       match(g,state,yaw)
       for(const [i,person] of visits.entries()){
         const atCourt=i<12
+        if(atCourt&&state.weekend&&g.hour>=18.5&&g.hour<18.7&&state.dry>=33){
+          const q=toWestStop(i,g.hour)
+          person(q.x,q.z,q.dx*Math.cos(yaw)>q.dz*Math.sin(yaw)?'right':'left',g.time*1.51,q.walking,.19,yaw)
+          continue
+        }
         if(atCourt?i>=state.fans:i-12>=state.marketVisitors){person.hide();continue}
         const t=g.time*(i%3+1)*.33+i*5.15
-        if(atCourt)person(-157.36+(i%2)*.41,482+i*1.21,'left',0,false,.07,yaw)
+        if(atCourt)person(sideline(i).x,sideline(i).z,'left',0,false,.07,yaw)
         else {
           const z=502.06+(i-12)%4*3.42+.633*Math.sin(t*.53)
           person(-169.77+Math.floor((i-12)/4)*.824,z,'left',t,Math.cos(t*.53)>.64,.2,yaw)

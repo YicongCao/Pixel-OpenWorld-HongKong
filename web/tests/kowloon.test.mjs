@@ -61,7 +61,9 @@ test('each open pole has room at both doors, a known walking exit and a return p
     const end=transfer.has(s.id)?ports.get(transfer.get(s.id)):s===icc || s.name==='西九文化區'?museum:manley
     assert(planWalk(arrival,end).length && planWalk(end,next).length,s.name)
   }
-  assert(!planWalk(waitPoint(icc),manley).length)
+  for(const [a,b] of [[waitPoint(icc),manley],[manley,waitPoint(icc)]]){
+    assert.equal(planWalk(a,b).filter(w=>w.link==='lift').length,3)
+  }
   for(const i of [0,1])assert(planWalk(shopLandings[i],shopLandings[1-i]).some(p=>p.link==='signal'))
 })
 test('rain changes upper-deck seating only at stops and preserves time and stock through a save',()=>{

@@ -1,5 +1,7 @@
 # 广东道 Three.js 试走
 
+选择「戲曲中心 → 圓方 → M+ → 北京道」。构建后运行 `npm run city-walk -- 57` 与 `node tests/city-film.mjs --west --review`。 见[从广东道走到西九](../docs/08-blocks/tst-canton-demo/west-walk.md)。
+
 在组合行程选择「尖東夜行 → 星光大道 → 文化中心」。H1 夜班为游戏安排。构建后运行 `npm run city-walk -- 56` 与 `node tests/city-film.mjs --mody --review`。见[尖东夜行](../docs/08-blocks/tst-canton-demo/mody-walk.md)。
 
 按 **T** 或点右上角时钟可以拖到任意一分钟、切换星期与晴雨，选择正常、固定或一分钟一天。车速另调。暂停会冻结两套时间，恢复存档保留模式。自动游历指定出发时段或选 H2K 夜车会先调到该时段。按 **F** 对比后处理。
