@@ -1,5 +1,7 @@
 # 广东道 Three.js 试走
 
+按 B 选「自選行程」，改目的地和偏好后出发。离队后按 B 选「繼續行程」。从 web 目录用 `node tests/planner-play.mjs` 复验两次离队与整页刷新。 见[自己排一天](../docs/08-blocks/tst-canton-demo/day-plan.md)。
+
 组合行程选「鐘樓 → 天星小輪 → 中環」或「中環7號碼頭 → 尖沙咀」。候船可换座，入座按 V 看窗外。两个方向分别用 `npm run city-walk -- 61` 和 `62` 复验，`node tests/city-film.mjs --star --review` 导出 56 组对照。 见[从海面看两岸](../docs/08-blocks/tst-canton-demo/star-ride.md)。
 
 组合行程选「修頓 → 東行電車 → 藍屋」或「柯布連道 → 西行電車 → 和昌大押」，候车时可改坐下层。`npm run city-walk -- 59` 或 `60` 复验，`node tests/city-film.mjs --tram --review` 导出对照。 见[湾仔搭叮叮](../docs/08-blocks/tst-canton-demo/tram-ride.md)。

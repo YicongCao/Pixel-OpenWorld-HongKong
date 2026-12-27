@@ -1,3 +1,4 @@
+import {type DayPlan,checkDay,pauseDay} from './dayState.ts'
 import {sailDue,parseSail,startSail,tickSail,type SailTrip} from './starTrip.ts'
 import {tramDue,parseTram,startTram,tickTram,type TramTrip} from './tramRide.ts'
 import {islandSurface,islandGreen} from './tramIsland.ts'
@@ -24,7 +25,7 @@ export const seats = [
 export type Phase = 'rail' | 'ferry' | 'tram' | 'market' | 'foot' | 'approach' | 'signal' | 'crossing' | 'ramp' | 'lift' | 'queue' | 'boarding' | 'seated' | 'leaving'
 export function newGame() {
   return {
-    ...newDay(), sail:null as SailTrip|null,voyages:0,tram:null as TramTrip|null,tramTrips:0,market:newConsignment(), coverProgress:0, p: spawn(), clock: tour.arrivals[tour.stops.indexOf(xiqu)] + dwell + 11, time: 0, phase: 'foot' as Phase,
+    ...newDay(), plan:null as DayPlan|null,sail:null as SailTrip|null,voyages:0,tram:null as TramTrip|null,tramTrips:0,market:newConsignment(), coverProgress:0, p: spawn(), clock: tour.arrivals[tour.stops.indexOf(xiqu)] + dwell + 11, time: 0, phase: 'foot' as Phase,
     suspended:[] as string[], lastPlan:-1,
     rail: null as RailTrip|null, rides:0, entrance:'',
     line: 'h2' as Line, from: 0, to: tour.stops.length - 1, preferred: tour.stops.length - 1,
@@ -110,6 +111,7 @@ export function book(g: Game, line: Line, from: number, to: number, seat: number
 
 export function cancel(g: Game) {
   if (['market','approach','signal','queue'].includes(g.phase)||g.tram?.step==='wait'||g.sail?.step==='wait') {
+    pauseDay(g)
     g.sail=null
     g.tram=null
     g.phase = 'foot'
@@ -219,6 +221,13 @@ export const seafront: Record<string,Node> = {
   '文利大廈':manley,'海防道':marketGate,'尖沙咀站 A1':a1,
 }
 export function advance(g: Game, dt: number, dx = 0, dz = 0, fast = false) {
+  tick(g,dt,dx,dz,fast)
+  if(g.plan&&!g.plan.paused){
+    if(g.plan.stopSoon)cancel(g)
+    checkDay(g)
+  }
+}
+function tick(g:Game,dt:number,dx:number,dz:number,fast:boolean){
   advanceDay(g,dt,dt/g.speed)
   updateConsignment(g,dt,g.phase==='market')
   g.clock += dt

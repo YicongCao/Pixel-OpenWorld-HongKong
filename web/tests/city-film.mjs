@@ -1,3 +1,5 @@
+import {appendFile} from 'node:fs/promises'
+import {recorder} from './scene-recorder.mjs'
 // Capture real gameplay using the ordinary save reader. The export page alone
 // uses a fixed presentation step so a busy host can't drop video frames.
 import { chromium } from 'playwright-core'
@@ -13,7 +15,8 @@ import assert from 'node:assert/strict'
 // Plan, elapsed seconds (without fast-forwarded waits), chapter, light,
 // view number, weather and optional seat. The hour is set after travelling to the shot.
 const solar=process.argv.includes('--solar')
-const street=process.argv.includes('--star')?(await import('./star-cuts.mjs')).cuts(process.argv):process.argv.includes('--tram')?(await import('./tram-cuts.mjs')).cuts(process.argv):process.argv.includes('--market')?(await import('./market-cuts.mjs')).cuts(process.argv):process.argv.includes('--west')?(await import('./west-cuts.mjs')).cuts(process.argv):process.argv.includes('--mody')?(await import('./mody-cuts.mjs')).cuts(process.argv):null
+const collection=['planner','star','tram','market','west','mody'].find(key=>process.argv.includes('--'+key))
+const street=collection?(await import('./'+collection+'-cuts.mjs')).cuts(process.argv):null
 const shots=street?street.shots:solar?[
   [null,0,'廣東道',4.95],
   [0,550,'H2　露天上層',7.9],
@@ -100,6 +103,14 @@ try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
+  const audio=!indexOnly&&process.argv.includes('--ambience')
+  if(audio){
+    await mkdir(dir,{recursive:true})
+    const file=dir+'/field.f32'
+    await writeFile(file,'')
+    await page.exposeFunction('writeAudio',chunk=>appendFile(file,Buffer.from(chunk,'base64')))
+    await page.addInitScript(recorder,{rate,seconds:seconds.reduce((s,n)=>s+n,0)})
+  }
   await page.addInitScript(()=>{
     const next=[]
     window.requestAnimationFrame=f=>next.push(f)
@@ -148,6 +159,7 @@ try{
   await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
   await page.waitForFunction(()=>document.querySelector('canvas[data-walk]'),null,{polling:100,timeout:15000})
   await mkdir(dir,{recursive:true})
+  if(audio)await page.evaluate(()=>window.dispatchEvent(new Event('pointerdown')))
   let total=0
   const manifest=[]
   for(const [i,[,,name,,lens=0]] of shots.entries()){
@@ -169,7 +181,11 @@ try{
     manifest.push({shot:i,source:shots[i],state})
     console.log(stem,name,state.phase,state.line,state.lens,Math.round(state.time))
     for(let j=0;j<(indexOnly?1:rate*seconds[i]);j++){
-      const data=await page.evaluate(([fps,tag,end,solar])=>window.tick(fps,tag,end,solar),[rate,name,i===shots.length-1,solar])
+      const data=await page.evaluate(async([fps,tag,end,solar])=>{
+        const frame=window.tick(fps,tag,end,solar)
+        if(window.audioStep)await window.audioStep()
+        return frame
+      },[rate,name,i===shots.length-1,solar])
       const number=indexOnly?stem:String(total++).padStart(5,'0')
       await writeFile(dir+'/'+(indexOnly?'take-':'frame-')+number+'.jpg',Buffer.from(data,'base64'))
     }

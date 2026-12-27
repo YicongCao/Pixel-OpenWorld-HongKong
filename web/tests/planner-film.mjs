@@ -1,0 +1,29 @@
+// Run after city-film.mjs --planner --film --ambience.
+// Only encode captured frames and their stereo Web Audio output.
+import assert from 'node:assert/strict'
+import {readFile,stat} from 'node:fs/promises'
+import {execFileSync} from 'node:child_process'
+const cwd='../.local/planner-film'
+const {rate,total}=JSON.parse(await readFile(cwd+'/cuts.json','utf8'))
+const seconds=total/rate
+assert.equal((await stat(cwd+'/field.f32')).size,seconds*48000*8)
+const credits='© OpenStreetMap contributors https://www.openstreetmap.org/copyright · HKSAR TD · Texture adapted from LN9267 https://commons.wikimedia.org/wiki/File:Haiphong_Road_13-04-2024.jpg CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/'
+execFileSync('ffmpeg',[
+  '-nostdin','-loglevel','error','-y','-framerate',String(rate),'-i','frame-%05d.jpg',
+  '-f','f32le','-ar','48000','-ac','2','-i','field.f32',
+  '-filter_threads','2','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+  '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',
+  '-c:v','libx264','-threads','3','-crf','19','-preset','medium','-maxrate','1190k','-bufsize','3000k',
+  '-af','loudnorm=I=-19:TP=-2:LRA=11,afade=t=in:d=0.18,afade=t=out:st='+(seconds-.66)+':d=0.65',
+  '-c:a','aac','-b:a','144k','-ar','48000','-movflags','+faststart',
+  '-metadata','title=香港像素漫遊 · 由廣東道出發','-metadata','comment='+credits,'planner.mp4'
+],{cwd,stdio:'inherit'})
+const media=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_type,width,height,nb_frames,duration,sample_rate,channels',
+  '-print_format','json','planner.mp4'],{cwd,encoding:'utf8'}))
+assert.equal(media.streams.length,2)
+for(const s of media.streams){
+  assert(Math.abs(Number(s.duration)-seconds)<.04)
+  if(s.codec_type==='video')assert.equal(Number(s.nb_frames),total)
+  else assert(s.codec_type==='audio'&&s.channels===2)
+}
+console.log(media)

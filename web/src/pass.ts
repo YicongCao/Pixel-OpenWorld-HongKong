@@ -1,3 +1,4 @@
+import {dayMenu} from './dayMenu'
 import {piers,sailNames,sailLeg,sailDue} from './starTrip'
 import {tstRamps,tstEntrance} from './starTstLayout'
 import {centralRamps} from './starCentralLayout'
@@ -45,6 +46,7 @@ const set = (id: string, text: string) => {
 }
 export function pass(get: () => Game, release: () => void) {
   const dialog = el('planner') as HTMLDialogElement
+  const self=dayMenu(get,dialog)
   const departure = el('departure') as HTMLSelectElement
   let line: Line = 'h2', seat = 0, chosenSeat=false, walking = false
   const boardAt=el('boardAt') as HTMLSelectElement
@@ -187,6 +189,7 @@ export function pass(get: () => Game, release: () => void) {
   function show(service?: Line, index=0) {
     if (get().phase !== 'foot') return
     release()
+    self.show()
     combined=walking=false
     if (get().rain) seat=2
     if (service) line = service
@@ -264,9 +267,10 @@ export function pass(get: () => Game, release: () => void) {
       else if (!el('action').hidden) el('action').click()
     },
     update(g: Game) {
+      self.sync(g)
       const { phase, p } = g
       const seated = phase === 'seated'
-      el('left').hidden = el('right').hidden = !seated
+      el('left').hidden = el('right').hidden = !seated&&g.sail?.step!=='seat'&&g.tram?.step!=='seat'
       el('tours').hidden = phase !== 'foot'
       el('tracker').hidden = phase === 'foot'
       let prompt = '', message = '', action = '', fraction = 0
@@ -464,6 +468,7 @@ export function pass(get: () => Game, release: () => void) {
         fraction = (v.index-g.from-(v.parked ? 0 : 1-v.fraction))/(g.to-g.from)
         action = g.bell ? '取消響鐘' : '按鐘'
       }
+      if(g.plan&&!g.plan.paused&&(action==='取消'||action==='停止接駁'))action=''
       if(g.error) {prompt=g.error;interact=()=>{g.error=''}}
       el('pace').hidden=['boarding','leaving','signal'].includes(phase)
       set('pace',g.speed+'×')

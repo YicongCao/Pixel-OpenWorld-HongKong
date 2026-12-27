@@ -38,7 +38,7 @@ export function wanChai(scene:T.Object3D,art:Art) {
     return {obj,box,localBox,transform,centre:box.getCenter(new T.Vector3()),half:box.getSize(new T.Vector3()).multiplyScalar(.5)}
   })
   const origin=new T.Vector3(),ray=new T.Ray(),sample=new T.Ray(),hit=new T.Vector3()
-  return (p:Node,yaw:number,clock:number,hour:number,rain:boolean,day:number,crossing?:Node,ride?:TramTrip|null)=>{
+  return (p:Node,yaw:number,clock:number,hour:number,rain:boolean,day:number,crossing?:Node,ride?:TramTrip|null,windowSeat=true)=>{
     district.visible=p.x>1020&&p.x<1331&&p.z> -238&&p.z<183
     if(!district.visible)return 0
     const queenArm=crossing&&activeArm(p,crossing,wanMarketCrossings)
@@ -54,7 +54,9 @@ export function wanChai(scene:T.Object3D,art:Art) {
     ray.set(origin,ray.direction.set(u,.49,v).normalize())
     for(const {obj,box,localBox,transform,centre,half} of forms){
       obj.visible=box.distanceToPoint(origin)<(ride?.step==='seat'?114:59)
-      if(!obj.visible||ride?.step==='seat')continue
+      // Only a passenger at the window is already inside the street wall.
+      // The chase camera still needs a clear view through the near block.
+      if(!obj.visible||windowSeat&&ride?.step==='seat')continue
       if(obj.name.includes('stair canopy')&&box.distanceToPoint(origin)<9){obj.visible=false;continue}
       const x=centre.x-p.x,z=centre.z-p.z
       const side=Math.abs(x*v-z*u)-Math.abs(v)*half.x-Math.abs(u)*half.z

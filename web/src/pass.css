@@ -100,3 +100,27 @@
   #planner header{padding:14px}
   #services button{font-size:12px}
 }
+
+#planner #tailor,#resumeDay{color:var(--gold);background:#28545a;border-color:#fdd68d85}
+#daySheet{counter-reset:stop}
+#dayStops{padding:0;margin:0;list-style:none;display:grid;gap:7px}
+#dayStops li{display:grid;align-items:center;gap:6px;grid-template-columns:26px minmax(0,1fr) 34px 34px;position:relative}
+#dayStops li:before{counter-increment:stop;content:counter(stop);display:grid;place-items:center;background:var(--gold);color:var(--ink);font:bold 14px system-ui;border-radius:50%;width:24px;height:24px}
+#dayStops li:not(:last-child):after{content:"";background:var(--gold);position:absolute;width:2px;left:11px;top:calc(50% + 12px);height:calc(100% - 16px)}
+#dayStops button{height:34px;padding:0;font-size:18px}
+#daySheet button:disabled{opacity:.38}
+#daySummary,#visited{font-size:14px;line-height:1.65}
+#daySummary{background:var(--paper);color:var(--ink);padding:10px 14px;border-radius:8px}
+#visited{color:var(--gold)}
+#dayGo{color:var(--ink);background:var(--gold);font-weight:bold;height:43px}
+#tracker:has(#dayFree:not([hidden])){max-width:95vw;flex-wrap:wrap;justify-content:center;gap:6px}
+@media(max-width:470px){
+  #planner #tailor,#planner #catalogue{padding:0 7px;font-size:13px}
+  #planner h1{font-size:17px}
+  #tracker:has(#dayFree:not([hidden])){font-size:13px}
+}
+#dayDetails{font-size:14px;line-height:1.55}
+#dayDetails summary{cursor:pointer;color:var(--gold)}
+#transfers{list-style:none;margin:7px 0;padding:0}
+#transfers li{padding:6px 0;border-top:1px solid #fffded33}
+#transfers b{display:inline-block;color:var(--gold);min-width:58px;margin-right:6px}

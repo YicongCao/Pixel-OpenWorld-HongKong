@@ -1,0 +1,68 @@
+[
+  {
+    "name": "dawn",
+    "stepSeconds": 0.016666666666666666,
+    "matchedPositions": 108000,
+    "matchedStates": 1800,
+    "arrivals": [
+      {
+        "after": 1688.9166666666667,
+        "visited": [
+          "草地球場邊",
+          "天星碼頭",
+          "中環行人天橋",
+          "藍屋",
+          "文利大廈"
+        ],
+        "trips": 1,
+        "voyages": 1,
+        "tramTrips": 1,
+        "rides": 2
+      }
+    ]
+  },
+  {
+    "name": "rain",
+    "stepSeconds": 0.016666666666666666,
+    "matchedPositions": 108000,
+    "matchedStates": 1800,
+    "arrivals": [
+      {
+        "after": 1688.9166666666667,
+        "visited": [
+          "草地球場邊",
+          "天星碼頭",
+          "中環行人天橋",
+          "藍屋",
+          "文利大廈"
+        ],
+        "trips": 1,
+        "voyages": 1,
+        "tramTrips": 1,
+        "rides": 2
+      }
+    ]
+  },
+  {
+    "name": "night",
+    "stepSeconds": 0.016666666666666666,
+    "matchedPositions": 108000,
+    "matchedStates": 1800,
+    "arrivals": [
+      {
+        "after": 1688.9166666666667,
+        "visited": [
+          "草地球場邊",
+          "天星碼頭",
+          "中環行人天橋",
+          "藍屋",
+          "文利大廈"
+        ],
+        "trips": 1,
+        "voyages": 1,
+        "tramTrips": 1,
+        "rides": 2
+      }
+    ]
+  }
+]

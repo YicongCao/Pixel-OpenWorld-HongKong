@@ -1,0 +1,279 @@
+{
+  "summary": "約 28 分鐘　H2 → 天星小輪 → 港鐵 → 電車 → 港鐵",
+  "layouts": [
+    {
+      "width": 390,
+      "height": 844,
+      "size": {
+        "width": 365,
+        "scrollWidth": 365,
+        "height": 582,
+        "scrollHeight": 582
+      }
+    },
+    {
+      "width": 768,
+      "height": 358,
+      "size": {
+        "width": 428,
+        "scrollWidth": 428,
+        "height": 327,
+        "scrollHeight": 548
+      }
+    },
+    {
+      "width": 1152,
+      "height": 648,
+      "size": {
+        "width": 428,
+        "scrollWidth": 428,
+        "height": 579,
+        "scrollHeight": 579
+      }
+    }
+  ],
+  "journal": [
+    {
+      "event": "west",
+      "time": 205.54666666668427,
+      "phase": "lift",
+      "p": {
+        "x": -313.34,
+        "y": 11.007999999999809,
+        "z": 307.78,
+        "facing": "right",
+        "distance": 645.6930712412678,
+        "moving": false
+      },
+      "rides": 0,
+      "trips": 0,
+      "voyages": 0,
+      "tramTrips": 0,
+      "visited": [],
+      "remaining": [
+        "草地球場邊",
+        "天星碼頭",
+        "中環行人天橋",
+        "藍屋",
+        "文利大廈"
+      ],
+      "paused": false
+    },
+    {
+      "event": "upper",
+      "time": 1102.531938386016,
+      "phase": "seated",
+      "p": {
+        "x": -198.64109726396873,
+        "y": 2.91,
+        "z": 493.8332870614899,
+        "facing": "right",
+        "distance": 1158.976542038307,
+        "moving": false
+      },
+      "rides": 0,
+      "trips": 0,
+      "voyages": 0,
+      "tramTrips": 0,
+      "visited": [
+        "草地球場邊"
+      ],
+      "remaining": [
+        "天星碼頭",
+        "中環行人天橋",
+        "藍屋",
+        "文利大廈"
+      ],
+      "paused": false
+    },
+    {
+      "event": "ashore",
+      "time": 1356.5319383862072,
+      "phase": "foot",
+      "p": {
+        "x": 224.7,
+        "y": 0.22,
+        "z": -228.85999999999999,
+        "facing": "back",
+        "distance": 1173.965614109988,
+        "moving": false
+      },
+      "rides": 0,
+      "trips": 1,
+      "voyages": 0,
+      "tramTrips": 0,
+      "visited": [
+        "草地球場邊"
+      ],
+      "remaining": [
+        "天星碼頭",
+        "中環行人天橋",
+        "藍屋",
+        "文利大廈"
+      ],
+      "paused": true
+    },
+    {
+      "event": "reload",
+      "time": 1357.06527171954,
+      "phase": "foot",
+      "p": {
+        "x": 224.7,
+        "y": 0.22,
+        "z": -229.8866666666669,
+        "facing": "back",
+        "distance": 1174.9922807766538,
+        "moving": false
+      },
+      "rides": 0,
+      "trips": 1,
+      "voyages": 0,
+      "tramTrips": 0,
+      "visited": [
+        "草地球場邊"
+      ],
+      "remaining": [
+        "天星碼頭",
+        "中環行人天橋",
+        "藍屋",
+        "文利大廈"
+      ],
+      "paused": true
+    },
+    {
+      "event": "sail",
+      "time": 1689.7986050527802,
+      "phase": "ferry",
+      "p": {
+        "x": 421.00978619301054,
+        "y": 3.475949734321055,
+        "z": 348.7808677744198,
+        "facing": "right",
+        "distance": 1775.1198158415739,
+        "moving": false
+      },
+      "rides": 0,
+      "trips": 1,
+      "voyages": 0,
+      "tramTrips": 0,
+      "visited": [
+        "草地球場邊",
+        "天星碼頭"
+      ],
+      "remaining": [
+        "中環行人天橋",
+        "藍屋",
+        "文利大廈"
+      ],
+      "paused": false
+    },
+    {
+      "event": "central",
+      "time": 1820.9986050528014,
+      "phase": "approach",
+      "p": {
+        "x": 649.8512448166443,
+        "y": 6.6,
+        "z": 573.5950207334226,
+        "facing": "front",
+        "distance": 2031.0871467055415,
+        "moving": true
+      },
+      "rides": 0,
+      "trips": 1,
+      "voyages": 1,
+      "tramTrips": 0,
+      "visited": [
+        "草地球場邊",
+        "天星碼頭",
+        "中環行人天橋"
+      ],
+      "remaining": [
+        "藍屋",
+        "文利大廈"
+      ],
+      "paused": false
+    },
+    {
+      "event": "left",
+      "time": 1821.065271719468,
+      "phase": "foot",
+      "p": {
+        "x": 649.8512448166443,
+        "y": 6.6,
+        "z": 573.5950207334226,
+        "facing": "front",
+        "distance": 2031.0871467055415,
+        "moving": false
+      },
+      "rides": 0,
+      "trips": 1,
+      "voyages": 1,
+      "tramTrips": 0,
+      "visited": [
+        "草地球場邊",
+        "天星碼頭",
+        "中環行人天橋"
+      ],
+      "remaining": [
+        "藍屋",
+        "文利大廈"
+      ],
+      "paused": true
+    },
+    {
+      "event": "tram",
+      "time": 2033.3986050529697,
+      "phase": "tram",
+      "p": {
+        "x": 1133.8516959420117,
+        "y": 2.988,
+        "z": 21.08112878487158,
+        "facing": "right",
+        "distance": 2299.3334507461577,
+        "moving": false
+      },
+      "rides": 1,
+      "trips": 1,
+      "voyages": 1,
+      "tramTrips": 0,
+      "visited": [
+        "草地球場邊",
+        "天星碼頭",
+        "中環行人天橋"
+      ],
+      "remaining": [
+        "藍屋",
+        "文利大廈"
+      ],
+      "paused": false
+    },
+    {
+      "event": "done",
+      "time": 2420.5986050536826,
+      "phase": "foot",
+      "p": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8,
+        "facing": "left",
+        "distance": 2998.1036470045688,
+        "moving": false
+      },
+      "rides": 2,
+      "trips": 1,
+      "voyages": 1,
+      "tramTrips": 1,
+      "visited": [
+        "草地球場邊",
+        "天星碼頭",
+        "中環行人天橋",
+        "藍屋",
+        "文利大廈"
+      ],
+      "remaining": [],
+      "paused": true
+    }
+  ],
+  "errors": []
+}

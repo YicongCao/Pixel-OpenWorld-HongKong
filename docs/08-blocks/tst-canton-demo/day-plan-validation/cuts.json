@@ -1,0 +1,744 @@
+{
+  "rate": 30,
+  "total": 5130,
+  "manifest": [
+    {
+      "shot": 0,
+      "source": [
+        null,
+        0,
+        "廣東道　16:33",
+        16.55,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 0.833333333333336
+      }
+    },
+    {
+      "shot": 1,
+      "source": [
+        null,
+        58,
+        "柯士甸站　16:36",
+        16.614444444441776,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 58.833333333332554
+      }
+    },
+    {
+      "shot": 2,
+      "source": [
+        null,
+        121,
+        "香港西九龍站　16:41",
+        16.684444444438878,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 121.83333333332898
+      }
+    },
+    {
+      "shot": 3,
+      "source": [
+        null,
+        179,
+        "往圓方　16:44",
+        16.748888888880654,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 179.8333333333257
+      }
+    },
+    {
+      "shot": 4,
+      "source": [
+        null,
+        220,
+        "圓方　金區　16:47",
+        16.794444444434323,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 220.83333333332337
+      }
+    },
+    {
+      "shot": 5,
+      "source": [
+        null,
+        294,
+        "M+ 前地　16:52",
+        16.87666666665314,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 294.83333333335224
+      }
+    },
+    {
+      "shot": 6,
+      "source": [
+        null,
+        324,
+        "藝術公園　16:54",
+        16.909999999985093,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 324.8333333333761
+      }
+    },
+    {
+      "shot": 7,
+      "source": [
+        null,
+        361,
+        "西九文化區　H2　17:45",
+        17.76205400559767,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "queue",
+        "line": "h2",
+        "time": 1091.681938386252
+      }
+    },
+    {
+      "shot": 8,
+      "source": [
+        null,
+        376,
+        "露天上層　17:46",
+        17.778720672263645,
+        3,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 1106.6819383862385
+      }
+    },
+    {
+      "shot": 9,
+      "source": [
+        null,
+        405,
+        "西九龍　17:48",
+        17.810942894484533,
+        1,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "eye",
+        "phase": "seated",
+        "line": "h2",
+        "time": 1135.681938386212
+      }
+    },
+    {
+      "shot": 10,
+      "source": [
+        null,
+        451,
+        "往廣東道　17:51",
+        17.862054005593528,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "shoulder",
+        "phase": "seated",
+        "line": "h2",
+        "time": 1181.6819383861703
+      }
+    },
+    {
+      "shot": 11,
+      "source": [
+        null,
+        536,
+        "廣東道　17:57",
+        17.95649845003406,
+        1,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "eye",
+        "phase": "seated",
+        "line": "h2",
+        "time": 1266.681938386093
+      }
+    },
+    {
+      "shot": 12,
+      "source": [
+        null,
+        575,
+        "廣東道南段　17:59",
+        17.9998317833656,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "shoulder",
+        "phase": "seated",
+        "line": "h2",
+        "time": 1305.6819383860575
+      }
+    },
+    {
+      "shot": 13,
+      "source": [
+        null,
+        596,
+        "梳士巴利道　18:01",
+        18.023165116697967,
+        1,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "eye",
+        "phase": "seated",
+        "line": "h2",
+        "time": 1326.6819383860384
+      }
+    },
+    {
+      "shot": 14,
+      "source": [
+        null,
+        620,
+        "尖東站　18:02",
+        18.04983178336353,
+        3,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "leaving",
+        "line": "h2",
+        "time": 1350.6819383860166
+      }
+    },
+    {
+      "shot": 15,
+      "source": [
+        null,
+        660,
+        "星光大道　18:05",
+        18.094276227806134,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 1390.6819383859802
+      }
+    },
+    {
+      "shot": 16,
+      "source": [
+        null,
+        734,
+        "鐘樓　18:10",
+        18.17649845002495,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 1464.6819383859129
+      }
+    },
+    {
+      "shot": 17,
+      "source": [
+        null,
+        778,
+        "天星碼頭　18:13",
+        18.225387338911816,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 1508.6819383858729
+      }
+    },
+    {
+      "shot": 18,
+      "source": [
+        null,
+        850,
+        "登船　18:18",
+        18.305387338908503,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "board",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 1580.6819383858074
+      }
+    },
+    {
+      "shot": 19,
+      "source": [
+        null,
+        860,
+        "上層　18:18",
+        18.316498450019154,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "board",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 1590.6819383857983
+      }
+    },
+    {
+      "shot": 20,
+      "source": [
+        null,
+        881,
+        "離岸　18:20",
+        18.33983178335152,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 1611.6819383857792
+      }
+    },
+    {
+      "shot": 21,
+      "source": [
+        null,
+        912,
+        "回望尖沙咀　18:22",
+        18.37427622779454,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 1642.681938385751
+      }
+    },
+    {
+      "shot": 22,
+      "source": [
+        null,
+        938,
+        "窗邊　18:24",
+        18.40316511668223,
+        1,
+        false
+      ],
+      "state": {
+        "zoom": 1,
+        "lens": "ferry window",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 1668.6819383857273
+      }
+    },
+    {
+      "shot": 23,
+      "source": [
+        null,
+        970,
+        "中環　18:26",
+        18.438720672236315,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 1700.6819383856982
+      }
+    },
+    {
+      "shot": 24,
+      "source": [
+        null,
+        995,
+        "七號碼頭　18:27",
+        18.466498450012942,
+        2,
+        false
+      ],
+      "state": {
+        "zoom": 2,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 1725.6819383856755
+      }
+    },
+    {
+      "shot": 25,
+      "source": [
+        null,
+        1014,
+        "落船　18:29",
+        18.48760956112318,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "land",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 1744.6819383856582
+      }
+    },
+    {
+      "shot": 26,
+      "source": [
+        null,
+        1037,
+        "行人天橋　18:30",
+        18.513165116677676,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 1767.6819383856373
+      }
+    },
+    {
+      "shot": 27,
+      "source": [
+        null,
+        1159,
+        "中環站　18:38",
+        18.64872067222762,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "rail",
+        "line": "h2",
+        "time": 1889.6819383855263
+      }
+    },
+    {
+      "shot": 28,
+      "source": [
+        null,
+        1191,
+        "往灣仔　18:41",
+        18.6842762277817,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "rail",
+        "line": "h2",
+        "time": 1921.6819383854972
+      }
+    },
+    {
+      "shot": 29,
+      "source": [
+        null,
+        1242,
+        "修頓遊樂場　18:44",
+        18.74094289444602,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 1972.6819383854508
+      }
+    },
+    {
+      "shot": 30,
+      "source": [
+        null,
+        1294,
+        "盧押道　41E　18:47",
+        18.798720672221407,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "entry",
+        "phase": "tram",
+        "line": "h2",
+        "time": 2024.6819383854036
+      }
+    },
+    {
+      "shot": 31,
+      "source": [
+        null,
+        1303,
+        "莊士敦道　18:48",
+        18.808720672220993,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "tram window",
+        "phase": "tram",
+        "line": "h2",
+        "time": 2033.6819383853954
+      }
+    },
+    {
+      "shot": 32,
+      "source": [
+        null,
+        1323,
+        "東行電車　18:49",
+        18.830942894442295,
+        2,
+        false
+      ],
+      "state": {
+        "zoom": 2,
+        "lens": "seat",
+        "phase": "tram",
+        "line": "h2",
+        "time": 2053.681938385377
+      }
+    },
+    {
+      "shot": 33,
+      "source": [
+        null,
+        1344,
+        "菲林明道　45E　18:51",
+        18.854276227774662,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "pay",
+        "phase": "tram",
+        "line": "h2",
+        "time": 2074.681938385358
+      }
+    },
+    {
+      "shot": 34,
+      "source": [
+        null,
+        1394,
+        "太原街　18:54",
+        18.909831783327917,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 2124.6819383853126
+      }
+    },
+    {
+      "shot": 35,
+      "source": [
+        null,
+        1418,
+        "灣仔街市　18:56",
+        18.93649844999348,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 2148.681938385291
+      }
+    },
+    {
+      "shot": 36,
+      "source": [
+        null,
+        1442,
+        "藍屋　18:57",
+        18.96316511665904,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 2172.681938385269
+      }
+    },
+    {
+      "shot": 37,
+      "source": [
+        null,
+        1500,
+        "利東街　19:01",
+        19.027609561100817,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 2230.681938385216
+      }
+    },
+    {
+      "shot": 38,
+      "source": [
+        null,
+        1588,
+        "金鐘站　轉車　19:07",
+        19.125387338874546,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "rail",
+        "line": "h2",
+        "time": 2318.681938385136
+      }
+    },
+    {
+      "shot": 39,
+      "source": [
+        null,
+        1638,
+        "尖沙咀站　A1　19:10",
+        19.1809428944278,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 2368.6819383850907
+      }
+    },
+    {
+      "shot": 40,
+      "source": [
+        null,
+        1686,
+        "文利大廈　19:14",
+        19.234276227758926,
+        0,
+        false
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 2416.681938385047
+      }
+    }
+  ]
+}

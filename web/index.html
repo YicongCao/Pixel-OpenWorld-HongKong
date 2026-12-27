@@ -39,7 +39,7 @@
   <button id="context" hidden></button>
   <div id="tracker" hidden>
     <b id="code"></b><span id="notice"></span>
-    <select id="railTo" aria-label="港鐵目的地" hidden></select><button id="portal" hidden></button><button id="other" hidden></button><button id="third" hidden></button><button id="pace" hidden>1×</button><button id="skip" hidden>快進</button><button id="action" hidden></button><i id="progress"></i>
+    <select id="railTo" aria-label="港鐵目的地" hidden></select><button id="portal" hidden></button><button id="other" hidden></button><button id="third" hidden></button><button id="dayFree" hidden>自由行</button><button id="pace" hidden>1×</button><button id="skip" hidden>快進</button><button id="action" hidden></button><i id="progress"></i>
   </div>
   <button class="glance" id="left" aria-label="向左望" hidden>‹</button>
   <button class="glance" id="right" aria-label="向右望" hidden>›</button>
@@ -77,13 +77,23 @@
     材質改編自 <a href="https://commons.wikimedia.org/wiki/File:Haiphong_Road_13-04-2024.jpg" target="_blank" rel="noopener">LN9267</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></small>
   </dialog>
   <dialog id="planner" aria-labelledby="planTitle">
-    <header><h1 id="planTitle">自動遊歷</h1><button id="catalogue">交通目錄</button><button id="dismiss" aria-label="關閉">×</button></header>
+    <header><h1 id="planTitle">自動遊歷</h1><button id="tailor">自選行程</button><button id="catalogue">交通目錄</button><button id="dismiss" aria-label="關閉">×</button></header>
+    <section id="daySheet" hidden>
+      <div id="visited" hidden></div>
+      <div class="filters"><select id="dayWay" aria-label="路線偏好"></select><select id="dayWhen" aria-label="出發時段"></select></div>
+      <ol id="dayStops"></ol>
+      <button id="dayAdd">＋ 加一站</button>
+      <output id="daySummary" aria-live="polite"></output>
+      <details id="dayDetails" hidden><summary>上落客站</summary><ol id="transfers"></ol></details>
+      <button id="dayGo">出發</button>
+    </section>
     <div id="ticket">
       <div><b id="origin"></b><span id="originEn"></span></div>
       <div class="end"><b id="destination"></b><span id="destinationEn"></span></div>
       <div class="path"><i></i><strong id="ticketLine"></strong><i></i></div>
     </div>
-    <section>
+    <section id="usual">
+      <button id="resumeDay" hidden></button>
       <div class="choice" id="services"><button id="h2">觀光</button><button id="kmb">271 九巴</button><button id="ordinary">2 九巴</button><button id="a21">A21 / R8</button><button id="combo">聯程</button><button id="onFoot">步行</button></div>
       <button id="resumeTrip" hidden></button>
       <select id="sight" aria-label="觀光路線">

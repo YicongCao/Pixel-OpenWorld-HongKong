@@ -185,3 +185,41 @@ test('each court animation frame fits a padded cell and grounds the supporting f
     assert(area>300&&area<1100,frame)
   }
 })
+
+test('the external tram camera can see the carriage from both sides of Southorn',async()=>{
+  let frame,look,pose
+  const scene=await build(async(root,art)=>{
+    const {wanChai}=await import('../src/wanChai.ts')
+    const {tramLens}=await import('../src/tramLens.ts')
+    const {tramVehicle}=await import('../src/tramRide.ts')
+    frame=wanChai(root,art);look=tramLens;pose=tramVehicle
+  })
+  const {PerspectiveCamera}=await import('three')
+  const {tramDue,tramLeave}=await import('../src/tramRide.ts')
+  const eye=new PerspectiveCamera(32,16/9,.08,180)
+  const ray=new Raycaster(),target=new Vector3()
+  const blocked=[]
+  for(const [from,to] of [[0,2],[3,4]]){
+    const r={from,to,cycle:0,step:'seat',upper:true}
+    for(let t=tramDue(r)+15;t<tramLeave(r)-5.3;t+=.75){
+      const car=pose(r,t)
+      for(const turn of [0,-1,1]){
+        const inside=look(eye,r,t,2,turn)
+        assert(!inside)
+        const p={x:car.x+Math.cos(car.yaw)*.885+Math.sin(car.yaw)*.588,
+          z:car.z-Math.sin(car.yaw)*.885+Math.cos(car.yaw)*.588,y:2.988}
+        frame(p,eye.rotation.y,t,18.82,false,5,undefined,r,inside)
+        const meshes=[]
+        scene.traverseVisible(o=>{
+          if(o.isMesh&&o.material.depthWrite&&!o.material.transparent&&!skip(o))meshes.push(o)
+        })
+        target.set(car.x,2.21,car.z).sub(eye.position)
+        ray.far=target.length()-4
+        ray.set(eye.position,target.normalize())
+        const [hit]=ray.intersectObjects(meshes,false)
+        if(hit)blocked.push([from,t,turn,hit.object.parent.name])
+      }
+    }
+  }
+  assert.deepEqual(blocked.slice(0,4),[],JSON.stringify([blocked.length,[...new Set(blocked.map(v=>v[3]))]]))
+})
