@@ -124,7 +124,7 @@ export function mongKok(scene:T.Object3D,art:Art){
     return {obj,box,trim,shop,centre:box.getCenter(new T.Vector3()),half:box.getSize(new T.Vector3()).multiplyScalar(.5)}
   })
   const point=new T.Vector3(),dir=new T.Vector3(),ray=new T.Ray(),hit=new T.Vector3()
-  return (p:Node,yaw:number,time:number,hour:number,rain:boolean,day:number,activeCrossing?:number)=>{
+  return (p:Node,yaw:number,time:number,hour:number,rain:boolean,day:number,activeCrossing?:number,wet=+rain,seconds=0,since=60)=>{
     root.visible=p.x> -1031&&p.x< -850&&p.z> -344&&p.z< -154
     if(!root.visible)return 0
     point.set(p.x,p.y??.22,p.z)
@@ -155,7 +155,7 @@ export function mongKok(scene:T.Object3D,art:Art){
     }
     const guests=climb(p,yaw,time,hour,rain)
     light(rain,activeCrossing)
-    windows(hour)
-    return guests+life(p,yaw,time,hour,rain,day)
+    windows(hour,rain,time,p,day)
+    return guests+life(p,yaw,time,hour,rain,day,wet,seconds,since)
   }
 }

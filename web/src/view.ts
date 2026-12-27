@@ -199,7 +199,8 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const insideWest=!g.rail&&westInterior(p)
       const basement = insideWest||undergroundPassage(g)||inLeeGallery(p)||bbiBelow(p)
       const jump = loaded || wasRail || Math.hypot(p.x-focusX,p.z-focusZ)>20
-      focusX += (p.x - focusX) * (jump ? 1 : rate)
+      const shopping=phase==='market'
+      focusX += (p.x + (shopping?1.89:0) - focusX) * (jump ? 1 : rate)
       focusZ += (p.z - focusZ) * (jump ? 1 : rate)
       seated = phase === 'seated'
       const lower = seated && seatZoom === 2
@@ -220,10 +221,10 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const vista=gallery?T.MathUtils.smoothstep(p.y,3.8,6.42)*T.MathUtils.smoothstep(p.x,215,224)*(1-T.MathUtils.smoothstep(p.x,235,243)):0
       const heritage=seated||zoom===1?0:pawnView(p)
       const atrium=insideWest&&p.y< -8?clamp((p.z-91)/10)*clamp((162-p.z)/11):0
-      const desired = (insideWest?[28,20,38][zoom]+4*atrium:express? 28 : gallery?[29,21,36][zoom]: indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30+5*heritage,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
+      const desired = (shopping?[16.7,12.8,25][zoom]:insideWest?[28,20,38][zoom]+4*atrium:express? 28 : gallery?[29,21,36][zoom]: indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30+5*heritage,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
         Math.min(1.26, Math.max(1, .81 / camera.aspect))
       distance += (desired - distance) * (jump ? 1 : rate)
-      rise += ((indoors || basement ? .98+2.52*atrium : [2.65, 1.62, 3][zoom]+heritage*1.773) - rise) * (jump ? 1 : rate)
+      rise += ((shopping?1.407:indoors || basement ? .98+2.52*atrium : [2.65, 1.62, 3][zoom]+heritage*1.773) - rise) * (jump ? 1 : rate)
       const room = p.x<85 && p.z>-21 ? T.MathUtils.smoothstep(focusZ, -6, -3) : 1
       yaw += (orbit - yaw) * rate
       const angleToStreet = seated || indoors ? bus.yaw : phase==='queue' ? lines[g.line].stops[g.from].yaw : streetYaw(p,g.west,g.bay)
@@ -347,7 +348,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       }
       renderer.setRenderTarget(null)
       renderer.render(quad, screen)
-      return { insideWest,westVisitors,light:{night:dusk,twilight:light.twilight,key:sun.intensity,sky:light.sky.getHex(),
+      return { zoom,insideWest,westVisitors,light:{night:dusk,twilight:light.twilight,key:sun.intensity,sky:light.sky.getHex(),
         fog:fog.color.getHex(),elevation:light.dir.y,bloom:uniforms.effect.value?uniforms.brilliance.value:0,
         indoor:1-outdoor},railReady,heroTracked:first||heroTracked(g),gpu:{...renderer.info.memory},...visitors,...otherShore,...port, ...stats, yaw: camera.rotation.y, calls, lens: seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
     },

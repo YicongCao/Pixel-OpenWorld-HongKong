@@ -175,7 +175,7 @@ async function start() {
       const tunnel=onboard(game)&&(game.line==='h2'||game.line==='h2k')?tunnelAmount(p.x,p.z):
         onboard(game)&&game.line==='a21'?cutCover(stats.a21.s??0):0
       const highway=game.rail?undefined:sharedHighway(p,game.line,game.phase==='seated'?stats[game.line].s:undefined)
-      sound.update({ ...stats,highway, clock:game.clock, hour:game.hour, day:game.day, rain:game.rain, tunnel, wet:game.rainAmount, dt, time: game.time, listener: p, paused, rail:game.rail,
+      sound.update({ ...stats,marketSeconds:game.market.day===game.day?game.market.seconds:0,highway, clock:game.clock, hour:game.hour, day:game.day, rain:game.rain, tunnel, wet:game.rainAmount, dt, time: game.time, listener: p, paused, rail:game.rail,
         seat: !onboard(game) ? 'street' : p.y-stats[game.line].y < 2 || stats.lens === 'lower' ? 'lower' : isOpen(game) ? 'open' : 'upper',
         walking: p.moving, distance: p.distance, buses: services.map(line=>{
           const v=stats[line]

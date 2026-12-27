@@ -1,0 +1,768 @@
+{
+  "id": 58,
+  "restored": true,
+  "seats": [],
+  "stats": {
+    "frames": 899,
+    "maxCalls": 649,
+    "apex": 6.12,
+    "visible": 0
+  },
+  "errors": [],
+  "events": [
+    {
+      "p": {
+        "x": -3.3531250000000004,
+        "y": 0.22,
+        "z": -2.8,
+        "facing": "right",
+        "distance": 2.4468749999999995,
+        "moving": true
+      },
+      "phase": "approach",
+      "line": "h2",
+      "trips": 0,
+      "rides": 0,
+      "speed": 6,
+      "time": 0.8300000000000001,
+      "save": false,
+      "done": false,
+      "calls": 385,
+      "n": 1,
+      "delivery": {
+        "day": -1,
+        "seconds": 0
+      },
+      "rain": false,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5,
+        "facing": "front",
+        "distance": 187.15605401593294,
+        "moving": false
+      },
+      "phase": "rail",
+      "line": "h2",
+      "trips": 0,
+      "rides": 0,
+      "speed": 6,
+      "time": 54.83,
+      "save": false,
+      "done": false,
+      "calls": 16,
+      "n": 4,
+      "delivery": {
+        "day": -1,
+        "seconds": 0
+      },
+      "rain": false,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -950.01,
+        "y": 0.22,
+        "z": -200.86,
+        "facing": "front",
+        "distance": 187.15605401593294,
+        "moving": false
+      },
+      "phase": "foot",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 163.20499999999998,
+      "save": false,
+      "done": false,
+      "calls": 381,
+      "n": 9,
+      "delivery": {
+        "day": -1,
+        "seconds": 0
+      },
+      "rain": false,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -949.8434449541489,
+        "y": 0.22,
+        "z": -201.9797116448792,
+        "facing": "back",
+        "distance": 188.28808526593298,
+        "moving": true
+      },
+      "phase": "approach",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 163.57999999999998,
+      "save": false,
+      "done": false,
+      "calls": 385,
+      "n": 1,
+      "delivery": {
+        "day": -1,
+        "seconds": 0
+      },
+      "rain": false,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -914.7,
+        "y": 0.22,
+        "z": -213.66,
+        "facing": "back",
+        "distance": 243.0507608559957,
+        "moving": false
+      },
+      "phase": "signal",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 179.70499999999998,
+      "save": false,
+      "done": false,
+      "calls": 322,
+      "n": 3,
+      "delivery": {
+        "day": -1,
+        "seconds": 0
+      },
+      "rain": false,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -914.7,
+        "y": 0.22,
+        "z": -214.95375000000004,
+        "facing": "back",
+        "distance": 244.34451085599574,
+        "moving": true
+      },
+      "phase": "crossing",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 180.07999999999998,
+      "save": false,
+      "done": false,
+      "calls": 322,
+      "n": 1,
+      "delivery": {
+        "day": -1,
+        "seconds": 0
+      },
+      "rain": false,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -914.7,
+        "y": 0.22,
+        "z": -222.62031250000004,
+        "facing": "back",
+        "distance": 252.01107335599573,
+        "moving": true
+      },
+      "phase": "approach",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 182.32999999999998,
+      "save": false,
+      "done": false,
+      "calls": 350,
+      "n": 6,
+      "delivery": {
+        "day": -1,
+        "seconds": 0
+      },
+      "rain": false,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -932,
+        "y": 0.22,
+        "z": -243.66,
+        "facing": "left",
+        "distance": 290.3507608559927,
+        "moving": false
+      },
+      "phase": "market",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 193.57999999999998,
+      "save": false,
+      "done": false,
+      "calls": 548,
+      "n": 10,
+      "delivery": {
+        "day": 0,
+        "seconds": 4.6875
+      },
+      "rain": false,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -932,
+        "y": 0.22,
+        "z": -243.66,
+        "facing": "left",
+        "distance": 290.3507608559927,
+        "moving": false
+      },
+      "phase": "market",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 216.07999999999998,
+      "save": true,
+      "done": false,
+      "calls": 536,
+      "n": 10,
+      "delivery": {
+        "day": 0,
+        "seconds": 27.1875
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -932,
+        "y": 0.22,
+        "z": -243.66,
+        "facing": "left",
+        "distance": 290.3507608559927,
+        "moving": false
+      },
+      "phase": "approach",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 244.95499999999998,
+      "save": false,
+      "done": false,
+      "calls": 610,
+      "n": 6,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -949,
+        "y": 0.22,
+        "z": -251.05,
+        "facing": "back",
+        "distance": 314.7407608559914,
+        "moving": false
+      },
+      "phase": "foot",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 252.07999999999998,
+      "save": false,
+      "done": false,
+      "calls": 623,
+      "n": 9,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -949,
+        "y": 0.22,
+        "z": -252.18203125000005,
+        "facing": "back",
+        "distance": 315.87279210599127,
+        "moving": true
+      },
+      "phase": "approach",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 252.45499999999998,
+      "save": false,
+      "done": false,
+      "calls": 611,
+      "n": 1,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -949,
+        "y": 0.22,
+        "z": -266.01171875,
+        "facing": "back",
+        "distance": 329.70247960599056,
+        "moving": true
+      },
+      "phase": "crossing",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 256.58,
+      "save": false,
+      "done": false,
+      "calls": 414,
+      "n": 1,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -947.8679687500002,
+        "y": 0.22,
+        "z": -273.89,
+        "facing": "right",
+        "distance": 338.7127921059904,
+        "moving": true
+      },
+      "phase": "approach",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 259.205,
+      "save": false,
+      "done": false,
+      "calls": 345,
+      "n": 7,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -932.5,
+        "y": 0.22,
+        "z": -273.89,
+        "facing": "right",
+        "distance": 354.08076085599055,
+        "moving": false
+      },
+      "phase": "foot",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 263.705,
+      "save": false,
+      "done": false,
+      "calls": 282,
+      "n": 2,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -933.6320312499998,
+        "y": 0.22,
+        "z": -273.89,
+        "facing": "left",
+        "distance": 355.2127921059904,
+        "moving": true
+      },
+      "phase": "approach",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 264.08,
+      "save": false,
+      "done": false,
+      "calls": 284,
+      "n": 1,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -950.1320312499998,
+        "y": 0.22,
+        "z": -273.89,
+        "facing": "left",
+        "distance": 371.7127921059904,
+        "moving": true
+      },
+      "phase": "crossing",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 268.955,
+      "save": false,
+      "done": false,
+      "calls": 349,
+      "n": 3,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -956.5551089826068,
+        "y": 0.22,
+        "z": -273.93576196691816,
+        "facing": "left",
+        "distance": 378.1424796059905,
+        "moving": true
+      },
+      "phase": "approach",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 270.83,
+      "save": false,
+      "done": false,
+      "calls": 300,
+      "n": 5,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -962.281009449266,
+        "y": 0.4395327732023361,
+        "z": -275.25501171807355,
+        "facing": "left",
+        "distance": 384.09681248136985,
+        "moving": true
+      },
+      "phase": "ramp",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 272.705,
+      "save": false,
+      "done": false,
+      "calls": 285,
+      "n": 5,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -968.100444745664,
+        "y": 3.82,
+        "z": -277.3717820399889,
+        "facing": "left",
+        "distance": 391.2051976230367,
+        "moving": true
+      },
+      "phase": "approach",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 275.705,
+      "save": false,
+      "done": false,
+      "calls": 249,
+      "n": 8,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -975.2984157659539,
+        "y": 4.19585451203084,
+        "z": -281.36265956448926,
+        "facing": "left",
+        "distance": 399.6011348593314,
+        "moving": true
+      },
+      "phase": "ramp",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 278.33,
+      "save": false,
+      "done": false,
+      "calls": 209,
+      "n": 7,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -978.0387624222487,
+        "y": 6.12,
+        "z": -284.29872127292646,
+        "facing": "back",
+        "distance": 404.19553878973306,
+        "moving": true
+      },
+      "phase": "approach",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 280.205,
+      "save": false,
+      "done": false,
+      "calls": 178,
+      "n": 5,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -977.3515842340461,
+        "y": 5.74414548796916,
+        "z": -283.22734043551077,
+        "facing": "right",
+        "distance": 437.9073262140164,
+        "moving": true
+      },
+      "phase": "ramp",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 290.33,
+      "save": false,
+      "done": false,
+      "calls": 184,
+      "n": 7,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -974.27,
+        "y": 3.82,
+        "z": -280.85,
+        "facing": "right",
+        "distance": 442.3882405585419,
+        "moving": true
+      },
+      "phase": "approach",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 292.205,
+      "save": false,
+      "done": false,
+      "calls": 219,
+      "n": 5,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -967.7497476376835,
+        "y": 3.7651168066994156,
+        "z": -277.1487470704816,
+        "facing": "right",
+        "distance": 449.9132923807129,
+        "moving": true
+      },
+      "phase": "ramp",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 294.455,
+      "save": false,
+      "done": false,
+      "calls": 244,
+      "n": 6,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -960.7968613306767,
+        "y": 0.22,
+        "z": -274.9883868634332,
+        "facing": "right",
+        "distance": 458.1607400223799,
+        "moving": true
+      },
+      "phase": "approach",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 297.83,
+      "save": false,
+      "done": false,
+      "calls": 298,
+      "n": 9,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -956.4,
+        "y": 0.22,
+        "z": -273.56656250000003,
+        "facing": "front",
+        "distance": 463.027572897759,
+        "moving": true
+      },
+      "phase": "crossing",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 299.33,
+      "save": false,
+      "done": false,
+      "calls": 312,
+      "n": 4,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -956.4,
+        "y": 0.22,
+        "z": -265.85,
+        "facing": "front",
+        "distance": 470.744135397759,
+        "moving": true
+      },
+      "phase": "approach",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 6,
+      "time": 301.58,
+      "save": false,
+      "done": false,
+      "calls": 393,
+      "n": 6,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    },
+    {
+      "p": {
+        "x": -986.79,
+        "y": 0.22,
+        "z": -221.65,
+        "facing": "left",
+        "distance": 594.134135397753,
+        "moving": false
+      },
+      "phase": "foot",
+      "line": "h2",
+      "trips": 0,
+      "rides": 1,
+      "speed": 1,
+      "time": 337.58,
+      "save": false,
+      "done": true,
+      "calls": 202,
+      "n": 6,
+      "delivery": {
+        "day": 0,
+        "seconds": 56
+      },
+      "rain": true,
+      "crowd": 0
+    }
+  ]
+}

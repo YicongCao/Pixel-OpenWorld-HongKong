@@ -100,14 +100,14 @@ function surface(scene:T.Object3D, art:Art, light:T.Material, road:T.MeshLambert
             m.box(light,u,8.026,s*4.22,0.34,0.043,0.66)
           } else if (Math.floor(p/7)%2===0 || (s>0 && p<22 && p>-180)) {
             m.box('#806554',u,0.34,s*6.33,1.44,0.25,0.714)
-            const leaves=s>0&&p< -930?new Module():m
+            const leaves=s>0&&p< -930||s<0&&p> -950&&p< -916?new Module():m
             leaves.pipe('#70584d',u,2.93,s*6.29,0.287,5.39)
             for(const d of [-1,1]) {
               leaves.pipe('#695145',u+d*0.45,4.33,s*6.34,0.19,2.11,0,-d*0.51)
               leaves.panel(canopy,u+d*1.14,7.38,s*6.51,5.92,4.81,0.17,d*0.61)
             }
             leaves.panel(canopy,u,7.54,s*6.72,6.4,4.73,-1.14)
-            if(leaves!==m)leaves.finish(cell(scene,'west crown',x),'Nathan Road · west foliage')
+            if(leaves!==m)leaves.finish(cell(scene,s>0?'west crown':'E',x),'Nathan Road · foliage')
           } else railing(m,u-1.44,u+1.44,s*6.19)
         }
         for(const [p,w,zh,en,side] of openings) {
@@ -182,11 +182,12 @@ export function nathan(scene:T.Object3D,art:Art) {
   const road=new T.MeshLambertMaterial({map:repeated(art.asphalt,11,3)})
   const lights=illumination(), signal=crossings(scene)
   surface(scene,art,lights.lamp,road)
-  blocks(art,openings,lights,(side,x)=>cell(scene,side>0?'W':'E',x,-side,side*10.71))
+  const malls=blocks(art,openings,lights,(side,x)=>cell(scene,side>0?'W':'E',x,-side,side*10.71))
   const market=streetLife(scene,art)
   return (time:number,hour:number,rain:boolean,yaw:number,dusk:number,green?:number)=>{
     road.color.set(rain?'#a5b4c7':'#ffffff')
     signal(green)
+    malls(time,hour,rain)
     return {activity:market(time,hour,rain,yaw),lit:lights.update(hour,dusk)}
   }
 }

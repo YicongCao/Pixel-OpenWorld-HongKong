@@ -3,6 +3,7 @@ import { type Art, Module, label, paint, print, repeated, seeded } from './art'
 import { frontGlass } from './facade'
 import { mongKokRamps } from './mongKokLayout'
 import { trainer } from './mongKokShops'
+import { courtDetails, terraceWindows, upperEntrance } from './mongKokFrontForest'
 import { actor } from './actor'
 import type { Node } from './network'
 
@@ -58,7 +59,7 @@ function escalators(scene:T.Object3D) {
 }
 
 export function forest(scene:T.Object3D,art:Art) {
-  const rand=seeded(6281),oak=new T.MeshLambertMaterial({map:repeated(art.oak,4,2)})
+  const rand=seeded(6281),oak=new T.MeshLambertMaterial({map:repeated(art.oak,4,2),color:'#c6b49e'})
   const timber=new T.MeshLambertMaterial({map:art.oak}), facade=frontGlass()
   const window=new T.MeshLambertMaterial({map:art.window})
   const title=print(label('THE FOREST','','#f4ead2','',607))
@@ -196,8 +197,7 @@ export function forest(scene:T.Object3D,art:Art) {
   podium.panel(facade,-971.351,3.142,-283.128,6.517,4.775)
   for(let j=0;j<8;j++)podium.box('#78716b',-974.572+.897*j,3.243,-283.073,.059,4.283,.112)
   podium.box(warm,-971.383,5.392,-283.051,6.581,.073,.075)
-  const names=print(label('1/F   ↑   2/F','','#f9efd5','#3f4043',302))
-  podium.panel(names,-971.187,4.789,-282.981,1.458,.432)
+  const upstairs=upperEntrance(scene,timber),court=courtDetails(scene,timber)
   podium.box('#6e675e',-971.62,.026,-288.263,38.83,.379,23.85)
   podium.finish(scene,'THE FOREST · podium')
   const deck=new Module()
@@ -231,6 +231,7 @@ export function forest(scene:T.Object3D,art:Art) {
     deck.pipe(warm,x,6.397,z,.217,.048)
     deck.pipe(iron,x,6.445,z,.181,.05)
   }
+  const garden=terraceWindows(deck)
   deck.finish(scene,'THE FOREST · garden')
   const landing=new Module()
   for(let i=0;i<12;i++)landing.box('#ab865d',-971.93,3.828,-281.785+i*.417,7.746,.016,.02)
@@ -241,16 +242,13 @@ export function forest(scene:T.Object3D,art:Art) {
   landing.box(iron,-968.109,3.706,-277.621,.783,.218,2.918)
   landing.box(iron,-972.139,3.584,-279.371,7.428,.359,5.656)
   landing.box(oak,-972.139,3.793,-279.371,7.432,.054,5.686)
-  for(const s of sides) {
-    const z=s===1?-276.699:-281.997
-    landing.box(glass,-971.7,4.333,z,5.447,1.024,.045)
-    landing.box(steel,-971.7,4.891,z,5.472,.084,.074)
-    for(const x of [-974.4,-971.7,-969])landing.box(steel,x,4.324,z,.046,1.104,.05)
-  }
+  landing.box(glass,-971.7,4.333,-276.699,5.447,1.024,.045)
+  landing.box(steel,-971.7,4.891,-276.699,5.472,.084,.074)
+  for(const x of [-974.4,-971.7,-969])landing.box(steel,x,4.324,-276.699,.046,1.104,.05)
   landing.finish(scene,'THE FOREST · first floor')
   function bay(x:number,z:number,yaw:number,w:number,flag:boolean){
     const store=new Module()
-    store.box(iron,0,5.46,-1.09,w,10.473,1.45)
+    store.box(iron,0,2.778,-1.09,w,5.105,1.45)
     store.box('#565661',0,.259,-.23,w,.08,.53)
     store.box('#d2c8ae',0,1.97,-.304,w-.37,3.21,.067)
     for(let j=0;j<4;j++) {
@@ -259,17 +257,26 @@ export function forest(scene:T.Object3D,art:Art) {
     }
     store.panel(facade,0,1.98,.117,w-.205,3.5)
     store.box(iron,0,4.011,.035,w,1.062,.264)
-    if(flag)store.panel(ad,0,4.008,.172,1.788,1.013)
+    if(flag)store.panel(ad,0,3.968,.172,2.131,.957)
     else store.panel(title,0,4.001,.179,w-.511,.806)
     store.box(oak,0,4.96,.256,w,.81,.877)
     store.box(warm,0,4.546,.517,w-.121,.041,.13)
-    store.box(iron,0,8.046,.157,w,5.428,1.11)
-    store.panel(poster,0,8.082,.727,w-.632,4.945)
-    for(const s of sides)store.box('#957454',s*(w/2-.182),8.067,.752,.078,5.188,.093)
-    store.finish(scene,'THE FOREST · '+(flag?'G3–G5':'Nelson'),x,z,yaw)
+    if(flag){
+      const side=-w/2-.018
+      store.panel(window,side,2.179,-.851,1.549,3.72,0,-pi/2)
+      for(let i=0;i<6;i++)store.box('#957854',side-.021,2.17,-1.622+i*.313,.102,3.79,.068)
+      store.box(warm,side-.046,4.082,-.753,.079,.071,1.779)
+    }
+    const sign=new Module()
+    sign.box(iron,0,8.014,-1.09,w,5.368,1.45)
+    sign.box(iron,0,8.046,.157,w,5.428,1.11)
+    sign.panel(poster,0,8.082,.727,w-.632,4.945)
+    for(const s of sides)sign.box('#957454',s*(w/2-.182),8.067,.752,.078,5.188,.093)
+    const shell=store.finish(scene,'THE FOREST · '+(flag?'G3–G5':'Nelson'),x,z,yaw)
+    return sign.finish(shell,'THE FOREST · billboard')
   }
   bay(-958.668,-282.05,pi/2,6.613,true)
-  bay(-971.31,-274.031,0,7.92,false)
+  const billboard=bay(-971.31,-274.031,0,7.92,false)
   const side=new Module()
   side.box('#393943',-983.01,5.24,-281.777,6.773,10.04,14.655)
   side.box('#414343',-983.117,10.398,-281.835,6.862,.262,14.871)
@@ -295,6 +302,10 @@ export function forest(scene:T.Object3D,art:Art) {
   const visitor=actor(guests,art,0,1.59)
   return (p:Node,yaw:number,t:number,hour:number,rain:boolean)=>{
     climb(t)
+    billboard.visible=(p.y??.22)<2.67
+    const near=p.x< -929&&p.z< -241
+    upstairs(hour,t,rain,near)
+    if(near){garden(hour,rain);court(hour,rain)}
     guests.visible=p.x< -953&&p.z< -262&&hour>=10&&hour<21.6&&!rain
     if(!guests.visible)return 0
     reader(-971.62,-286.18,'right',0,false,6.485,yaw,true)

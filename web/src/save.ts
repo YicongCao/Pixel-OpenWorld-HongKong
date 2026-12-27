@@ -1,3 +1,4 @@
+import {existingConsignment,finished} from './marketDay.ts'
 import { lines, newGame, onboard, type Game, seats } from './journey.ts'
 import { edgeOf, stations } from './rail.ts'
 import { gap, waitPoint, type Point } from './road.ts'
@@ -10,9 +11,9 @@ import { timeModes } from './day.ts'
 import { portals, stationExits } from './transfer.ts'
 
 export const slot = 'hk.walk.saved'
-const version = '4.2'
+const version = '4.3'
 const format = (g:Game)=>lines[g.line].stops.map(p=>p.id).join('/')
-const modes = ['rail','foot','approach','signal','crossing','ramp','lift','queue','boarding','seated','leaving']
+const modes = ['rail','market','foot','approach','signal','crossing','ramp','lift','queue','boarding','seated','leaving']
 const railModes = ['hall','queue','gateIn','toPlatform','down','platform','waiting','boarding',
   'seated','leaving','return','transfer','up','gateOut','exit']
 const finite = (point:Point & {y?:number})=> [point?.x,point?.z].every(Number.isFinite) &&
@@ -64,7 +65,7 @@ export function decode(data:string):Game {
   const g=save?.game as Game
   if(!g || !Object.hasOwn(lines,g.line)) throw new Error('無法識別存檔')
   const line=lines[g.line]
-  if((save.version!==version&&save.version!=='4.1') || save.route!==format(g)) {
+  if((save.version!==version&&save.version!=='4.2'&&save.version!=='4.1') || save.route!==format(g)) {
     const fresh=newGame(), stop=line.stops.find(p=>p.id===save.fallback)
     const exit=String(save.fallback).split('MTR:')[1]
     const p=stop ? waitPoint(stop) : portals[exit]?.point
@@ -77,8 +78,11 @@ export function decode(data:string):Game {
   g.suspended??=[]
   g.lastPlan??=-1
   g.coverProgress??=Number(g.rain)
+  if(save.version!=='4.3')g.market??=existingConsignment(g.day,g.hour)
   const r=g.rail
   if(!timeModes.includes(g.timeMode) || g.hour<0 || g.hour>=24 || !Number.isSafeInteger(g.day) || g.day<0 ||
+    !Number.isSafeInteger(g.market?.day)||g.market.day< -1||g.market.day>g.day||
+    !Number.isFinite(g.market.seconds)||g.market.seconds<0||g.market.seconds>finished||
     !Array.isArray(g.suspended) || !g.suspended.every(s=>typeof s==='string') ||
     !Number.isSafeInteger(g.lastPlan) || !modes.includes(g.phase) || !validActor(g.p) || !Array.isArray(g.waypoints) ||
     !g.waypoints.every(q=>finite(q) && [undefined,'signal','ramp','lift'].includes(q.link)) ||

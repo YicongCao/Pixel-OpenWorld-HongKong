@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { type Art, Module, label, paint, print, seeded } from './art'
 import { finish, frontGlass, gradient } from './facade'
+import { mallEntrance } from './mongKokFrontNathan'
 import { mokE1, ymtC } from './nathanLayout'
 
 const cream='#e0cfb8', ink='#232431', silver='#babbb6', bronze='#a17c5c', stone='#8e8680'
@@ -171,8 +172,13 @@ function pharmacy(parent:T.Group,x:number) {
 
 // Shop glazing is backed by a recessed depth layer. Alternating cases, pulled
 // shutters and narrow staircase entrances distinguish the bays at walking height.
-function shop(m:Module,k:Kit,l:Light,x:number,w:number,tone:string,i:number,modern:boolean) {
+function shop(m:Module,k:Kit,l:Light,x:number,w:number,tone:string,i:number,modern:boolean,portal:boolean) {
   const variant=Math.floor(k.rand()*6)
+  if(portal){
+    // Preserve the seeded merchandise sequence in neighbouring buildings.
+    if(modern||variant>1)for(let j=0;j<4;j++)k.rand()
+    return
+  }
   const frame=modern?'#584f4d':tone
   m.box(ink,x,1.66,-2.54,w,3.33,0.56)
   m.panel(k.inside,x,1.56,-2.219,w,3.11)
@@ -221,7 +227,7 @@ function shop(m:Module,k:Kit,l:Light,x:number,w:number,tone:string,i:number,mode
   }
 }
 
-function facade(m:Module,k:Kit,l:Light,x:number,w:number,id:number,mong:boolean,style:string) {
+function facade(m:Module,k:Kit,l:Light,x:number,w:number,id:number,mong:boolean,style:string,mall:boolean) {
   const modern=['Grand','Mira','Eaton','Prudential','Park','Office'].includes(style)
   const civic=style==='Office', park=style==='Park', hotel=style==='Prudential'
   const high=modern?10:4+Math.floor(k.rand()*6), floors=park?1:high
@@ -235,7 +241,8 @@ function facade(m:Module,k:Kit,l:Light,x:number,w:number,id:number,mong:boolean,
   m.pipe('#8d7873',x-0.92,top+1.279,-2.31,1.84,2.14)
   for(let i=0;i<count;i++) {
     const u=x+step*(i+0.5-count/2)
-    shop(m,k,l,u,step,modern?ink:tones[(i+id)%6],i,modern)
+    const portal=mall&&(style==='Sino'?i>=2&&i<=4:i===1||i===2)
+    shop(m,k,l,u,step,modern?ink:tones[(i+id)%6],i,modern,portal)
     for(let j=0;j<floors;j++) {
       const y=5.84+3.04*j
       const live=mong && j<4 && (i+2*j)%3!==0
@@ -246,13 +253,13 @@ function facade(m:Module,k:Kit,l:Light,x:number,w:number,id:number,mong:boolean,
       if(j<4) {
         for(let q=-1;q<=1;q++) m.box(silver,u+q*wide/4,y,0.068,0.054,height,0.097)
         m.box(modern?silver:ink,u,y+0.471,0.071,wide,0.074,0.104)
-        if(!modern && k.rand()<0.61) {
+        if(!modern && k.rand()<0.61&&style!=='Sino') {
           const p=u+wide*0.268
           m.box('#a59d8e',p,y-0.774,0.243,0.861,0.554,0.572)
           for(let f=0;f<5;f++)m.box('#4c484a',p,y-0.941+0.076*f,0.541,0.669,0.049,0.033)
           m.box('#776967',p,y-1.093,0.293,0.981,0.081,0.745)
         }
-        if (!modern && (i+id)%3===0) {
+        if (!modern && style!=='Sino'&&(i+id)%3===0) {
           m.box(tile,u,y-1.158,0.457,step-0.097,0.369,1.11)
           for(let q=0;q<3;q++)m.box('#8a807c',u,y-0.42-q*0.204,1.015,step-0.164,0.06,0.071)
           for(const s of sides)m.box(stone,u+s*(step/2-0.147),y-0.76,1.011,0.072,0.801,0.085)
@@ -267,8 +274,9 @@ function facade(m:Module,k:Kit,l:Light,x:number,w:number,id:number,mong:boolean,
         m.box(silver,u-step/2,4.41+2.13*Math.sin(a),0.52+2.13*Math.cos(a),0.061,0.711,0.129,-a)
       }
     } else {
-      m.pipe('#766866',u-step/2,top/2+2.091,0.158,0.111,top-4.01)
-      if (mong && i===0) {
+      if(style==='Sino')m.box('#ced0ca',u-step/2,top/2+2.091,.199,.288,top-4.01,.429)
+      else m.pipe('#766866',u-step/2,top/2+2.091,0.158,0.111,top-4.01)
+      if (mong && style!=='Sino' && i===0) {
         const sign=print(label('↑ 2F　3F','','#fff1da',tone,375))
         m.box(ink,u,5.922,1.4,0.223,1.188,2.76)
         for (const s of sides)m.panel(sign,u+s*0.119,5.94,1.47,2.54,0.911,0,half*s)
@@ -291,6 +299,7 @@ function facade(m:Module,k:Kit,l:Light,x:number,w:number,id:number,mong:boolean,
 }
 
 function landmark(m:Module,k:Kit,l:Light,w:number,style:string,name:string,en:string) {
+  if(style==='Sino')return // Marble lintel handled by mallEntrance.
   const sign=print(label(name,en,'#fff4d4','',528))
   const size=Math.min(w-0.33,10.38)
   const height=style==='Mosque'?3.72:style==='Park'?3.68:style==='Grand'?5.28:4.011
@@ -338,9 +347,9 @@ function landmark(m:Module,k:Kit,l:Light,w:number,style:string,name:string,en:st
     m.panel(pano,0,8.63,0.953,w-0.72,4.47)
     m.box(l.neon,0,6.018,0.76,w-0.49,0.082,0.434)
     if(style==='Grand') {
-      for(let j=-2;j<=2;j++)m.box('#c8a389',j*1.42,4.206,1.118,0.061,0.181,2.22)
-      m.box(ink,0,4.136,1.23,8.73,0.11,2.38)
-      for(let j=-6;j<=6;j++)m.box(l.lamp,j*0.606,4.053,1.287,0.423,0.031,1.83)
+      for(let j=-2;j<=2;j++)m.box('#c8a389',j*1.42-1.72,4.206,.671,.061,.181,1.413)
+      m.box(ink,-1.72,4.136,.69,6.744,.11,1.43)
+      for(let j=-5;j<=5;j++)m.box(l.lamp,j*.586-1.72,4.053,.649,.423,.031,1.207)
     }
   }
   if(style==='Office') {
@@ -351,15 +360,6 @@ function landmark(m:Module,k:Kit,l:Light,w:number,style:string,name:string,en:st
       m.box('#124236',s*4.784,1.23,0.94,0.536,0.164,0.09)
       m.box(cream,s*4.784,0.86,0.936,0.364,0.282,0.041)
     }
-  }
-  if(style==='Sino') {
-    const blade=print(paint(96,456,c=>{
-      c.fillStyle='#911933'; c.fillRect(0,0,96,456)
-      c.fillStyle='#ffdaa4'; c.font='bold 66px "PingFang HK",sans-serif'
-      for(const [i,g] of [...'信和中心'].entries()) c.fillText(g,14,86+i*101)
-    }))
-    m.box('#8d1f31',-w/2+0.951,8.96,1.58,1.548,8.327,1.73)
-    m.panel(blade,-w/2+0.951,8.96,2.459,1.467,8.262)
   }
   if(style==='Mosque') {
     mosque(m,k,l,w)
@@ -385,6 +385,7 @@ function styleAt(x:number,side:number) {
 
 export function blocks(art:Art, openings:[number,number,string,string,number][], l:Light, street:Street) {
   const k=materials(art)
+  const malls:ReturnType<typeof mallEntrance>[]=[]
   for(const side of sides) {
     const roads=openings.filter(r=>!r[4] || r[4]===side).map(([x,w])=>[x-w/2,x+w/2])
     // Keep existing hotels, Haiphong Mansion and the Jordan Road lift façade.
@@ -400,12 +401,13 @@ export function blocks(art:Art, openings:[number,number,string,string,number][],
         const x=a+(j+0.5)*span, parent=street(side,x), m=new Module()
         const style=styleAt(x,side), width=span-0.113
         const sign=names.find(([p,s])=>side===s && p>=x-span/2 && p<x+span/2)
+        const mall=!!sign&&(style==='Sino'||style==='Grand')
         if(style!=='Mosque') {
           // Skip a short unmarked alley in selected tenement rows.
           const alley=style==='Tenement' && width>16 && k.rand()<0.67
           const n=alley?2:1, w=(width-(alley?1.89:0))/n
           for(let r=0;r<n;r++) {
-            facade(m,k,l,(w+1.89)*(r-(n-1)/2),w,Math.floor(k.rand()*60),x<-742,style)
+            facade(m,k,l,(w+1.89)*(r-(n-1)/2),w,Math.floor(k.rand()*60),x<-742,style,mall)
           }
           if (alley) {
             m.box('#46404a',0,6.78,-8.71,2.311,13.56,0.341)
@@ -417,6 +419,7 @@ export function blocks(art:Art, openings:[number,number,string,string,number][],
           }
         }
         if (sign) landmark(m,k,l,width,style,sign[2],sign[3])
+        if(mall)malls.push(mallEntrance(m.root,style,width,l.neon))
         if (style==='Grand' && sign) pharmacy(parent,0.29*width)
         m.finish(parent,sign?.[3] ?? style).position.y=0.22
         // Keep the seeded sequence for the rest of Nathan Road. Only the
@@ -427,4 +430,5 @@ export function blocks(art:Art, openings:[number,number,string,string,number][],
   }
   entrance(street(1,ymtC.x),k,true)
   entrance(street(1,mokE1.x),k,false)
+  return (time:number,hour:number,rain:boolean)=>malls.forEach(update=>update(time,hour,rain))
 }

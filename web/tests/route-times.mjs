@@ -38,10 +38,12 @@ for(const [index,plan] of routes.entries()){
   const end=plan.steps.at(-1)
   assert(gap(g.p,ports.get(end))<.02&&walkable(g.p.x,g.p.z,g.p.y),plan.title+' → '+end)
   assert.equal(g.trips,buses.length,plan.title)
-  assert.equal(g.rainAmount,Number(rain))
+  const shower=index===58&&period!==0
+  assert.equal(g.rain,rain||shower,plan.title)
+  assert.equal(g.rainAmount,Number(rain||shower),plan.title)
   assert(g.shop.elapsed>0&&g.time>0)
   report.push({index,title:plan.title,range:rangeOf(index),fromSpawn,end,day,hour:hours[period],
-    rain,seat,seconds:steps/20,rail:g.rides,buses})
+    rain,endRain:g.rain,seat,seconds:steps/20,rail:g.rides,buses})
 }
 await mkdir('../.local/route-times',{recursive:true})
 await writeFile('../.local/route-times/'+run+'.json',JSON.stringify(report,null,2)+'\n')

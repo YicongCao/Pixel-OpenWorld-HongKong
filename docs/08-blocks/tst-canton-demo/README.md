@@ -1,5 +1,7 @@
 # 广东道 · 首个可玩复用 demo
 
+[旺角的一场雨](market-day.md) · 四个包、一次过云雨和一条能折返的商街。 [实机短片](market-day-validation/market.mp4)
+
 [从广东道走到西九](west-walk.md) · 经三部升降机和两段天桥到西九文化区，再乘 H2 回北京道。 [实机短片](west-walk-validation/west.mp4)
 
 [尖东夜行](mody-walk.md)包括麼地道、梳士巴利道过街天桥和海旁转乘。

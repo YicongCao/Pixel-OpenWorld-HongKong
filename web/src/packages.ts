@@ -1,3 +1,4 @@
+import {displayStop} from './marketDay.ts'
 import { wacA3 } from './wanChaiLayout.ts'
 import { wacD } from './wanMarketLayout.ts'
 import {mokE2} from './mongKokLayout.ts'
@@ -184,6 +185,8 @@ export const routes=[
   {title:'戲曲中心 → 圓方 → M+ → 北京道',summary:'西九龍站 · 藝術廣場天橋 · H2',start:manley,
     steps:['柯士甸站 F','柯士甸站 C','香港西九龍站 A','香港西九龍站 M','圓方 · 金區','M+ 前地','藝術公園','草地球場邊','西九文化區站',
       busLeg('h2',lines.h2.stops[5],lines.h2.stops[7]),'北京道站']},
+  {title:'旺角過雲雨 → 空中花園 → 女人街',summary:'港鐵 · 午後到貨 · 旺角站 D3',start:a1,
+    steps:[...viaNelson,'山東街','女人街',displayStop,...sports,'女人街','旺角站 D3']},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

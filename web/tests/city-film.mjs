@@ -13,7 +13,7 @@ import assert from 'node:assert/strict'
 // Plan, elapsed seconds (without fast-forwarded waits), chapter, light,
 // view number, weather and optional seat. The hour is set after travelling to the shot.
 const solar=process.argv.includes('--solar')
-const street=process.argv.includes('--west')?(await import('./west-cuts.mjs')).cuts(process.argv):process.argv.includes('--mody')?(await import('./mody-cuts.mjs')).cuts(process.argv):null
+const street=process.argv.includes('--market')?(await import('./market-cuts.mjs')).cuts(process.argv):process.argv.includes('--west')?(await import('./west-cuts.mjs')).cuts(process.argv):process.argv.includes('--mody')?(await import('./mody-cuts.mjs')).cuts(process.argv):null
 const shots=street?street.shots:solar?[
   [null,0,'廣東道',4.95],
   [0,550,'H2　露天上層',7.9],
@@ -61,6 +61,7 @@ const shots=street?street.shots:solar?[
 const indexOnly=!process.argv.includes('--film')
 const dir=street?'../.local/'+street.dir:solar?'../.local/solar-film':'../.local/film'
 const duration=street?.duration??(solar?5:3)
+const seconds=street?.seconds??shots.map(()=>duration)
 const rate=30
 const groups=new Map()
 if(!street)for(const [i,[plan,start]] of shots.entries()){
@@ -113,7 +114,7 @@ try{
       const canvas=document.querySelector('canvas')
       const g=JSON.parse(canvas.dataset.walk)
       if(g.error||!g.calls||!g.heroTracked)throw new Error(JSON.stringify([g.error,g.phase,g.time,g.calls,g.heroTracked]))
-      if(!caption)return {lens:g.lens,phase:g.phase,line:g.line,time:g.time}
+      if(!caption)return {zoom:g.zoom,lens:g.lens,phase:g.phase,line:g.line,time:g.time}
       if(solar)caption+='　'+document.getElementById('clockValue').textContent
       ctx.imageSmoothingEnabled=false
       ctx.drawImage(canvas,0,0,1280,720)
@@ -158,21 +159,22 @@ try{
       if(!document.getElementById('memory').textContent.includes('已讀取'))throw new Error('Save rejected')
       window.tick(rate)
       click('resume')
-      window.tick(rate)
-      for(let j=0;j<lens;j++)click('zoom')
+      const current=window.tick(rate)
+      const n=current.phase==='seated'?lens:(lens-current.zoom+3)%3
+      for(let j=0;j<n;j++)click('zoom')
       let s
       for(let j=0;j<24;j++)s=window.tick(rate)
       return s
     },[slot,saves[i],rate,lens])
     manifest.push({shot:i,source:shots[i],state})
     console.log(stem,name,state.phase,state.line,state.lens,Math.round(state.time))
-    for(let j=0;j<(indexOnly?1:rate*duration);j++){
+    for(let j=0;j<(indexOnly?1:rate*seconds[i]);j++){
       const data=await page.evaluate(([fps,tag,end,solar])=>window.tick(fps,tag,end,solar),[rate,name,i===shots.length-1,solar])
       const number=indexOnly?stem:String(total++).padStart(5,'0')
       await writeFile(dir+'/'+(indexOnly?'take-':'frame-')+number+'.jpg',Buffer.from(data,'base64'))
     }
     assert.deepEqual(errors,[])
   }
-  if(!indexOnly)assert.equal(total,shots.length*duration*rate)
+  if(!indexOnly)assert.equal(total,seconds.reduce((sum,t)=>sum+t,0)*rate)
   await writeFile(dir+'/cuts.json',JSON.stringify({rate,total,manifest},null,2)+'\n')
 }finally{await browser.close();await server.close()}

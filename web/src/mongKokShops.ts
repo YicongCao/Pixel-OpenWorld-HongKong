@@ -3,10 +3,16 @@ import { type Art, Module, label, paint, print, seeded } from './art'
 import { finish, frontGlass, gradient } from './facade'
 import { roundel } from './railModels'
 import { mokE2 } from './mongKokLayout'
+import { lungFung, lungTitle } from './mongKokShopLung'
+import type { Point } from './road'
 
 const pi=Math.PI,half=pi/2,iron='#393943', silver='#b7b8ab',ivory='#e1d7be', glow='!#fff0c3'
 const sides=[-1,1]
 const trainers=['#e76b57','#549cc1','#f5cf67','#a885ae','#68a3a2','#d2d8c9']
+
+// Monday is day 0. The Nelson Street branch stays open later Fri–Sun.
+const lungFungClosing=(day:number)=>day%7>=4?23.5:23
+export const lungFungOpen=(hour:number,day:number)=>hour>=9.5&&hour<lungFungClosing(day)
 
 // Heel counter, contrasting outsole and laced instep, all in local shop space.
 export function trainer(m:Module,x:number,y:number,z:number,i:number,k=1) {
@@ -26,24 +32,7 @@ function signage() {
     c.resetTransform(); c.globalCompositeOperation='source-over'
     c.font='900 86px Arial, sans-serif'; c.fillText('1906',235,99,242)
   }))
-  const lung=print(paint(512,128,c=>{
-    c.fillStyle='#5a4694'; c.fillRect(0,0,512,128)
-    c.strokeStyle='#d8dbff'; c.lineWidth=2
-    for(let i=0;i<20;i++) for(const y of [9,107]){
-      c.strokeRect(11+25*i,y,8,11)
-      c.fillStyle='#dbc9be'; c.fillRect(13+25*i,y-3,4,3)
-    }
-    c.save();c.transform(1,0,-.36,1,93,0)
-    c.fillStyle='#f7e9d8';c.fillRect(0,35,81,61)
-    c.fillStyle='#ce283c';c.fillRect(3,38,75,55)
-    c.fillStyle='#194484';c.fillRect(20,38,13,42);c.fillRect(23,69,33,11)
-    c.fillRect(43,34,15,58);c.fillRect(52,34,36,13);c.fillRect(52,53,28,9)
-    c.restore()
-    c.fillStyle='#fff0d0';c.font='bold 50px "PingFang HK", sans-serif'
-    c.fillText('龍豐',169,77)
-    c.font='bold 57px Arial';c.fillText('Mall',280,84)
-    c.font='bold 15px Arial';c.fillText('L U N G   F U N G',173,97,102)
-  }))
+  const lung=lungTitle()
   const cmb=print(paint(384,160,c=>{
     c.fillStyle='#bc2131'; c.beginPath();c.arc(192,51,45,0,pi*2);c.fill()
     c.strokeStyle='#f9ecd9'; c.lineWidth=8;c.beginPath();c.moveTo(158,66);c.lineTo(174,30)
@@ -193,6 +182,7 @@ function entrance(scene:T.Object3D) {
 }
 
 export function shops(scene:T.Object3D,art:Art) {
+  let corner:ReturnType<typeof lungFung>
   const rand=seeded(8827), signs=signage(), glass=frontGlass(), silk=gradient('#171c25','#36495c','#382b36')
   const tiles=['#c4bba4','#a6aa93','#ceb299','#bbbbaf','#a4bcd0','#957262'].map((c,i)=>finish(c,'#fff0cd27',86+i,8))
   const displays=[goods(4,false),goods(17,true),goods(66,false)],ads=[4,5,6,7].map(poster)
@@ -217,8 +207,8 @@ export function shops(scene:T.Object3D,art:Art) {
     const tech=brand==='pc'||brand==='broad'||brand==='fortress'||style===4
     const sneakers=brand==='ad'||brand==='nb'||brand==='asics'||(style===8||style===9)&&!tech
     const night=brand==='bank'||brand==='cmb'
-    const retail=brand==='lung'||brand==='watsons'||brand==='ck'
-    const ink=black?'#28252e':brand==='asics'?'#1b305b':brand==='fortress'?'#173498':brand==='watsons'?'#2c969b':brand==='ck'?'#b32732':brand==='lung'?'#57417f':'#71604f'
+    const retail=brand==='watsons'||brand==='ck'
+    const ink=black?'#28252e':brand==='asics'?'#1b305b':brand==='fortress'?'#173498':brand==='watsons'?'#2c969b':brand==='ck'?'#b32732':'#71604f'
     const floors=quiet?7:style===10?13:4+Math.floor(rand()*4)
     const stone=style===10?'#93867f':style%2?'#b1a790':'#b2bbc1'
     const tall=3.15*floors, bay=w/n
@@ -260,7 +250,11 @@ export function shops(scene:T.Object3D,art:Art) {
         m.box('#ddd7bc',t,5.378,.556,1.342,.042,.165)
       }
     }
-    if(quiet){
+    if(brand==='lung'){
+      const ground=new Module()
+      corner=lungFung(m,ground,signs.lung,oak,w)
+      ground.finish(scene,'Mong Kok · shop light',x,z,yaw).position.y=.22
+    }else if(quiet){
       m.box('#57535d',0,2,-1.39,w,4,2.75)
       m.panel(panes,0,1.75,.02,w,2.8)
       m.box(iron,0,3.45,.125,w,.942,.37)
@@ -276,7 +270,7 @@ export function shops(scene:T.Object3D,art:Art) {
         for(let i=0;i<6;i++)m.box(black?'#5c5055':'#c4b59d',ax,1.321+i*.291,.158,.107,.033,.031)
       }
       m.box(black?'#5d5453':'#b89e80',0,.039,-1.134,w,.077,2.48)
-      m.box(brand==='lung'?oak:colour,0,3.069,-.82,w,.24,2.995)
+      m.box(colour,0,3.069,-.82,w,.24,2.995)
       m.box(colour,0,3.534,.208,w,1.005,.47)
       m.box(iron,0,4.077,.308,w+.037,.08,.461)
       m.box(glow,0,2.97,.317,w*.855,.029,.052)
@@ -368,17 +362,8 @@ export function shops(scene:T.Object3D,art:Art) {
               m.box(tech?'#232734':foil[(style+j+i)%8],a,.834,-.154,.397,.369,.237)
               m.box(tech?'!#71b1d8':'#f5e3c1',a,.833,-.025,.31,tech?.274:.116,.029)
             }
-            if(brand==='lung') {
-              m.panel(price,a,.59,.102,.359,.174)
-              for(let l=0;l<3;l++){
-                const v=a+(l-1)*.143
-                m.box(foil[(j+l)%8],v,1.228,-.212,.133,.397,.121)
-                m.box('#f3d6b4',v,1.283,-.141,.119,.136,.024)
-                m.box('#e7eae8',v,1.458,-.222,.09,.079,.089)
-              }
-            }
           }
-          if(brand!=='lung')m.panel(glass,u,1.55,.099,bay-.25,2.722)
+          m.panel(glass,u,1.55,.099,bay-.25,2.722)
           m.box(black?iron:silver,u,1.56,.122,.061,2.83,.069)
         } else {
           m.box(brand==='nb'?iron:'#c9b699',u,.063,-.611,bay-.236,.088,1.72)
@@ -428,8 +413,6 @@ export function shops(scene:T.Object3D,art:Art) {
           m.panel(sim,0,5.22,.688,3.683,.897)
           m.box('#2c3644',w*.42,5.574,.857,.293,2.812,1.301)
           for(const s of sides)m.panel(signs.fortress,w*.42+s*.16,5.579,.861,1.29,.632,0,s*half)
-        }else if(brand==='lung'){
-          for(let j=0;j<8;j++)m.pipe(glow,-w*.422+j*w*.121,2.961,.609,.117,.058)
         }
         for(let j=0;j<n*2;j++){
           const u=(j+.5)*(bay/2)-w/2
@@ -458,7 +441,7 @@ export function shops(scene:T.Object3D,art:Art) {
       for(const d of [0,.142])m.pipe('#8c8273',-w*.5+.201+d,7.58,.187,.09,6.83)
     }
     // Wrap exposed corners instead of leaving slab ends in the cutaway.
-    if(!quiet)for(const d of sides) {
+    if(!quiet&&brand!=='lung')for(const d of sides) {
       const flank=d*(w/2+.124),t=.171*d
       m.box(iron,flank,1.488,-1.279,.087,2.886,2.656)
       m.panel(brand==='bank'?silk:tech?desktop:panes,flank+t*.27,1.61,-1.211,2.38,2.399,0,d*half)
@@ -507,7 +490,8 @@ export function shops(scene:T.Object3D,art:Art) {
     row(x,-260.41,yaw,6.823,8,x===-947.05?'pc':undefined,x===-903.17)
     if(x!==-958.49)row(x,-284.21,yaw,16.67,7,undefined,true)
   }
-  return (hour:number)=>{
+  return (hour:number,rain=false,time=0,p?:Point,day=0)=>{
+    corner(hour,rain,time,p,lungFungClosing(day))
     for(let i=0;i<3;i++){
       const lit=hour>=17.1+.44*i&&hour<23.78-i*.39||hour>=6.12+i*.45&&hour<7.79
       lamps[i].color.set(lit?['#fbc58c','#e9ab6d','#fbedbf'][i]:'#5f6e75')

@@ -41,7 +41,7 @@ export function districts(top:T.Group,art:Art) {
     v.set(x,y,z)
     hotel(x,z,g.time,yaw,close)
     const arm=g.phase==='crossing'?activeArm(g.p,g.waypoints[0],mongKokCrossings):undefined
-    const marketCrowd=market(g.p,yaw,g.clock,g.hour,g.rain,g.day,arm)+shops(g.p,yaw,g.clock,g.hour,g.rain,g.day)
+    const marketCrowd=market(g.p,yaw,g.clock,g.hour,g.rain,g.day,arm,g.rainAmount,g.market.day===g.day?g.market.seconds:0,g.weatherSince)+shops(g.p,yaw,g.clock,g.hour,g.rain,g.day)
     const life=daily(g.time,g.hour,g.rain,yaw,dusk,g.phase==='crossing'&&arm===undefined?g.crossing:undefined)
     avenue.visible=x>-1130 && x<323 && z<-29 && z>-365
     for(const obj of avenue.children){

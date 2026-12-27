@@ -55,14 +55,15 @@ try{
      for(let j=0;j<10;j++){
        const g=window.tick()
        const {p,phase,time,line,speed,trips,rides,calls,error,heroTracked}=g
-       const save=!reloaded&&(g.lastPlan===57?phase==='lift'&&p.z>160&&p.z<178&&Math.abs(p.y)<.32:
+       const save=!reloaded&&(g.lastPlan===58?phase==='market'&&g.rain&&g.market.seconds>=27&&g.market.seconds<30:
+         g.lastPlan===57?phase==='lift'&&p.z>160&&p.z<178&&Math.abs(p.y)<.32:
          phase==='approach'&&(g.lastPlan===56?p.y>6&&Math.abs(p.x-231)<1:p.y>11))
        const done=!g.itinerary.length&&phase==='foot'
        const changed=window.old!==phase
        window.old=phase
        if(!heroTracked||error||!calls)throw Error(JSON.stringify({p,phase,error,heroTracked,calls}))
        if(changed||save||done||j===9){
-         return {p,phase,line,trips,rides,speed,time,save,done,calls,n:j+1,crowd:g.insideWest?g.westVisitors:g.modyCrowd??0,
+         return {p,phase,line,trips,rides,speed,time,save,done,calls,n:j+1,delivery:g.lastPlan===58?g.market:undefined,rain:g.rain,crowd:g.insideWest?g.westVisitors:g.modyCrowd??0,
           image:save||done?document.querySelector('canvas').toDataURL('image/png').split(',')[1]:''}
        }
      }
@@ -102,6 +103,12 @@ try{
  }
  assert.deepEqual(errors,[])
  assert(restored&&end&&gap(end.p,ports.get(routes[id].steps.at(-1)))<.02)
+ if(id===58){
+   assert.equal(end.rain,true)
+   assert.equal(end.delivery.seconds,56)
+   assert.equal(events.filter(e=>e.phase==='market'&&!e.save).length,1)
+   assert(stats.apex>=6.11)
+ }
  if(id===57){
    assert.deepEqual(seats,['h2'])
    assert(stats.visible>0&&stats.apex>=12.21)

@@ -1,5 +1,7 @@
 # 香港像素漫游
 
+[旺角的一场雨](docs/08-blocks/tst-canton-demo/market-day.md) · 四个包、一次过云雨和一条能折返的商街。 [实机短片](docs/08-blocks/tst-canton-demo/market-day-validation/market.mp4)
+
 [从广东道走到西九](docs/08-blocks/tst-canton-demo/west-walk.md) · 经三部升降机和两段天桥到西九文化区，再乘 H2 回北京道。 [实机短片](docs/08-blocks/tst-canton-demo/west-walk-validation/west.mp4)
 
 [尖东夜行](docs/08-blocks/tst-canton-demo/mody-walk.md) · [66 秒实机录像](docs/08-blocks/tst-canton-demo/mody-walk-validation/mody.mp4)　从 H2K 转步行天桥，海旁续乘 H1 游戏夜班。

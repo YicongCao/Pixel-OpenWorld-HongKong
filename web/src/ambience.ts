@@ -1,3 +1,5 @@
+import {deliveryPose,stallHours} from './marketDay'
+import {stallOrigin} from './stallLayout'
 import { modySound,type ModyScene } from './modySound'
 import { bbiBelow } from './lantauBBILayout'
 import { resortCab } from './resortCabs'
@@ -15,6 +17,7 @@ import type { RailTrip } from './rail'
 export type AudioFrame = {
   modyScene?:ModyScene|null
   insideWest?:boolean
+  marketSeconds?:number
   highway?:number,clock:number, hour:number, day:number, rain:boolean, marketCrowd:number, events:{playing:boolean,marketVisitors:number,wiping:boolean},
   tunnel:number, wet:number, rail: RailTrip|null, dt: number, time: number, listener: { x: number, y: number, z: number }, paused: boolean,
   seat: 'street' | 'lower' | 'upper' | 'open', walking: boolean, distance: number,
@@ -151,7 +154,7 @@ function streetSound(ctx: AudioContext) {
     loop(white,filter(steel,'bandpass',671,3.5))
     return {channel,steel,hit:false}
   })
-  let previousClock=-1,nearCourt=false
+  let previousDelivery=0,previousClock=-1,nearCourt=false
   const street = spatial(), delivery = spatial(), ferry = spatial()
   const clatter=gain(master), carriage=gain(master), trainRoom=gain(master)
   loop(white,filter(clatter,'bandpass',831,1.71))
@@ -294,7 +297,24 @@ function streetSound(ctx: AudioContext) {
     if(mk&&continuous){
       const stalls=clamp(1-Math.hypot(z+243.66,Math.max(0,x+915,-949-x))/19)
       const crowd=stalls*clamp(f.marketCrowd/26)
-      if(crowd&&f.hour>=10.67&&f.hour<22.84&&pulse(1.037)){
+      if(stallHours(f.hour)==='trading'&&stalls){
+        const gain=clamp(1-gap({x,z},stallOrigin)/13)
+        const seconds=f.marketSeconds??0
+        if(gain&&seconds>0&&seconds>=previousDelivery&&seconds-previousDelivery<.43){
+          const a=deliveryPose(previousDelivery),b=deliveryPose(seconds)
+          if(b.inMotion&&!b.delivered&&pulse(.33)){
+            burst(master,347,gain*.14,.08)
+            burst(master,895,gain*.092,.064,.066)
+          }
+          if(b.count>a.count){
+            burst(master,2560,gain*.142,.12,0,7)
+            burst(master,3405,gain*.083,.053,.063,6)
+          }
+          if(b.folding>a.folding&&pulse(.31))burst(master,682,gain*.17,.217)
+        }
+        if(gain&&f.wet&&pulse(.137))burst(master,1196+random()*1812,gain*f.wet*.061,.083)
+      }
+      if(crowd&&stallHours(f.hour)==='trading'&&pulse(1.037)){
         burst(master,1680,crowd*.052,.12)
         burst(master,2630,crowd*.037,.17,.092)
         if(random()>.58)burst(master,483,crowd*.094,.29,.15)
@@ -345,6 +365,7 @@ function streetSound(ctx: AudioContext) {
         if(dist<27)burst(master,195,(foot.shot?.452:.263)/(1+(dist/5.1)**2),.114)
       }
     }
+    previousDelivery=f.marketSeconds??0
     previousClock=f.clock
     nearCourt=wan
     // The lake landing and the bus stop are separated by 68 stage

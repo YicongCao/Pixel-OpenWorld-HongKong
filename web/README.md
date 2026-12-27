@@ -1,5 +1,7 @@
 # 广东道 Three.js 试走
 
+选「旺角過雲雨 → 空中花園 → 女人街」午后出发。复验用 `npm run city-walk -- 58` 和 `node tests/city-film.mjs --market --review`。 见[旺角的一场雨](../docs/08-blocks/tst-canton-demo/market-day.md)。
+
 选择「戲曲中心 → 圓方 → M+ → 北京道」。构建后运行 `npm run city-walk -- 57` 与 `node tests/city-film.mjs --west --review`。 见[从广东道走到西九](../docs/08-blocks/tst-canton-demo/west-walk.md)。
 
 在组合行程选择「尖東夜行 → 星光大道 → 文化中心」。H1 夜班为游戏安排。构建后运行 `npm run city-walk -- 56` 与 `node tests/city-film.mjs --mody --review`。见[尖东夜行](../docs/08-blocks/tst-canton-demo/mody-walk.md)。

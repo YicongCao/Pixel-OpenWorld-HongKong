@@ -1,3 +1,4 @@
+import {finished,lastBox} from './marketDay'
 import {westLifts,westLiftName} from './westWalkLayout'
 import {bbiLifts} from './lantauBBILayout'
 import {wanLift,wanRamps} from './wanChaiLayout'
@@ -385,6 +386,10 @@ export function pass(get: () => Game, release: () => void) {
             interact = () => go(g, {x:4.5,z:-2.8})
           }
         }
+      } else if(phase==='market'){
+        message=g.market.seconds<11?'通菜街　送貨':g.market.seconds<lastBox-5?'女人街　上架':'女人街　收箱'
+        fraction=g.market.seconds/finished
+        action='自由行走'
       } else if (phase === 'approach' || phase === 'signal') {
         message = phase === 'signal' ? '等候綠燈' : g.board ? '步行往' + route.stops[g.from].name : g.destination?'步行往'+g.destination:'步行中'
         action = '取消'

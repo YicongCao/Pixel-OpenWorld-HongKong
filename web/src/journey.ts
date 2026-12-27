@@ -1,3 +1,4 @@
+import {displayStop,finished,newConsignment,stallHours,updateConsignment} from './marketDay.ts'
 import { railSurface,wanCrossings } from './wanChaiLayout.ts'
 import {activeArm,crossingFrom,crossingWindow,sideStreetClear} from './sideStreets.ts'
 import { avenueTaxis } from './nathanTraffic.ts'
@@ -17,10 +18,10 @@ export const seats = [
   { x: -2.2, z: -0.83, label: '後排左窗' }, { x: -2.2, z: 0.83, label: '後排右窗' },
   { x: 4.4, z: -0.83, label: '前排左窗' }, { x: 4.4, z: 0.83, label: '前排右窗' },
 ]
-export type Phase = 'rail' | 'foot' | 'approach' | 'signal' | 'crossing' | 'ramp' | 'lift' | 'queue' | 'boarding' | 'seated' | 'leaving'
+export type Phase = 'rail' | 'market' | 'foot' | 'approach' | 'signal' | 'crossing' | 'ramp' | 'lift' | 'queue' | 'boarding' | 'seated' | 'leaving'
 export function newGame() {
   return {
-    ...newDay(), coverProgress:0, p: spawn(), clock: tour.arrivals[tour.stops.indexOf(xiqu)] + dwell + 11, time: 0, phase: 'foot' as Phase,
+    ...newDay(), market:newConsignment(), coverProgress:0, p: spawn(), clock: tour.arrivals[tour.stops.indexOf(xiqu)] + dwell + 11, time: 0, phase: 'foot' as Phase,
     suspended:[] as string[], lastPlan:-1,
     rail: null as RailTrip|null, rides:0, entrance:'',
     line: 'h2' as Line, from: 0, to: tour.stops.length - 1, preferred: tour.stops.length - 1,
@@ -62,6 +63,7 @@ export function skipWait(g: Game) {
   const lastArrival=tour.arrivals[last.index-Number(!last.parked)] ?? tour.arrivals.at(-1)!-tour.duration
   if(lastArrival+last.cycle*tour.duration>g.clock)g.coverProgress=Number(g.rain)
   advanceDay(g,delta,0)
+  updateConsignment(g,delta,false)
   g.time += delta
   g.clock += delta
 }
@@ -104,7 +106,7 @@ export function book(g: Game, line: Line, from: number, to: number, seat: number
 }
 
 export function cancel(g: Game) {
-  if (['approach','signal','queue'].includes(g.phase)) {
+  if (['market','approach','signal','queue'].includes(g.phase)) {
     g.phase = 'foot'
     g.board = false
     g.express=false
@@ -213,6 +215,7 @@ export const seafront: Record<string,Node> = {
 }
 export function advance(g: Game, dt: number, dx = 0, dz = 0, fast = false) {
   advanceDay(g,dt,dt/g.speed)
+  updateConsignment(g,dt,g.phase==='market')
   g.clock += dt
   g.time += dt
   // Move to or from shelter while the coach is stopped. Keep each passenger
@@ -227,10 +230,19 @@ export function advance(g: Game, dt: number, dx = 0, dz = 0, fast = false) {
     trackRail(g,dt,dx,dz,fast)
     return
   }
+  if(g.phase==='market'){
+    if(g.market.day!==g.day||stallHours(g.hour)!=='trading'||g.market.seconds>=finished)g.phase='foot'
+    return
+  }
   if (g.phase === 'foot') {
     if(g.itinerary.length) {
       const name=g.itinerary.shift()!
-      if(name.startsWith('@')) {
+      if(name===displayStop) {
+        if(stallHours(g.hour)==='trading'&&g.market.day===g.day&&g.market.seconds<finished){
+          g.phase='market'
+          g.p.moving=false
+        }
+      } else if(name.startsWith('@')) {
         if(!stationEntry(g,name.slice(1)))g.error='請先前往站口'
       } else if(name.startsWith('!')){
         const [,route,a,b]=name.split('!')

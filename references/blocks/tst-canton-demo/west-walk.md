@@ -42,7 +42,7 @@
 | --- | --- |
 | [L1 火区](https://www.elementshk.com/eng/elements/about/5zone_fire) | 由高铁天桥进场，右侧 HSBC Premier Centre 1104–05、1107，AIGLE 1103，Samsonite 1102B，TUDOR 1100。对侧 Lady M New York 1007B。 |
 | L1 经[土区](https://www.elementshk.com/eng/elements/about/5zone_earth)至[金区](https://www.elementshk.com/eng/elements/about/5zone_metal) | 土区 LONGCHAMP 1075，金区 ROLEX 1017–18。南停车场方向升降机靠近金区一侧。 |
-| [L2 金区](https://www.elementshk.com/eng/elements/about/5zone_metal) | 出梯近 FENDI 2016–17。往西九天桥方向左侧 VALENTINO 2025–27、DOLCE & GABBANA 2028–29，另一边近出口为渣打銀行圓方優先理財中心 2030–31、2037。 |
+| [L2 金区](https://www.elementshk.com/eng/elements/about/5zone_metal) | 出梯近 FENDI 2016–17。往西九天桥方向左侧 [Piaget](https://www.elementshk.com/tch/elements/shopInfo/piaget) 2020、[CHAUMET](https://www.elementshk.com/tch/elements/shopInfo/chaumet) 2022–23、VALENTINO 2025–27、DOLCE & GABBANA 2028–29，另一边近出口为渣打銀行圓方優先理財中心 2030–31、2037。 |
 
 转角陈列和铺距可作舞台压缩，门店目录不提供立面实测尺寸。[天际 100](https://www.sky100.com.hk/en/)官网仍列优化工程，保留导向参考，不推断已恢复营业。站内 B1 商店与 M 口连桥实景见[西九龙站记录](west-kowloon-hall.md)。各商标与图像权利属原权利人。
 
