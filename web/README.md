@@ -1,5 +1,7 @@
 # 广东道 Three.js 试走
 
+组合行程选「修頓 → 東行電車 → 藍屋」或「柯布連道 → 西行電車 → 和昌大押」，候车时可改坐下层。`npm run city-walk -- 59` 或 `60` 复验，`node tests/city-film.mjs --tram --review` 导出对照。 见[湾仔搭叮叮](../docs/08-blocks/tst-canton-demo/tram-ride.md)。
+
 选「旺角過雲雨 → 空中花園 → 女人街」午后出发。复验用 `npm run city-walk -- 58` 和 `node tests/city-film.mjs --market --review`。 见[旺角的一场雨](../docs/08-blocks/tst-canton-demo/market-day.md)。
 
 选择「戲曲中心 → 圓方 → M+ → 北京道」。构建后运行 `npm run city-walk -- 57` 与 `node tests/city-film.mjs --west --review`。 见[从广东道走到西九](../docs/08-blocks/tst-canton-demo/west-walk.md)。

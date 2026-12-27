@@ -1,3 +1,4 @@
+import {tramIslands,islandCrossings} from './tramIsland.ts'
 import {westWalks,westLifts} from './westWalkLayout.ts'
 import {airBus} from './airportLayout.ts'
 import {flightPavements} from './flyoverService.ts'
@@ -73,6 +74,8 @@ for(const [a,b] of westLifts)join(a,b,'lift')
 chain(...austinPath.slice(0,4))
 join(...austinCross,'ramp')
 chain(...austinPath.slice(4))
+for(const s of tramIslands)chain(...s.path)
+for(const [a,b] of islandCrossings)join(a,b,'signal')
 for(const [a,b] of sideCrossings)join(a,b,'signal')
 for(const [a,b] of southCrossings)join(a,b,'signal')
 for(const path of nextPaths)chain(...path)

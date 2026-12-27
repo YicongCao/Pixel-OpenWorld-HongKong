@@ -1,3 +1,4 @@
+import {islandWalkable} from './tramIsland.ts'
 import {westIndoorWalk} from './westWalkLayout.ts'
 import {nextWalkable} from './islandNetwork.ts'
 import {austinWalkable} from './austinLayout.ts'
@@ -36,7 +37,7 @@ export const obstacles = [
   [bin.x, bin.z, 0.59, 0.59], [stop.x, stop.z, 0.57, 0.52], [sign.x, sign.z, 0.42, 0.42],
 ]
 export function walkable(x: number, z: number, y = ground) {
-  if(westIndoorWalk(x,z,y)||nextWalkable(x,z,y))return true
+  if(islandWalkable(x,z,y)||westIndoorWalk(x,z,y)||nextWalkable(x,z,y))return true
   if(austinWalkable(x,z,y))return true
   if (y < 0) return subWalkable(x,z)
   if (y>.3) return kowloonWalkable(x,z,y)

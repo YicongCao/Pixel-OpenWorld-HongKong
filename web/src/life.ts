@@ -1,3 +1,4 @@
+import {tramVehicle} from './tramRide'
 import { avenueTaxis } from './nathanTraffic'
 import * as T from 'three'
 import { actor } from './actor'
@@ -106,7 +107,12 @@ export function life(scene: T.Object3D, art: Art, actors: T.Object3D) {
       const light=active?lamps.coach(line,v,g.clock):0
       vehicles[line](v,cut&&v.code===own,up,active,g.clock,g.rain,light,close&&v.code===own)
     }
-    if (first && sit) hero.hide()
+    if (first && (sit||g.tram)) hero.hide()
+    else if(g.tram){
+      const board=g.tram.step!=='wait',seated=g.tram.step==='seat'
+      const direction=tramVehicle(g.tram,g.clock).yaw
+      hero(p.x,p.z,facing(p.facing,yaw-direction),p.distance,p.moving,p.y,yaw,seated,!board)
+    }
     else hero(p.x, p.z, facing(p.facing, sit ? yaw-vehicle.yaw : yaw), p.distance, p.moving, p.y, yaw, sit, !riding)
     const stats = crowd(g.clock, fleet, yaw, cut && !up ? own : '', own, g.coverProgress,night,
       sit&&close&&!first?{line:g.line,seat:seats[g.seat]}:undefined)

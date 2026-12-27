@@ -62,7 +62,7 @@ export function harbourDrive(top:T.Group,art:Art){
   const point=new T.Vector3()
   return(g:Game,yaw:number,dusk:number,range:number,close:boolean,eye?:T.Vector3)=>{
     const {x,y,z}=g.p
-    const wanCrowd=johnston(g.p,yaw,g.clock,g.hour,g.rain,g.day,g.phase==='crossing'?g.waypoints[0]:undefined)
+    const wanCrowd=johnston(g.p,yaw,g.clock,g.hour,g.rain,g.day,g.phase==='crossing'?g.waypoints[0]:undefined,g.tram)
     const resortCrowd=park(g.p,yaw,g.time,g.hour,g.rain,g.day,g.clock,!close&&g.phase==='seated'&&g.line.startsWith('r8'))
     const terminalCrowd=halls(g.p,yaw,g.time,g.hour,close)
     const airportCrowd=flights(g.p,yaw,g.time,g.hour,g.rain,g.day,g.clock)+airportBus(g,yaw,close)

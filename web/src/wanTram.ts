@@ -1,3 +1,4 @@
+import type {TramTrip} from './tramRide'
 import { nightfall } from './solar.ts'
 import * as T from 'three'
 import { type Art, Module } from './art'
@@ -31,7 +32,7 @@ export function wanTram(scene:T.Object3D,art:Art){
   const umbrellas=[umbrella(moving,'#435c9b'),umbrella(moving,'#d9644e')]
   const up=new T.Vector3(0,1,0),here=new T.Vector3(),ray=new T.Ray(),foot=new T.Ray()
 
-  return (p:Point & {y?:number},yaw:number,time:number,hour:number,rain:boolean,day:number)=>{
+  return (p:Point & {y?:number},yaw:number,time:number,hour:number,rain:boolean,day:number,ride?:TramTrip|null)=>{
     root.visible=p.x>1020&&p.x<1210&&p.z<187&&p.z> -248
     if(!root.visible)return 0
     here.set(p.x,1.48+(p.y??.22),p.z)
@@ -40,12 +41,14 @@ export function wanTram(scene:T.Object3D,art:Art){
     for(const {g,bounds} of ways){
       g.visible=bounds.distanceToPoint(here)<58 &&
         !(g.name.startsWith('Tram · gantry')&&ray.intersectsBox(bounds))&&
-        !(g.name.includes('island canopy')&&foot.intersectsBox(bounds))
+        !(g.name.includes('island canopy')&&(foot.intersectsBox(bounds)||ride&&bounds.distanceToPoint(here)<9))
     }
     const dusk=nightfall(hour)
     lights.color.copy(daylight).lerp(warm,dusk).multiplyScalar(.75+dusk*1.27)
     const state=wanTramState(time)
-    let n=east(state.east,yaw,gap(state.east,p)<59)+west(state.west,yaw,gap(state.west,p)<59)
+    const section=ride&&ride.step!=='wait'&&ride.step!=='seat'
+    let n=east(state.east,yaw,gap(state.east,p)<59,!!section&&ride.from<3)
+      +west(state.west,yaw,gap(state.west,p)<59,!!section&&ride.from>=3)
     umbrellas.forEach(o=>o.visible=false)
     tramRiders(time,state).forEach((r,i)=>{
       const person=commuters[i]

@@ -1,3 +1,5 @@
+import {tramNames,parseTram} from './tramRide.ts'
+import {tramIslands} from './tramIsland.ts'
 import { manley } from './harbourLayout.ts'
 import { hours, setHour } from './day.ts'
 import { type Game } from './journey.ts'
@@ -21,20 +23,25 @@ export function breakPoints(steps:string[]){
   const result=new Map<number,string>()
   for(const [i,s] of steps.entries()){
     const ride=s.startsWith('!')?direction(s):undefined
-    if(ride)result.set(i+1,ride.to.name)
+    const tram=parseTram(s)
+    if(tram)result.set(i+1,tramNames[tram.to])
+    else if(ride)result.set(i+1,ride.to.name)
     else if(s.startsWith('^'))result.set(i+1,portals[s.slice(1)].name)
     else if(!'@>!'.includes(s[0]))result.set(i+1,s)
   }
   return result
 }
 export function onward(g:Game){
+  const tram=parseTram(g.suspended[0]??'')
+  if(tram&&planWalk(g.p,tramIslands[tram.from].wait).length)return '續乘電車　'+tramNames[tram.from]+' → '+tramNames[tram.to]
   const next=direction(g.suspended[0]??'')
   if(!next || !planWalk(g.p,waitPoint(next.from)).length)return
   return '續乘 '+title(next.line)+'　'+next.from.name+' → '+next.to.name
 }
 export function resumeRoute(g:Game) {
   if(g.phase!=='foot'||g.itinerary.length||!onward(g))return false
-  g.itinerary=g.suspended
+  const tram=parseTram(g.suspended[0])
+  g.itinerary=tram?[tramNames[tram.from],...g.suspended]:g.suspended
   g.suspended=[]
   g.error=''
   return true

@@ -1,3 +1,4 @@
+import {tramLeg,tramNames} from './tramRide.ts'
 import {displayStop} from './marketDay.ts'
 import { wacA3 } from './wanChaiLayout.ts'
 import { wacD } from './wanMarketLayout.ts'
@@ -187,6 +188,10 @@ export const routes=[
       busLeg('h2',lines.h2.stops[5],lines.h2.stops[7]),'北京道站']},
   {title:'旺角過雲雨 → 空中花園 → 女人街',summary:'港鐵 · 午後到貨 · 旺角站 D3',start:a1,
     steps:[...viaNelson,'山東街','女人街',displayStop,...sports,'女人街','旺角站 D3']},
+  {title:'修頓 → 東行電車 → 藍屋',summary:'41E 盧押道 · 45E 菲林明道 · 港鐵',start:a1,
+    steps:[...toJohnston,'修頓遊樂場','修頓看台',tramNames[0],tramLeg(0,2),'灣仔道',...toBlueHouse,...backFromLee]},
+  {title:'柯布連道 → 西行電車 → 和昌大押',summary:'56W 柯布連道 · 58W 汕頭街 · 利東街',start:a1,
+    steps:[...toJohnston,tramNames[3],tramLeg(3,4),'和昌大押',...backFromLee]},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

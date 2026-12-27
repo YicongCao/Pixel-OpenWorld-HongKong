@@ -1,3 +1,5 @@
+import {tramNames,tramDue,tramLeave,tramBell,tramEnd,tramLeg} from './tramRide'
+import {tramIslands} from './tramIsland'
 import {finished,lastBox} from './marketDay'
 import {westLifts,westLiftName} from './westWalkLayout'
 import {bbiLifts} from './lantauBBILayout'
@@ -245,7 +247,8 @@ export function pass(get: () => Game, release: () => void) {
         stationExit(g,'J')
         g.itinerary=['尖沙咀站','@L']
       }
-    } else if (g.phase === 'seated') requestStop(g)
+    } else if(g.tram&&g.tram.step!=='wait')tramBell(g)
+    else if (g.phase === 'seated') requestStop(g)
     else cancel(g)
   }
   let interact = () => {}
@@ -267,7 +270,23 @@ export function pass(get: () => Game, release: () => void) {
       const v = vehicleAt(g.line,g.clock)
       el('portal').hidden=el('other').hidden=el('third').hidden=railTo.hidden=true
       if(g.rail?.phase!=='hall')lastStation=''
-      if(g.rail) {
+      if(g.tram){
+        const r=g.tram
+        const stop=tramNames[r.to]
+        const labels={wait:tramNames[r.from]+'　'+Math.max(0,Math.ceil(tramDue(r)-g.clock))+' 秒',
+          entry:'後門上車',up:'上樓',aisle:'車廂',seat:stop,down:'落樓',pay:'前門拍卡',exit:stop+'　落車'}
+        message=labels[r.step]
+        fraction=Math.max(0,Math.min(1,(g.clock-tramDue(r))/(tramLeave(r)-tramDue(r))))
+        if(r.step==='wait'){
+          action='取消'
+          const choose=el('other')
+          choose.hidden=false
+          set('other',r.upper?'改坐下層':'改坐上層')
+          choose.onclick=()=>{r.upper=!r.upper}
+        }else if(r.from===0&&g.clock<tramLeave({...r,to:1})-5.3&&(r.to===2||g.bell)){
+          action=g.bell?'取消響鐘':'43E 落車'
+        }
+      } else if(g.rail) {
         const r=g.rail
         message=railMessage(r)
         if(g.itinerary.length) action='停止接駁'
@@ -304,7 +323,20 @@ export function pass(get: () => Game, release: () => void) {
         const ramp=[...westLifts,...kowloonRamps,...nextRamps,austinCross,wanLift,...bbiLifts]
           .map(pair=>({pair,d:Math.min(...pair.map(pt=>distance(pt,p)))}))
           .filter(c=>c.d<1.65).sort((a,b)=>a.d-b.d)[0]?.pair
-        if(ramp){
+        const island=tramIslands.findIndex(s=>gap(s.wait,p)<1.6&&Math.abs(p.y-.22)<.01)
+        const approach=tramIslands.findIndex(s=>gap(s.gate,p)<1.329&&Math.abs(p.y-.22)<.01)
+        const out=tramIslands.findIndex(s=>s.path.some(q=>gap(q,p)<1.67)&&Math.abs(p.y-.22)<.01)
+        if(island>=0&&[0,1,3].includes(island)){
+          const end=tramEnd(island)
+          prompt='乘電車往 '+tramNames[end]
+          interact=()=>{g.itinerary=[tramNames[island],tramLeg(island,end)]}
+        }else if(out>=0){
+          prompt='返回行人路'
+          interact=()=>go(g,tramIslands[out].gate,false,prompt)
+        }else if(approach>=0&&[0,1,3].includes(approach)&&(!arm||p.facing!=='front')){
+          prompt='前往 '+tramNames[approach]
+          interact=()=>go(g,tramIslands[approach].wait,false,prompt)
+        }else if(ramp){
           const other=distance(ramp[0],p)<1.65?ramp[1]:ramp[0]
           const up=(other.y??.22)>p.y
           prompt=westLifts.some(s=>s===ramp)?westLiftName(ramp[0].z,up):modyStairs.some(s=>s===ramp)?(up?'上梳士巴利道天橋':'沿樓梯落街'):bbiLifts.some(pair=>ramp===pair)?(up?'乘升降機到月台':'乘升降機到隧道'):ramp===wanLift?(up?'乘升降機上天橋':'乘升降機落街'):
@@ -413,9 +445,9 @@ export function pass(get: () => Game, release: () => void) {
       set('pace',g.speed+'×')
       set('context',prompt); el('context').hidden = !prompt
       const edge=g.rail && (g.rail.phase==='transfer'?changing(g.rail):edgeOf(g.rail))
-      set('code', g.rail ? edge?railLines[edge.line].name:'港鐵' : g.board || ['queue','boarding','seated','leaving'].includes(phase) ? title(g.line) : '步行')
+      set('code',g.tram?(g.tram.from<3?'東行電車':'西行電車'):g.rail ? edge?railLines[edge.line].name:'港鐵' : g.board || ['queue','boarding','seated','leaving'].includes(phase) ? title(g.line) : '步行')
       set('notice',message)
-      el('skip').hidden = phase !== 'queue' || waitSeconds(g) < 5
+      el('skip').hidden=g.tram?g.tram.step!=='wait'||tramDue(g.tram)-g.clock<5:phase !== 'queue' || waitSeconds(g) < 5
       set('action',action); el('action').hidden = !action
       el('progress').style.width = (90*fraction).toFixed(1) + '%'
     },

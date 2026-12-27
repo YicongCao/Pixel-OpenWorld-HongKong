@@ -1,3 +1,4 @@
+import type {TramTrip} from './tramRide'
 import { wanLighting } from './wanLighting'
 import { wanCrowd } from './wanCrowd'
 import { wanFrontages } from './wanFrontages'
@@ -37,7 +38,7 @@ export function wanChai(scene:T.Object3D,art:Art) {
     return {obj,box,localBox,transform,centre:box.getCenter(new T.Vector3()),half:box.getSize(new T.Vector3()).multiplyScalar(.5)}
   })
   const origin=new T.Vector3(),ray=new T.Ray(),sample=new T.Ray(),hit=new T.Vector3()
-  return (p:Node,yaw:number,clock:number,hour:number,rain:boolean,day:number,crossing?:Node)=>{
+  return (p:Node,yaw:number,clock:number,hour:number,rain:boolean,day:number,crossing?:Node,ride?:TramTrip|null)=>{
     district.visible=p.x>1020&&p.x<1331&&p.z> -238&&p.z<183
     if(!district.visible)return 0
     const queenArm=crossing&&activeArm(p,crossing,wanMarketCrossings)
@@ -52,8 +53,8 @@ export function wanChai(scene:T.Object3D,art:Art) {
     origin.set(p.x,y+1.13,p.z)
     ray.set(origin,ray.direction.set(u,.49,v).normalize())
     for(const {obj,box,localBox,transform,centre,half} of forms){
-      obj.visible=box.distanceToPoint(origin)<59
-      if(!obj.visible)continue
+      obj.visible=box.distanceToPoint(origin)<(ride?.step==='seat'?114:59)
+      if(!obj.visible||ride?.step==='seat')continue
       if(obj.name.includes('stair canopy')&&box.distanceToPoint(origin)<9){obj.visible=false;continue}
       const x=centre.x-p.x,z=centre.z-p.z
       const side=Math.abs(x*v-z*u)-Math.abs(v)*half.x-Math.abs(u)*half.z
@@ -66,6 +67,6 @@ export function wanChai(scene:T.Object3D,art:Art) {
       }
     }
     bridge(p,clock)
-    return guests+neighbours(p,clock,hour,rain,day,yaw)+sports(p,clock,hour,rain,day,yaw)+trams(p,yaw,clock,hour,rain,day)
+    return guests+neighbours(p,clock,hour,rain,day,yaw)+sports(p,clock,hour,rain,day,yaw)+trams(p,yaw,clock,hour,rain,day,ride)
   }
 }

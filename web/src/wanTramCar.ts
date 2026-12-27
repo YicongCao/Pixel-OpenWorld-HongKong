@@ -136,9 +136,10 @@ function saloons(m:Module,lamps:T.Material){
   }
 }
 
-function sideshell(m:Module,east:boolean,color:string,edge:string) {
+function sideshell(m:Module,east:boolean,color:string,edge:string,side:number) {
   const motif=livery(east)
   for(const s of sides){
+    if(s!==side)continue
     const z=.948*s, face=s===1?0:pi
     const plank=(c:Surface,x:number,y:number,w:number,h:number,d=.068,offset=0)=>
       m.box(c,x,y,z+s*offset,w,h,d)
@@ -184,6 +185,7 @@ function sideshell(m:Module,east:boolean,color:string,edge:string) {
     }
   }
   for(const s of sides){
+    if(side>0)break
     const x=s*tramDoor
     for(const t of sides){
       m.box(edge,x+t*.537,1.308,-.948,.066,1.934,.079)
@@ -331,24 +333,28 @@ export function tramCar(parent:T.Group,art:Art,dir:-1|1,lamps:T.Material) {
   const color=east?'#127766':'#b13739', edge=east?'#13483e':'#78212b', number=east?'173':'60'
   underframe(m,art)
   saloons(m,lamps)
-  sideshell(m,east,color,edge)
+  sideshell(m,east,color,edge,1)
   ends(m,east,color,edge,number,lamps)
   roof(m)
   const root=m.finish(parent,'Tram · '+number)
+  const left=new Module()
+  sideshell(left,east,color,edge,-1)
+  const shell=left.finish(root,'Tram · nearside')
   const doors=movingDoors(root), wire=collector(root)
   const cast=[
     [3.636,.133,1.016,1],[-3.281,-.527,2.973,2],[-1.615,-.573,2.973,0],
-    [.052,.588,2.973,3],[1.694,-.589,2.973,1],[3.312,-.6,2.973,0],
+    [-1.575,.588,2.973,3],[1.694,-.589,2.973,1],[3.312,-.6,2.973,0],
     [-1.068,.662,.922,2],[1.197,-.664,.922,3],
   ].map(([x,z,y,row],i)=>{
     const rider=actor(root,art,i && !east?(row+1)%4:row,1.69+(i%3)*.041)
     return {rider,x,z,y}
   })
-  return (p:TramState,yaw:number,near:boolean)=>{
+  return (p:TramState,yaw:number,near:boolean,section=false)=>{
     root.visible=near
     if(!near)return 0
     root.position.set(p.x,0,p.z)
     root.rotation.y=p.yaw
+    shell.visible=!section
     doors(p.doors)
     wire(p)
     for(const {rider,x,z,y} of cast)rider(x,z,Math.cos(yaw-p.yaw)<0?'left':'right',0,false,y,yaw-p.yaw,true,false)

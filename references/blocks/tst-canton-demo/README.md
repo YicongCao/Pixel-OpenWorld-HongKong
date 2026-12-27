@@ -1,5 +1,7 @@
 # 广东道实景核对 · 2026-11-01
 
+[可乘电车](tram-ride.md)收录站序、两侧过街、车门与乘降依据。
+
 [档口实景](market-stall.md)与[旺角近景](mong-kok-detail.md)记录营业时段、货架、商场和楼上入口。
 
 [西九选线](west-walk.md)和[香港西九龙站](west-kowloon-hall.md)记录 F、C、A、M 口之间的闸外通道、商场与天桥依据。

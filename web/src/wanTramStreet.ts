@@ -2,6 +2,7 @@ import * as T from 'three'
 import { Module, paint, print, seeded } from './art'
 import { wireHeight } from './wanTramCar'
 import { trackOffset, wanAtOffset, wanRailX, type TramStop } from './wanTramLayout'
+import { islandEdge, islandLane } from './tramIsland'
 
 const pi=Math.PI,sides=[-1,1]
 const dark='#22313a',metal='#52606a',zinc='#bec6bc',cream='#eee7d6',yellow='#f3c038'
@@ -52,7 +53,8 @@ function grooves(m:Module,z0:number,z1:number) {
 }
 
 function gantry(m:Module,z:number) {
-  const pole=(s:number)=>wanAtOffset(z,4.406*s)
+  const offset=z===44.28?5.29:4.406
+  const pole=(s:number)=>wanAtOffset(z,offset*s)
   for(const s of sides) {
     const x=pole(s)
     m.pipe(metal,x,3.651,z,.153,7.298)
@@ -72,7 +74,7 @@ function gantry(m:Module,z:number) {
   const span=wanAtOffset(z,trackOffset)-wanAtOffset(z,-trackOffset)
   m.box(dark,wanRailX(z),6.624,z,span,.03,.03)
 }
-const posts=[-165,-142,-110.54,-99.28,-78,-57,-41.8,-6.3,16,46.61,62.6,71,86,104]
+const posts=[-165,-142,-110.54,-99.28,-78,-57,-41.8,-6.3,16,44.28,62.6,71,86,104]
 export function permanentWay(scene:T.Group) {
   const groups:T.Group[]=[]
   const catenary=new T.MeshLambertMaterial({color:'#212736',transparent:true,opacity:.76})
@@ -174,22 +176,43 @@ function lightbox(i:number) {
 
 function refuge(m:Module,stop:TramStop) {
   const {rear,front}=stop, u=(front-rear)/2, w=front+rear
-  m.box('#7d7972',u,.108,-2.192,w,.211,2.055)
-  m.box('#b3afa3',u,.21,-2.192,w-.038,.02,2.051)
+  const bare=stop.id==='58W',back=stop.id==='41E'||stop.id==='45E'
+  const width=-1.1645-islandEdge,centre=islandEdge+width/2
+  m.box('#7d7972',u,.108,centre,w,.211,width)
+  m.box('#b3afa3',u,.21,centre,w-.038,.02,width-.004)
   for(let x=-rear+.62;x<front-.12;x+=.674)
-    m.box('#86867c',x,.221,-2.197,.017,.004,2.015)
-  for(const v of [-1.672,-2.163,-2.653])m.box('#86867c',u,.221,v,w-.06,.004,.015)
+    m.box('#86867c',x,.221,centre,.017,.004,width-.04)
+  for(const v of [-1.672,-2.163,-2.653,-3.144])m.box('#86867c',u,.221,v,w-.06,.004,.015)
   m.box('#cfc8b7',u,.149,-1.181,w,.142,.152)
   m.box(yellow,u,.226,-1.315,w-.112,.011,.089)
   m.box(yellow,u,.226,-1.439,w-.112,.011,.048)
-  const n=Math.ceil((w-1)/1.42)
+
+  // Leave the pedestrian entrance at the end facing the crossing. At
+  // Swatow there is a kerbside boarding area instead of a fifth crossing.
+  const lo=-rear+(back?1.47:.5),hi=front-(back?.5:bare?2.26:1.47)
+  const n=Math.ceil((hi-lo)/1.42),rail=islandEdge+.092
   for(let i=0;i<=n;i++){
-    const x=-rear+.5+(w-1)*i/n
-    m.pipe(metal,x,.763,-3.126,.054,1.092)
-    m.box(dark,x,.258,-3.126,.206,.076,.139)
+    const x=lo+(hi-lo)*i/n
+    m.pipe(metal,x,.763,rail,.054,1.092)
+    m.box(dark,x,.258,rail,.206,.076,.139)
+    if(i===0||i===n)for(const y of [.711,1.154])m.pipe(yellow,x,y,rail,.062,.148)
   }
-  for(const y of [.56,.906,1.289])m.pipe(metal,u,y,-3.126,.051,w-1,0,pi/2)
-  const x=-rear+.326, v=-2.287
+  for(const y of [.56,.906,1.289])m.pipe(metal,(lo+hi)/2,y,rail,.051,hi-lo,0,pi/2)
+  if(bare){
+    const apron=(islandEdge-5.37)/2
+    m.box('#91887b',0,.108,apron,11,.211,5.37+islandEdge)
+    m.box('#b4a99a',0,.21,apron,10.98,.02,5.37+islandEdge)
+    for(let i=-8;i<=8;i++)m.box('#847d74',i*.634,.221,apron,.015,.005,5.34+islandEdge)
+    m.box('#d2b374',4.624,.224,-4.036,.429,.009,2.502)
+    for(const k of [-1,0,1])m.box('#967751',4.624+.117*k,.231,-4.036,.037,.007,2.502)
+  }else{
+    const edge=back?-rear:front,d=back?1:-1
+    m.box('#efd8ae',edge+d*.069,.225,islandLane,.106,.011,1.484)
+    m.box('#c69f50',edge+d*.362,.225,islandLane,.395,.011,1.294)
+    for(let j=-4;j<=4;j++)m.box('#966c38',edge+d*.362,.232,islandLane+.144*j,.253,.008,.034)
+  }
+
+  const x=-rear+(stop.id==='41E'?.657:.326),v=back?-1.526:-2.287
   m.pipe('#44444a',x,.289,v,.446,.146)
   m.pipe(yellow,x,.697,v,.297,.761)
   for(const y of [.453,.811])m.pipe(cream,x,y,v,.307,.12)
@@ -199,7 +222,7 @@ function refuge(m:Module,stop:TramStop) {
   m.box('!#fff3cd',x-.123,1.091,v-.036,.014,.055,.192)
   m.box('!#fff3cd',x-.123,1.152,v-.107,.014,.16,.064)
   if(stop.id==='56W'){
-    const x=front-.716,v=-2.772
+    const x=-rear+.956,v=-2.968
     m.pipe(metal,x,.474,v,.398,.516)
     m.pipe('#e68a32',x,.793,v,.411,.581)
     m.add(bulb,'#e59039',x,1.053,v,.419,.32,.419)
@@ -243,7 +266,7 @@ export function platforms(scene:T.Group,stops:TramStop[],lights:T.Material) {
     refuge(platform,s)
     // 58W had no back panel or canopy in the 2023 site evidence.
     const bare=s.id==='58W'
-    const {x,y}=bare?{x:-s.rear+.79,y:2.662}:canopy(m,s,lights,posters)
+    const {x,y}=bare?{x:-1.632,y:2.662}:canopy(m,s,lights,posters)
     const board=marker(s),strip=fascia(s),v=bare?-2.953:-2.146
     if(bare){
       m.pipe(dark,x,1.746,v,.096,3.021)
@@ -254,10 +277,20 @@ export function platforms(scene:T.Group,stops:TramStop[],lights:T.Material) {
     }
     m.box(dark,x,y+.669,v,.072,1.018,.991)
     for(const d of sides)m.panel(board,x+.041*d,y+.669,v,.982,1.009,0,d*pi/2)
+    // The fascia has its own pair of uprights. Cutting away a wide roof
+    // shouldn't remove the name while the player is waiting at either door.
+    const sign=bare?m:new Module()
     const sx=bare?x+1.251:(s.front-s.rear)/2,sy=bare?2.507:2.563,sv=bare?v:-3.093
-    m.box(dark,sx,sy,sv,2.348,.461,.096)
-    for(const d of sides)m.panel(strip,sx,sy,sv+d*.053,2.311,.429,0,d>0?0:pi)
-    return [platform.finish(scene,'Tram · island '+s.id,s.x,s.z,s.yaw),
-      m.finish(scene,'Tram · island canopy '+s.id,s.x,s.z,s.yaw)]
+    if(!bare)for(const d of sides)sign.pipe(metal,sx+d*.986,1.291,sv,.054,2.153)
+    sign.box(dark,sx,sy,sv,2.348,.461,.096)
+    for(const d of sides)sign.panel(strip,sx,sy,sv+d*.053,2.311,.429,0,d>0?0:pi)
+    // Expand only the outer side. Queuing passengers keep their distance to
+    // the car doors and a second aisle passes behind them under the shelter.
+    const shift=islandEdge+3.22
+    const finish=(part:Module,name:string)=>part.finish(scene,'Tram · island canopy '+name+s.id,
+      s.x+shift*Math.sin(s.yaw),s.z+shift*Math.cos(s.yaw),s.yaw)
+    const groups=[platform.finish(scene,'Tram · island '+s.id,s.x,s.z,s.yaw),finish(m,'')]
+    if(!bare)groups.push(finish(sign,'sign '))
+    return groups
   })
 }

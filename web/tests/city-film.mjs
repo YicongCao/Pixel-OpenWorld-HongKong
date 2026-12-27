@@ -13,7 +13,7 @@ import assert from 'node:assert/strict'
 // Plan, elapsed seconds (without fast-forwarded waits), chapter, light,
 // view number, weather and optional seat. The hour is set after travelling to the shot.
 const solar=process.argv.includes('--solar')
-const street=process.argv.includes('--market')?(await import('./market-cuts.mjs')).cuts(process.argv):process.argv.includes('--west')?(await import('./west-cuts.mjs')).cuts(process.argv):process.argv.includes('--mody')?(await import('./mody-cuts.mjs')).cuts(process.argv):null
+const street=process.argv.includes('--tram')?(await import('./tram-cuts.mjs')).cuts(process.argv):process.argv.includes('--market')?(await import('./market-cuts.mjs')).cuts(process.argv):process.argv.includes('--west')?(await import('./west-cuts.mjs')).cuts(process.argv):process.argv.includes('--mody')?(await import('./mody-cuts.mjs')).cuts(process.argv):null
 const shots=street?street.shots:solar?[
   [null,0,'廣東道',4.95],
   [0,550,'H2　露天上層',7.9],

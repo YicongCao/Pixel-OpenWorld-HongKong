@@ -1,3 +1,4 @@
+import {tramLens} from './tramLens'
 import { westInterior } from './westWalkLayout'
 import { westRooms } from './westInterior'
 import { cantonLights } from './cantonLights'
@@ -264,6 +265,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       }
       uniforms.horizon.value=camera.far=180+720*longView
       camera.fov = mix(baseFov+vista*25, Math.min(81, Math.max(62,64/camera.aspect)), blend)
+      const windowSeat=!!g.tram&&tramLens(camera,g.tram,g.clock,zoom,yaw)
       camera.updateProjectionMatrix()
       const hideEast = camera.position.z < -3 && focusX<215 || focusZ<-23 && focusX<82
       const hideWest = camera.position.z > 15.8
@@ -275,9 +277,9 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       }
       for (const obj of streetProps) obj.visible = Math.abs(focusX - obj.position.x)<radius+12 && Math.abs(focusZ)<radius+10
       signal(g.phase === 'crossing' ? g.crossing : undefined)
-      const stats = animate(g, camera.rotation.y, close, first, hideEast)
-      exposeHero(camera, p.x, express || blend>.72 || g.rail ? 300 : p.y+.96, p.z)
-      uniforms.focal.value = blend > .08 ? -1 : mix(distance+.36,8.6,vista)
+      const stats = animate(g, camera.rotation.y, close, first||windowSeat, hideEast)
+      exposeHero(camera, p.x, windowSeat || express || blend>.72 || g.rail ? 300 : p.y+.96, p.z)
+      uniforms.focal.value = g.tram||blend > .08 ? -1 : mix(distance+.36,8.6,vista)
       fog.near = mix(distance + 12, 26+99*longView, blend)
       fog.far = mix(distance + 44, 117+563*longView, blend)
       fog.far+=vista*108
@@ -297,6 +299,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       fog.color.copy(light.haze).lerp(tubeMist,inside*.95)
       skyObject.visible=!basement && (shade<.99 || !close)
       scene.background=basement ? underground : outside
+      if(windowSeat){fog.near=32;fog.far=125}
       fog.far-=g.rainAmount*(blend>.7?22:12)
       outside.copy(fog.color)
       uniforms.brilliance.value=outdoor*(.18*light.twilight+dusk*(.46+.12*light.wet))
@@ -350,7 +353,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       renderer.render(quad, screen)
       return { zoom,insideWest,westVisitors,light:{night:dusk,twilight:light.twilight,key:sun.intensity,sky:light.sky.getHex(),
         fog:fog.color.getHex(),elevation:light.dir.y,bloom:uniforms.effect.value?uniforms.brilliance.value:0,
-        indoor:1-outdoor},railReady,heroTracked:first||heroTracked(g),gpu:{...renderer.info.memory},...visitors,...otherShore,...port, ...stats, yaw: camera.rotation.y, calls, lens: seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
+        indoor:1-outdoor},railReady,heroTracked:first||windowSeat||heroTracked(g),gpu:{...renderer.info.memory},...visitors,...otherShore,...port, ...stats, yaw: camera.rotation.y, calls, lens:g.tram?windowSeat?'tram window':g.tram.step:seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
     },
   }
 }

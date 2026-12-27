@@ -186,6 +186,7 @@ function rider(origin:Pose,path:number[][],age:number,identity:number,j:number,o
   return {...local(origin,u,v),y,u,v,row:((identity+2*j)%4+4)%4,walk,moving,heading:origin.yaw+heading,umbrella}
 }
 const calls=[...east.calls,...west.calls]
+export const tramCalls=calls.map(c=>c.at)
 export function tramRiders(time:number,state=wanTramState(time)){
   const list:ReturnType<typeof rider>[]=[]
   for(const {station,at,index} of calls){

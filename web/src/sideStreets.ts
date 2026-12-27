@@ -1,3 +1,4 @@
+import {islandGreen,islandWalkable} from './tramIsland.ts'
 import {modyCrossings,modyGreen} from './modyWalkLayout.ts'
 import {driveCrossing} from './resortLayout.ts'
 import { wanCrossings } from './wanChaiLayout.ts'
@@ -33,6 +34,7 @@ function district(x:number,z:number){
 // Protect only the interior of a crossing, leaving its two pavements free
 // for manual turns and for the route planner to attach a starting position.
 export function inCrossing(x:number,z:number) {
+  if(x>1080&&x<1160&&islandWalkable(x,z,.22))return false
   return !!district(x,z)?.some(s=>{
     const u=x-s.a.x,v=z-s.a.z,d=u*s.x+v*s.z
     return d>1.15&&d<s.len-1.15&&Math.abs(v*s.x-u*s.z)<1.87
@@ -68,6 +70,8 @@ export function crossingWindow(p:Point,target:Point,time:number) {
   if(district(p.x,p.z)===mody&&activeArm(p,target,modyCrossings)!==undefined)
     return modyGreen(time)&&modyGreen(time+gap(p,target)/3.45+.32)
   if(district(p.x,p.z)!==tram)return true
+  const island=islandGreen(p,target,time,gap(p,target)/3.45+.32)
+  if(island!==undefined)return island
   const arm=activeArm(p,target,wanCrossings)
   return arm===undefined||wanCanCross(target.z,time,gap(p,target)/3.45+.32)
 }
