@@ -1,6 +1,6 @@
 # 从广东道出发的香港 HD-2D 六阶段计划
 
-2026-12-27 · 规划稿 r1 · [广东道现有实机](../08-blocks/tst-canton-demo/three-frontages.md) · [路线依据与核查记录](../07-validation/city-plan-review.md) · [早期步行版规划](roadmap.md)
+2026-12-27 · 规划稿 r1 · [第二轮推进计划](city-next.md) · [广东道现有实机](../08-blocks/tst-canton-demo/three-frontages.md) · [路线依据与核查记录](../07-validation/city-plan-review.md) · [早期步行版规划](roadmap.md)
 
 玩家从广东道的橱窗前走过，抬头看见一辆开篷巴士。下一次从戏曲中心出发时，白帽小巫师坐在开篷车的二层，平常仰头看的楼名、招牌背架和窗台到了眼前。到站后可以沿海边慢走，或钻进港铁站，到下一个街区再出发。回来时，早上的货箱已经拆完，店员在收门口的货架，刚下班的人开始在站前排队。
 

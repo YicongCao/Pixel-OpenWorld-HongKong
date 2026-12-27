@@ -8,7 +8,7 @@
 
 | 当前任务 | 先读 | 按需补读 | 产出归属 |
 | --- | --- | --- | --- |
-| 理解项目／调整范围 | [01 目标](01-vision/vision.md) | [06 香港六阶段计划](06-production/city-expansion.md)、[原步行路线图](06-production/roadmap.md) | 01，必要时同步 06 |
+| 理解项目／调整范围 | [01 目标](01-vision/vision.md) | [06 第二轮计划](06-production/city-next.md)、[06 香港六阶段计划](06-production/city-expansion.md)、[原步行路线图](06-production/roadmap.md) | 01，必要时同步 06 |
 | 选择街区／提取地图／查站口线路 | [02 数据盘点](02-geography/data-inventory.md) | [02 地标](02-geography/scope-landmarks.md)、[数据 README](../data/hong-kong/README.md) 与 manifest | 数据包＋02，具体选段记 08 |
 | 设计横向主街／纵深／高差 | [03 街网与镜头](03-hd2d/street-camera.md) | 02 地理来源、[04 架构](04-engineering/runtime-architecture.md) | 03，具体镜头区记 08 |
 | imagegen／角色／纹理／概念迭代 | [03 美术](03-hd2d/art-direction.md) | [旧概念档案](03-hd2d/concept-gallery.md)、[06 生产](06-production/asset-pipeline.md)、街区还原工作流的参考图和提示词步骤 | 资产目录＋03／08 |

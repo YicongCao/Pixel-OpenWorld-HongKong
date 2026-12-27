@@ -1,6 +1,6 @@
 # 香港像素漫游
 
-[93 秒 Three.js 实机录像](docs/08-blocks/tst-canton-demo/resort-bus-validation/hong-kong.mp4) · [启动与操作](web/README.md) · [五条推荐路线与实测时长](docs/08-blocks/tst-canton-demo/resort-bus.md)
+[第二轮推进计划](docs/06-production/city-next.md) · [93 秒 Three.js 实机录像](docs/08-blocks/tst-canton-demo/resort-bus-validation/hong-kong.mp4) · [启动与操作](web/README.md) · [五条推荐路线与实测时长](docs/08-blocks/tst-canton-demo/resort-bus.md)
 
 香港 HD-2D 像素步行开放世界：像素角色＋立体街景＋街道生活。Unity 样板有广东道约 30 米精修切片、白帽主角、有限公交／搬运活动和午后烘焙；仍是 v0.1 制作中的局部样板，完整街区美术、活动、声景与存档尚未验收。现状见 [资产与工序盘点](docs/08-blocks/tst-canton-demo/scene-inventory.md)。
 

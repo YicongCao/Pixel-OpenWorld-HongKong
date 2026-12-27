@@ -19,6 +19,7 @@
 
 ## 当前实施规划
 
+- [第二轮推进计划](06-production/city-next.md)先补尖东与西九步道，再精修旺角、开放电车和渡轮，最后支持自选行程。
 - [香港六阶段计划](06-production/city-expansion.md)从广东道出发，逐步开放巴士游历、港铁与立体街区生活。原[步行版 Roadmap](06-production/roadmap.md)留作历史基准。
 - [首街区：弥敦道 × 海防道／A1](08-blocks/tst-nathan-haiphong/plan.md)：选段、扩展路线和真实参考；[三张 HD-2D 概念](08-blocks/tst-nathan-haiphong/assets.md)。
 - [首个可玩版本 v0.1](06-production/v0.1-implementation.md)：选段、灰盒、美术、街道生活、存档与实机交付的实施顺序。

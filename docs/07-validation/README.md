@@ -6,6 +6,7 @@
 
 ## 本章资料
 
+- [第二轮规划的步行连通性与交通依据](city-next-review.md)
 - [香港六阶段计划的站序、港铁与范围核查](city-plan-review.md)
 
 - [Three.js 迁移评估与数据核查](three-feasibility.md)
