@@ -1,0 +1,253 @@
+{
+  "rate": 30,
+  "total": 1290,
+  "manifest": [
+    {
+      "shot": 0,
+      "source": [
+        76,
+        391,
+        "H3　南區",
+        14,
+        1,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "eye",
+        "phase": "seated",
+        "line": "h3",
+        "time": 914.067082794159
+      }
+    },
+    {
+      "shot": 1,
+      "source": [
+        76,
+        471,
+        "淺水灣",
+        14,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h3",
+        "time": 994.0670827940862
+      }
+    },
+    {
+      "shot": 2,
+      "source": [
+        76,
+        495,
+        "過路",
+        14,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "crossing",
+        "line": "h3",
+        "time": 1018.0670827940644
+      }
+    },
+    {
+      "shot": 3,
+      "source": [
+        -1,
+        17,
+        "上段樓梯",
+        16,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 17.83333333333338
+      }
+    },
+    {
+      "shot": 4,
+      "source": [
+        -1,
+        25,
+        "斜道",
+        16,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 25.833333333333687
+      }
+    },
+    {
+      "shot": 5,
+      "source": [
+        -1,
+        31,
+        "下段樓梯",
+        16,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 31.833333333333986
+      }
+    },
+    {
+      "shot": 6,
+      "source": [
+        -1,
+        42,
+        "泳灘入口",
+        16,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 42.833333333333464
+      }
+    },
+    {
+      "shot": 7,
+      "source": [
+        -1,
+        48,
+        "泳灘",
+        16,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 48.83333333333312
+      }
+    },
+    {
+      "shot": 8,
+      "source": [
+        -1,
+        61,
+        "麗海堤岸路",
+        16,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 61.83333333333256
+      }
+    },
+    {
+      "shot": 9,
+      "source": [
+        -1,
+        14,
+        "晚霞",
+        17.8,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 14.833333333333336
+      }
+    },
+    {
+      "shot": 10,
+      "source": [
+        -1,
+        29,
+        "收傘",
+        17.8,
+        0,
+        true,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 29.833333333333975
+      }
+    },
+    {
+      "shot": 11,
+      "source": [
+        -1,
+        51,
+        "往車站",
+        17.8,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "signal",
+        "line": "h2",
+        "time": 51.83333333333313
+      }
+    },
+    {
+      "shot": 12,
+      "source": [
+        76,
+        657,
+        "H4　回程",
+        18,
+        1,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "eye",
+        "phase": "seated",
+        "line": "h4",
+        "time": 2060.8033187011797
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {entryName,needsGate} from './airLakeAccess.ts'
 import {shaRiverRamps} from './shaRiverLayout'
 import {chaterCrossings,chaterLights,chaterStairs} from './chaterLayout.ts'
 import {expoCrossings,expoLights,expoSlopes,expoStairs} from './expoLayout'
@@ -16,6 +17,7 @@ import {h1Stops,nightStops} from './eastLinksLayout'
 import {controlled,lockCrossings} from './lockhartLayout'
 import {hungStairs,museumArms} from './hungHomLayout'
 import {modyStairs} from './modyWalkLayout'
+import {repulseRamps} from './southLayout'
 import {princeEscalators,princeRamps,princeSlope} from './princeLayout'
 import {crossingFrom} from './sideStreets'
 import { catalogue } from './catalogue'
@@ -158,10 +160,12 @@ export function pass(get: () => Game, release: () => void) {
       return
     }
     if(walking) {
-      const path=planWalk(get().p,ports.get(destination.value)!)
+      const g=get()
+      const dest=needsGate(g.p,ports.get(destination.value)!,g.hour)?entryName:destination.value
+      const path=planWalk(g.p,ports.get(dest)!)
       const meters=path.reduce((total,p,i)=>total+distance(i?path[i-1]:get().p,p),0)
-      set('origin','目前位置');set('originEn','');set('destination',destination.value);set('destinationEn','')
-      set('ticketLine',path.length?'步行　'+Math.ceil(meters)+' 米':'尚未連通')
+      set('origin','目前位置');set('originEn','');set('destination',dest);set('destinationEn','')
+      set('ticketLine',path.length?(dest===destination.value?'步行　':'閉園　步行至入口　')+Math.ceil(meters)+' 米':'尚未連通')
       el('start').toggleAttribute('disabled',!path.length)
       after.hidden=true
       return
@@ -375,6 +379,8 @@ export function pass(get: () => Game, release: () => void) {
           const up=(other.y??.22)>p.y
           const river=shaRiverRamps.findIndex(pair=>pair===ramp)
           prompt=princeEscalators.some(r=>r===ramp)?(up?'乘扶手電梯上橋':'乘扶手電梯下行'):
+            ramp===repulseRamps[0]||ramp===repulseRamps[2]?(up?'沿樓梯上行':'沿樓梯落海灘道'):
+            repulseRamps.some(r=>r===ramp)?(up?'沿斜道上行':'沿斜道下行'):
             ramp===princeSlope?(up?'沿斜道上行':'沿斜道下行'):
             princeRamps.some(r=>r===ramp)?(up?'沿樓梯上行':'沿樓梯下行'):
             river===1||river===2?(up?'沿斜道上瀝源橋':'沿斜道落橋'):
@@ -471,7 +477,7 @@ export function pass(get: () => Game, release: () => void) {
         }else message=g.board ? '步行往' + route.stops[g.from].name : g.destination?'步行往'+g.destination:'步行中'
         action = '取消'
       } else if (phase === 'crossing') message = '過馬路'
-      else if(phase==='ramp') message=p.x>240&&p.x<265&&p.z>50&&p.z<64?'天星碼頭 · 樓梯':p.z>9800?'機場 · 樓梯':p.z>5000?'大嶼山 · 步道':p.x<-3000&&p.z< -1645?'瀝源橋':p.x<-3000?'沙田 · 樓梯':p.x>2300?'赤柱 · 平台':p.x>1080&&p.x<1280?(p.x>1185?'灣仔 · 街市':p.x>1130?'灣仔 · 利東街':'灣仔 · 柯布連道'):p.x>430?'港島 · 天橋':p.z< -500&&p.x<0?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x< -989&&p.z< -287?'旺角 · 聯運街步道':p.x< -900?'旺角 · 扶手電梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
+      else if(phase==='ramp') message=p.x>240&&p.x<265&&p.z>50&&p.z<64?'天星碼頭 · 樓梯':p.z>9800?'機場 · 樓梯':p.z>5000?'大嶼山 · 步道':p.x<-3000&&p.z< -1645?'瀝源橋':p.x<-3000?'沙田 · 樓梯':p.x>3080&&p.x<3310?'淺水灣 · 泳灘步道':p.x>2300?'赤柱 · 平台':p.x>1080&&p.x<1280?(p.x>1185?'灣仔 · 街市':p.x>1130?'灣仔 · 利東街':'灣仔 · 柯布連道'):p.x>430?'港島 · 天橋':p.z< -500&&p.x<0?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x< -989&&p.z< -287?'旺角 · 聯運街步道':p.x< -900?'旺角 · 扶手電梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
       else if(phase==='lift') message='升降機'
       else if (phase === 'queue') {
         const seconds = Math.ceil(waitSeconds(g))

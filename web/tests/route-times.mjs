@@ -9,6 +9,7 @@ import { title } from '../src/transit.ts'
 import { ports } from '../src/harbourLayout.ts'
 import { gap } from '../src/road.ts'
 import { walkable } from '../src/walk.ts'
+import {entryName,lakeOpen} from '../src/airLakeAccess.ts'
 import { hours } from '../src/day.ts'
 
 const scenarios={
@@ -35,7 +36,9 @@ for(const [index,plan] of routes.entries()){
     if(g.phase==='seated'&&old!=='seated')buses.push(title(g.line))
     assert(++steps<126000,'Exceeded 105 min on '+plan.title)
   }while(g.phase!=='foot'||g.rail||g.itinerary.length)
-  const end=plan.steps.at(-1)
+  const requested=plan.steps.at(-1)
+  const end=requested==='迪欣湖'&&!lakeOpen(g.hour)?entryName:requested
+  if(end!==requested)assert.equal(g.destination,entryName)
   assert(gap(g.p,ports.get(end))<.02&&walkable(g.p.x,g.p.z,g.p.y),plan.title+' → '+end)
   assert.equal(g.trips,buses.length,plan.title)
   const shower=index===58&&period!==0

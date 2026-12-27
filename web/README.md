@@ -1,5 +1,7 @@
 # 广东道 Three.js 试走
 
+[浅水湾和机场到迪欣湖](../docs/08-blocks/tst-canton-demo/long-journeys.md) · 从广东道按 B →「聯程」选「淺水灣 → 麗海堤岸路 → 尖沙咀」或「九龍站 → 機場 → 迪欣湖」。直接步行到海边 `?walk=beach`，回 H4 站台 `?walk=beach-return`。从 T1 抵港大堂走到巴士总站 `?walk=airlake`，从迪欣湖巴士站走到湖畔 `?walk=airlake-return`。
+
 [沙田公园到大涌桥路](../docs/08-blocks/tst-canton-demo/sha-river.md) · 放学后过河 `?walk=river`，傍晚回程 `?walk=river-return`。从广东道按 B →「聯程」选「沙田 → 城門河畔 → 瀝源橋」或「大涌橋路河畔 → 瀝源橋 → 紅磡」。
 
 [旺角东到太子](../docs/08-blocks/tst-canton-demo/prince-walk.md) · 早市直走 `?walk=prince`，收档时折返 `?walk=prince-return`。按 B 选「聯程」的「尖沙咀 → 旺角東 → 太子」会走进旺角东站外和排档支路，「太子 → 花園街 → 尖沙咀」坐九巴 2 号回程。

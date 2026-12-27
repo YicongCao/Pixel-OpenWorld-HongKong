@@ -81,6 +81,23 @@ export function envelope(kit:AirportKit,art:Art){
     rear.box('#b1c3bc',u,8.47,49.37,5.32,.111,.098)
   }
   rear.box('#9eabac',29.3,10.53,32.61,1.91,7.91,36.1)
+  // The east turn is visible from the public loop. Continue the glazing,
+  // two rails of frit and the high slotted soffit around that corner.
+  for(let i=0;i<7;i++){
+    const v=17.662+i*4.12
+    rear.box(glass,28.295,9.66,v,.117,5.92,4.088)
+    rear.box('#589396',28.214,8.442,v,.088,3.15,4.04)
+    for(const d of [-1.613,-.806,0,.806,1.613]){
+      rear.box(steel,28.121,9.698,v+d,.11,5.97,.069)
+      rear.box('#7d9695',28.156,13.491,v+d,.33,1.497,.446)
+    }
+    for(const y of [7.62,7.826,10.133,11.116])rear.box('#bac9c8',28.06,y,v,.092,.082,4.108)
+    rear.box('#dde0d5',28.017,6.823,v,.368,.39,4.123)
+    rear.box(aqua,28.041,10.608,v,.17,.808,4.12)
+    rear.box(shell,27.98,12.557,v,.598,.316,4.124)
+    rear.box(light,27.728,12.361,v,.179,.097,3.738)
+    rear.box(steel,27.961,9.718,v+2.06,.4,5.656,.211)
+  }
   kit.place(rear,'arrivals · room edges',f=>f.z>2&&f.y<check-.4)
 
   const desk=new Module()
@@ -117,7 +134,8 @@ export function envelope(kit:AirportKit,art:Art){
   post.box('#8b928d',-33.59,11.58,28.65,7.74,.61,1.51)
   kit.place(post,'landing support',f=>f.x< -28&&f.y<check)
   for(const x of [-3.25,11.41,21.12,31.63,39.94]) {
-    const y=x<0?5.34:x<14?2.75:2.11-(x-21)*.078
+    // Keep the full crosshead under the sloping slab, even at its low end.
+    const y=x<0?5.34:x<14?2.75:3.56-(x+.735-13.48)*3.34/29.3-.319
     lifts.box('#727e7e',x,y*.5-.04,-6.84,1.07,y,.95)
     lifts.box('#93a19d',x,y-.19,-6.84,1.47,.37,3.6)
   }
@@ -158,7 +176,8 @@ export function envelope(kit:AirportKit,art:Art){
 
   const office=new Module(),rng=seeded(279)
   const lobby='#436e7e'
-  for(let i=-4;i<=7;i++){
+  // The arrivals hall runs to u=29.3. Only start the offices beyond it.
+  for(let i=-2;i<=7;i++){
     const x=12.18*i+64,y=12.3+rng()*6.12
     office.box(lobby,x,y*.5,28.84,12.27,y,19)
     for(let j=1.7;j<y-1.61;j+=3.19) {

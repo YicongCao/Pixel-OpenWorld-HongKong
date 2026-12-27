@@ -1,4 +1,5 @@
 import archive from '../../data/blocks/tst-canton-demo/sightseeing.json' with {type:'json'}
+import { repulseBay } from './repulseLayout.ts'
 import { roadCurve } from './crossHarbourLayout.ts'
 import { clamp, gap, local, pull, waitPoint, type Point, type Pose, type Station } from './road.ts'
 
@@ -126,15 +127,17 @@ export const h4Via:Point[][]=[
 // the elevated park footway, which does not connect by projection here.
 const wait=(p:Pose,u:number)=>local(p,u,-1.8)
 const villageCross=[wait(village,-8.78),wait(police,36.53)] as [Node,Node]
-const repulseCross=[wait(repulse,-34.6),wait(westRepulse,20.34)] as [Node,Node]
+const repulseCross:[Node,Node]=[{...wait(repulse,9.1),y:.22},{...wait(westRepulse,-23.36),y:.22}]
+export const {walk:repulseWalk,shore:repulseShore,parallel:repulseParallel,end:repulseEnd,
+  ramps:repulseRamps,paths:repulsePaths}=repulseBay(repulse,repulseCross)
 // 3DPN 270012834, the signalised arm east of the H3 stop. The two other
 // crossing records on this straight have no verified light or zebra.
 const deepCross:[Node,Node]=[wait(deep,24),local(deep,24,13.6)]
 export const southCrossings:[Node,Node][]=[villageCross,repulseCross,deepCross]
 const marketEntry=wait(police,18.52),junction=wait(plaza,-11.24)
-const deepTurn=wait(westDeep,-14),sandTurn=wait(westRepulse,-11)
+const deepTurn=wait(westDeep,-14)
 const cuts=[[wait(ocean,-35)],[deepCross[0]],[repulseCross[0]],[junction],[villageCross[0]],[],
-  [marketEntry,villageCross[1]],[sandTurn,repulseCross[1]],[deepTurn]]
+  [marketEntry,villageCross[1]],[repulseCross[1]],[deepTurn]]
 export const platforms=southStops.map((s,i)=>{
   const along=(p:Point)=>(p.x-s.x)*Math.cos(s.yaw)-(p.z-s.z)*Math.sin(s.yaw)
   return [wait(s,-38),...cuts[i],waitPoint(s),wait(s,38)].sort((a,b)=>along(a)-along(b))
@@ -146,7 +149,7 @@ export const promenade=[seafront,pt(4259.3,-1289.79),square,pt(4256,-1240),murra
 const balcony={x:4202,z:-1230,y:5.02},lookout={x:4225,z:-1237,y:5.02}
 const plazaCourt=pt(4188,-1214),greens=pt(4239,-1240)
 export const plazaWalk=[junction,plazaCourt,pt(4191,-1211),pt(4210,-1223),pt(4242,-1236),greens,square]
-export const southRamps:[Node,Node][]=[[plazaCourt,balcony],[lookout,greens]]
+export const southRamps:[Node,Node][]=[[plazaCourt,balcony],[lookout,greens],...repulseRamps]
 const beachEnd=local(westDeep,-103,-23)
 export const deepWalk=[deepTurn,local(westDeep,-14,-20),local(westDeep,-54,-22),beachEnd]
 const entry=local(deep,20.08,22.1)
@@ -154,14 +157,15 @@ const entry=local(deep,20.08,22.1)
 // sorted pavement, not its front door. Share nodes at both ends of the loop.
 export const deepShore=[deepCross[1],platforms[8][0]]
 export const deepAccess=[deepCross[1],entry,local(deep,19.73,30.35),beachEnd]
-export const beachWalk=[sandTurn,local(westRepulse,-10,-21),local(westRepulse,-42,-30)]
+export const beachWalk=repulseShore
 export const approach=[cuts[0][0],ocpA]
-export const beachPaths:Node[][]=[approach,stallWalk,promenade,plazaWalk,[balcony,lookout],deepWalk,beachWalk,deepShore,deepAccess]
+export const beachPaths:Node[][]=[approach,stallWalk,promenade,plazaWalk,[balcony,lookout],deepWalk,deepShore,deepAccess,...repulsePaths]
 export const southPaths:Node[][]=[...platforms,...beachPaths]
 export const southPorts:[string,Node][]=[
-  ['深水灣泳灘',deepWalk[2]],['淺水灣泳灘',beachWalk[2]],['赤柱廣場平台',lookout],
+  ['深水灣泳灘',deepWalk[2]],['淺水灣泳灘',repulseWalk[22]],['赤柱廣場平台',lookout],
   ['赤柱市場',market],['赤柱大街',seafront],['美利樓',murray],['卜公碼頭',blake],
-  ['深水灣泳灘入口',entry],
+  ['深水灣泳灘入口',entry],['淺水灣泳灘入口',repulseWalk[19]],
+  ['淺水灣海灘道',repulseWalk[14]],['麗海堤岸路',repulseWalk[28]],
 ]
 
 export function southWalkable(x:number,z:number,y=.22) {
@@ -186,7 +190,12 @@ export function southYaw({x,z}:Point) {
     const v=(x-deep.x)*Math.sin(deep.yaw)+(z-deep.z)*Math.cos(deep.yaw)
     return deep.yaw+pi*rise((v+1.14)/14.33)
   }
-  if(x<4000)return 1.18+3.14*clamp(((x-repulse.x)*Math.sin(repulse.yaw)+(z-repulse.z)*Math.cos(repulse.yaw)-9)*.094)
+  if(x<4000){
+    const v=(x-repulse.x)*Math.sin(repulse.yaw)+(z-repulse.z)*Math.cos(repulse.yaw)
+    // Turn by the upper landing to clear the retaining wall. After
+    // Beach Road, open the camera towards the sand and water again.
+    return repulse.yaw+pi*(rise((v-4)/11)*(1-rise((v-15)/8))+rise((v-39)/11))
+  }
   if(z< -1460)return pi
   return 1.82-.941*clamp((z+1328)/26)+1.944*clamp((z+1270)/32)
     -2.49*clamp((4252-x)/24)-1.078*clamp((x-4280)/38)

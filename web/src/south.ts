@@ -1,11 +1,14 @@
 import * as T from 'three'
 import { type Art, label, Module, print, repeated, seeded } from './art'
 import { coastRoad, place, tree, boats } from './southCoast'
-import { southStops, southVisible, southCrossings, southRamps, beachPaths, beachWalk, deepWalk, deepShore,
+import { southStops, southVisible, southCrossings, southRamps, beachPaths, deepWalk, deepShore,
   stallWalk, promenade, plazaWalk, type Node } from './southLayout'
 import { gap, type Point, type Pose } from './road'
 import { stream } from './islandLife'
 import { stanley } from './southStanley'
+import { repulseBeach } from './repulseBeach'
+import { repulsePaths, repulseRamps } from './southLayout'
+import { repulseLife } from './repulseLife'
 import { deepWater } from './deepWater'
 
 const side=[-1,1],g=.22
@@ -40,7 +43,7 @@ function platforms(scene:T.Object3D,art:Art) {
       m.box('#545358',j,.231,-3.952,.84,.017,.46)
       for(let i=-3;i<=3;i++)m.box('#84877e',j+.113*i,.244,-3.952,.047,.012,.414)
     }
-    shelter(m,s===prison||s===westRepulse||s===plaza||s===westDeep?-24:-15)
+    shelter(m,s===westRepulse?-12:s===prison||s===plaza||s===westDeep?-24:-15)
     for(const u of [-31,6.6,26]){
       m.pipe(metal,u,3.011,-4.618,.144,5.536)
       m.box('#626869',u,5.686,-3.928,.233,.136,1.56)
@@ -52,7 +55,7 @@ function platforms(scene:T.Object3D,art:Art) {
     const m=new Module(),l=gap(a,b)
     for(let i=0;i<12;i++)m.box('#edb853',l/2+(i-5.5)*.94,.036,0,.493,.016,3.416)
     for(const s of side){
-      const setBack=a===southCrossings[2][0]?1.6:1.457
+      const setBack=a===southCrossings[0][0]?1.457:1.6
       const u=s>0?l-setBack:setBack
       m.pipe(ink,u,1.7,s*2.618,.118,2.973)
       m.box('#272d32',u,2.635,s*2.618,.261,1.04,.452)
@@ -60,7 +63,7 @@ function platforms(scene:T.Object3D,art:Art) {
     }
     place(scene,m,'road','pedestrian crossing',a,axis(a,b).yaw)
   }
-  for(const s of [ocean,village,repulse,police,westDeep,westRepulse,plaza,prison]) {
+  for(const s of [ocean,village,repulse,police,westDeep,plaza,prison]) {
     const m=new Module()
     for(const x of [-32,-20,-8,13,31]) {
       if(s===police&&x===13 || s===plaza&&x<29)continue
@@ -72,7 +75,7 @@ function platforms(scene:T.Object3D,art:Art) {
 function walkways(scene:T.Object3D,art:Art) {
   let i=0
   for(const path of beachPaths){
-    if(path===deepShore)continue // custom kerb and parking edge in deepWater
+    if(path===deepShore||repulsePaths.includes(path))continue // each beach has its own deck
     for(let j=1;j<path.length;j++){
       const a=path[j-1],b=path[j],l=gap(a,b),m=new Module()
       const h=(a.y??g)-.001*(i++%6),wide=path===promenade?8.12:path===stallWalk?7.27:5.232
@@ -91,7 +94,9 @@ function walkways(scene:T.Object3D,art:Art) {
       place(scene,m,'walk','footway',a,axis(a,b).yaw)
     }
   }
-  for(const [a,b] of southRamps){
+  for(const ramp of southRamps){
+    if(repulseRamps.includes(ramp))continue
+    const [a,b]=ramp
     const m=new Module(),l=gap(a,b),h=a.y??g,r=(b.y??g)-h,theta=Math.atan2(r,l)
     for(let j=0;j<29;j++){
       const t=(j+.5)/29
@@ -143,8 +148,8 @@ function terminus(scene:T.Object3D,art:Art) {
   place(scene,m,'wall','Ocean Park approach',ocean,ocean.yaw)
 }
 
-function beach(scene:T.Object3D,s:Pose,width:number,art:Art) {
-  const m=new Module(),center=s===westDeep?-61:-17
+function deepSand(scene:T.Object3D,s:Pose,width:number) {
+  const m=new Module(),center=-61
   const rnd=seeded(95)
   m.box('#d4b47a',center,-.132,-20,width,.432,33.2)
   m.box('#c5a169',center,-.653,-38.914,width,.586,5.697,-.162)
@@ -175,7 +180,7 @@ function beach(scene:T.Object3D,s:Pose,width:number,art:Art) {
       m.box(j%2?cream:'#c4bc86',u+.805*d,.667,v+.76,1,.111,.94,-.882)
     }
   }
-  const chair=s===westDeep?-61:center-13
+  const chair=center
   for(const a of side)for(const d of side)m.pipe(cream,chair+1.171*a,1.682,-24+d*1.211,.127,3.323)
   m.box(amber,chair,3.215,-24,3.106,.309,2.947)
   m.box('#c64845',chair,4.384,-25,2.874,2.178,.194)
@@ -187,6 +192,8 @@ function beach(scene:T.Object3D,s:Pose,width:number,art:Art) {
   m.pipe(ink,chair+.996,6.369,-24,.083,1.737)
   for(const d of side)m.box(d<0?'#dd4736':amber,chair+1.566,6.815+.191*d,-24,1.111,.391,.071)
   place(scene,m,'sand','beach',s,s.yaw)
+}
+function hillside(scene:T.Object3D,s:Pose,art:Art) {
   const n=new Module()
   const display=new T.MeshLambertMaterial({map:art.shop})
   const base=s===westRepulse?repulse:deep
@@ -243,15 +250,18 @@ export function south(scene:T.Object3D,art:Art) {
   platforms(root,art)
   walkways(root,art)
   terminus(root,art)
-  beach(root,westDeep,142,art)
-  beach(root,westRepulse,93,art)
+  deepSand(root,westDeep,142)
+  hillside(root,westDeep,art)
+  hillside(root,westRepulse,art)
+  const crossingLights=repulseBeach(root,art)
+  const beachGuests=repulseLife(root,art)
   const islandRoad=deepWater(root,art)
   const fold=stanley(root,art)
   const flows=[
     ['Market browsers',stallWalk,9,1],['Bags for home',stallWalk,6,-1],
     ['Promenade walk',promenade,10,1],['From Blake Pier',promenade,6,-1],
     ['Plaza',plazaWalk,6,1],['Upper deck',[...southRamps[0],...southRamps[1]],6,-1],
-    ['Repulse Bay',beachWalk,6,1],['Deep Water Bay',deepWalk,5,1],
+    ['Deep Water Bay',deepWalk,5,1],
   ] as [string,Node[],number,number][]
   const visitors=flows.map(([name,path,count,side])=>({
     draw:stream(root,art,name,path,count,side),origin:path[Math.floor(path.length/2)],count,side}))
@@ -261,13 +271,14 @@ export function south(scene:T.Object3D,art:Art) {
     root.visible=p.x>2220
     if(!root.visible)return {crowd:0}
     water(time)
+    crossingLights(clock)
     for(const {obj,parts} of groups){
       if(parts.length<4)continue
       const d=(Number(parts[2])-p.x)**2+(Number(parts[3])-p.z)**2
       obj.visible=d<219**2&&(close||southVisible(obj.name,p.x,p.z,yaw,p.y))
     }
     swell(time)
-    let crowd=islandRoad(p,yaw,time,hour,rain,dusk,clock)
+    let crowd=islandRoad(p,yaw,time,hour,rain,dusk,clock)+beachGuests(p,yaw,clock,hour,day,rain)
     const density=(day%7>=5?1:.74)*(hour>=9.5&&hour<=18.5?1:hour>21||hour<7?.1:.43)
     if(p.x>3990)fold(time,hour,dusk,yaw)
     for(const [i,{draw,side,count,origin}] of visitors.entries()){

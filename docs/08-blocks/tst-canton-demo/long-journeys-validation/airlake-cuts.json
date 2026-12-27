@@ -1,0 +1,329 @@
+{
+  "rate": 30,
+  "total": 1560,
+  "manifest": [
+    {
+      "shot": 0,
+      "source": [
+        75,
+        308,
+        "機場快綫",
+        10,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "rail",
+        "line": "h2",
+        "time": 308.8333333333634
+      }
+    },
+    {
+      "shot": 1,
+      "source": [
+        75,
+        336,
+        "往機場",
+        10,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "rail",
+        "line": "h2",
+        "time": 336.83333333338567
+      }
+    },
+    {
+      "shot": 2,
+      "source": [
+        75,
+        374,
+        "機場站 A",
+        10,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 374.8333333334159
+      }
+    },
+    {
+      "shot": 3,
+      "source": [
+        75,
+        429,
+        "T1 抵港大堂",
+        11,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 429.8333333334597
+      }
+    },
+    {
+      "shot": 4,
+      "source": [
+        75,
+        436,
+        "T1 接機大堂 B",
+        11,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 436.83333333346525
+      }
+    },
+    {
+      "shot": 5,
+      "source": [
+        75,
+        468,
+        "雨中轉車",
+        11,
+        0,
+        true,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 468.8333333334907
+      }
+    },
+    {
+      "shot": 6,
+      "source": [
+        75,
+        491,
+        "機場巴士總站",
+        11,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 491.833333333509
+      }
+    },
+    {
+      "shot": 7,
+      "source": [
+        75,
+        1004,
+        "青嶼幹線",
+        14,
+        3,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "a21",
+        "time": 1185.6740915118646
+      }
+    },
+    {
+      "shot": 8,
+      "source": [
+        75,
+        1044,
+        "行人隧道",
+        14,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "a21",
+        "time": 1225.6740915118282
+      }
+    },
+    {
+      "shot": 9,
+      "source": [
+        75,
+        1055,
+        "往迪欣湖",
+        14,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "a21",
+        "time": 1236.6740915118182
+      }
+    },
+    {
+      "shot": 10,
+      "source": [
+        75,
+        1179,
+        "竹篙灣",
+        14,
+        3,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "r8b",
+        "time": 1392.4197693550705
+      }
+    },
+    {
+      "shot": 11,
+      "source": [
+        75,
+        1227,
+        "迪欣湖巴士站",
+        15,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "r8b",
+        "time": 1440.4197693550268
+      }
+    },
+    {
+      "shot": 12,
+      "source": [
+        75,
+        1258,
+        "迪欣路林蔭徑",
+        15,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "r8b",
+        "time": 1471.4197693549986
+      }
+    },
+    {
+      "shot": 13,
+      "source": [
+        75,
+        1271,
+        "往迪欣湖",
+        16,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "r8b",
+        "time": 1484.4197693549868
+      }
+    },
+    {
+      "shot": 14,
+      "source": [
+        75,
+        1276,
+        "迪欣湖",
+        17.89,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "r8b",
+        "time": 1489.4197693549822
+      }
+    },
+    {
+      "shot": 15,
+      "source": [
+        75,
+        1260,
+        "雨中林蔭徑",
+        19.6,
+        0,
+        true,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "r8b",
+        "time": 1473.4197693549968
+      }
+    },
+    {
+      "shot": 16,
+      "source": [
+        75,
+        1274,
+        "閉園後的入口",
+        19.65,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "foot",
+        "line": "r8b",
+        "time": 1487.419769354984
+      }
+    }
+  ]
+}

@@ -56,6 +56,8 @@ try{
        const g=window.tick()
        const {p,phase,time,line,speed,trips,rides,calls,error,heroTracked}=g
        const save=!reloaded&&(
+         g.lastPlan===75?phase==='approach'&&g.destination==='T1 接機大堂 B'&&p.z>10522:
+         g.lastPlan===76?phase==='ramp'&&p.x>3120&&p.x<3290&&p.y< -3.25&&p.y> -5.27:
          g.lastPlan===73?phase==='ramp'&&p.x< -3794&&p.x> -3810&&p.y>3.6&&p.y<4.5:
          g.lastPlan===74?phase==='ramp'&&g.destination==='瀝源橋'&&p.z< -1701&&p.y>.9&&p.y<2.4:
          g.lastPlan===71?phase==='ramp'&&p.x< -1022&&p.x> -1029:
@@ -75,11 +77,13 @@ try{
          g.lastPlan===57?phase==='lift'&&p.z>160&&p.z<178&&Math.abs(p.y)<.32:
          phase==='approach'&&(g.lastPlan===56?p.y>6&&Math.abs(p.x-231)<1:p.y>11))
        const done=!g.itinerary.length&&phase==='foot'
-       const changed=window.old!==phase
+       const airlake=g.lastPlan===75?(g.rail?.phase==='seated'?g.rail.from+'→'+g.rail.to:g.destination):undefined
+       const changed=window.old!==phase||window.airlake!==airlake
+       window.airlake=airlake
        window.old=phase
        if(!heroTracked||error||!calls)throw Error(JSON.stringify({p,phase,error,heroTracked,calls}))
        if(changed||save||done||j===9){
-         return {p,phase,line,trips,rides,speed,time,save,done,calls,n:j+1,sail:g.sail?.step,voyages:g.voyages,tram:g.tram?.step,tramTrips:g.tramTrips,delivery:g.lastPlan===58?g.market:undefined,rain:g.rain,crowd:p.x< -3000?g.shaTinCrowd:g.insideWest?g.westVisitors:g.modyCrowd??0,
+         return {p,phase,line,trips,rides,speed,time,save,done,calls,airlake,n:j+1,sail:g.sail?.step,voyages:g.voyages,tram:g.tram?.step,tramTrips:g.tramTrips,delivery:g.lastPlan===58?g.market:undefined,rain:g.rain,crowd:g.lastPlan===75?g.airportCrowd+g.resortCrowd:p.x< -3000?g.shaTinCrowd:g.insideWest?g.westVisitors:g.modyCrowd??0,
           image:save||done?document.querySelector('canvas').toDataURL('image/png').split(',')[1]:''}
        }
      }
@@ -89,7 +93,7 @@ try{
    stats.apex=Math.max(stats.apex,row.p.y)
    stats.visible=Math.max(stats.visible,row.crowd)
    const {image,...state}=row
-   if(row.phase!==last||row.save){
+   if(row.phase!==last||row.save||state.airlake!==events.at(-1)?.airlake){
      events.push(state)
      if(row.phase==='seated'&&last!=='seated')seats.push(row.line)
      last=row.phase
@@ -122,6 +126,20 @@ try{
  if(id===71||id===72){
    assert.deepEqual(seats,[id===71?'n2':'s2'])
    assert.equal(events.find(e=>e.save).phase,'ramp')
+ }
+ if(id===75){
+   assert.equal(end.rides,1)
+   assert.deepEqual(seats,['a21','r8b'])
+   const saved=events.find(e=>e.save)
+   assert(saved.crowd>0&&saved.p.y===6.6)
+   const legs=events.map(e=>e.airlake)
+   for(const place of ['KOW→AIR','T1 抵港大堂','T1 接機大堂 B','機場巴士總站','青嶼轉車站 · 往樂園','迪欣路林蔭徑','迪欣湖'])
+     assert(legs.includes(place),place)
+ }
+ if(id===76){
+   assert.deepEqual(seats,['h3','h4'])
+   assert.equal(events.find(e=>e.save).phase,'ramp')
+   assert.equal(end.rides,2)
  }
  if(id===73||id===74){
    assert.equal(end.rides,id===73?1:2)

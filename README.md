@@ -1,5 +1,7 @@
 # 香港像素漫游
 
+[浅水湾和机场两条长线](docs/08-blocks/tst-canton-demo/long-journeys.md) · 第四轮扩图共 172 个地点，广东道可步行往返 63 个。按 B →「聯程」从 77 条行程中选线。看[露天巴士和浅水湾](docs/08-blocks/tst-canton-demo/long-journeys-validation/beach.mp4)或[机场转迪欣湖](docs/08-blocks/tst-canton-demo/long-journeys-validation/airlake.mp4)。
+
 [沙田公园到大涌桥路](docs/08-blocks/tst-canton-demo/sha-river.md) · 沿城门河畔步行，经沥源桥上落两岸。放学、晨跑和傍晚散步分时出现。 [实机录像](docs/08-blocks/tst-canton-demo/sha-river-validation/river.mp4)
 
 [旺角东到太子](docs/08-blocks/tst-canton-demo/prince-walk.md) · 九巴 2 号上层到旺角，经联运街行人天桥、花园街排档走到太子站 B2 外。广东道可步行往返 63 个地点。 [实机录像](docs/08-blocks/tst-canton-demo/prince-walk-validation/prince.mp4)

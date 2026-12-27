@@ -5,6 +5,7 @@ import { airFloor } from './airportLayout'
 import { aqua, bar, dark, p, shell, sides, steel, type Frame } from './airportKit'
 import { airportMotion } from './airportTraffic'
 import { clamp } from './road'
+import { meetArrival } from './airLakeFlow'
 
 const {rail,arrival,check,curb,bus}=airFloor
 const tones=['#cb6b2f','#17747b','#b83d43','#4865a4','#c7932d']
@@ -82,6 +83,12 @@ export function travellers(parent:T.Group,art:Art){
   ticket.box('#c8424e',1.66,arrival+1.11,39.73,.198,.249,.031)
   for(const i of [0,1,2])ticket.box('#365464',1.94,arrival+1.14-i*.078,39.73,.26,.035,.027)
   const placard=ticket.finish(group,'AIR · meet and greet')
+  const incoming=actor(group,art,1,1.746),carry=new Module()
+  incoming.mesh.name='AIR · arrival to bus link'
+  incoming.mesh.material.alphaHash=true
+  incoming.mesh.material.alphaTest=.024
+  caseModel(carry,0,0,0,4)
+  const bag=carry.finish(group,'AIR · rollaboard')
   return (f:Frame,time:number,hour:number,feeder:number)=>{
     const dx=Math.cos(f.angle),dz=Math.sin(f.angle)
     const daytime=hour>=5.6||hour<=1
@@ -108,6 +115,18 @@ export function travellers(parent:T.Group,art:Art){
       return r
     }
     cart.visible=false
+    incoming.hide()
+    bag.visible=false
+    const entry=meetArrival(time)
+    if(entry&&near(entry.x,entry.z,entry.y)){
+      const {x,y,z,bagX,bagZ,dist}=entry
+      const face=entry.dx*dx-entry.dz*dz<0?'left':'right'
+      const alpha=entry.alpha*clamp((Math.hypot(f.x-x,f.z-z)-.549)/.624)
+      incoming.mesh.material.opacity=alpha
+      incoming(x,z,face,dist,!!(entry.dx||entry.dz),y,f.angle,false,alpha>.53)
+      bag.position.set(bagX,y+.013,bagZ)
+      bag.visible=alpha>.326
+    }
     park.visible=near(-8.09,30.71,arrival)
     placard.visible=near(1.84,39.76,arrival)
     if(f.y>check-3.25&&f.z>7){
@@ -154,12 +173,15 @@ export function travellers(parent:T.Group,art:Art){
       pose(1,1.84,39.47,arrival)
       pose(3,.64,39.38,arrival)
       pose(0,8.14,39.53,arrival)
+      // Leave the receiving line, point out the bus signs, then step back.
+      stroll(3,time%201,arrival,[[0,11.481,39.22],[10,11.481,39.22],[13,11.481,36.41],
+        [17.64,11.481,36.41],[20.64,11.481,39.22],[201,11.481,39.22]])
       pose(1,-10.12,30.19,arrival,0,0,0,true)
       suitcase(-10.75,29.83,arrival)
       pose(2,-15.83,33.31,arrival)
       pose(0,-16.67,35.32,arrival)
       // A family clears the barrier before turning towards the rail link.
-      const t=(time+38)%70
+      const t=(time+38)%67
       for(const i of [0,1]){
         const u=i*1.08
         const guest=stroll(i+2,t,arrival,[
@@ -207,6 +229,6 @@ export function travellers(parent:T.Group,art:Art){
     }
     for(let i=count;i<people.length;i++)people[i].hide()
     for(let i=used;i<bags.length;i++)bags[i].visible=false
-    return count
+    return count+Number(bag.visible)
   }
 }

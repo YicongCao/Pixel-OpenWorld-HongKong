@@ -158,7 +158,9 @@ test('six R8 journeys with airport, resort, Mong Kok, West Kowloon and Wan Chai 
       if(g.phase==='foot'&&!g.itinerary.length)break
     }
     assert.equal(g.phase,'foot')
-    const end=ports.get(routes[i].steps.at(-1))
+    // Route 54 departs at 07:00, before the lake opens.
+    if(i===54)assert(g.hour<9)
+    const end=ports.get(i===54?'迪欣湖活動中心入口':routes[i].steps.at(-1))
     assert(distance(g.p,end)<.02)
     if(i<53)assert(buses.has('a21')&&gap(manley,g.p)<.02)
     if(i===50)assert.deepEqual([...buses],['a21','r8b','h2'])

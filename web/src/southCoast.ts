@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { repulseSea, repulseLevel, repulseCut } from './repulseLand'
 import { Module, type Art, paint, repeated, seeded } from './art'
 import { gap, local, type Pose, type Point } from './road'
 import { carriageways, turnLanes, southHeight, southStops, southPaths } from './southLayout'
@@ -147,7 +148,7 @@ export const shore=[
   [2282,495],[2761,495],[2812,124],[2767,18],[2755,-85],[2761,-191],
   [2768,-309],[2766,-342],[2800,-369],[2834,-396],[2865,-420],[2911,-422],[2934,-379],
   [2968,-352],[3009,-353],[3057,-358],[3138,-393],[3241,-444],[3256,-519],
-  [3259,-589],[3221,-613],[3184,-656],[3194,-682],[3208,-717],[3223,-753],[3254,-795],
+  [3259,-589],[3221,-613],...repulseCut,[3254,-795],
   [3271,-859],[3364,-897],[3420,-916],[3475,-852],[3555,-825],[3611,-838],
   [3684,-894],[3732,-929],[3837,-954],[3901,-976],[3979,-931],[4041,-909],
   [4101,-891],[4226,-911],[4388,-938],[4432,-1077],[4335,-1113],
@@ -162,7 +163,7 @@ function terrain(scene:T.Object3D) {
   land.rotation.x=-Math.PI/2
   land.position.y=-.173
   land.receiveShadow=true
-  const water=new T.Mesh(new T.PlaneGeometry(3010,2950),new T.MeshLambertMaterial({color:'#39848c'}))
+  const water=new T.Mesh(repulseSea(),new T.MeshLambertMaterial({color:'#39848c'}))
   water.rotation.x=-Math.PI/2
   water.position.set(3475,-.816,-643)
   const base=new T.Group()
@@ -174,6 +175,7 @@ function terrain(scene:T.Object3D) {
     const a=shore[i-1],b=shore[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2.96)
     const p={x:(a[0]+b[0])/2,z:(a[1]+b[1])/2}
     const yaw=Math.atan2(a[1]-b[1],b[0]-a[0])
+    if(repulseCut.includes(a)||repulseCut.includes(b))continue
     const beach=(p.x>2771&&p.x<2865||p.x>3191&&p.x<3223&&p.z<-652)
     const m=new Module()
     if(!beach)m.box('#9b8466',0,-.61,0,n*2.96,.82,1.053)
@@ -214,7 +216,7 @@ export function coastRoad(scene:T.Object3D,art:Art) {
       c.fillRect(rand()*96,rand()*96,rand()*14,1)
     }
   }),77,76),transparent:true,opacity:.348,depthWrite:false})
-  const sea=new T.Mesh(new T.PlaneGeometry(3010,2950),waves)
+  const sea=new T.Mesh(repulseSea(),waves)
   sea.rotation.x=-Math.PI/2
   sea.position.set(3475,-.801,-643)
   scene.add(sea)
@@ -226,7 +228,7 @@ export function coastRoad(scene:T.Object3D,art:Art) {
 export function boats(scene:T.Object3D){
   const anchors=[
     [2808,-338,1.88],[2845,-367,2.45],[2874,-385,1.79],
-    [3235,-725,-.357],[3244,-692,.419],[3251,-649,1.99],
+    [3264,-712,-.357],[3262,-682,.419],[3251,-649,1.99],
     [3023,-314,-1.18],[3095,-333,-2.1],[3570,-789,.543],[3592,-814,.99],
     [2704,-318,.411],[2805,-214,1.294],[2766,-172,.41],[3754,-904,-.77],
     [4306,-1294,.27],[4317,-1279,.486],[4301,-1261,2.81],[4336,-1256,-1.159],
@@ -269,7 +271,7 @@ export function boats(scene:T.Object3D){
   return (time:number)=>{
     for(const [j,hull] of fleet.entries())if(hull.visible){
       const phase=time*1.37+j*2.28
-      hull.position.y=.047*Math.cos(phase)
+      hull.position.y=repulseLevel(hull.position.x,hull.position.z)+.047*Math.cos(phase)
       hull.rotation.x=.038*Math.sin(phase)
     }
   }

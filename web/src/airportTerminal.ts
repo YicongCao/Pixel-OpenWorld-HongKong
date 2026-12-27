@@ -213,14 +213,16 @@ function arrivals(kit:AirportKit){
     const x=i*4.8
     m.box('#7b9693',x,y+.006,32.58,.081,.019,35.54)
     m.box('#7b9693',x,y+.019,22.71,4.74,.021,.14)
-    if(i%3===1&&i!==1){
+    // Keep the public walking loop south of Hall B clear of the stand-alone
+    // columns. The tie beams retain their own posts either side of the aisle.
+    if(i%3===1&&i!==1&&i!==4){
       m.pipe('#afbdba',x,y+2.67,29.39,.729,5.36)
       m.pipe(steel,x,y+.37,29.39,.8,.751)
       m.pipe(aqua,x,y+1.79,29.39,.756,.184)
     }
   }
   for(const v of [18.38,20.21,32.72,39.9])m.box('#adb7a3',-13.4,y+.009,v,84.18,.018,.112)
-  for(let i=-5;i<=4;i++){
+  for(let i=-5;i<=5;i++){
     const x=i*5.42
     m.box('#d2c7b4',x,y+3.81,45.56,5.461,7.64,.79)
     m.box('#3a5968',x,y+2.24,45.05,5.39,4.13,.32)
@@ -231,8 +233,37 @@ function arrivals(kit:AirportKit){
     m.box(light,x,y+3.46,44.57,3.14,.143,.17)
     if(i%3===0)planter(m,x,y,42.92,46+i*242)
   }
-  sign(m,heading('接機大堂','Arrivals Hall'),4.59,y+4.69,44.21,7.7,1.71,pi)
   sign(m,board(false),-4.31,y+4.85,43.68,7.06,2.86,pi)
+  // The two receiving halls have overhead television screens. Draw a
+  // small schematic camera image locally, without airline or flight data.
+  m.box(deep,11.19,y+1.61,44.599,4.384,3.243,.148)
+  for(const s of sides){
+    m.box('#719093',11.19+s*1.762,y+1.59,44.483,.766,3.212,.088)
+    m.box(light,11.19+s*2.054,y+1.57,44.418,.059,3.148,.044)
+  }
+  sign(m,heading('接機大堂 B','Arrivals Hall B'),11.19,y+4.69,44.21,7.86,1.68,pi)
+  const tv=print(paint(176,92,c=>{
+    c.fillStyle='#324855';c.fillRect(0,0,176,92)
+    c.fillStyle='#92a2a2';c.fillRect(0,37,176,55)
+    for(const x of [8,56,104,152]){
+      c.fillStyle='#b7caca';c.fillRect(x,0,13,46)
+      c.fillStyle='#5e8279';c.fillRect(x,24,13,16)
+    }
+    for(const [x,w,tone] of [[15,4,'#355664'],[133,5,'#e89c56'],[96,6,'#793636'],[76,8,'#66857c'],[40,11,'#503948']] as const){
+      c.fillStyle='#383341';c.fillRect(x,31-w,w+3,w+5)
+      c.fillStyle='#e0b17a';c.fillRect(x+1,35-w,w,w+4)
+      c.fillStyle=tone;c.fillRect(x-2,41,w+8,w*3+1)
+      c.fillStyle='#434151';c.fillRect(x-1,41+3*w,w+6,w*2)
+      c.fillStyle='#c7a081';c.fillRect(x+w+8,44+w,w,w+8)
+    }
+  }))
+  m.box(dark,18.45,y+4.29,43.486,6.152,3.291,.296)
+  m.panel(tv,18.45,y+4.29,43.324,5.91,3.064,0,pi)
+  for(const u of [16.42,20.48])m.pipe(steel,u,y+6.404,43.49,.079,1.069)
+  m.box(navy,14.56,y+1.694,40.431,.913,3.383,.706)
+  m.panel(ink('B','',navy,'#ffdc84',128),14.56,y+2.84,40.072,.883,.941,0,pi)
+  m.pipe(steel,14.56,y+.112,40.431,1.174,.224)
+  m.box('#749493',16.963,y+.007,36.618,21.086,.015,.289)
   for(const x of [-15.33,1.65,9.61,17]){
     const v=x<0?38.61:40.3
     for(let i=-3;i<=3;i++){
@@ -271,7 +302,7 @@ function arrivals(kit:AirportKit){
       booth.box(steel,x+i*2.51+1.09,y+1.81,v+2.15,.136,3.6,.171)
     }
     planter(booth,x+(x<0?7.47:-7.47),y,v+1.96,24+x*10)
-    kit.place(booth,'arrival kiosks',f=>lower(f)&&(Math.abs(f.x-x)>9.2||f.z<20.83||f.z>28.76))
+    kit.place(booth,'arrival kiosks',f=>lower(f)&&(Math.abs(f.x-x)>11.7||f.z<20.83||f.z>28.76))
   }
   kit.place(m,'T1 L5 · arrivals',lower)
   vaults(kit,y,35.12,false)
@@ -358,7 +389,8 @@ function busStation(kit:AirportKit,art:Art) {
       const x=50+9.21*k
       m.box(shell,x,.036,z+5.57,3.21,.022,.107)
       m.box(amber,x,y+.012,z+2.34,9.21,.025,.325)
-      if(j||k!==5)m.box('#0b6971',x,y+.17,z+2.56,9.22,.35,.139)
+      if(!k)m.box('#0b6971',50.55,y+.17,z+2.56,8.1,.35,.139)
+      else if(j||k!==5)m.box('#0b6971',x,y+.17,z+2.56,9.22,.35,.139)
       else m.box('#0b6971',x-.52,y+.17,z+2.56,1.69,.35,.139)
       if(j>1){
         m.pipe(steel,x,1.85,z,.17,3.77)

@@ -38,10 +38,18 @@ export const approachWalk=[pt(-1965.71,5806.7),pt(-1966.88,5809.91),pt(-1976.41,
 export const driveCrossing:[ResortNode,ResortNode]=[approachWalk[2],approachWalk[3]]
 export const lakeWalk=[pt(-2007.19,5814.02),pt(-2006.32,5821.06),pt(-2009.26,5828.31),disLake,
   pt(-2019.13,5853),pt(-2023.97,5862.01),pt(-2026.51,5864.56)]
+// 3DPN 290035133 turns away from the recreation centre before the
+// entrance. Keep this outside path available when the centre is closed.
+export const lakeEntry=approachWalk[8]
+export const lakeGrove=pt(-1993.77,5862.6)
+export const driveWalk=[lakeEntry,pt(-1998.65,5847.59),pt(-2001,5850.12),pt(-2001.89,5852.17),
+  pt(-2001.95,5854.73),pt(-2002.8,5857.92),pt(-2001.89,5859.12),pt(-1999.98,5860.33),
+  pt(-2000,5862.02),pt(-1999.37,5862.93),pt(-1997.12,5864.13),pt(-1995.84,5864.18),lakeGrove]
 export const resortPaths:ResortNode[][]=[
   stationWalk,gardenWalk,fountainWalk,hubWalk,interchangeWalk,westWalk,carParkWalk,fantasyWalk,
   tunnelWalk,approachWalk.slice(0,3),lakeWalk,[start,atDis(-27.76,5.27),west,junction],
   approachWalk.slice(3),[bus,atDis(-75,-24.6)],[taxi,atDis(-86,23.49)],[hotel,atDis(-64,49.05)],
+  driveWalk,
 ]
 export const resortRamps:[ResortNode,ResortNode][]=[
   [fantasyWalk.at(-1)!,tunnelWalk[0]],[tunnelWalk[1],approachWalk[0]],

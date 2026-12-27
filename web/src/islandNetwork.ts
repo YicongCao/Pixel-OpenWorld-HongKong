@@ -1,3 +1,4 @@
+import {airLakePorts} from './airLakeAccess.ts'
 import {chaterPaths,chaterPorts,chaterStairs,chaterWalkable,chaterYaw} from './chaterLayout.ts'
 import {expoPaths,expoPorts,expoStairs,expoSlopes,expoWalkable,expoYaw} from './expoLayout.ts'
 import {lockPaths,lockPorts,lockWalkable,lockYaw} from './lockhartLayout.ts'
@@ -32,7 +33,7 @@ export const newPlaces:[string, Point & {y?:number}][]=[
   ...wanPorts,...chaterPorts,...expoPorts,...lockPorts,...wanMarketPorts,...shuttlePorts,
   ['旺角站 D3',mokD3],['惠豐中心',waiFung],
   ['旺角站 E2',mokE2],...mongKokPorts,...princePorts,
-  ['迪士尼站 A',disA],['迎樂路廣場',disWalk],['迪士尼公共運輸交匯處',disHub],['迪欣湖',disLake],
+  ['迪士尼站 A',disA],['迎樂路廣場',disWalk],['迪士尼公共運輸交匯處',disHub],['迪欣湖',disLake],...airLakePorts,
   ['機場站 A',airA],['機場站 D',airD],['T1 抵港大堂',airArrivals],['T1 離港大堂',airDepartures],
   ['T1 觀景窗',airWindow],['T1 落客區',airKerb],['機場巴士總站',airBus],
   ['香港站 A',hokA],['九龍站 D1',kowD1],['圓方中庭',plaza],

@@ -1,0 +1,116 @@
+{
+  "times": [
+    {
+      "index": 75,
+      "title": "九龍站 → 機場 → 迪欣湖",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "迪欣湖活動中心入口",
+      "day": 5,
+      "hour": 7,
+      "rain": false,
+      "endRain": false,
+      "seat": 0,
+      "seconds": 1273.45,
+      "rail": 1,
+      "buses": [
+        "A21",
+        "R8"
+      ]
+    },
+    {
+      "index": 76,
+      "title": "淺水灣 → 麗海堤岸路 → 尖沙咀",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 5,
+      "hour": 7,
+      "rain": false,
+      "endRain": false,
+      "seat": 0,
+      "seconds": 1083.2,
+      "rail": 2,
+      "buses": [
+        "H3",
+        "H4"
+      ]
+    }
+  ],
+  "night": [
+    {
+      "index": 75,
+      "title": "九龍站 → 機場 → 迪欣湖",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "迪欣湖活動中心入口",
+      "day": 6,
+      "hour": 21,
+      "rain": false,
+      "endRain": false,
+      "seat": 1,
+      "seconds": 1273.45,
+      "rail": 1,
+      "buses": [
+        "A21",
+        "R8"
+      ]
+    },
+    {
+      "index": 76,
+      "title": "淺水灣 → 麗海堤岸路 → 尖沙咀",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 6,
+      "hour": 21,
+      "rain": false,
+      "endRain": false,
+      "seat": 1,
+      "seconds": 1083.2,
+      "rail": 2,
+      "buses": [
+        "H3",
+        "H4"
+      ]
+    }
+  ],
+  "wet": [
+    {
+      "index": 75,
+      "title": "九龍站 → 機場 → 迪欣湖",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "迪欣湖活動中心入口",
+      "day": 0,
+      "hour": 18,
+      "rain": true,
+      "endRain": true,
+      "seat": 2,
+      "seconds": 1275.55,
+      "rail": 1,
+      "buses": [
+        "A21",
+        "R8"
+      ]
+    },
+    {
+      "index": 76,
+      "title": "淺水灣 → 麗海堤岸路 → 尖沙咀",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 0,
+      "hour": 18,
+      "rain": true,
+      "endRain": true,
+      "seat": 2,
+      "seconds": 1084.25,
+      "rail": 2,
+      "buses": [
+        "H3",
+        "H4"
+      ]
+    }
+  ]
+}

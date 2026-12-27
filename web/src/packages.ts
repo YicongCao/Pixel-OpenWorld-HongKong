@@ -231,6 +231,13 @@ export const routes=[
     steps:[...toShaTin,'城門河畔','瀝源橋','大涌橋路河畔']},
   {title:'大涌橋路河畔 → 瀝源橋 → 紅磡',summary:'沙田公園 · 東鐵綫 · H1 · 文化中心',start:a1,
     steps:[...toShaTin,'大涌橋路河畔','瀝源橋','城門河畔',...riverWalk,...fromHungHom]},
+  {title:'九龍站 → 機場 → 迪欣湖',summary:'機場快綫 · T1 接機大堂 B · A21 · R8 · 迪欣路林蔭徑',start:manley,
+    steps:['文利大廈','九龍站 D1','@KOW-D1','>AIR','^AIR-A','T1 抵港大堂','T1 接機大堂 B',
+      '機場巴士總站',a21(0,2),'青嶼轉車站 · 往樂園',shuttle('r8b',0,1),'迪欣路林蔭徑','迪欣湖']},
+  {title:'淺水灣 → 麗海堤岸路 → 尖沙咀',summary:'H3 · 淺水灣泳灘 · H4 · 港鐵',start:a1,
+    steps:['尖沙咀站 A1','@A1','>OCP','^OCP-A',busLeg('h3',h3Stops[0],h3Stops[2]),
+      '淺水灣海灘道','淺水灣泳灘入口','淺水灣泳灘','麗海堤岸路','淺水灣泳灘入口',
+      busLeg('h4',h4Stops[2],h4Stops[4]),...fromPark]},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

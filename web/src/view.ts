@@ -1,3 +1,4 @@
+import { airShelter } from './airportLayout'
 import {urbanDetail} from './urbanDetail'
 import {coachInfill} from './coachInfill'
 import {starLens} from './starLens'
@@ -295,7 +296,8 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       fog.far+=vista*108
       const light=solar.sample(g.hour,g.rainAmount)
       const dusk=light.night
-      const inside=basement?1:shade
+      const terminal=g.rail?0:airShelter(p)
+      const inside=basement?1:Math.max(terminal,shade)
       const outdoor=g.rail?0:1-inside
       nightStreet(p,g.hour,dusk*outdoor,g.rainAmount,g.time)
       // The hero has an emissive copy of its sprite. Lift its dark surroundings
@@ -307,6 +309,12 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       ambient.groundColor.copy(light.ground).lerp(tubeLight,inside*.33)
       ambient.intensity=mix(light.energy,basement?1.33:.83+.13*Math.cos(p.x*.65),inside)
       fog.color.copy(light.haze).lerp(tubeMist,inside*.95)
+      if(terminal>0){
+        ambient.color.lerp(galleryLight,terminal)
+        ambient.groundColor.lerp(galleryBounce,terminal)
+        ambient.intensity=mix(ambient.intensity,2.32,terminal)
+        fog.color.lerp(galleryBounce,terminal)
+      }
       skyObject.visible=!basement && (shade<.99 || !close)
       scene.background=basement ? underground : outside
       if(windowSeat){fog.near=32;fog.far=125}

@@ -1,0 +1,1367 @@
+{
+  "route": "九龍站 → 機場 → 迪欣湖",
+  "hours": [
+    14,
+    23.95,
+    14,
+    23.95
+  ],
+  "rate": "6",
+  "frameMs": 75,
+  "browser": "159.0.8154.113",
+  "errors": [],
+  "runs": [
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 2829,
+      "calls": 692,
+      "reloads": [
+        "ramp",
+        "a21",
+        "underpass",
+        "r8b",
+        "exit"
+      ],
+      "lines": [
+        "a21",
+        "r8b"
+      ],
+      "x": -2013.64,
+      "y": 0.22,
+      "z": 5839.06,
+      "day": 0,
+      "hour": 15.655688632603882,
+      "time": 1490.1197693548747,
+      "trips": 2,
+      "rides": 1,
+      "gpu": {
+        "geometries": 597,
+        "textures": 480
+      },
+      "phase": "foot",
+      "line": "r8b",
+      "destination": "迪欣湖",
+      "end": true
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 2817,
+      "calls": 678,
+      "reloads": [
+        "ramp",
+        "a21",
+        "underpass",
+        "r8b",
+        "exit"
+      ],
+      "lines": [
+        "a21",
+        "r8b"
+      ],
+      "x": -1997.48,
+      "y": 0.22,
+      "z": 5845.82,
+      "day": 1,
+      "hour": 1.5996886326160094,
+      "time": 1484.7197693548796,
+      "trips": 2,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 511
+      },
+      "phase": "foot",
+      "line": "r8b",
+      "destination": "迪欣湖活動中心入口",
+      "end": true
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 2829,
+      "calls": 692,
+      "reloads": [
+        "ramp",
+        "a21",
+        "underpass",
+        "r8b",
+        "exit"
+      ],
+      "lines": [
+        "a21",
+        "r8b"
+      ],
+      "x": -2013.64,
+      "y": 0.22,
+      "z": 5839.06,
+      "day": 0,
+      "hour": 15.655688632603882,
+      "time": 1490.1197693548747,
+      "trips": 2,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 511
+      },
+      "phase": "foot",
+      "line": "r8b",
+      "destination": "迪欣湖",
+      "end": true
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 2817,
+      "calls": 678,
+      "reloads": [
+        "ramp",
+        "a21",
+        "underpass",
+        "r8b",
+        "exit"
+      ],
+      "lines": [
+        "a21",
+        "r8b"
+      ],
+      "x": -1997.48,
+      "y": 0.22,
+      "z": 5845.82,
+      "day": 1,
+      "hour": 1.5996886326160094,
+      "time": 1484.7197693548796,
+      "trips": 2,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 511
+      },
+      "phase": "foot",
+      "line": "r8b",
+      "destination": "迪欣湖活動中心入口",
+      "end": true
+    }
+  ],
+  "samples": [
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 40,
+      "calls": 494,
+      "reloads": [],
+      "lines": [],
+      "x": -39.362499999999905,
+      "y": 0.22,
+      "z": 14.6,
+      "day": 0,
+      "hour": 14.019999999999811,
+      "time": 18.00000000000012,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 56,
+        "textures": 120
+      },
+      "phase": "approach",
+      "line": "h2",
+      "destination": "九龍站 D1",
+      "end": false,
+      "heap": 85115012,
+      "buffers": 93472932
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 360,
+      "calls": 494,
+      "reloads": [
+        "ramp"
+      ],
+      "lines": [],
+      "x": -259.4762422682068,
+      "y": 6.22,
+      "z": 209.66891151303034,
+      "day": 0,
+      "hour": 14.179999999998302,
+      "time": 162.0000000000026,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 90,
+        "textures": 186
+      },
+      "phase": "approach",
+      "line": "h2",
+      "destination": "九龍站 D1",
+      "end": false,
+      "heap": 87803268,
+      "buffers": 93658924
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 680,
+      "calls": 494,
+      "reloads": [
+        "ramp"
+      ],
+      "lines": [],
+      "x": 53.38,
+      "y": 0,
+      "z": -3.1,
+      "day": 0,
+      "hour": 14.339999999996792,
+      "time": 306.0000000000353,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 99,
+        "textures": 237
+      },
+      "phase": "rail",
+      "line": "h2",
+      "destination": "九龍站 D1",
+      "end": false,
+      "heap": 89724588,
+      "buffers": 93846984
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 1000,
+      "calls": 494,
+      "reloads": [
+        "ramp"
+      ],
+      "lines": [],
+      "x": -2547.753012367443,
+      "y": 6.6,
+      "z": 10490.0161472314,
+      "day": 0,
+      "hour": 14.499999999995282,
+      "time": 450.00000000006804,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 116,
+        "textures": 278
+      },
+      "phase": "approach",
+      "line": "h2",
+      "destination": "機場巴士總站",
+      "end": false,
+      "heap": 91222092,
+      "buffers": 93981594
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 1320,
+      "calls": 494,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2348.2593363150127,
+      "y": 7.91,
+      "z": 9817.888929694887,
+      "day": 0,
+      "hour": 14.866267509081336,
+      "time": 779.6407581787937,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 258,
+        "textures": 349
+      },
+      "phase": "seated",
+      "line": "a21",
+      "destination": "",
+      "end": false,
+      "heap": 95995592,
+      "buffers": 103870735
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 1640,
+      "calls": 571,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2257.0277459262134,
+      "y": 15.91,
+      "z": 9699.573389912934,
+      "day": 0,
+      "hour": 15.026267509079826,
+      "time": 923.6407581786627,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 261,
+        "textures": 364
+      },
+      "phase": "seated",
+      "line": "a21",
+      "destination": "",
+      "end": false,
+      "heap": 96736660,
+      "buffers": 104244508
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 1960,
+      "calls": 571,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2299.26843703406,
+      "y": 6.358857007842756,
+      "z": 7531.325406489197,
+      "day": 0,
+      "hour": 15.186267509078316,
+      "time": 1067.6407581785318,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 278,
+        "textures": 371
+      },
+      "phase": "seated",
+      "line": "a21",
+      "destination": "",
+      "end": false,
+      "heap": 97992436,
+      "buffers": 112866055
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 2280,
+      "calls": 571,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2929.9610648782523,
+      "y": 0.22,
+      "z": 5511.1071595446365,
+      "day": 0,
+      "hour": 15.346267509076807,
+      "time": 1211.6407581784008,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 392,
+        "textures": 426
+      },
+      "phase": "approach",
+      "line": "a21",
+      "destination": "青嶼轉車站 · 往樂園",
+      "end": false,
+      "heap": 103057160,
+      "buffers": 130646870
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 2600,
+      "calls": 664,
+      "reloads": [
+        "ramp",
+        "a21",
+        "underpass",
+        "r8b"
+      ],
+      "lines": [
+        "a21",
+        "r8b"
+      ],
+      "x": -2138.7656437987825,
+      "y": 2.91,
+      "z": 5686.386337250553,
+      "day": 0,
+      "hour": 15.541188632604962,
+      "time": 1387.0697693549685,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 584,
+        "textures": 473
+      },
+      "phase": "seated",
+      "line": "r8b",
+      "destination": "",
+      "end": false,
+      "heap": 105690248,
+      "buffers": 131877122
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 2829,
+      "calls": 692,
+      "reloads": [
+        "ramp",
+        "a21",
+        "underpass",
+        "r8b",
+        "exit"
+      ],
+      "lines": [
+        "a21",
+        "r8b"
+      ],
+      "x": -2013.64,
+      "y": 0.22,
+      "z": 5839.06,
+      "day": 0,
+      "hour": 15.655688632603882,
+      "time": 1490.1197693548747,
+      "trips": 2,
+      "rides": 1,
+      "gpu": {
+        "geometries": 597,
+        "textures": 480
+      },
+      "phase": "foot",
+      "line": "r8b",
+      "destination": "迪欣湖",
+      "end": true,
+      "heap": 106602124,
+      "buffers": 131938870
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 40,
+      "calls": 520,
+      "reloads": [],
+      "lines": [],
+      "x": -39.362499999999905,
+      "y": 0.22,
+      "z": 14.6,
+      "day": 0,
+      "hour": 23.96999999999981,
+      "time": 18.00000000000012,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 618,
+        "textures": 482
+      },
+      "phase": "approach",
+      "line": "h2",
+      "destination": "九龍站 D1",
+      "end": false,
+      "heap": 106973388,
+      "buffers": 132014350
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 360,
+      "calls": 520,
+      "reloads": [
+        "ramp"
+      ],
+      "lines": [],
+      "x": -259.4762422682068,
+      "y": 6.22,
+      "z": 209.66891151303034,
+      "day": 1,
+      "hour": 0.12999999999953238,
+      "time": 162.0000000000026,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 628,
+        "textures": 487
+      },
+      "phase": "approach",
+      "line": "h2",
+      "destination": "九龍站 D1",
+      "end": false,
+      "heap": 107649644,
+      "buffers": 132159319
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 680,
+      "calls": 520,
+      "reloads": [
+        "ramp"
+      ],
+      "lines": [],
+      "x": 53.38,
+      "y": 0,
+      "z": -3.1,
+      "day": 1,
+      "hour": 0.2899999999995214,
+      "time": 306.0000000000353,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 628,
+        "textures": 494
+      },
+      "phase": "rail",
+      "line": "h2",
+      "destination": "九龍站 D1",
+      "end": false,
+      "heap": 108030648,
+      "buffers": 132218980
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 1000,
+      "calls": 520,
+      "reloads": [
+        "ramp"
+      ],
+      "lines": [],
+      "x": -2547.753012367443,
+      "y": 6.6,
+      "z": 10490.0161472314,
+      "day": 1,
+      "hour": 0.4499999999994505,
+      "time": 450.00000000006804,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 628,
+        "textures": 495
+      },
+      "phase": "approach",
+      "line": "h2",
+      "destination": "機場巴士總站",
+      "end": false,
+      "heap": 108231700,
+      "buffers": 132219300
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 1320,
+      "calls": 520,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2348.2593363150127,
+      "y": 7.91,
+      "z": 9817.888929694887,
+      "day": 1,
+      "hour": 0.8162675090870566,
+      "time": 779.6407581787937,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 629,
+        "textures": 500
+      },
+      "phase": "seated",
+      "line": "a21",
+      "destination": "",
+      "end": false,
+      "heap": 108169744,
+      "buffers": 132219372
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 1640,
+      "calls": 574,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2257.0277459262134,
+      "y": 15.91,
+      "z": 9699.573389912934,
+      "day": 1,
+      "hour": 0.9762675090871455,
+      "time": 923.6407581786627,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 630,
+        "textures": 506
+      },
+      "phase": "seated",
+      "line": "a21",
+      "destination": "",
+      "end": false,
+      "heap": 108471848,
+      "buffers": 132403821
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 1960,
+      "calls": 574,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2299.26843703406,
+      "y": 6.358857007842756,
+      "z": 7531.325406489197,
+      "day": 1,
+      "hour": 1.1362675090869623,
+      "time": 1067.6407581785318,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 630,
+        "textures": 505
+      },
+      "phase": "seated",
+      "line": "a21",
+      "destination": "",
+      "end": false,
+      "heap": 108492916,
+      "buffers": 132403821
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 2280,
+      "calls": 574,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2929.9610648782523,
+      "y": 0.22,
+      "z": 5511.1071595446365,
+      "day": 1,
+      "hour": 1.2962675090867315,
+      "time": 1211.6407581784008,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 631,
+        "textures": 508
+      },
+      "phase": "approach",
+      "line": "a21",
+      "destination": "青嶼轉車站 · 往樂園",
+      "end": false,
+      "heap": 108523356,
+      "buffers": 132403821
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 2600,
+      "calls": 659,
+      "reloads": [
+        "ramp",
+        "a21",
+        "underpass",
+        "r8b"
+      ],
+      "lines": [
+        "a21",
+        "r8b"
+      ],
+      "x": -2138.7656437987825,
+      "y": 2.91,
+      "z": 5686.386337250553,
+      "day": 1,
+      "hour": 1.4911886326161659,
+      "time": 1387.0697693549685,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 632,
+        "textures": 511
+      },
+      "phase": "seated",
+      "line": "r8b",
+      "destination": "",
+      "end": false,
+      "heap": 108531360,
+      "buffers": 132403821
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 2817,
+      "calls": 678,
+      "reloads": [
+        "ramp",
+        "a21",
+        "underpass",
+        "r8b",
+        "exit"
+      ],
+      "lines": [
+        "a21",
+        "r8b"
+      ],
+      "x": -1997.48,
+      "y": 0.22,
+      "z": 5845.82,
+      "day": 1,
+      "hour": 1.5996886326160094,
+      "time": 1484.7197693548796,
+      "trips": 2,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 511
+      },
+      "phase": "foot",
+      "line": "r8b",
+      "destination": "迪欣湖活動中心入口",
+      "end": true,
+      "heap": 108609936,
+      "buffers": 132404277
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 40,
+      "calls": 494,
+      "reloads": [],
+      "lines": [],
+      "x": -39.362499999999905,
+      "y": 0.22,
+      "z": 14.6,
+      "day": 0,
+      "hour": 14.019999999999811,
+      "time": 18.00000000000012,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 636,
+        "textures": 509
+      },
+      "phase": "approach",
+      "line": "h2",
+      "destination": "九龍站 D1",
+      "end": false,
+      "heap": 108615160,
+      "buffers": 132404269
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 360,
+      "calls": 494,
+      "reloads": [
+        "ramp"
+      ],
+      "lines": [],
+      "x": -259.4762422682068,
+      "y": 6.22,
+      "z": 209.66891151303034,
+      "day": 0,
+      "hour": 14.179999999998302,
+      "time": 162.0000000000026,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 636,
+        "textures": 509
+      },
+      "phase": "approach",
+      "line": "h2",
+      "destination": "九龍站 D1",
+      "end": false,
+      "heap": 108705148,
+      "buffers": 132404269
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 680,
+      "calls": 494,
+      "reloads": [
+        "ramp"
+      ],
+      "lines": [],
+      "x": 53.38,
+      "y": 0,
+      "z": -3.1,
+      "day": 0,
+      "hour": 14.339999999996792,
+      "time": 306.0000000000353,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 636,
+        "textures": 509
+      },
+      "phase": "rail",
+      "line": "h2",
+      "destination": "九龍站 D1",
+      "end": false,
+      "heap": 108731220,
+      "buffers": 132404277
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 1000,
+      "calls": 494,
+      "reloads": [
+        "ramp"
+      ],
+      "lines": [],
+      "x": -2547.753012367443,
+      "y": 6.6,
+      "z": 10490.0161472314,
+      "day": 0,
+      "hour": 14.499999999995282,
+      "time": 450.00000000006804,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 508
+      },
+      "phase": "approach",
+      "line": "h2",
+      "destination": "機場巴士總站",
+      "end": false,
+      "heap": 108801000,
+      "buffers": 132404277
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 1320,
+      "calls": 494,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2348.2593363150127,
+      "y": 7.91,
+      "z": 9817.888929694887,
+      "day": 0,
+      "hour": 14.866267509081336,
+      "time": 779.6407581787937,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 509
+      },
+      "phase": "seated",
+      "line": "a21",
+      "destination": "",
+      "end": false,
+      "heap": 108702484,
+      "buffers": 132404277
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 1640,
+      "calls": 571,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2257.0277459262134,
+      "y": 15.91,
+      "z": 9699.573389912934,
+      "day": 0,
+      "hour": 15.026267509079826,
+      "time": 923.6407581786627,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 507
+      },
+      "phase": "seated",
+      "line": "a21",
+      "destination": "",
+      "end": false,
+      "heap": 108705912,
+      "buffers": 132404277
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 1960,
+      "calls": 571,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2299.26843703406,
+      "y": 6.358857007842756,
+      "z": 7531.325406489197,
+      "day": 0,
+      "hour": 15.186267509078316,
+      "time": 1067.6407581785318,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 507
+      },
+      "phase": "seated",
+      "line": "a21",
+      "destination": "",
+      "end": false,
+      "heap": 108711200,
+      "buffers": 132404277
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 2280,
+      "calls": 571,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2929.9610648782523,
+      "y": 0.22,
+      "z": 5511.1071595446365,
+      "day": 0,
+      "hour": 15.346267509076807,
+      "time": 1211.6407581784008,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 509
+      },
+      "phase": "approach",
+      "line": "a21",
+      "destination": "青嶼轉車站 · 往樂園",
+      "end": false,
+      "heap": 108720316,
+      "buffers": 132404277
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 2600,
+      "calls": 664,
+      "reloads": [
+        "ramp",
+        "a21",
+        "underpass",
+        "r8b"
+      ],
+      "lines": [
+        "a21",
+        "r8b"
+      ],
+      "x": -2138.7656437987825,
+      "y": 2.91,
+      "z": 5686.386337250553,
+      "day": 0,
+      "hour": 15.541188632604962,
+      "time": 1387.0697693549685,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 511
+      },
+      "phase": "seated",
+      "line": "r8b",
+      "destination": "",
+      "end": false,
+      "heap": 108720568,
+      "buffers": 132404277
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 2829,
+      "calls": 692,
+      "reloads": [
+        "ramp",
+        "a21",
+        "underpass",
+        "r8b",
+        "exit"
+      ],
+      "lines": [
+        "a21",
+        "r8b"
+      ],
+      "x": -2013.64,
+      "y": 0.22,
+      "z": 5839.06,
+      "day": 0,
+      "hour": 15.655688632603882,
+      "time": 1490.1197693548747,
+      "trips": 2,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 511
+      },
+      "phase": "foot",
+      "line": "r8b",
+      "destination": "迪欣湖",
+      "end": true,
+      "heap": 108743752,
+      "buffers": 132404277
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 40,
+      "calls": 520,
+      "reloads": [],
+      "lines": [],
+      "x": -39.362499999999905,
+      "y": 0.22,
+      "z": 14.6,
+      "day": 0,
+      "hour": 23.96999999999981,
+      "time": 18.00000000000012,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 636,
+        "textures": 509
+      },
+      "phase": "approach",
+      "line": "h2",
+      "destination": "九龍站 D1",
+      "end": false,
+      "heap": 108757716,
+      "buffers": 132404269
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 360,
+      "calls": 520,
+      "reloads": [
+        "ramp"
+      ],
+      "lines": [],
+      "x": -259.4762422682068,
+      "y": 6.22,
+      "z": 209.66891151303034,
+      "day": 1,
+      "hour": 0.12999999999953238,
+      "time": 162.0000000000026,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 636,
+        "textures": 509
+      },
+      "phase": "approach",
+      "line": "h2",
+      "destination": "九龍站 D1",
+      "end": false,
+      "heap": 108847772,
+      "buffers": 132404269
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 680,
+      "calls": 520,
+      "reloads": [
+        "ramp"
+      ],
+      "lines": [],
+      "x": 53.38,
+      "y": 0,
+      "z": -3.1,
+      "day": 1,
+      "hour": 0.2899999999995214,
+      "time": 306.0000000000353,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 636,
+        "textures": 509
+      },
+      "phase": "rail",
+      "line": "h2",
+      "destination": "九龍站 D1",
+      "end": false,
+      "heap": 108864684,
+      "buffers": 132404277
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 1000,
+      "calls": 520,
+      "reloads": [
+        "ramp"
+      ],
+      "lines": [],
+      "x": -2547.753012367443,
+      "y": 6.6,
+      "z": 10490.0161472314,
+      "day": 1,
+      "hour": 0.4499999999994505,
+      "time": 450.00000000006804,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 508
+      },
+      "phase": "approach",
+      "line": "h2",
+      "destination": "機場巴士總站",
+      "end": false,
+      "heap": 108964008,
+      "buffers": 132404277
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 1320,
+      "calls": 520,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2348.2593363150127,
+      "y": 7.91,
+      "z": 9817.888929694887,
+      "day": 1,
+      "hour": 0.8162675090870566,
+      "time": 779.6407581787937,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 509
+      },
+      "phase": "seated",
+      "line": "a21",
+      "destination": "",
+      "end": false,
+      "heap": 108780208,
+      "buffers": 132404277
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 1640,
+      "calls": 574,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2257.0277459262134,
+      "y": 15.91,
+      "z": 9699.573389912934,
+      "day": 1,
+      "hour": 0.9762675090871455,
+      "time": 923.6407581786627,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 507
+      },
+      "phase": "seated",
+      "line": "a21",
+      "destination": "",
+      "end": false,
+      "heap": 108782200,
+      "buffers": 132404277
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 1960,
+      "calls": 574,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2299.26843703406,
+      "y": 6.358857007842756,
+      "z": 7531.325406489197,
+      "day": 1,
+      "hour": 1.1362675090869623,
+      "time": 1067.6407581785318,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 507
+      },
+      "phase": "seated",
+      "line": "a21",
+      "destination": "",
+      "end": false,
+      "heap": 108783464,
+      "buffers": 132404277
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 2280,
+      "calls": 574,
+      "reloads": [
+        "ramp",
+        "a21"
+      ],
+      "lines": [
+        "a21"
+      ],
+      "x": -2929.9610648782523,
+      "y": 0.22,
+      "z": 5511.1071595446365,
+      "day": 1,
+      "hour": 1.2962675090867315,
+      "time": 1211.6407581784008,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 509
+      },
+      "phase": "approach",
+      "line": "a21",
+      "destination": "青嶼轉車站 · 往樂園",
+      "end": false,
+      "heap": 108786984,
+      "buffers": 132404277
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 2600,
+      "calls": 659,
+      "reloads": [
+        "ramp",
+        "a21",
+        "underpass",
+        "r8b"
+      ],
+      "lines": [
+        "a21",
+        "r8b"
+      ],
+      "x": -2138.7656437987825,
+      "y": 2.91,
+      "z": 5686.386337250553,
+      "day": 1,
+      "hour": 1.4911886326161659,
+      "time": 1387.0697693549685,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 511
+      },
+      "phase": "seated",
+      "line": "r8b",
+      "destination": "",
+      "end": false,
+      "heap": 108795248,
+      "buffers": 132404277
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 2817,
+      "calls": 678,
+      "reloads": [
+        "ramp",
+        "a21",
+        "underpass",
+        "r8b",
+        "exit"
+      ],
+      "lines": [
+        "a21",
+        "r8b"
+      ],
+      "x": -1997.48,
+      "y": 0.22,
+      "z": 5845.82,
+      "day": 1,
+      "hour": 1.5996886326160094,
+      "time": 1484.7197693548796,
+      "trips": 2,
+      "rides": 1,
+      "gpu": {
+        "geometries": 636,
+        "textures": 511
+      },
+      "phase": "foot",
+      "line": "r8b",
+      "destination": "迪欣湖活動中心入口",
+      "end": true,
+      "heap": 108787356,
+      "buffers": 132404277
+    }
+  ],
+  "delta": {
+    "heap": 2185232,
+    "buffers": 465407,
+    "textures": 31,
+    "geometries": 39
+  }
+}

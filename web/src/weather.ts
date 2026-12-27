@@ -1,3 +1,4 @@
+import { airShelter } from './airportLayout'
 import {sailing} from './starSailing'
 import {cutCover} from './flyoverSection'
 import * as T from 'three'
@@ -41,7 +42,7 @@ export function rainField(parent:T.Group) {
   return(g:Game,bus:Vehicle)=>{
     const express=isExpress(g.line)&&g.phase==='seated'
     const shade=express?cutCover(bus.s??0):g.line==='h1'?0:tunnelAmount(g.p.x,g.p.z)
-    const wet=g.rainAmount*(1-shade)
+    const wet=g.rainAmount*(1-shade)*(1-airShelter(g.p))
     streaks.position.y=express?bus.y:0
     const {x,y,z}=g.p
     const tunnel=x< -185 && x> -248 && z>=94 && z<333

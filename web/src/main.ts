@@ -22,6 +22,20 @@ let game = newGame()
 // Optional street previews create a fresh game at a public kerb and use
 // ordinary walking controls. Never overwrite or auto-load the save slot.
 const preview = query.get('walk')
+if (preview === 'airlake' || preview === 'airlake-return') {
+  const lake = preview === 'airlake-return'
+  Object.assign(game.p, ports.get(lake ? '迪欣湖巴士站' : 'T1 抵港大堂')!)
+  setHour(game, lake ? 17.85 : 14)
+  game.itinerary = lake ? ['迪欣路林蔭徑','迪欣湖'] : ['T1 接機大堂 B','機場巴士總站']
+}
+if (preview === 'beach' || preview === 'beach-return') {
+  const back=preview==='beach-return'
+  const to=back?'淺水灣海灘 · 往海洋公園站':'麗海堤岸路'
+  const start: {x:number,z:number,y?:number}=ports.get(back?'麗海堤岸路':'淺水灣海灘 · 往赤柱站')!
+  Object.assign(game.p,start,{y:start.y??.22})
+  setHour(game,back?17.8:16.55)
+  go(game,ports.get(to)!,false,to)
+}
 if (preview === 'river' || preview === 'river-return') {
   const back = preview === 'river-return'
   const to = back ? '城門河畔' : '大涌橋路河畔'

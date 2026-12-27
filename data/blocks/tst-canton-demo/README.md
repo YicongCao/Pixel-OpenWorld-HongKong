@@ -1,5 +1,9 @@
 # 广东道 demo 数据
 
+机场接机大堂 B、迪欣路和湖区入口 · [air-lake.json](air-lake.json) · [来源及复算](../../../references/blocks/tst-canton-demo/air-lake.md)
+
+浅水湾两侧车站、梯道和海旁 · [repulse-walk.json](repulse-walk.json) · [来源及复算](../../../references/blocks/tst-canton-demo/repulse-walk.md)
+
 沙田公园、沥源桥和大围方向比选 · [sha-river.json](sha-river.json) · [来源及复算](../../../references/blocks/tst-canton-demo/sha-river.md)
 
 旺角东、太子站外和花园街支路 · [prince-walk.json](prince-walk.json) · [来源及复算](../../../references/blocks/tst-canton-demo/prince-walk.md)

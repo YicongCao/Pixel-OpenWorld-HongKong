@@ -4,6 +4,7 @@ import {expoGreen} from './expoTraffic.ts'
 import {lockClear,lockCrossings,lockGreen,lockRoads} from './lockhartLayout.ts'
 import {southCrossings} from './southLayout.ts'
 import {deepGreen} from './deepWaterSignal.ts'
+import {repulseGreen} from './repulseSignal.ts'
 import {museumArms} from './hungHomLayout.ts'
 import {islandGreen,islandWalkable} from './tramIsland.ts'
 import {modyCrossings,modyGreen} from './modyWalkLayout.ts'
@@ -104,8 +105,11 @@ export function crossingWindow(p:Point,target:Point,time:number) {
     const i=activeArm(p,target,lockCrossings)
     return i===undefined||lockGreen(i,time)&&lockGreen(i,time+gap(p,target)/3.45+.32)
   }
-  if(p.x>2300&&activeArm(p,target,southCrossings)===2)
-    return deepGreen(time)&&deepGreen(time+gap(p,target)/3.45+.32)
+  if(p.x>2300){
+    const arm=activeArm(p,target,southCrossings)
+    if(arm===1)return repulseGreen(time,gap(p,target)/3.45+.32)
+    if(arm===2)return deepGreen(time)&&deepGreen(time+gap(p,target)/3.45+.32)
+  }
   if(district(p.x,p.z)===mody&&activeArm(p,target,modyCrossings)!==undefined)
     return modyGreen(time)&&modyGreen(time+gap(p,target)/3.45+.32)
   if(district(p.x,p.z)!==tram)return true

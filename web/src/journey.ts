@@ -1,3 +1,4 @@
+import {entryName,needsGate} from './airLakeAccess.ts'
 import {expoCrossings,expoSurface} from './expoLayout.ts'
 import {type DayPlan,checkDay,pauseDay} from './dayState.ts'
 import {sailDue,parseSail,startSail,tickSail,type SailTrip} from './starTrip.ts'
@@ -287,7 +288,7 @@ function tick(g:Game,dt:number,dx:number,dz:number,fast:boolean){
     }
     const yaw = streetYaw(p,g.west,g.bay)
     const c = Math.cos(yaw), s = Math.sin(yaw)
-    walk(p, c*dx+s*dz, c*dz-s*dx, fast, dt)
+    walk(p, c*dx+s*dz, c*dz-s*dx, fast, dt,g.hour)
     if (p.moving) {
       g.west = p.x<220 && p.z>11.8
       g.error = ''
@@ -299,6 +300,14 @@ function tick(g:Game,dt:number,dx:number,dz:number,fast:boolean){
     g.phase = 'crossing'
   }
   if (g.phase === 'approach' || g.phase === 'crossing' || g.phase === 'lift' || g.phase === 'ramp') {
+    // Check at the portico, including old tickets, saved walks and
+    // changes of day. The public return path never needs an open gate.
+    if(g.phase==='approach'&&needsGate(p,g.waypoints[0],g.hour)){
+      const back=planWalk(p,ports.get(entryName)!)
+      if(!back.length){cancel(g);g.error='請先回到通道再出發';return}
+      g.destination=entryName
+      g.waypoints=back
+    }
     const next = g.waypoints[0], remaining = distance(p,next)
     if (g.phase === 'approach' && next.link === 'signal') {
       g.crossing = p.x

@@ -15,6 +15,14 @@ export function airLocal(p:Point) {
   return {u:dx*Math.cos(a)-dz*Math.sin(a),v:dx*Math.sin(a)+dz*Math.cos(a)}
 }
 
+// Fade across the GTC doors and the elevated check-in bridges. At the
+// same XZ address the kerb and the bus decks remain exposed to weather.
+export function airShelter(p:AirNode){
+  if(p.z<10444||p.z>10574||p.x< -2591||p.x> -2494||p.y<6.5)return 0
+  const {v}=airLocal(p)
+  return p.y>check+.08?clamp((v-36)/6):p.y>rail+.08?clamp((v-24)/6):clamp((v-8)/7)
+}
+
 export const airDepartures=airPoint(.55,48.3,check)
 export const airArrivals=airPoint(-2.11,24.25,arrival)
 export const airBus=airPoint(100.39,-18.31,bus)
@@ -29,6 +37,11 @@ const low=airPoint(.55,26.8,rail),high=airPoint(-15.82,17.25,curb)
 const first=airPoint(-5.11,-6.79,arrival),turn=airPoint(9.5,-6.81,3.56)
 const next=airPoint(13.48,-6.78,3.56),base=airPoint(42.78,-7.26,bus)
 const entry=airPoint(-15.6,48.3,check),branch=airPoint(4.45,24.27,arrival)
+// Public side of Arrivals B. The one-way customs exit is for arriving
+// travellers only. Compress the far turn into the existing hall envelope.
+const front=airPoint(4.47,38.09,arrival)
+export const meetB=airPoint(11.19,38.08,arrival)
+export const meetWalk=[front,meetB,airPoint(25.82,38.05,arrival),airPoint(25.73,24.31,arrival),branch]
 export const airportPaths:AirNode[][]=[
   [airA,airPoint(.13,10.5,rail),low],
   [enter,airDepartures,entry,airPoint(-30.5,48.3,check),upper],
@@ -36,11 +49,12 @@ export const airportPaths:AirNode[][]=[
   [entry,drop],[high,airKerb],
   [middleA,airPoint(-30.5,28.5,rail),airPoint(-36.6,28.5,rail),middleB],
   [lower,airPoint(-36.6,46.13,arrival),airPoint(-30.63,46.13,arrival),airPoint(-30.63,37.9,arrival),airPoint(-27.42,37.9,arrival),
-    airPoint(-20.39,24.25,arrival),airArrivals,branch,airPoint(4.47,38.09,arrival)],
+    airPoint(-20.39,24.25,arrival),airArrivals,branch,front],
   [airArrivals,airPoint(-2.17,14.4,arrival),airD,airPoint(-7.52,-3.05,arrival),airPoint(-7.5,-6.79,arrival),first],
   [turn,next],
   [base,airPoint(44.74,-7.26,bus),airPoint(44.74,-18.02,bus),airPoint(58.2,-18.13,bus),airPoint(75.81,-18.16,bus),
     airPoint(91.74,-18.26,bus),airBus],
+  meetWalk,
 ]
 export const airportRamps:[AirNode,AirNode][]=[
   [low,enter],[drop,high],[upper,middleA],[middleB,lower],[first,turn],[next,base],
@@ -69,5 +83,6 @@ export function airportYaw(p:Point & {y?:number}) {
   if(u< -23&&v>25)angle+=1.28*ease((-u-22)/8)
   if(u> -22&&u< -9&&v<42&&y>check-.1)angle=-3.09+3.02*ease((42-v)/24)
   if(v>48.5)angle-=.18*ease((v-48.5)/12)
+  if(y<rail-1&&v>15)angle+=.277*ease((u-14)/11)*ease((v-22)/5)
   return airportAxis.yaw+angle
 }

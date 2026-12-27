@@ -1,3 +1,4 @@
+import {beyondGate,lakeOpen} from './airLakeAccess.ts'
 import {tstWalkable} from './starTstLayout.ts'
 import {centralWalkable} from './starCentralLayout.ts'
 import {islandWalkable} from './tramIsland.ts'
@@ -58,7 +59,7 @@ export function spawn() {
   return { x: -5, y: ground, z: route[1].z, facing: 'front' as Facing, distance: 0, moving: false }
 }
 
-export function walk(p: ReturnType<typeof spawn>, dx: number, dz: number, fast: boolean, dt: number) {
+export function walk(p: ReturnType<typeof spawn>, dx: number, dz: number, fast: boolean, dt: number, hour=12) {
   const length = Math.hypot(dx, dz)
   p.moving = false
   if (!length) return
@@ -68,8 +69,9 @@ export function walk(p: ReturnType<typeof spawn>, dx: number, dz: number, fast: 
   const k = distance / (steps * length)
   for (let i = 0; i < steps; i++) {
     const { x, z } = p
-    if ((p.y<0||!inRoad(x+dx*k,z)) && walkable(x + dx * k, z,p.y)) p.x += dx * k
-    if ((p.y<0||!inRoad(p.x,z+dz*k)) && walkable(p.x, z + dz * k,p.y)) p.z += dz * k
+    const outside=!lakeOpen(hour)&&!beyondGate(x,z)
+    if ((p.y<0||!inRoad(x+dx*k,z)) && walkable(x + dx * k, z,p.y) && !(outside&&beyondGate(x+dx*k,z))) p.x += dx * k
+    if ((p.y<0||!inRoad(p.x,z+dz*k)) && walkable(p.x, z + dz * k,p.y) && !(outside&&beyondGate(p.x,z+dz*k))) p.z += dz * k
     const travel = Math.hypot(p.x - x, p.z - z)
     p.moving ||= travel > 0
     p.distance += travel

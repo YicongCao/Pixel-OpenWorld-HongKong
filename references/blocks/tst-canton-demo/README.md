@@ -1,5 +1,9 @@
 # 广东道实景核对 · 2026-11-01
 
+机场接机大堂 B、迪欣路和湖区入口 · [档案](air-lake.md) · [实机](../../../docs/08-blocks/tst-canton-demo/long-journeys.md)
+
+浅水湾两侧车站、梯道和海旁 · [档案](repulse-walk.md) · [实机](../../../docs/08-blocks/tst-canton-demo/long-journeys.md)
+
 沙田公园、沥源桥和大围方向比选 · [档案](sha-river.md) · [实机](../../../docs/08-blocks/tst-canton-demo/sha-river.md)
 
 旺角东、太子站外和花园街支路 · [档案](prince-walk.md) · [实机](../../../docs/08-blocks/tst-canton-demo/prince-walk.md)

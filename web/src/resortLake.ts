@@ -1,11 +1,15 @@
 import { circulation } from './resortCabs'
+import { hireOpen, lakeOpen } from './airLakeAccess'
+import { alighter } from './airLakeFlow'
+import { actor } from './actor'
+import { parasol } from './weather'
 import { lakeBay } from './resortDriveWalk'
 import { stream } from './islandLife'
 import { inspirationBank,inspirationIslet } from './pennyBayLayout'
 import * as T from 'three'
 import { Module, paint, repeated } from './art'
 import { gap, local, type Point } from './road'
-import { approachWalk, carParkWalk, disAxis, disLake, fantasyWalk, lakeWalk,
+import { approachWalk, carParkWalk, disAxis, disLake, driveWalk, fantasyWalk, lakeWalk,
   resortRamps, tunnelWalk } from './resortLayout'
 import { type Kit, aim, bar, bead, bench, brass, chalk, stone, iron, jade, lantern, leaf,
   nameplate, navy, planter, palm, pi, rose, side, tree, walkSurface } from './resortKit'
@@ -445,6 +449,68 @@ function recreationCentre(k:Kit) {
   bungalow(k,7.305,-8.875,6.103,7.718)
 }
 
+function driveGarden(k:Kit){
+  const m=new Module(),gate=new Module()
+  // Keep the two branches distinct: a walk beneath the trees on the
+  // street side of the court, and the lake entrance under the canopy.
+  k.deck(m,22.74,19.816,11.572,3.52,.194)
+  for(const u of [19.194,23.041,26.886])bench(m,u,19.368,-1)
+  for(let i=0;i<6;i++){
+    const u=18.183+i*2.311
+    planter(k,m,u,21.517,2.246)
+    if(i%2===0)tree(k,m,u,22.194,4.173+i*.34)
+  }
+  for(const u of [21.7,26.2,30.7]){
+    verge(k,m,u,8.316,4.429)
+    m.box(ash,u,.112,6.979,4.538,.272,.228)
+  }
+  for(const u of [17.276,28.574])lantern(k,m,u,19.568,1)
+  // A paved rest area at the edge of the staged walk, short of the
+  // driveway. Its seats look back along the covered entrance.
+  k.deck(m,27.67,12.278,7.112,4.415,.191)
+  for(const u of [25.065,27.684,30.303]){
+    planter(k,m,u,10.313,2.548)
+    m.box(stone,u,.162,11.057,2.59,.172,.136)
+  }
+  for(const v of [11.773,13.908])m.box(stone,31.238,.151,v,.144,.164,2.248)
+  for(const v of [11.46,13.387]){
+    m.pipe(jade,31.236,.832,v,.166,1.396)
+    m.pipe(brass,31.236,1.562,v,.215,.14)
+  }
+  for(const y of [.781,1.345])m.box(jade,31.235,y,12.429,.093,.115,1.921)
+  for(const [u,v] of [[18.41,28.18],[23.71,27.54],[29.27,26.149],[32.83,25.87],[35.63,22.19]]){
+    tree(k,m,u,v,u>29?2.71+k.random()*.74:4.321+k.random()*2.591)
+    verge(k,m,u,v+.61,5.219)
+  }
+  k.place(m,'Inspiration Drive · verge',disLake,lakeAxis.yaw)
+  const hours=nameplate('09:00 – 19:00','迪欣湖活動中心',navy)
+  for(const s of side){
+    gate.box(jade,13.716,1.067,2.173*s,.269,1.703,.243)
+    gate.box(brass,13.716,1.926,2.173*s,.318,.081,.287)
+    gate.box(navy,13.861,1.506,2.173*s,.156,.682,.916)
+    gate.panel(hours,13.946,1.506,2.173*s,.864,.489,0,pi/2)
+  }
+  const base=k.place(gate,'lake opening hours',disLake,lakeAxis.yaw)
+  const leaves=side.map(s=>{
+    const m=new Module()
+    for(const y of [.449,1.398])m.box(jade,0,y,-1.079*s,.109,.081,2.098)
+    for(let i=0;i<10;i++){
+      const v=-(.134+i*.217)*s
+      m.pipe(jade,0,.946,v,.054,1.126)
+      m.add(bead,brass,0,1.523,v,.111,.116,.111)
+    }
+    const door=m.finish(base,'lake leaf',13.694,2.173*s)
+    return (open:boolean)=>{door.rotation.y=open?s*pi/2:0}
+  })
+  k.animate(f=>{
+    const {u,v}=fromLake(f.p)
+    // Never close across an outbound visitor still inside the threshold.
+    const open=lakeOpen(f.hour)||u>7&&u<14.29&&Math.abs(v)<2
+    for(const move of leaves)move(open)
+    return 0
+  })
+}
+
 function forecourt(k:Kit){
   const m=new Module()
   const bank=[[-2011.8,5821.56],[-2012.45,5824.29],[-2019.23,5840],[-2025.32,5854.18],
@@ -465,19 +531,20 @@ function forecourt(k:Kit){
   }
   tree(k,square,26.871,-3.516,3.131)
   blade(square,nameplate('迪欣路','Inspiration Drive'),19.738,-14.075)
-  for(const [u,v] of [[14,-15.917],[5.27,-26],[14.103,16.904],[12.071,26.86],[19,12.2],[19,-42.47]]){
+  for(const [u,v] of [[14,-15.917],[5.27,-26],[14.103,16.904],[12.071,26.86],[15.21,21.8],[19,-42.47]]){
     tree(k,square,u,v,Math.abs(v)>15?3.42:4.052+k.random()*1.065)
     verge(k,square,u,v+1.799,4.938)
   }
   lantern(k,square,21.433,-13.885)
   lantern(k,square,15.499,-4.31)
-  lantern(k,square,16.459,4.441)
+  lantern(k,square,13.008,4.441)
   lantern(k,square,20.617,-41.121)
   bench(square,13.641,-20.188)
   bench(square,10.189,-24.731)
   k.place(square,'Inspiration Drive',disLake,lakeAxis.yaw)
   walkSurface(k,approachWalk.slice(0,3),'lake entrance')
   walkSurface(k,approachWalk.slice(3),'lake entrance')
+  walkSurface(k,[...driveWalk,{x:-1991.88,z:5860.69,y:.22}],'outer recreation centre path',3.74)
   walkSurface(k,lakeBay,'Inspiration Lake bus queue',3.59)
   const bar=new Module(),[a,b]=approachWalk.slice(2,4)
   const w=gap(a,b)
@@ -505,12 +572,13 @@ function forecourt(k:Kit){
   bench(garden,-6.461,27.48)
   lantern(k,garden,-4.199,26.118,1)
   lantern(k,garden,-6.838,-22.749,1)
-  for(const v of [6.232,10.118,-6.229,-9.679])planter(k,garden,13.978,v,2.214)
+  for(const v of [6.232,10.118,-6.229,-9.679])planter(k,garden,v>0?12.481:13.978,v,2.214)
   k.deck(garden,11.06,.601,9.971,23.629,.189)
   k.deck(garden,2.373,.341,2.147,36.878,.203)
   k.place(garden,'shore gardens',disLake,lakeAxis.yaw)
 
   recreationCentre(k)
+  driveGarden(k)
 }
 
 // The blue hire craft sit in pairs alongside a timber pontoon. Their
@@ -592,7 +660,7 @@ function cycleRack(k:Kit,v:number,count:number){
   const canopies=shade.finish(row,'cycle canopies')
   canopies.position.y=2.136
   k.animate(f=>{
-    canopies.scale.z=f.rain||f.hour>7&&f.hour<19?.991:.31
+    canopies.scale.z=hireOpen(f.hour,f.rain)?.991:.31
     return 0
   })
 }
@@ -691,7 +759,7 @@ function water(k:Kit){
   const lake=k.place(m,'Inspiration Lake',disLake,lakeAxis.yaw)
   k.animate(f=>{
     if(lake.visible)map.offset.x=(f.time*.022)%1
-    mist.visible=lake.visible&&f.hour>8&&f.hour<18.9
+    mist.visible=lake.visible&&lakeOpen(f.hour)
     mist.scale.y=.859+.221*Math.sin(f.time*1.528)
     return 0
   })
@@ -707,14 +775,55 @@ function visitors(k:Kit){
     ['returning to the train',fantasyWalk.slice(4),5,true],
     ['underpass',tunnelWalk,2,false],
     ['arrival walk',approachWalk.slice(3),6,false],
+    ['leaving the lake',approachWalk.slice(3),4,true],
+    ['Inspiration Drive',driveWalk,3,true],
     ['shore walk',lakeWalk,6,false],['shore return',lakeWalk,4,true],
   ] as const) {
     const draw=stream(k.root,k.art,title,path,n,returning?-1:1)
     const origin=path[Math.floor(path.length/2)]
     k.animate(f=>{
-      const active=f.hour>7.3&&f.hour<20.1&&gap(f.p,origin)<113
+      const lake=path===lakeWalk||path.at(-1)===disLake
+      const active=(lake?lakeOpen(f.hour):f.hour>7.3&&f.hour<20.1)&&gap(f.p,origin)<113
       const crowds=(f.day%7<5?.65:1)*(f.rain?.53:1)*(f.hour>16.81&&!returning?.61:1)
-      return draw(f.time,active?Math.round(n*crowds):0,f.rain&&path!==tunnelWalk,f.yaw,returning,1.56)
+      return draw(f.time,active?Math.round(n*crowds):0,f.rain&&path!==tunnelWalk,f.yaw,returning,1.56,f.p)
+    })
+  }
+  const pair=new T.Group(),origin=lakeBay[6]
+  pair.name='Island · people · R8 · Inspiration Drive'
+  pair.position.set(origin.x,0,origin.z)
+  k.root.add(pair)
+  // People waiting under the trees get up as the two walkers arrive.
+  const waiting=actor(pair,k.art,2,1.704),at=local(lakeAxis,23.041,19.224)
+  k.animate(f=>{
+    if(f.rain||f.hour<7.5||f.hour>=19.5||gap(f.p,at)>49){waiting.hide();return 0}
+    const child=alighter(f.clock,1)
+    const rise=child?T.MathUtils.smoothstep(child.dist,125,129)*(1-T.MathUtils.smoothstep(child.dist,135,138)):0
+    const q=local(lakeAxis,23.041,19.224-rise*.573)
+    waiting(q.x-origin.x,q.z-origin.z,'right',rise,rise>0&&rise<1,.22+.479*(1-rise),f.yaw,rise<.42)
+    return 1
+  })
+  for(const i of [0,1]){
+    const visitor=actor(pair,k.art,0,1.691),shade=parasol(i)
+    visitor.mesh.material.alphaHash=true
+    visitor.mesh.material.alphaTest=.024
+    shade.name='umbrella'
+    shade.scale.setScalar(.816)
+    pair.add(shade)
+    k.animate(f=>{
+      const p=alighter(f.clock,i)
+      const dist=p?gap(f.p,p):Infinity
+      shade.visible=false
+      visitor.hide()
+      if(!p||dist>51)return 0
+      const x=p.x-origin.x,z=p.z-origin.z
+      const alpha=p.alpha*T.MathUtils.smoothstep(dist,.604,1.361)
+      const right=p.dx*Math.cos(f.yaw)-p.dz*Math.sin(f.yaw)>0
+      visitor.shift(p.row)
+      visitor.mesh.material.opacity=alpha
+      visitor(x,z,right?'right':'left',p.dist,true,.22,f.yaw,false,alpha>.46)
+      shade.visible=f.rain&&alpha>.59&&p.dist>21
+      shade.position.set(x,2.21,z)
+      return Number(alpha>.46)
     })
   }
 }

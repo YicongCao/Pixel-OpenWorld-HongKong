@@ -1,3 +1,4 @@
+import {entryName} from './airLakeAccess.ts'
 import type {Choice} from './dayRoute.ts'
 import type {Game} from './journey.ts'
 import {ports} from './harbourLayout.ts'
@@ -18,9 +19,11 @@ export function checkDay(g:Game){
   const d=g.plan
   if(!d||d.paused)return
   if(g.phase==='foot'){
-    const target=ports.get(d.remaining[0])
+    const reached=d.remaining[0]==='迪欣湖'&&g.destination===entryName?entryName:d.remaining[0]
+    const target=ports.get(reached)
     if(target&&g.itinerary.length===d.tails[0]&&distance(g.p,target)<.02){
-      d.visited.push(d.remaining.shift()!)
+      d.visited.push(reached)
+      d.remaining.shift()
       d.tails.shift()
       d.origin=locationOf(g.p)
     }

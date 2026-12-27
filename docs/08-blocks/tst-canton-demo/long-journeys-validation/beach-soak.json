@@ -1,0 +1,1363 @@
+{
+  "route": "淺水灣 → 麗海堤岸路 → 尖沙咀",
+  "hours": [
+    14,
+    23.95,
+    14,
+    23.95
+  ],
+  "rate": "6",
+  "frameMs": 75,
+  "browser": "159.0.8154.113",
+  "errors": [],
+  "runs": [
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 2286,
+      "calls": 458,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 4.5,
+      "y": 0.22,
+      "z": -2.8,
+      "day": 0,
+      "hour": 16.761170354102074,
+      "time": 2485.0533187027345,
+      "trips": 2,
+      "rides": 2,
+      "gpu": {
+        "geometries": 291,
+        "textures": 270
+      },
+      "phase": "foot",
+      "line": "h4",
+      "destination": "文利大廈",
+      "end": true
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 2286,
+      "calls": 474,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 4.5,
+      "y": 0.22,
+      "z": -2.8,
+      "day": 1,
+      "hour": 2.7111703541114798,
+      "time": 2485.0533187027345,
+      "trips": 2,
+      "rides": 2,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "foot",
+      "line": "h4",
+      "destination": "文利大廈",
+      "end": true
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 2286,
+      "calls": 458,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 4.5,
+      "y": 0.22,
+      "z": -2.8,
+      "day": 0,
+      "hour": 16.761170354102074,
+      "time": 2485.0533187027345,
+      "trips": 2,
+      "rides": 2,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "foot",
+      "line": "h4",
+      "destination": "文利大廈",
+      "end": true
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 2286,
+      "calls": 474,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 4.5,
+      "y": 0.22,
+      "z": -2.8,
+      "day": 1,
+      "hour": 2.7111703541114798,
+      "time": 2485.0533187027345,
+      "trips": 2,
+      "rides": 2,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "foot",
+      "line": "h4",
+      "destination": "文利大廈",
+      "end": true
+    }
+  ],
+  "samples": [
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 40,
+      "calls": 26,
+      "reloads": [],
+      "lines": [],
+      "x": 8.500000000000014,
+      "y": 0,
+      "z": 0,
+      "day": 0,
+      "hour": 14.019999999999811,
+      "time": 18.00000000000012,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 43,
+        "textures": 105
+      },
+      "phase": "rail",
+      "line": "h2",
+      "destination": "尖沙咀站 A1",
+      "end": false,
+      "heap": 85281484,
+      "buffers": 93648508
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 360,
+      "calls": 229,
+      "reloads": [
+        "h3"
+      ],
+      "lines": [
+        "h3"
+      ],
+      "x": 2679.166788698998,
+      "y": 2.91,
+      "z": 175.6692552936354,
+      "day": 0,
+      "hour": 14.82072268458457,
+      "time": 738.650416127605,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 128,
+        "textures": 141
+      },
+      "phase": "seated",
+      "line": "h3",
+      "destination": "",
+      "end": false,
+      "heap": 87461372,
+      "buffers": 93792878
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 680,
+      "calls": 295,
+      "reloads": [
+        "h3"
+      ],
+      "lines": [
+        "h3"
+      ],
+      "x": 2815.3961228951775,
+      "y": 2.91,
+      "z": -438.6219020477343,
+      "day": 0,
+      "hour": 14.98072268458306,
+      "time": 882.650416127474,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 208,
+        "textures": 160
+      },
+      "phase": "seated",
+      "line": "h3",
+      "destination": "",
+      "end": false,
+      "heap": 89025312,
+      "buffers": 93974746
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 1000,
+      "calls": 295,
+      "reloads": [
+        "h3",
+        "crossing"
+      ],
+      "lines": [
+        "h3"
+      ],
+      "x": 3188.4731272082,
+      "y": -1.5,
+      "z": -726.0161432499297,
+      "day": 0,
+      "hour": 15.14072268458155,
+      "time": 1026.650416127343,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 266,
+        "textures": 184
+      },
+      "phase": "approach",
+      "line": "h3",
+      "destination": "淺水灣海灘道",
+      "end": false,
+      "heap": 90779788,
+      "buffers": 94038338
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 1320,
+      "calls": 295,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 3218.4913364526265,
+      "y": 2.91,
+      "z": -579.4963833602276,
+      "day": 0,
+      "hour": 16.27817035410663,
+      "time": 2050.353318701153,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 268,
+        "textures": 187
+      },
+      "phase": "seated",
+      "line": "h4",
+      "destination": "",
+      "end": false,
+      "heap": 90808604,
+      "buffers": 94098014
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 1640,
+      "calls": 346,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 2730.034624024948,
+      "y": 7.507001796557971,
+      "z": -136.4696962043353,
+      "day": 0,
+      "hour": 16.43817035410512,
+      "time": 2194.353318701677,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 268,
+        "textures": 192
+      },
+      "phase": "seated",
+      "line": "h4",
+      "destination": "",
+      "end": false,
+      "heap": 90681980,
+      "buffers": 94156921
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 1960,
+      "calls": 346,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 251.58750000000012,
+      "y": 0,
+      "z": 0,
+      "day": 0,
+      "hour": 16.598170354103612,
+      "time": 2338.353318702201,
+      "trips": 2,
+      "rides": 1,
+      "gpu": {
+        "geometries": 284,
+        "textures": 199
+      },
+      "phase": "rail",
+      "line": "h4",
+      "destination": "海洋公園站 A",
+      "end": false,
+      "heap": 91089404,
+      "buffers": 94274845
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 2280,
+      "calls": 457,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 13.442500000000038,
+      "y": 0.22,
+      "z": -2.8,
+      "day": 0,
+      "hour": 16.758170354102102,
+      "time": 2482.3533187027247,
+      "trips": 2,
+      "rides": 2,
+      "gpu": {
+        "geometries": 291,
+        "textures": 270
+      },
+      "phase": "approach",
+      "line": "h4",
+      "destination": "文利大廈",
+      "end": false,
+      "heap": 92578696,
+      "buffers": 94291220
+    },
+    {
+      "index": 0,
+      "h": 14,
+      "frames": 2286,
+      "calls": 458,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 4.5,
+      "y": 0.22,
+      "z": -2.8,
+      "day": 0,
+      "hour": 16.761170354102074,
+      "time": 2485.0533187027345,
+      "trips": 2,
+      "rides": 2,
+      "gpu": {
+        "geometries": 291,
+        "textures": 270
+      },
+      "phase": "foot",
+      "line": "h4",
+      "destination": "文利大廈",
+      "end": true,
+      "heap": 92620796,
+      "buffers": 94291220
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 40,
+      "calls": 26,
+      "reloads": [],
+      "lines": [],
+      "x": 8.500000000000014,
+      "y": 0,
+      "z": 0,
+      "day": 0,
+      "hour": 23.96999999999981,
+      "time": 18.00000000000012,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 291,
+        "textures": 273
+      },
+      "phase": "rail",
+      "line": "h2",
+      "destination": "尖沙咀站 A1",
+      "end": false,
+      "heap": 92728212,
+      "buffers": 94364939
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 360,
+      "calls": 225,
+      "reloads": [
+        "h3"
+      ],
+      "lines": [
+        "h3"
+      ],
+      "x": 2679.166788698998,
+      "y": 2.91,
+      "z": 175.6692552936354,
+      "day": 1,
+      "hour": 0.7707226845858217,
+      "time": 738.650416127605,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 292,
+        "textures": 274
+      },
+      "phase": "seated",
+      "line": "h3",
+      "destination": "",
+      "end": false,
+      "heap": 92988900,
+      "buffers": 94436809
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 680,
+      "calls": 286,
+      "reloads": [
+        "h3"
+      ],
+      "lines": [
+        "h3"
+      ],
+      "x": 2815.3961228951775,
+      "y": 2.91,
+      "z": -438.6219020477343,
+      "day": 1,
+      "hour": 0.9307226845859107,
+      "time": 882.650416127474,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 292,
+        "textures": 277
+      },
+      "phase": "seated",
+      "line": "h3",
+      "destination": "",
+      "end": false,
+      "heap": 93929108,
+      "buffers": 94561453
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 1000,
+      "calls": 286,
+      "reloads": [
+        "h3",
+        "crossing"
+      ],
+      "lines": [
+        "h3"
+      ],
+      "x": 3188.4731272082,
+      "y": -1.5,
+      "z": -726.0161432499297,
+      "day": 1,
+      "hour": 1.0907226845858182,
+      "time": 1026.650416127343,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 292,
+        "textures": 288
+      },
+      "phase": "approach",
+      "line": "h3",
+      "destination": "淺水灣海灘道",
+      "end": false,
+      "heap": 94068084,
+      "buffers": 94682684
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 1320,
+      "calls": 286,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 3218.4913364526265,
+      "y": 2.91,
+      "z": -579.4963833602276,
+      "day": 1,
+      "hour": 2.2281703541121765,
+      "time": 2050.353318701153,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 292,
+        "textures": 296
+      },
+      "phase": "seated",
+      "line": "h4",
+      "destination": "",
+      "end": false,
+      "heap": 93948300,
+      "buffers": 94867085
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 1640,
+      "calls": 334,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 2730.034624024948,
+      "y": 7.507001796557971,
+      "z": -136.4696962043353,
+      "day": 1,
+      "hour": 2.3881703541119457,
+      "time": 2194.353318701677,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 292,
+        "textures": 295
+      },
+      "phase": "seated",
+      "line": "h4",
+      "destination": "",
+      "end": false,
+      "heap": 93992712,
+      "buffers": 94867085
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 1960,
+      "calls": 334,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 251.58750000000012,
+      "y": 0,
+      "z": 0,
+      "day": 1,
+      "hour": 2.548170354111715,
+      "time": 2338.353318702201,
+      "trips": 2,
+      "rides": 1,
+      "gpu": {
+        "geometries": 292,
+        "textures": 295
+      },
+      "phase": "rail",
+      "line": "h4",
+      "destination": "海洋公園站 A",
+      "end": false,
+      "heap": 94012924,
+      "buffers": 94867085
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 2280,
+      "calls": 472,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 13.442500000000038,
+      "y": 0.22,
+      "z": -2.8,
+      "day": 1,
+      "hour": 2.708170354111484,
+      "time": 2482.3533187027247,
+      "trips": 2,
+      "rides": 2,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "approach",
+      "line": "h4",
+      "destination": "文利大廈",
+      "end": false,
+      "heap": 94238792,
+      "buffers": 94867770
+    },
+    {
+      "index": 1,
+      "h": 23.95,
+      "frames": 2286,
+      "calls": 474,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 4.5,
+      "y": 0.22,
+      "z": -2.8,
+      "day": 1,
+      "hour": 2.7111703541114798,
+      "time": 2485.0533187027345,
+      "trips": 2,
+      "rides": 2,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "foot",
+      "line": "h4",
+      "destination": "文利大廈",
+      "end": true,
+      "heap": 94270952,
+      "buffers": 94867770
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 40,
+      "calls": 26,
+      "reloads": [],
+      "lines": [],
+      "x": 8.500000000000014,
+      "y": 0,
+      "z": 0,
+      "day": 0,
+      "hour": 14.019999999999811,
+      "time": 18.00000000000012,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "rail",
+      "line": "h2",
+      "destination": "尖沙咀站 A1",
+      "end": false,
+      "heap": 94290224,
+      "buffers": 94867770
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 360,
+      "calls": 229,
+      "reloads": [
+        "h3"
+      ],
+      "lines": [
+        "h3"
+      ],
+      "x": 2679.166788698998,
+      "y": 2.91,
+      "z": 175.6692552936354,
+      "day": 0,
+      "hour": 14.82072268458457,
+      "time": 738.650416127605,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "seated",
+      "line": "h3",
+      "destination": "",
+      "end": false,
+      "heap": 94242604,
+      "buffers": 94867770
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 680,
+      "calls": 295,
+      "reloads": [
+        "h3"
+      ],
+      "lines": [
+        "h3"
+      ],
+      "x": 2815.3961228951775,
+      "y": 2.91,
+      "z": -438.6219020477343,
+      "day": 0,
+      "hour": 14.98072268458306,
+      "time": 882.650416127474,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "seated",
+      "line": "h3",
+      "destination": "",
+      "end": false,
+      "heap": 94250104,
+      "buffers": 94867770
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 1000,
+      "calls": 295,
+      "reloads": [
+        "h3",
+        "crossing"
+      ],
+      "lines": [
+        "h3"
+      ],
+      "x": 3188.4731272082,
+      "y": -1.5,
+      "z": -726.0161432499297,
+      "day": 0,
+      "hour": 15.14072268458155,
+      "time": 1026.650416127343,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "approach",
+      "line": "h3",
+      "destination": "淺水灣海灘道",
+      "end": false,
+      "heap": 94285192,
+      "buffers": 94867770
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 1320,
+      "calls": 295,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 3218.4913364526265,
+      "y": 2.91,
+      "z": -579.4963833602276,
+      "day": 0,
+      "hour": 16.27817035410663,
+      "time": 2050.353318701153,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "seated",
+      "line": "h4",
+      "destination": "",
+      "end": false,
+      "heap": 94292640,
+      "buffers": 94867770
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 1640,
+      "calls": 346,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 2730.034624024948,
+      "y": 7.507001796557971,
+      "z": -136.4696962043353,
+      "day": 0,
+      "hour": 16.43817035410512,
+      "time": 2194.353318701677,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "seated",
+      "line": "h4",
+      "destination": "",
+      "end": false,
+      "heap": 94296312,
+      "buffers": 94867770
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 1960,
+      "calls": 346,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 251.58750000000012,
+      "y": 0,
+      "z": 0,
+      "day": 0,
+      "hour": 16.598170354103612,
+      "time": 2338.353318702201,
+      "trips": 2,
+      "rides": 1,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "rail",
+      "line": "h4",
+      "destination": "海洋公園站 A",
+      "end": false,
+      "heap": 94306084,
+      "buffers": 94867770
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 2280,
+      "calls": 457,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 13.442500000000038,
+      "y": 0.22,
+      "z": -2.8,
+      "day": 0,
+      "hour": 16.758170354102102,
+      "time": 2482.3533187027247,
+      "trips": 2,
+      "rides": 2,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "approach",
+      "line": "h4",
+      "destination": "文利大廈",
+      "end": false,
+      "heap": 94374236,
+      "buffers": 94867770
+    },
+    {
+      "index": 2,
+      "h": 14,
+      "frames": 2286,
+      "calls": 458,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 4.5,
+      "y": 0.22,
+      "z": -2.8,
+      "day": 0,
+      "hour": 16.761170354102074,
+      "time": 2485.0533187027345,
+      "trips": 2,
+      "rides": 2,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "foot",
+      "line": "h4",
+      "destination": "文利大廈",
+      "end": true,
+      "heap": 94390628,
+      "buffers": 94867770
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 40,
+      "calls": 26,
+      "reloads": [],
+      "lines": [],
+      "x": 8.500000000000014,
+      "y": 0,
+      "z": 0,
+      "day": 0,
+      "hour": 23.96999999999981,
+      "time": 18.00000000000012,
+      "trips": 0,
+      "rides": 0,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "rail",
+      "line": "h2",
+      "destination": "尖沙咀站 A1",
+      "end": false,
+      "heap": 94392660,
+      "buffers": 94867770
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 360,
+      "calls": 225,
+      "reloads": [
+        "h3"
+      ],
+      "lines": [
+        "h3"
+      ],
+      "x": 2679.166788698998,
+      "y": 2.91,
+      "z": 175.6692552936354,
+      "day": 1,
+      "hour": 0.7707226845858217,
+      "time": 738.650416127605,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "seated",
+      "line": "h3",
+      "destination": "",
+      "end": false,
+      "heap": 94312640,
+      "buffers": 94867770
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 680,
+      "calls": 286,
+      "reloads": [
+        "h3"
+      ],
+      "lines": [
+        "h3"
+      ],
+      "x": 2815.3961228951775,
+      "y": 2.91,
+      "z": -438.6219020477343,
+      "day": 1,
+      "hour": 0.9307226845859107,
+      "time": 882.650416127474,
+      "trips": 0,
+      "rides": 1,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "seated",
+      "line": "h3",
+      "destination": "",
+      "end": false,
+      "heap": 94339584,
+      "buffers": 94867770
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 1000,
+      "calls": 286,
+      "reloads": [
+        "h3",
+        "crossing"
+      ],
+      "lines": [
+        "h3"
+      ],
+      "x": 3188.4731272082,
+      "y": -1.5,
+      "z": -726.0161432499297,
+      "day": 1,
+      "hour": 1.0907226845858182,
+      "time": 1026.650416127343,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "approach",
+      "line": "h3",
+      "destination": "淺水灣海灘道",
+      "end": false,
+      "heap": 94354232,
+      "buffers": 94867770
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 1320,
+      "calls": 286,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 3218.4913364526265,
+      "y": 2.91,
+      "z": -579.4963833602276,
+      "day": 1,
+      "hour": 2.2281703541121765,
+      "time": 2050.353318701153,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "seated",
+      "line": "h4",
+      "destination": "",
+      "end": false,
+      "heap": 94354684,
+      "buffers": 94867770
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 1640,
+      "calls": 334,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 2730.034624024948,
+      "y": 7.507001796557971,
+      "z": -136.4696962043353,
+      "day": 1,
+      "hour": 2.3881703541119457,
+      "time": 2194.353318701677,
+      "trips": 1,
+      "rides": 1,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "seated",
+      "line": "h4",
+      "destination": "",
+      "end": false,
+      "heap": 94360344,
+      "buffers": 94867770
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 1960,
+      "calls": 334,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 251.58750000000012,
+      "y": 0,
+      "z": 0,
+      "day": 1,
+      "hour": 2.548170354111715,
+      "time": 2338.353318702201,
+      "trips": 2,
+      "rides": 1,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "rail",
+      "line": "h4",
+      "destination": "海洋公園站 A",
+      "end": false,
+      "heap": 94362448,
+      "buffers": 94867770
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 2280,
+      "calls": 472,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 13.442500000000038,
+      "y": 0.22,
+      "z": -2.8,
+      "day": 1,
+      "hour": 2.708170354111484,
+      "time": 2482.3533187027247,
+      "trips": 2,
+      "rides": 2,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "approach",
+      "line": "h4",
+      "destination": "文利大廈",
+      "end": false,
+      "heap": 94421104,
+      "buffers": 94867770
+    },
+    {
+      "index": 3,
+      "h": 23.95,
+      "frames": 2286,
+      "calls": 474,
+      "reloads": [
+        "h3",
+        "crossing",
+        "descent",
+        "shore",
+        "ascent",
+        "h4",
+        "exit"
+      ],
+      "lines": [
+        "h3",
+        "h4"
+      ],
+      "x": 4.5,
+      "y": 0.22,
+      "z": -2.8,
+      "day": 1,
+      "hour": 2.7111703541114798,
+      "time": 2485.0533187027345,
+      "trips": 2,
+      "rides": 2,
+      "gpu": {
+        "geometries": 304,
+        "textures": 296
+      },
+      "phase": "foot",
+      "line": "h4",
+      "destination": "文利大廈",
+      "end": true,
+      "heap": 94444208,
+      "buffers": 94867770
+    }
+  ],
+  "delta": {
+    "heap": 1823412,
+    "buffers": 576550,
+    "textures": 26,
+    "geometries": 13
+  }
+}
