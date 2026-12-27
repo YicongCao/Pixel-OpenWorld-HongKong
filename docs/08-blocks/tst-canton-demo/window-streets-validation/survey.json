@@ -1,0 +1,110 @@
+{
+  "base": "210c8ba",
+  "front": "front left Q / forward / E",
+  "rear": "rear left Q / eye / E",
+  "outside": "rear left lower / shoulder / follow",
+  "points": 692,
+  "legs": 53,
+  "images": 6228,
+  "routes": {
+    "a21": {
+      "samples": 152,
+      "passengerLegs": 7,
+      "peakDrawCalls": {
+        "front": 609,
+        "rear": 643,
+        "outside": 654
+      }
+    },
+    "h1": {
+      "samples": 25,
+      "passengerLegs": 3,
+      "peakDrawCalls": {
+        "front": 657,
+        "rear": 681,
+        "outside": 497
+      }
+    },
+    "h2": {
+      "samples": 164,
+      "passengerLegs": 12,
+      "peakDrawCalls": {
+        "front": 836,
+        "rear": 849,
+        "outside": 846
+      }
+    },
+    "h2k": {
+      "samples": 50,
+      "passengerLegs": 3,
+      "peakDrawCalls": {
+        "front": 482,
+        "rear": 480,
+        "outside": 490
+      }
+    },
+    "h3": {
+      "samples": 101,
+      "passengerLegs": 6,
+      "peakDrawCalls": {
+        "front": 422,
+        "rear": 386,
+        "outside": 378
+      }
+    },
+    "h4": {
+      "samples": 75,
+      "passengerLegs": 4,
+      "peakDrawCalls": {
+        "front": 385,
+        "rear": 379,
+        "outside": 381
+      }
+    },
+    "kmb": {
+      "samples": 5,
+      "passengerLegs": 1,
+      "peakDrawCalls": {
+        "front": 905,
+        "rear": 904,
+        "outside": 909
+      }
+    },
+    "n2": {
+      "samples": 23,
+      "passengerLegs": 6,
+      "peakDrawCalls": {
+        "front": 779,
+        "rear": 768,
+        "outside": 779
+      }
+    },
+    "r8a": {
+      "samples": 33,
+      "passengerLegs": 2,
+      "peakDrawCalls": {
+        "front": 735,
+        "rear": 730,
+        "outside": 752
+      }
+    },
+    "r8b": {
+      "samples": 38,
+      "passengerLegs": 2,
+      "peakDrawCalls": {
+        "front": 735,
+        "rear": 733,
+        "outside": 753
+      }
+    },
+    "s2": {
+      "samples": 26,
+      "passengerLegs": 7,
+      "peakDrawCalls": {
+        "front": 779,
+        "rear": 792,
+        "outside": 771
+      }
+    }
+  }
+}

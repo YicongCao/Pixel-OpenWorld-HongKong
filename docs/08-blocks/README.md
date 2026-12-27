@@ -1,5 +1,7 @@
 # 08 · 街区档案
 
+[第三轮计划](../06-production/city-depth.md) · [巴士车窗与海旁街景](tst-canton-demo/window-streets.md) · [实机短片](tst-canton-demo/window-streets-validation/window.mp4)
+
 [自己排一天](tst-canton-demo/day-plan.md) · 从广东道走到西九，坐露天巴士、天星小轮、港铁和电车去蓝屋，途中可离队再继续。 [实机短片](tst-canton-demo/day-plan-validation/planner.mp4)
 
 [从海面看两岸](tst-canton-demo/star-ride.md) · 从钟楼走上天星小轮，坐窗边过海，到中环转乘港铁。 [实机短片](tst-canton-demo/star-ride-validation/star.mp4)

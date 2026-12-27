@@ -1,3 +1,4 @@
+import {windowRoadside} from './windowRoadside'
 import { tarmac } from './flyoverRibbon'
 import {sharedHighway} from './resortDriveLayout'
 import {flyoverSigns} from './flyoverSigns'
@@ -43,6 +44,7 @@ export function flyover(parent:T.Group,art:Art){
   group.visible=false
   parent.add(group)
   const asphalt=tarmac()
+  const edges=windowRoadside(group)
   const shuttle=resortDriveRoad(group,asphalt)
   const stages=portStages(group,art)
   const signs=flyoverSigns(group)
@@ -83,6 +85,7 @@ export function flyover(parent:T.Group,art:Art){
     }
     water(clock)
     stops(p,!close)
+    edges(p,hour)
     signs(p,!close)
     const here=atFlightStop(p)
     const s=sharedHighway(p,g.line,g.phase==='seated'?vehicleAt(g.line,clock).s:undefined)??

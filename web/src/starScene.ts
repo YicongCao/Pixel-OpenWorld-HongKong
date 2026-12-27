@@ -1,3 +1,4 @@
+import {quay} from './quay'
 import * as T from 'three'
 import type {Art} from './art'
 import {actor} from './actor'
@@ -40,6 +41,7 @@ function foam(scene:T.Group){
 }
 
 export function starScene(scene:T.Group,art:Art){
+  const waterfront=quay(scene)
   const tst=starTst(scene,art),central=starCentral(scene,art),ship=starVessel()
   const boat=new T.Group()
   boat.name='Star Ferry · Tsim Sha Tsui – Central'
@@ -49,6 +51,7 @@ export function starScene(scene:T.Group,art:Art){
   const travellers=[-10.4,-7.5,-3,3,4.5,9.2,11.6].flatMap((x,i)=>
     [i%2?2.22:-3.1,i%2?-1.36:1.36].map((z,j)=>({x,z,show:actor(boat,art,(3*i+j)%4,1.57+i%3*.08)})))
   return (g:Game,yaw:number,night:number,inside:boolean)=>{
+    waterfront(g,night)
     const s=sailing(g.clock),r=g.sail
     const waiting=tst(g.p,yaw,g.clock,g.hour,g.rain,s.origin?0:s.open)
       +central(g.p,yaw,g.clock,g.hour,g.rain,s.origin?s.open:0)

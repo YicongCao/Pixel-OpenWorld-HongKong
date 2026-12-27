@@ -5,8 +5,8 @@
     "chapters": 8,
     "workflows": 9,
     "workflow_migrations": 4,
-    "markdown_files": 157,
-    "local_links": 2991,
+    "markdown_files": 162,
+    "local_links": 3122,
     "embedded_images": 10,
     "original_data_hashes": 36,
     "migrated_files": 8,
@@ -19,8 +19,8 @@
     "docs/03-hd2d/index.html": "fbbd3689cd8d69facb4f4526e8c7dca8abf9b570ea28733ea42325278e97a1c6",
     "docs/04-engineering/index.html": "5f1444c62cf0bac36b30898d61130479aa44ad34235897116e952778adf70b78",
     "docs/05-street-life/index.html": "988521b906115007756d663687e7290ac4d1a8b59b5af0f8380b82118493e964",
-    "docs/06-production/index.html": "d2b3b847c5b2a4e8cdc6a52a099b16bc0ea3d2275b21415c7360a899be52f4c2",
+    "docs/06-production/index.html": "80178a7810f2a83df18f900e092b652af9a07462ef76fdf7a64861d5254acd28",
     "docs/07-validation/index.html": "99d004f01d5d9ee16efc652bb0d148b5f184359e92983a0a5b0921c071d1c3c5",
-    "docs/08-blocks/index.html": "086c667a41d14e8024130ebfafff55669017019fa6b926c29f4e11e72fd79730"
+    "docs/08-blocks/index.html": "ae042bea15bb3c875f91730d4397bf4613686f380dc7fb5d4b0eadb1af0307a6"
   }
 }

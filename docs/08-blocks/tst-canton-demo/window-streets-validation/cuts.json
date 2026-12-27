@@ -1,0 +1,366 @@
+{
+  "rate": 30,
+  "total": 2370,
+  "manifest": [
+    {
+      "shot": 0,
+      "source": [
+        "h2",
+        615.5121114751498,
+        "北京道",
+        10.5,
+        0,
+        false,
+        0,
+        ""
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "foot",
+        "line": "h2",
+        "time": 9.833333333333309
+      }
+    },
+    {
+      "shot": 1,
+      "source": [
+        "h2",
+        621.5121114751444,
+        "海防道",
+        13,
+        0,
+        false,
+        0,
+        ""
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "foot",
+        "line": "h2",
+        "time": 15.833333333333288
+      }
+    },
+    {
+      "shot": 2,
+      "source": [
+        "h2",
+        621.5121114751444,
+        "油麻地",
+        14,
+        0,
+        false,
+        0,
+        ""
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "foot",
+        "line": "h2",
+        "time": 15.833333333333288
+      }
+    },
+    {
+      "shot": 3,
+      "source": [
+        "h1",
+        2835.4647616594075,
+        "H1　紅磡",
+        14,
+        1,
+        false,
+        2,
+        ""
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "eye",
+        "phase": "seated",
+        "line": "h1",
+        "time": 2836.29809499274
+      }
+    },
+    {
+      "shot": 4,
+      "source": [
+        "h3",
+        2597.4647616594075,
+        "H3　海洋公園",
+        14,
+        1,
+        false,
+        2,
+        ""
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "eye",
+        "phase": "seated",
+        "line": "h3",
+        "time": 2598.29809499274
+      }
+    },
+    {
+      "shot": 5,
+      "source": [
+        "h3",
+        3206.4647616594075,
+        "H3　赤柱",
+        14,
+        1,
+        false,
+        2,
+        ""
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "eye",
+        "phase": "seated",
+        "line": "h3",
+        "time": 3207.29809499274
+      }
+    },
+    {
+      "shot": 6,
+      "source": [
+        "a21",
+        2605.4647616594075,
+        "A21　赤鱲角",
+        15,
+        1,
+        false,
+        2,
+        "KeyQ"
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "eye",
+        "phase": "seated",
+        "line": "a21",
+        "time": 2606.29809499274
+      }
+    },
+    {
+      "shot": 7,
+      "source": [
+        "a21",
+        2782.4647616594075,
+        "A21　香港口岸",
+        15,
+        1,
+        false,
+        2,
+        "KeyQ"
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "eye",
+        "phase": "seated",
+        "line": "a21",
+        "time": 2783.29809499274
+      }
+    },
+    {
+      "shot": 8,
+      "source": [
+        "a21",
+        3540.4647616594075,
+        "A21　九龍",
+        15,
+        1,
+        false,
+        2,
+        ""
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "eye",
+        "phase": "seated",
+        "line": "a21",
+        "time": 3541.29809499274
+      }
+    },
+    {
+      "shot": 9,
+      "source": [
+        "r8a",
+        2896.0847774070353,
+        "R8　迪欣湖",
+        16,
+        1,
+        false,
+        2,
+        "KeyQ"
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "eye",
+        "phase": "seated",
+        "line": "r8a",
+        "time": 2896.918110740368
+      }
+    },
+    {
+      "shot": 10,
+      "source": [
+        "h2",
+        69.9999999999986,
+        "尖沙咀碼頭",
+        16,
+        2,
+        false,
+        0,
+        ""
+      ],
+      "state": {
+        "zoom": 2,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 70.83333333333188
+      }
+    },
+    {
+      "shot": 11,
+      "source": [
+        "h2",
+        88.99999999999751,
+        "尖沙咀海旁",
+        16,
+        0,
+        false,
+        0,
+        ""
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 89.8333333333308
+      }
+    },
+    {
+      "shot": 12,
+      "source": [
+        "h2",
+        142.99999999999446,
+        "中環碼頭",
+        17.7,
+        0,
+        false,
+        0,
+        ""
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 143.83333333332774
+      }
+    },
+    {
+      "shot": 13,
+      "source": [
+        "h2",
+        273.0000000000092,
+        "中環海旁",
+        18.1,
+        0,
+        false,
+        0,
+        ""
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 93.83333333333057
+      }
+    },
+    {
+      "shot": 14,
+      "source": [
+        "h2",
+        630.5121114751362,
+        "北京道",
+        18,
+        0,
+        false,
+        0,
+        ""
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "foot",
+        "line": "h2",
+        "time": 24.83333333333355
+      }
+    },
+    {
+      "shot": 15,
+      "source": [
+        "h2",
+        621.5121114751444,
+        "海防道",
+        20,
+        0,
+        true,
+        0,
+        ""
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "foot",
+        "line": "h2",
+        "time": 15.833333333333155
+      }
+    },
+    {
+      "shot": 16,
+      "source": [
+        "h2",
+        615.5121114751498,
+        "北京道",
+        21,
+        0,
+        true,
+        0,
+        ""
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "foot",
+        "line": "h2",
+        "time": 9.833333333333176
+      }
+    },
+    {
+      "shot": 17,
+      "source": [
+        "h2",
+        273.0000000000092,
+        "維多利亞港",
+        21,
+        0,
+        false,
+        0,
+        ""
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 93.83333333333057
+      }
+    }
+  ]
+}

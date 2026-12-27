@@ -320,24 +320,60 @@ function counterflow(group:T.Group) {
     }
   }
 }
+// Reuse the same 71 sites and roof heights from the walking scene offshore.
+// One batch per frontage colour group. Omit the distant shop interiors.
+function offshore(lots:Parcel[],parent:T.Group){
+  const group=new T.Group(),m=new Module(),lamps=new T.MeshBasicMaterial()
+  const off=new T.Color('#495763'),on=new T.Color('#efba80')
+  parent.add(group)
+  for(const [i,p] of lots.entries()){
+    const [wall,glass,edge]=fronts[p.style],h=4.1+p.floors*3.19
+    const w=p.width,d=p.depth
+    function box(material:string|T.Material,u:number,v:number,y:number,a:number,b:number,c:number){
+      const q=local(p,u,v)
+      m.box(material,q.x,y,q.z,a,b,c,0,p.yaw)
+    }
+    box(wall,0,0,h*.5-.11,w,h+.46,d)
+    box(edge,0,0,h,w+.7,.84,d+.7)
+    box(steel,w*.19,0,h+.94,w*.38,1.92,d*.42)
+    for(let j=0;j<p.floors;j++){
+      const y=5.32+j*3.19
+      box(glass,0,0,y,w+.14,1.8,d+.14)
+      if((j+i)%3===0)box(lamps,((j*5+i)%7-3)*w*.12,0,y,w*.18,1.4,d+.3)
+      if(j%2===1)box(lamps,0,((j*5+i)%7-3)*d*.12,y,w+.25,1.46,d*.17)
+    }
+    for(let k=-2;k<=2;k++){
+      box(edge,w*k*.203,0,h*.5,.29,h,d+.36)
+      box(edge,0,d*k*.203,h*.5,w+.37,h,.29)
+    }
+  }
+  m.finish(group,'Island · harbour-facing lots').traverse(o=>o.castShadow=false)
+  return (night:number,show:boolean)=>{
+    group.visible=show
+    lamps.color.copy(off).lerp(on,night).multiplyScalar(.85+night)
+  }
+}
+
 export function foreshore(parent:T.Group,art:Art) {
   const group=new T.Group()
   parent.add(group)
   const water=edge(group,art)
   pavement(group,art)
   const lots=ordinaryLots().map((p,i)=>({p,m:bay(group,p,i)}))
+  const far=offshore(lots.map(o=>o.p),group)
   const wheel=observationWheel(group)
   const taxis=counterflow(group)
-  return (p:Point,time:number,angle:number,close:boolean,sailing=false) => {
+  return (p:Point,time:number,angle:number,close:boolean,sailing=false,dusk=0) => {
     group.visible=sailing||((p.x>698 || p.x>340 && p.z>-432)&&!inLeeGallery(p))
     if(!group.visible)return
+    far(dusk,sailing)
     wheel(p.x,p.z,time)
     water(time)
     taxis(p,time)
     const c=Math.cos(angle),s=Math.sin(angle)
     for(const {p:q,m} of lots){
       const dx=q.x-p.x,dz=q.z-p.z
-      m.visible=gap(p,q)<(close?152:99)&& (close||dx*s+dz*c<0||Math.abs(dx*c-dz*s)>25)
+      m.visible=!sailing&&gap(p,q)<(close?152:99)&& (close||dx*s+dz*c<0||Math.abs(dx*c-dz*s)>25)
     }
   }
 }

@@ -72,7 +72,8 @@
       "hd2d-production-sources.md",
       "tripo-pilot-prompt.md",
       "city-expansion.md",
-      "city-next.md"
+      "city-next.md",
+      "city-depth.md"
     ]
   },
   {
@@ -128,7 +129,8 @@
       "tst-canton-demo/market-day.md",
       "tst-canton-demo/tram-ride.md",
       "tst-canton-demo/star-ride.md",
-      "tst-canton-demo/day-plan.md"
+      "tst-canton-demo/day-plan.md",
+      "tst-canton-demo/window-streets.md"
     ]
   }
 ]

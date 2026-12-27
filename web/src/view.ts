@@ -1,3 +1,5 @@
+import {urbanDetail} from './urbanDetail'
+import {coachInfill} from './coachInfill'
 import {starLens} from './starLens'
 import {tramLens} from './tramLens'
 import { westInterior } from './westWalkLayout'
@@ -64,6 +66,8 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   const coast = harbour(top, below, art)
   const neighbourhood=districts(top, art)
   const strait=harbourDrive(top,art)
+  const coachEdges=coachInfill(top,art)
+  const neighbourhoodLife=urbanDetail(top,art)
   const rooms=westRooms(scene,art)
   const galleryLight=new T.Color(0xfff2d9),galleryBounce=new T.Color(0xc3c6ce)
   const metro=new T.Scene()
@@ -284,7 +288,10 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       exposeHero(camera, p.x, windowSeat || express || blend>.72 || g.rail ? 300 : p.y+.96, p.z)
       uniforms.focal.value = g.sail||g.tram||blend > .08 ? -1 : mix(distance+.36,8.6,vista)
       fog.near = mix(distance + 12, 26+99*longView, blend)
-      fog.far = mix(distance + 44, 117+563*longView, blend)
+      // Keep facade colours in the last visible city block. Previously
+      // structures between 117 m and the far clip were solid haze against
+      // the new skyline. Preserve highway visibility and tunnel adaptation.
+      fog.far = mix(distance + 44, 117+563*longView+75*(1-longView)*(1-shade), blend)
       fog.far+=vista*108
       const light=solar.sample(g.hour,g.rainAmount)
       const dusk=light.night
@@ -311,6 +318,8 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       shower(g,bus)
       const port = coast(g,camera.rotation.y,radius,blend>.15,dusk,camera.position)
       const visitors=neighbourhood(g,camera.rotation.y,dusk,radius,blend>.76)
+      coachEdges(g,camera.rotation.y,camera.position)
+      const urbanCrowd=neighbourhoodLife(g,camera.rotation.y,camera.position)
       const otherShore=strait(g,camera.rotation.y,dusk,radius,blend>.76,camera.position,windowSeat)
       const westVisitors=rooms(g,camera.rotation.y)
       if(insideWest){
@@ -357,7 +366,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       renderer.render(quad, screen)
       return { zoom,insideWest,westVisitors,light:{night:dusk,twilight:light.twilight,key:sun.intensity,sky:light.sky.getHex(),
         fog:fog.color.getHex(),elevation:light.dir.y,bloom:uniforms.effect.value?uniforms.brilliance.value:0,
-        indoor:1-outdoor},railReady,heroTracked:first||windowSeat||heroTracked(g),gpu:{...renderer.info.memory},...visitors,...otherShore,...port, ...stats, yaw: camera.rotation.y, calls, lens:g.sail?windowSeat?'ferry window':g.sail.step:g.tram?windowSeat?'tram window':g.tram.step:seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
+        indoor:1-outdoor},urbanCrowd,railReady,heroTracked:first||windowSeat||heroTracked(g),gpu:{...renderer.info.memory},...visitors,...otherShore,...port, ...stats, yaw: camera.rotation.y, calls, lens:g.sail?windowSeat?'ferry window':g.sail.step:g.tram?windowSeat?'tram window':g.tram.step:seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
     },
   }
 }

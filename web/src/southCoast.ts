@@ -143,7 +143,7 @@ function roads(scene:T.Object3D,art:Art) {
 
 // Simplified shore ring. The road, promenade, beach sand and the end of the
 // pier are separate meshes. The last span at Blake Pier is wholly over water.
-const shore=[
+export const shore=[
   [2282,495],[2761,495],[2812,124],[2767,18],[2755,-85],[2761,-191],
   [2768,-309],[2766,-342],[2800,-369],[2834,-396],[2865,-420],[2911,-422],[2934,-379],
   [2968,-352],[3009,-353],[3057,-358],[3138,-393],[3241,-444],[3256,-519],

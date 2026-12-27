@@ -36,13 +36,22 @@ function ocean(scene:T.Group) {
   m.box('#526165',295.91,-.73,-115,.18,1.8,398)
   for(let z=-310;z<84;z+=5.1) m.box('#5f665f',296.14,-.44,z,.42,1.25,.48)
   m.finish(scene,'Victoria Harbour · quayside')
+  // Fill the water beyond the former overview rectangle. Only used
+  // offshore, below both tidal surfaces, never inside the cross-harbour bore.
+  const outer=new T.MeshLambertMaterial({map:repeated(water,68,49)})
+  const tide=new T.Mesh(new T.PlaneGeometry(2460,1760),outer)
+  tide.rotation.x=-pi/2
+  tide.position.set(348,-.875,366)
+  scene.add(tide)
   const highlights=new Module()
   for(let i=0;i<2600;i++) {
     const x=297+rng()*94,z=rng()*440-323
     highlights.box(i%8===0?'!#d7ecd5':i%3?'#68a7b5':'#407387',x,-.626,z,.09+rng()*.28,.01,.35+rng()*2.7)
   }
   const strip=highlights.finish(scene,'Victoria Harbour · glints')
-  return (time:number) => {
+  return (time:number,aboard:boolean) => {
+    tide.visible=aboard
+    if(aboard)outer.map!.offset.set(time*.004%1,time*.012%1)
     sea.map!.offset.set((time*.008)%1,(time*.002)%1)
     channel.map!.offset.set((time*.004)%1,(time*.012)%1)
     strip.position.set(Math.sin(time*.8)*.26,Math.sin(time*1.59)*.016,Math.sin(time*.37)*1.5)
@@ -232,7 +241,7 @@ export function harbour(world:T.Group, below:T.Group, art:Art) {
     passage(g.time,yaw,p)
     world.visible=!lower
     cabin.position.y=g.phase==='lift'?p.y:passageY
-    sea(g.time)
+    sea(g.time,!!g.sail)
     ferry(g.time)
     for(const {obj,box,area} of blocks) {
       const dx=Math.max(0,box.min.x-p.x,p.x-box.max.x),dz=Math.max(0,box.min.z-p.z,p.z-box.max.z)

@@ -78,7 +78,7 @@ export function harbourDrive(top:T.Group,art:Art){
     point.set(x,y,z)
     station(point)
     const southCrowd=coast(g.time,g.hour,g.rain,yaw,dusk,g.day,g.p,close).crowd
-    waterfront(g.p,g.time,yaw,close,afloat)
+    waterfront(g.p,g.time,yaw,close,afloat,dusk)
     road.visible=z<-240||x>370
     if(road.visible){
       cars(g.time)

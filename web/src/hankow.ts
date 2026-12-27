@@ -263,6 +263,14 @@ function westernStreet(group:T.Group,art:Art){
   // High retaining wall, service doors, ceramic fins and shaded ramp returns.
   for(let i=0;i<16;i++){
     const x=101.3+i*4.84
+    // The two bays facing Peking Road have a recessed service court. Keep the
+    // back facing the road here. urbanCanton supplies the inner returns.
+    if(i===8||i===9){
+      m.box('#a49882',x,2.5,-31.99,4.86,5,.42)
+      m.box('#dfd1b3',x,4.86,-32.2,4.94,.54,1.29)
+      m.box('#827460',x,2.26,-32.23,4.41,3.56,.14)
+      continue
+    }
     m.box('#a49882',x,2.5,-28.7,4.86,5,7)
     m.box('#dfd1b3',x,4.86,-32.2,4.94,.54,1.29)
     m.box('#827460',x,2.26,-32.19,4.41,3.56,.14)

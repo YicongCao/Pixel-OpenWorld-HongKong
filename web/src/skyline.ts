@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type { SolarLight } from './solar'
+import { urbanHorizon } from './urbanHorizon.ts'
 
 // A cylindrical strip in world bearings. +X faces the island, +Z faces west,
 // and the wrap seam is north. Composed silhouettes only, no terrain or route data.
@@ -45,75 +46,24 @@ function panorama() {
     }
   }
 
-  function tower(x: number, w: number, h: number, depth: number, crown = 'flat') {
-    const litSide = Math.floor(w * (rand() * 0.34 + 0.24))
-    const pitch = rand() > 0.6 ? 4 : 3
-    // Reserve separate bands in G for warm, cool and neon. Use a consistent
-    // light temperature for the whole footprint, including the rooftop.
-    const cool = x % 3 === 0 || w >= 22 || crown === 'diagonal'
-    const lit = (tone: number) => (cool ? 120 : 16) + tone
-    for (let i = 0; i < w; i++) {
-      const dx = Math.abs(i - (w - 1) / 2)
-      let top = h
-      if (crown === 'taper') top -= Math.floor((dx / (w / 2)) ** 3 * 21)
-      if (crown === 'spire') top -= Math.floor(dx * 1.9)
-      if (crown === 'diagonal') top -= i
-      if (crown === 'stepped' && dx > w * 0.34) top -= 5
-      const shade = depth - (i < litSide ? 30 : 0) + (i % 5 === 0 ? 6 : 0)
-      stroke(x + i, 0, top, shade)
-      for (let y = 3; y < top - 1; y += pitch) {
-        const bright = i % 3 !== 0 && rand() < .36
-        stroke(x + i, y, 1, shade + 13, bright ? lit(22 + Math.floor(rand() * 72)) : 0)
+  // An irregular band of much smaller foothill buildings stays behind
+  // the parallax layer. Landmark profiles belong only to the 3D silhouettes.
+  for(const near of [false,true]){
+    for(let x=0;x<width;){
+      const w=Math.floor(4+rand()*(near?12:8))
+      const a=x/width*tau
+      const cluster=.68+Math.sin(a*11)*.19+Math.cos(a*23)*.12
+      const h=Math.floor((near?4:10)+cluster*rand()*(near?23:40))
+      const depth=(near?153:109)+Math.floor(rand()*42)
+      const tone=rand()<.4?122:16
+      for(let i=0;i<w;i++){
+        const shade=depth-(i<w*.3?28:0)
+        stroke(x+i,0,h,shade)
+        for(let y=2;y<h-1;y+=3)if(i%3!==0&&rand()<.32)stroke(x+i,y,1,shade+9,tone+rand()*76)
       }
-      if (crown === 'diagonal') {
-        for (let y = 0; y < top; y++) {
-          if (Math.abs(y % (2 * w) - w) === i) stroke(x + i, y, 1, 104, lit(98))
-        }
-      }
-      if (crown === 'taper' && (i % 4 === 1 || dx >= w/2 - 1)) {
-        stroke(x + i, top - 19, 19, depth, lit(64))
-      }
-      if (crown === 'spire' || w >= 24) stroke(x + i, top - 3, 2, depth, lit(95))
-      if (w >= 24 && i % 4 === 0) stroke(x + i, top - 37, 29, depth, lit(72))
-      if (crown === 'stepped' && h > 37 && x % 3 === 0) stroke(x + i, top - 2, 1, depth, 255)
-    }
-    const mid = x + Math.floor(w / 2)
-    if (crown === 'spire' || crown === 'diagonal') {
-      const mast = crown === 'spire' ? mid : x + 2
-      stroke(mast, h - 2, 18, depth)
-      stroke(mast, h + 16, 1, 126, 255)
-      if (crown === 'diagonal') stroke(mast + 3, h - 5, 18, depth)
-    } else if (crown === 'taper') {
-      for (const i of [-4, -2, 2, 4]) stroke(mid + i, h - 3, 6, depth)
-    } else if (w > 6) {
-      for (let i = -2; i <= 2; i++) stroke(mid + i, h, 2, depth)
+      x+=w+Math.floor(rand()*3)
     }
   }
-
-  function blocks(near: boolean) {
-    for (let x = 0; x < width;) {
-      const w = Math.floor((near ? 7 : 4) + rand() * (near ? 13 : 9))
-      const a = x / width * tau
-      const cluster = 0.76 + Math.sin(a * 11) * 0.16 + Math.cos(a * 23) * 0.11
-      const h = Math.floor((near ? 10 : 18) + cluster * rand() * (near ? 38 : 64))
-      const depth = (near ? 170 : 105) + Math.floor(rand() * 48)
-      tower(x, w, h, depth, rand() > 0.56 ? 'stepped' : 'flat')
-      x += w + Math.floor(rand() * 3)
-    }
-  }
-  blocks(false)
-  // Wan Chai to Central, then the West Kowloon cluster. Bearings are staged around
-  // the Canton Road sample. ICC and Cullinan footprints 25590249, 25608721, 200726114.
-  const col = (angle: number) => Math.round((0.5 + angle / 360) * width)
-  tower(col(-1), 17, 92, 154, 'spire')
-  tower(col(31), 19, 102, 175, 'diagonal')
-  tower(col(39), 22, 113, 161, 'taper')
-  tower(col(44), 15, 73, 148, 'spire')
-  tower(col(123), 17, 90, 155, 'stepped')
-  tower(col(128), 30, 153, 183)
-  tower(col(134), 18, 98, 171, 'stepped')
-  tower(col(137), 18, 93, 160, 'stepped')
-  blocks(true)
   // Cumulus banks. Overlapping lobes share a base and have narrow sunlit
   // rims above broad, stepped shadows. Paint once, then move by world bearing.
   for (let i = 0; i < 48; i++) {
@@ -160,7 +110,7 @@ function panorama() {
 
 export function skyline(scene: T.Scene) {
   const uniforms = {
-    strip: { value: panorama() }, urban: { value: true },
+    strip: { value: panorama() }, urban: { value: true }, hour: { value: 14 },
     night: { value: 0 }, twilight: { value: 0 }, wet: { value: 0 }, drift: { value: 0 },
     sun: { value: new T.Vector3() }, zenith: { value: new T.Color() }, haze: { value: new T.Color() },
     mist: { value: new T.Color('#a8cddd') },
@@ -244,7 +194,7 @@ export function skyline(scene: T.Scene) {
         city += lamp * lights * (.88-.51*wet) * smoothstep(.02,.86,night+.31*twilight);
         vec3 color = mix(sky,city,smoothstep(0.,.126,depth));
         // Continue the scene fog below the skyline, including distant street ends.
-        color = mix(mist,color,smoothstep(-.023,.042,elev));
+        color = mix(mist,color,smoothstep(-.029,.008,elev));
         gl_FragColor = vec4(color,1.);
         #include <colorspace_fragment>
       }`,
@@ -253,8 +203,12 @@ export function skyline(scene: T.Scene) {
   sky.name = 'Skyline · Victoria Harbour / Kowloon'
   sky.frustumCulled = false
   sky.renderOrder = 1000
+  const towers=urbanHorizon(sky,uniforms)
   scene.add(sky)
   return (camera: T.Camera, night: number, urban = camera.position.x <= 2300 && camera.position.z <= 5000, light: SolarLight) => {
+    const {x,z}=camera.position
+    towers.visible=urban&&x> -780&&x<1490&&z> -1250&&z<1670
+    uniforms.hour.value=light.hour
     uniforms.urban.value = urban
     uniforms.night.value = T.MathUtils.clamp(night, 0, 1)
     uniforms.twilight.value = light.twilight

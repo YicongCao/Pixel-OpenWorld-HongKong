@@ -15,7 +15,7 @@ import assert from 'node:assert/strict'
 // Plan, elapsed seconds (without fast-forwarded waits), chapter, light,
 // view number, weather and optional seat. The hour is set after travelling to the shot.
 const solar=process.argv.includes('--solar')
-const collection=['planner','star','tram','market','west','mody'].find(key=>process.argv.includes('--'+key))
+const collection=['window','planner','star','tram','market','west','mody'].find(key=>process.argv.includes('--'+key))
 const street=collection?(await import('./'+collection+'-cuts.mjs')).cuts(process.argv):null
 const shots=street?street.shots:solar?[
   [null,0,'廣東道',4.95],
@@ -164,7 +164,9 @@ try{
   const manifest=[]
   for(const [i,[,,name,,lens=0]] of shots.entries()){
     const stem=String(i).padStart(2,'0')
-    const state=await page.evaluate(([slot,value,rate,lens])=>{
+    const state=await page.evaluate(([slot,value,rate,lens,glance])=>{
+      if(window.lastGlance)window.dispatchEvent(new KeyboardEvent('keyup',{code:window.lastGlance}))
+      window.lastGlance=glance
       const click=id=>document.getElementById(id).click()
       localStorage.setItem(slot,value)
       click('pause');click('load')
@@ -174,10 +176,11 @@ try{
       const current=window.tick(rate)
       const n=current.phase==='seated'?lens:(lens-current.zoom+3)%3
       for(let j=0;j<n;j++)click('zoom')
+      if(glance)window.dispatchEvent(new KeyboardEvent('keydown',{code:glance}))
       let s
       for(let j=0;j<24;j++)s=window.tick(rate)
       return s
-    },[slot,saves[i],rate,lens])
+    },[slot,saves[i],rate,lens,shots[i][7]])
     manifest.push({shot:i,source:shots[i],state})
     console.log(stem,name,state.phase,state.line,state.lens,Math.round(state.time))
     for(let j=0;j<(indexOnly?1:rate*seconds[i]);j++){

@@ -8,7 +8,7 @@ import { streetLife } from './nathanLife'
 const g=0.22, north=-1, south=1
 // West and east returns. A side street alone never opens a crossing on Nathan Road.
 type Junction=[number,number,string,string,number] // X, width, Chinese, English, +1 west / -1 east / 0 both
-const openings:Junction[]=[
+export const openings:Junction[]=[
   [187,8,'中間道','Middle Road',0],[143,8,'北京道','Peking Road',1],
   [121,8,'麼地道','Mody Road',-1],[87,6,'加拿分道','Carnarvon Road',-1],
   [66,10,'海防道','Haiphong Road',1],[62,6,'堪富利士道','Humphreys Avenue',-1],
@@ -127,8 +127,8 @@ function surface(scene:T.Object3D, art:Art, light:T.Material, road:T.MeshLambert
             // From Nelson Street the camera can reach the opposite end of
             // the block. Cut the returns independently, keeping the pavement.
             const walls=s>0&&(p===-952||p===-907)?new Module():m
-            walls.box('#605e63',u,6.2,s*31.73,w+3,12.4,1)
-            for(let r=0;r<3;r++) walls.box('#34343f',u,2.75+r*3.04,s*31.1,w+1,1.93,0.39)
+            // The returns now meet the deeper street cells or the recessed
+            // courtyard in urbanFronts. Do not put a wall across their mouths.
             for(let r=0;r<7;r++)m.box('#cb9138',u+(r-3)*w/7,0.223,s*10.161,w*0.064,0.008,1.166)
             m.box('#eae2c9',u,0.22,s*11.62,w-0.161,0.013,0.221)
             for(const d of [-1,1]) {

@@ -1,5 +1,7 @@
 # 广东道 demo 数据
 
+[车窗和码头轮廓](window-edges.json) · OSM 2026-12-25，派生舞台 XZ、楼层和非通行车道。见[来源及复算](../../../references/blocks/tst-canton-demo/window-edges.md)。
+
 [西九公共通道](west-walk.json)收录站口和分层折线。运行 [build_west_walk.py](../../../scripts/build_west_walk.py) 的 `--check` 可离线校核。
 
 [尖东步行](mody-walk.json)含 33 段行人网、两端短接和核对编号。用 [build_mody_walk.py](../../../scripts/build_mody_walk.py) 的 `--check` 离线复算。
