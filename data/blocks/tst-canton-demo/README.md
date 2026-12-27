@@ -1,5 +1,7 @@
 # 广东道 demo 数据
 
+旺角东、太子站外和花园街支路 · [prince-walk.json](prince-walk.json) · [来源及复算](../../../references/blocks/tst-canton-demo/prince-walk.md)
+
 [会展、金钟与中环](north-walk.json) · [来源与复算](../../../references/blocks/tst-canton-demo/north-walk.md)。原 68 与 99 段调查、添马平台回绕、海边支线、夏悫道室外绕行分别保留。开放进度见[计划](../../../docs/06-production/map-expansion.md)。
 
 [波斯富街至菲林明道步线](lockhart-walk.json) · [骨架详图](lockhart-walk.svg) · [原始来源与复算](../../../references/blocks/tst-canton-demo/lockhart-walk.md)。118 段原始行人路径与 45E 站岛接驳分开，保留香港 1980 方格网与高程，未替换游戏坐标。

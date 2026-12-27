@@ -1,0 +1,110 @@
+{
+  "times": [
+    {
+      "index": 71,
+      "title": "尖沙咀 → 旺角東 → 太子",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "太子站 B2 外",
+      "day": 5,
+      "hour": 7,
+      "rain": false,
+      "endRain": false,
+      "seat": 0,
+      "seconds": 601.85,
+      "rail": 0,
+      "buses": [
+        "2"
+      ]
+    },
+    {
+      "index": 72,
+      "title": "太子 → 花園街 → 尖沙咀",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 5,
+      "hour": 7,
+      "rain": false,
+      "endRain": false,
+      "seat": 0,
+      "seconds": 1164.2,
+      "rail": 0,
+      "buses": [
+        "2"
+      ]
+    }
+  ],
+  "night": [
+    {
+      "index": 71,
+      "title": "尖沙咀 → 旺角東 → 太子",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "太子站 B2 外",
+      "day": 6,
+      "hour": 21,
+      "rain": false,
+      "endRain": false,
+      "seat": 1,
+      "seconds": 601.85,
+      "rail": 0,
+      "buses": [
+        "2"
+      ]
+    },
+    {
+      "index": 72,
+      "title": "太子 → 花園街 → 尖沙咀",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 6,
+      "hour": 21,
+      "rain": false,
+      "endRain": false,
+      "seat": 1,
+      "seconds": 1164.2,
+      "rail": 0,
+      "buses": [
+        "2"
+      ]
+    }
+  ],
+  "wet": [
+    {
+      "index": 71,
+      "title": "尖沙咀 → 旺角東 → 太子",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "太子站 B2 外",
+      "day": 0,
+      "hour": 18,
+      "rain": true,
+      "endRain": true,
+      "seat": 2,
+      "seconds": 601.85,
+      "rail": 0,
+      "buses": [
+        "2"
+      ]
+    },
+    {
+      "index": 72,
+      "title": "太子 → 花園街 → 尖沙咀",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 0,
+      "hour": 18,
+      "rain": true,
+      "endRain": true,
+      "seat": 2,
+      "seconds": 1165.25,
+      "rail": 0,
+      "buses": [
+        "2"
+      ]
+    }
+  ]
+}

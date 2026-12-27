@@ -1,5 +1,7 @@
 # 广东道 Three.js 试走
 
+[旺角东到太子](../docs/08-blocks/tst-canton-demo/prince-walk.md) · 早市直走 `?walk=prince`，收档时折返 `?walk=prince-return`。按 B 选「聯程」的「尖沙咀 → 旺角東 → 太子」会走进旺角东站外和排档支路，「太子 → 花園街 → 尖沙咀」坐九巴 2 号回程。
+
 [中环与金钟](../docs/08-blocks/tst-canton-demo/chater-walk.md) · 周日午间从中环站 A 走到金钟站 A 用 `/?walk=chater`，平日傍晚反向走到中环 7 号码头用 `/?walk=chater-return`。从广东道按 B →「聯程」可选「天星小輪 → 遮打道 → 金鐘」或「金鐘 → 遮打花園 → 天星小輪」。
 
 [会展至金钟海滨](../docs/08-blocks/tst-canton-demo/north-walk.md) · 以 `/?walk=expo` 从会展入口走向海边，以 `/?walk=expo-return` 从金钟站 A 走回会展。两项均直接开始新游戏，不自动存档。广东道出发时，按 B →「聯程」选「會展 → 金鐘海濱 → 尖沙咀」，或选「金鐘 → 分域碼頭街 → 灣仔」。

@@ -342,9 +342,16 @@ function skyline(scene:T.Object3D) {
   const tones=['#91827f','#a19a91','#71767f','#89858a','#a68f84','#857b79','#839193']
   for(const [, ,a,b,c,d] of context.ring){
     const x=(a+b)/2,z=(c+d)/2,w=b-a-.18,f=d-c-.18
+    // The north walk owns these plots in full depth. Keep the seeded
+    // choice of roof and lit windows stable for the rest of the old ring.
+    const h=7+Math.floor(4+rand()*8)*3.07,wall=tones[Math.floor(rand()*tones.length)]
+    if(a< -975&&c< -270&&d> -373){
+      for(let y=4;y<h-1;y+=3.075)rand()
+      continue
+    }
     const key=Math.floor(x/40)+','+Math.floor(z/40)
     if(!cells.has(key))cells.set(key,new Module())
-    const m=cells.get(key)!,h=7+Math.floor(4+rand()*8)*3.07,wall=tones[Math.floor(rand()*tones.length)]
+    const m=cells.get(key)!
     m.box(wall,x,h/2,z,w,h,f)
     m.box(iron,x,h,z,w+.136,.448,f+.136)
     m.box('#756d68',x,h+1.27,z,.39*w,2.28,.44*f)
@@ -362,7 +369,7 @@ function skyline(scene:T.Object3D) {
   for(const [key,m] of cells)m.finish(scene,'Argyle · skyline '+key)
   const m=new Module()
   m.box('#6e6a6a',-940,-.547,-276,292,.956,193)
-  for(const [x,z,w,d] of [[-998.8,-250,6.97,104],[-942,-296.427,128,5.93]]){
+  for(const [x,z,w,d] of [[-998.8,-232.48,6.97,68.96],[-921,-296.427,86,5.93]]){
     m.box('#454550',x,.209,z,w,.05,d)
     for(const s of sides){
       const sx=w>d?0:s*(w/2-.312),sz=w>d?s*(d/2-.35):0
@@ -395,7 +402,7 @@ export function argyle(scene:T.Object3D,art:Art){
     for(const {obj,box,centre,half} of forms){
       const back=obj.name.includes('skyline')
       obj.visible=box.distanceToPoint(point)<(back?93:49)
-      if(!obj.visible||back)continue
+      if(!obj.visible||back&&!(p.x< -972&&p.z< -266))continue
       const x=centre.x-p.x,z=centre.z-p.z
       const side=Math.abs(x*v-z*u)-Math.abs(v)*half.x-Math.abs(u)*half.z
       const front=x*u+z*v

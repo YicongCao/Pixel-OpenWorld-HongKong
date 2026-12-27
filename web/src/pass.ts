@@ -15,6 +15,7 @@ import {h1Stops,nightStops} from './eastLinksLayout'
 import {controlled,lockCrossings} from './lockhartLayout'
 import {hungStairs,museumArms} from './hungHomLayout'
 import {modyStairs} from './modyWalkLayout'
+import {princeEscalators,princeRamps,princeSlope} from './princeLayout'
 import {crossingFrom} from './sideStreets'
 import { catalogue } from './catalogue'
 import { beginRoute,breakPoints,onward,rangeOf,resumeRoute } from './leisure'
@@ -345,7 +346,7 @@ export function pass(get: () => Game, release: () => void) {
           .map((stop,index)=>({line,stop,index}))).find(q=>gap(p,waitPoint(q.stop))<4.4 && p.y>0)
         const arm=crossingFrom(p)
         const entrance=nearbyEntrance(g)
-        const ramp=[...tstRamps,...centralRamps,...westLifts,...kowloonRamps,...nextRamps,austinCross,wanLift,...bbiLifts]
+        const ramp=[...tstRamps,...centralRamps,...westLifts,...kowloonRamps,...nextRamps,...princeEscalators.filter(([a])=>distance(a,p)<1.65),austinCross,wanLift,...bbiLifts]
           .map(pair=>({pair,d:Math.min(...pair.map(pt=>distance(pt,p)))}))
           .filter(c=>c.d<1.65).sort((a,b)=>a.d-b.d)[0]?.pair
         const island=tramIslands.findIndex(s=>gap(s.wait,p)<1.6&&Math.abs(p.y-.22)<.01)
@@ -371,7 +372,10 @@ export function pass(get: () => Game, release: () => void) {
         }else if(ramp){
           const other=distance(ramp[0],p)<1.65?ramp[1]:ramp[0]
           const up=(other.y??.22)>p.y
-          prompt=expoSlopes.some(s=>s===ramp)?(up?'沿斜道上平台':'沿斜道落地面'):
+          prompt=princeEscalators.some(r=>r===ramp)?(up?'乘扶手電梯上橋':'乘扶手電梯下行'):
+            ramp===princeSlope?(up?'沿斜道上行':'沿斜道下行'):
+            princeRamps.some(r=>r===ramp)?(up?'沿樓梯上行':'沿樓梯下行'):
+            expoSlopes.some(s=>s===ramp)?(up?'沿斜道上平台':'沿斜道落地面'):
             chaterStairs.some(s=>s===ramp)||expoStairs.some(s=>s===ramp)?(up?'沿樓梯上行':'沿樓梯下行'):hungStairs.some(s=>s===ramp)?(up?'上暢運道天橋':'沿樓梯落街'):westLifts.some(s=>s===ramp)?westLiftName(ramp[0].z,up):modyStairs.some(s=>s===ramp)?(up?'上梳士巴利道天橋':'沿樓梯落街'):bbiLifts.some(pair=>ramp===pair)?(up?'乘升降機到月台':'乘升降機到隧道'):ramp===wanLift?(up?'乘升降機上天橋':'乘升降機落街'):
             ramp===wanRamps[1]?(up?'乘扶手電梯上樓':'乘扶手電梯落樓'):up?'上樓':'落樓'
           interact=()=>go(g,other,false,prompt)
@@ -463,7 +467,7 @@ export function pass(get: () => Game, release: () => void) {
         }else message=g.board ? '步行往' + route.stops[g.from].name : g.destination?'步行往'+g.destination:'步行中'
         action = '取消'
       } else if (phase === 'crossing') message = '過馬路'
-      else if(phase==='ramp') message=p.x>240&&p.x<265&&p.z>50&&p.z<64?'天星碼頭 · 樓梯':p.z>9800?'機場 · 樓梯':p.z>5000?'大嶼山 · 步道':p.x<-3000?'沙田 · 樓梯':p.x>2300?'赤柱 · 平台':p.x>1080&&p.x<1280?(p.x>1185?'灣仔 · 街市':p.x>1130?'灣仔 · 利東街':'灣仔 · 柯布連道'):p.x>430?'港島 · 天橋':p.z< -500&&p.x<0?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x< -900?'旺角 · 扶手電梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
+      else if(phase==='ramp') message=p.x>240&&p.x<265&&p.z>50&&p.z<64?'天星碼頭 · 樓梯':p.z>9800?'機場 · 樓梯':p.z>5000?'大嶼山 · 步道':p.x<-3000?'沙田 · 樓梯':p.x>2300?'赤柱 · 平台':p.x>1080&&p.x<1280?(p.x>1185?'灣仔 · 街市':p.x>1130?'灣仔 · 利東街':'灣仔 · 柯布連道'):p.x>430?'港島 · 天橋':p.z< -500&&p.x<0?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x< -989&&p.z< -287?'旺角 · 聯運街步道':p.x< -900?'旺角 · 扶手電梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
       else if(phase==='lift') message='升降機'
       else if (phase === 'queue') {
         const seconds = Math.ceil(waitSeconds(g))

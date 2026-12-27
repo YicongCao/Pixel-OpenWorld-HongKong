@@ -22,6 +22,13 @@ let game = newGame()
 // Optional street previews create a fresh game at a public kerb and use
 // ordinary walking controls. Never overwrite or auto-load the save slot.
 const preview = query.get('walk')
+if (preview === 'prince' || preview === 'prince-return') {
+  const back=preview==='prince-return'
+  Object.assign(game.p,ports.get(back?'太子站 B2 外':'旺角站 E2')!)
+  const to=back?'旺角站 E2':'太子站 B2 外'
+  setHour(game,back?18.7:7.15)
+  go(game,ports.get(to)!,false,to)
+}
 if (preview === 'chater' || preview === 'chater-return') {
   const back=preview==='chater-return'
   Object.assign(game.p,ports.get(back?'金鐘站 A':'中環站 A')!)

@@ -1,0 +1,2166 @@
+{
+  "spawn": {
+    "x": -5,
+    "y": 0.22,
+    "z": -2
+  },
+  "current": {
+    "ports": 162,
+    "fromSpawn": 63,
+    "toSpawn": 63,
+    "both": 63,
+    "presets": 73,
+    "available": 52,
+    "pairs": 3925
+  },
+  "oneWay": [],
+  "betweenGroups": [],
+  "groups": [
+    {
+      "id": 0,
+      "spawn": true,
+      "count": 63,
+      "places": [
+        {
+          "name": "草地球場邊",
+          "x": -155.58,
+          "y": 0.22,
+          "z": 489.22,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "柯士甸站 F",
+          "x": -213.68,
+          "y": -4.1,
+          "z": 12.82,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "圓方 · 天橋",
+          "x": -291.7304393214744,
+          "y": 12.22,
+          "z": 366.2119201731373,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "藝術廣場平台",
+          "x": -195.6,
+          "y": 4.22,
+          "z": 396,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "半島酒店",
+          "x": 205,
+          "y": 0.22,
+          "z": -72.7,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "油麻地站 C",
+          "x": -620.56,
+          "y": 0.22,
+          "z": -187.97,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "油麻地街市",
+          "x": -457,
+          "y": 0.22,
+          "z": -106.15,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "旺角站 E1",
+          "x": -949.2,
+          "y": 0.22,
+          "z": -178.46,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "雅蘭中心",
+          "x": -930.8213691095738,
+          "y": 0.22,
+          "z": -181.16903543260722,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "環球貿易廣場",
+          "x": -305.5591629879248,
+          "y": 0.22,
+          "z": 366.7654558602929,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "西九文化區站",
+          "x": -193.14158131842856,
+          "y": 0.22,
+          "z": 499.0823178639095,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "藝術公園",
+          "x": -162.5,
+          "y": 0.22,
+          "z": 505,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "香港故宮文化博物館",
+          "x": -205.1,
+          "y": 0.22,
+          "z": 576.5,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "M+ 前地",
+          "x": -127.4,
+          "y": 0.22,
+          "z": 430.1,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "佐敦站 B1",
+          "x": -304.03,
+          "y": 0.22,
+          "z": -193.36,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "德成街 · 鍋心",
+          "x": -218.45,
+          "y": 0.22,
+          "z": -223.45,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "德成街 · 咖啡店",
+          "x": -227.45,
+          "y": 0.22,
+          "z": -232.5,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "尖沙咀站 · 中間道通道",
+          "x": 123.73,
+          "y": -4.1,
+          "z": -143.35,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "尖東站 J · 地面",
+          "x": 224,
+          "y": 0.22,
+          "z": -191,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "尖東站 J · 地下",
+          "x": 236,
+          "y": -4.1,
+          "z": -191,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "海濱長廊",
+          "x": 290.5,
+          "y": 0.22,
+          "z": -189.63,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "文化中心",
+          "x": 243,
+          "y": 0.22,
+          "z": -40,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "鐘樓",
+          "x": 271,
+          "y": 0.22,
+          "z": 6,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "天星碼頭",
+          "x": 265,
+          "y": 0.22,
+          "z": 46,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "海防道",
+          "x": 26.0655,
+          "y": 0.22,
+          "z": -2.8,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "尖沙咀站 A1",
+          "x": 56.86,
+          "y": 0.22,
+          "z": -141.5,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "文利大廈",
+          "x": 4.5,
+          "y": 0.22,
+          "z": -2.8,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "旺角站 D3",
+          "x": -986.79,
+          "y": 0.22,
+          "z": -221.65,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "惠豐中心",
+          "x": -990.17,
+          "y": 0.22,
+          "z": -213.66,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "旺角站 E2",
+          "x": -950.01,
+          "y": 0.22,
+          "z": -200.86,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "銀行中心廣場",
+          "x": -949,
+          "y": 0.22,
+          "z": -207.65,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "西洋菜南街",
+          "x": -930.7,
+          "y": 0.22,
+          "z": -221.65,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "山東街",
+          "x": -914.7,
+          "y": 0.22,
+          "z": -209.3,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "女人街",
+          "x": -932,
+          "y": 0.22,
+          "z": -243.66,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "龍豐 Mall",
+          "x": -949,
+          "y": 0.22,
+          "z": -251.05,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "NB 1906",
+          "x": -956.4,
+          "y": 0.22,
+          "z": -251.98,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "旺角電腦中心",
+          "x": -949,
+          "y": 0.22,
+          "z": -259.43,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "波鞋街",
+          "x": -932.5,
+          "y": 0.22,
+          "z": -273.89,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "THE FOREST",
+          "x": -959.62,
+          "y": 0.22,
+          "z": -274.84,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "空中花園",
+          "x": -964.01,
+          "y": 6.12,
+          "z": -284.36,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "亞皆老街天橋",
+          "x": -1007.5,
+          "y": 6.6,
+          "z": -352.03,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "旺角東站 B 外",
+          "x": -1097.22,
+          "y": 10.22,
+          "z": -349.22,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "弼街",
+          "x": -1144.32,
+          "y": 0.22,
+          "z": -301.43,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "花園街排檔",
+          "x": -1209.43,
+          "y": 0.22,
+          "z": -265.42,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "太子站 B2 外",
+          "x": -1226.21,
+          "y": 0.22,
+          "z": -207.92,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "九龍站 D1",
+          "x": -361.44,
+          "y": 12.22,
+          "z": 304.24,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "圓方中庭",
+          "x": -330.25,
+          "y": 12.22,
+          "z": 342.51,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "海隧轉乘站 · 往尖沙咀",
+          "x": -107.99790246927863,
+          "y": 0.22,
+          "z": -549.0576002439359,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "星光大道站",
+          "x": 241.10000000000002,
+          "y": 0.22,
+          "z": -324,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "尖東站 · 往天星碼頭",
+          "x": 241.10000000000002,
+          "y": 0.22,
+          "z": -202.96,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "香港文化中心站",
+          "x": 241.10000000000002,
+          "y": 0.22,
+          "z": -72.99,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "尖沙咀東 · 麼地道",
+          "x": 80.39379443950885,
+          "y": 0.22,
+          "z": -454.69205871225296,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "科學館徑",
+          "x": -38,
+          "y": 0.22,
+          "z": -507,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "暢運道天橋",
+          "x": -74,
+          "y": 6.82,
+          "z": -528,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "海底隧道巴士轉乘站",
+          "x": -110.57234315505663,
+          "y": 0.22,
+          "z": -584.1915963440377,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "紅磡站 D1 外",
+          "x": -62.3,
+          "y": 6.82,
+          "z": -580.44,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "北京道站",
+          "x": 164.34,
+          "y": 0.22,
+          "z": -1.8,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "柯士甸站 C",
+          "x": -293.16,
+          "y": -8.1,
+          "z": 71.01,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "香港西九龍站 A",
+          "x": -289.4,
+          "y": -8.1,
+          "z": 88.47,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "香港西九龍站 M",
+          "x": -258.09,
+          "y": 6.22,
+          "z": 175.96,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "圓方 · 西九龍站入口",
+          "x": -259.63,
+          "y": 6.22,
+          "z": 210.6,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "圓方 · 金區",
+          "x": -264,
+          "y": 12.22,
+          "z": 354.48,
+          "fromSpawn": true,
+          "toSpawn": true
+        },
+        {
+          "name": "尖沙咀碼頭 · 中環線",
+          "x": 266.80334364982195,
+          "y": 5.22,
+          "z": 120.21081976617243,
+          "fromSpawn": true,
+          "toSpawn": true
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "spawn": false,
+      "count": 62,
+      "places": [
+        {
+          "name": "灣仔站 A3",
+          "x": 1125.72,
+          "y": 0.22,
+          "z": -27.71,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "柯布連道升降機",
+          "x": 1091,
+          "y": 6.6,
+          "z": -23.69,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "柯布連道",
+          "x": 1116.41,
+          "y": 0.22,
+          "z": -34.319,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "修頓遊樂場",
+          "x": 1106.08,
+          "y": 0.22,
+          "z": 20.533,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "修頓看台",
+          "x": 1106.03,
+          "y": 0.22,
+          "z": 42.23,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "修頓場館",
+          "x": 1128.45690238312,
+          "y": 0.22,
+          "z": -12,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "和昌大押",
+          "x": 1137.1887327604197,
+          "y": 0.22,
+          "z": 65.8,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "盧押道",
+          "x": 1125.9649632582052,
+          "y": 0.22,
+          "z": 38,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "莊士敦道",
+          "x": 1144.5718570743677,
+          "y": 0.22,
+          "z": -24.35,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "汕頭街",
+          "x": 1141.7935716107286,
+          "y": 0.22,
+          "z": 32.57,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "菲林明道",
+          "x": 1122.9795002993342,
+          "y": 0.22,
+          "z": -122.4,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "灣仔道",
+          "x": 1146.8810355692794,
+          "y": 0.22,
+          "z": -104,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "畢打街",
+          "x": 731,
+          "y": 0.22,
+          "z": 615.3,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "雪廠街",
+          "x": 773.1190035326098,
+          "y": 0.22,
+          "z": 591.6330591855528,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "遮打道",
+          "x": 792.2229001698449,
+          "y": 0.22,
+          "z": 546.510546697064,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "遮打花園",
+          "x": 832.8942628639853,
+          "y": 0.22,
+          "z": 490.97244935297334,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "紅棉路天橋",
+          "x": 882.5,
+          "y": 6.6,
+          "z": 467.31,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "金鐘道天橋",
+          "x": 897.12,
+          "y": 9.57,
+          "z": 441.76,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "德立街",
+          "x": 915.446,
+          "y": 0.22,
+          "z": 398,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "添馬街",
+          "x": 919.41,
+          "y": 0.22,
+          "z": 347.22,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "夏慤道天橋",
+          "x": 918.38,
+          "y": 6.6,
+          "z": 332.93,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "會展車道旁",
+          "x": 924,
+          "y": 0.22,
+          "z": -36.6,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "港灣道天橋",
+          "x": 903.5,
+          "y": 6.6,
+          "z": 45,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "分域碼頭街",
+          "x": 881,
+          "y": 0.22,
+          "z": 106,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "龍合街安全島",
+          "x": 862.8851149315633,
+          "y": 0.22,
+          "z": 162.59800378342933,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "立法會道",
+          "x": 836,
+          "y": 0.22,
+          "z": 233,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "添馬公園平台",
+          "x": 805,
+          "y": 6.6,
+          "z": 260,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "金鐘海濱",
+          "x": 750.63,
+          "y": 0.22,
+          "z": 265.22,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "駱克道",
+          "x": 1012.6060975609756,
+          "y": 0.22,
+          "z": -438.59512195121954,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "堅拿道天橋底",
+          "x": 1033.1939024390244,
+          "y": 0.22,
+          "z": -405.40487804878046,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "馬師道",
+          "x": 1050.0157751606737,
+          "y": 0.22,
+          "z": -327.2051962953707,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "杜老誌道",
+          "x": 1061.4183116507188,
+          "y": 0.22,
+          "z": -246.4486857161485,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "史釗域道",
+          "x": 1068.8916616507188,
+          "y": 0.22,
+          "z": -191.8986857161485,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "軒尼詩道安全島",
+          "x": 1095.42,
+          "y": 0.22,
+          "z": -189,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "譚臣道",
+          "x": 1112.35,
+          "y": 0.22,
+          "z": -129,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "灣仔站 D",
+          "x": 1137.79,
+          "y": -5.6,
+          "z": 16.84,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "利東街",
+          "x": 1180.01,
+          "y": 0.22,
+          "z": 30.76,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "太原街",
+          "x": 1172.1689636046572,
+          "y": 0.22,
+          "z": -15.466173822424345,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "交加街",
+          "x": 1186.2470928145617,
+          "y": 0.22,
+          "z": -23.87969757671528,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "灣仔街市",
+          "x": 1214.2,
+          "y": 1.96,
+          "z": -32.74,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "藍屋",
+          "x": 1271.9624209228043,
+          "y": 0.22,
+          "z": -36.40241140643704,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "香港站 A",
+          "x": 653.56,
+          "y": 6.6,
+          "z": 572.98,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "波斯富街",
+          "x": 983.51,
+          "y": 0.22,
+          "z": -462.7,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "會展港灣道入口",
+          "x": 919,
+          "y": 6.6,
+          "z": -40,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "柯布連道天橋",
+          "x": 1044,
+          "y": 6.6,
+          "z": -34,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "中環7號碼頭",
+          "x": 542,
+          "y": 0.22,
+          "z": 463,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "國際金融中心平台",
+          "x": 615,
+          "y": 10.8,
+          "z": 555,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "中環行人天橋",
+          "x": 650,
+          "y": 6.6,
+          "z": 573,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "銅鑼灣站 C",
+          "x": 1013.98,
+          "y": 0.22,
+          "z": -488.77,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "灣仔站 A5",
+          "x": 1105.52,
+          "y": 6.6,
+          "z": -28.85,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "金鐘站 A",
+          "x": 940.7,
+          "y": 0.22,
+          "z": 331.21,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "中環站 A",
+          "x": 719.62,
+          "y": 0.22,
+          "z": 630.14,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "添馬公園",
+          "x": 815.4,
+          "y": 0.22,
+          "z": 274.5,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "伊利莎伯大廈",
+          "x": 952.7260624935084,
+          "y": 0.22,
+          "z": -429.1879981731177,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "香港會議展覽中心",
+          "x": 943.663470252415,
+          "y": 0.22,
+          "z": -63.856818885946424,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "中環碼頭 - 天星小輪",
+          "x": 544.817672390962,
+          "y": 0.22,
+          "z": 487.488803536981,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "中環7號碼頭 · 上層",
+          "x": 522.4198862313948,
+          "y": 3.62,
+          "z": 442.23033113387515,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "41E · 盧押道",
+          "x": 1129.699731851842,
+          "y": 0.22,
+          "z": 41.2549325994729,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "43E · 柯布連道",
+          "x": 1132.4035775856814,
+          "y": 0.22,
+          "z": -12.921227472949347,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "45E · 菲林明道",
+          "x": 1128.9722479865766,
+          "y": 0.22,
+          "z": -118.26448690419271,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "56W · 柯布連道",
+          "x": 1141.2150602528645,
+          "y": 0.22,
+          "z": -36.503570831362865,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "58W · 汕頭街",
+          "x": 1138.0591872129999,
+          "y": 0.22,
+          "z": 29.28412056896342,
+          "fromSpawn": false,
+          "toSpawn": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "spawn": false,
+      "count": 2,
+      "places": [
+        {
+          "name": "青嶼轉車站 · 往市區",
+          "x": -2932.5970682855946,
+          "y": 0.22,
+          "z": 5490.836109398123,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "青嶼轉車站 · 往樂園",
+          "x": -2884.2019844734637,
+          "y": 0.22,
+          "z": 5484.142181856723,
+          "fromSpawn": false,
+          "toSpawn": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "spawn": false,
+      "count": 6,
+      "places": [
+        {
+          "name": "迪欣湖巴士站",
+          "x": -1946.07,
+          "y": 0.22,
+          "z": 5837.54,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "迪士尼巴士總站",
+          "x": -1787.5760467254622,
+          "y": 0.22,
+          "z": 5492.378209121464,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "迪士尼站 A",
+          "x": -1728.51,
+          "y": 0.22,
+          "z": 5516.35,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "迎樂路廣場",
+          "x": -1643.37,
+          "y": 0.22,
+          "z": 5518.22,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "迪士尼公共運輸交匯處",
+          "x": -1779.64,
+          "y": 0.22,
+          "z": 5497.25,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "迪欣湖",
+          "x": -2013.64,
+          "y": 0.22,
+          "z": 5839.06,
+          "fromSpawn": false,
+          "toSpawn": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "spawn": false,
+      "count": 7,
+      "places": [
+        {
+          "name": "機場站 A",
+          "x": -2539.79,
+          "y": 12.4,
+          "z": 10492.17,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "機場站 D",
+          "x": -2542.09,
+          "y": 6.6,
+          "z": 10492.52,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "T1 抵港大堂",
+          "x": -2538.009583057527,
+          "y": 6.6,
+          "z": 10516.446423037816,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "T1 離港大堂",
+          "x": -2531.5519556146755,
+          "y": 18.2,
+          "z": 10539.765452773407,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "T1 觀景窗",
+          "x": -2519.748323816791,
+          "y": 18.2,
+          "z": 10551.332664035415,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "T1 落客區",
+          "x": -2553.2567993733915,
+          "y": 21.4,
+          "z": 10508.271161903316,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "機場巴士總站",
+          "x": -2443.5993693850273,
+          "y": 0.22,
+          "z": 10458.099913679389,
+          "fromSpawn": false,
+          "toSpawn": false
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "spawn": false,
+      "count": 2,
+      "places": [
+        {
+          "name": "海洋公園站 A",
+          "x": 2523.62,
+          "y": 0.22,
+          "z": 178.51,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "海洋公園站",
+          "x": 2570.82117760636,
+          "y": 0.22,
+          "z": 189.44761120681724,
+          "fromSpawn": false,
+          "toSpawn": false
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "spawn": false,
+      "count": 4,
+      "places": [
+        {
+          "name": "深水灣泳灘",
+          "x": 2811.753042748689,
+          "y": 0.22,
+          "z": -393.5470123931022,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "深水灣泳灘入口",
+          "x": 2848.1631643246346,
+          "y": 0.22,
+          "z": -437.1780236903996,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "深水灣 · 往赤柱站",
+          "x": 2817.595049214999,
+          "y": 0.22,
+          "z": -443.5031117248914,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "深水灣 · 往海洋公園站",
+          "x": 2756.8474655258237,
+          "y": 0.22,
+          "z": -375.9567426446316,
+          "fromSpawn": false,
+          "toSpawn": false
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "spawn": false,
+      "count": 3,
+      "places": [
+        {
+          "name": "淺水灣泳灘",
+          "x": 3211.195635427397,
+          "y": 0.22,
+          "z": -734.1951236404507,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "淺水灣海灘 · 往赤柱站",
+          "x": 3160.325024345241,
+          "y": 0.22,
+          "z": -725.1040000504831,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "淺水灣海灘 · 往海洋公園站",
+          "x": 3169.151015658238,
+          "y": 0.22,
+          "z": -706.0616924869837,
+          "fromSpawn": false,
+          "toSpawn": false
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "spawn": false,
+      "count": 8,
+      "places": [
+        {
+          "name": "赤柱廣場平台",
+          "x": 4225,
+          "y": 5.02,
+          "z": -1237,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "赤柱市場",
+          "x": 4253.05,
+          "y": 0.22,
+          "z": -1328.7,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "赤柱大街",
+          "x": 4271.73,
+          "y": 0.22,
+          "z": -1308.01,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "美利樓",
+          "x": 4279,
+          "y": 0.22,
+          "z": -1233.56,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "卜公碼頭",
+          "x": 4328,
+          "y": 0.22,
+          "z": -1240,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "赤柱廣場站",
+          "x": 4171.473367340466,
+          "y": 0.22,
+          "z": -1213.4576743136508,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "赤柱村站",
+          "x": 4254.89,
+          "y": 0.22,
+          "z": -1381.69,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "赤柱警署站",
+          "x": 4282.64,
+          "y": 0.22,
+          "z": -1366.2900000000002,
+          "fromSpawn": false,
+          "toSpawn": false
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "spawn": false,
+      "count": 1,
+      "places": [
+        {
+          "name": "赤柱監獄站",
+          "x": 4447.52,
+          "y": 0.22,
+          "z": -1562.5900000000001,
+          "fromSpawn": false,
+          "toSpawn": false
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "spawn": false,
+      "count": 4,
+      "places": [
+        {
+          "name": "沙田站 A3",
+          "x": -3960.78,
+          "y": 6.6,
+          "z": -1542.84,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "新城市廣場",
+          "x": -3931.2399089226237,
+          "y": 6.6,
+          "z": -1566.588589834773,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "沙田大會堂",
+          "x": -3885.0411363303992,
+          "y": 6.6,
+          "z": -1599.2635636063303,
+          "fromSpawn": false,
+          "toSpawn": false
+        },
+        {
+          "name": "沙田公園",
+          "x": -3819.5976585322232,
+          "y": 0.22,
+          "z": -1644.9439140174165,
+          "fromSpawn": false,
+          "toSpawn": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "index": 0,
+      "title": "旺角 → 西九 → 尖東",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 1,
+      "title": "旺角 → 尖東 → 柯士甸",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 2,
+      "title": "油麻地街市 → 旺角",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 3,
+      "title": "彌敦道雙向",
+      "start": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8
+      },
+      "available": true
+    },
+    {
+      "index": 4,
+      "title": "圓方 → 藝術廣場 → M+",
+      "start": {
+        "x": -305.5591629879248,
+        "y": 0.22,
+        "z": 366.7654558602929
+      },
+      "available": true
+    },
+    {
+      "index": 5,
+      "title": "尖東 → 灣仔 → 中環碼頭",
+      "start": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8
+      },
+      "available": true
+    },
+    {
+      "index": 6,
+      "title": "銅鑼灣 → 灣仔會展 → 金鐘",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 7,
+      "title": "中環碼頭 → 尖沙咀",
+      "start": {
+        "x": 719.62,
+        "y": 0.22,
+        "z": 630.14
+      },
+      "available": false
+    },
+    {
+      "index": 8,
+      "title": "灣仔 → 金鐘 → 尖沙咀",
+      "start": {
+        "x": 1105.52,
+        "y": 6.6,
+        "z": -28.85
+      },
+      "available": false
+    },
+    {
+      "index": 9,
+      "title": "銅鑼灣 → 中環 → 尖沙咀",
+      "start": {
+        "x": 1013.98,
+        "y": 0.22,
+        "z": -488.77
+      },
+      "available": false
+    },
+    {
+      "index": 10,
+      "title": "金鐘 → 添馬公園 → 尖沙咀",
+      "start": {
+        "x": 940.7,
+        "y": 0.22,
+        "z": 331.21
+      },
+      "available": false
+    },
+    {
+      "index": 11,
+      "title": "沙田 → 紅磡 → 文化中心",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 12,
+      "title": "尖東 → 麼地道 → 銅鑼灣",
+      "start": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8
+      },
+      "available": true
+    },
+    {
+      "index": 13,
+      "title": "紅磡 → 星光大道 → 鐘樓",
+      "start": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8
+      },
+      "available": true
+    },
+    {
+      "index": 14,
+      "title": "河畔、維港與中環碼頭",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 15,
+      "title": "海洋公園 → 赤柱 → 海洋公園",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 16,
+      "title": "海防道與尖沙咀海旁",
+      "start": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8
+      },
+      "available": true
+    },
+    {
+      "index": 17,
+      "title": "廣東道上層短遊",
+      "start": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8
+      },
+      "available": true
+    },
+    {
+      "index": 18,
+      "title": "沙田河畔 → 紅磡",
+      "start": {
+        "x": -3960.78,
+        "y": 6.6,
+        "z": -1542.84
+      },
+      "available": false
+    },
+    {
+      "index": 19,
+      "title": "紅磡 → 尖沙咀海旁",
+      "start": {
+        "x": -62.3,
+        "y": 6.82,
+        "z": -580.44
+      },
+      "available": true
+    },
+    {
+      "index": 20,
+      "title": "海洋公園 → 尖沙咀",
+      "start": {
+        "x": 2523.62,
+        "y": 0.22,
+        "z": 178.51
+      },
+      "available": false
+    },
+    {
+      "index": 21,
+      "title": "赤柱 → 深水灣 → 尖沙咀",
+      "start": {
+        "x": 4282.64,
+        "y": 0.22,
+        "z": -1366.2900000000002
+      },
+      "available": false
+    },
+    {
+      "index": 22,
+      "title": "旺角、港島南與維港夜色",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 23,
+      "title": "西九市集與草地球場",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 24,
+      "title": "藝術公園 → 草地球場",
+      "start": {
+        "x": -162.5,
+        "y": 0.22,
+        "z": 505
+      },
+      "available": true
+    },
+    {
+      "index": 25,
+      "title": "中環 → 機場 → 圓方",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 26,
+      "title": "機場 → 圓方 → 廣東道",
+      "start": {
+        "x": -2542.09,
+        "y": 6.6,
+        "z": 10492.52
+      },
+      "available": false
+    },
+    {
+      "index": 27,
+      "title": "圓方 → 中環 → 尖沙咀",
+      "start": {
+        "x": -361.44,
+        "y": 12.22,
+        "z": 304.24
+      },
+      "available": true
+    },
+    {
+      "index": 28,
+      "title": "中環 → 圓方 → 西九海濱",
+      "start": {
+        "x": 653.56,
+        "y": 6.6,
+        "z": 572.98
+      },
+      "available": false
+    },
+    {
+      "index": 29,
+      "title": "香港站 → 機場 → 中環",
+      "start": {
+        "x": 653.56,
+        "y": 6.6,
+        "z": 572.98
+      },
+      "available": false
+    },
+    {
+      "index": 30,
+      "title": "欣澳 → 迪士尼站 → 圓方",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 31,
+      "title": "迪欣湖 → 中環 → 尖沙咀",
+      "start": {
+        "x": -1728.51,
+        "y": 0.22,
+        "z": 5516.35
+      },
+      "available": false
+    },
+    {
+      "index": 32,
+      "title": "大嶼山與機場",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 33,
+      "title": "旺角 → 女人街 → 波鞋街",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 34,
+      "title": "山東街 → 空中花園",
+      "start": {
+        "x": -950.01,
+        "y": 0.22,
+        "z": -200.86
+      },
+      "available": true
+    },
+    {
+      "index": 35,
+      "title": "波鞋街 → 旺角 → 尖沙咀",
+      "start": {
+        "x": -964.01,
+        "y": 6.12,
+        "z": -284.36
+      },
+      "available": true
+    },
+    {
+      "index": 36,
+      "title": "尖沙咀 → 奶路臣街 → 西九",
+      "start": {
+        "x": 169.940882534144,
+        "y": 0.22,
+        "z": -139.86669258897487
+      },
+      "available": true
+    },
+    {
+      "index": 37,
+      "title": "西洋菜南街 → 惠豐中心",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 38,
+      "title": "灣仔 → 修頓 → 和昌大押",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 39,
+      "title": "太原街 → 灣仔街市 → 藍屋",
+      "start": {
+        "x": 1125.72,
+        "y": 0.22,
+        "z": -27.71
+      },
+      "available": false
+    },
+    {
+      "index": 40,
+      "title": "利東街 → 莊士敦道 → 柯布連道",
+      "start": {
+        "x": 1137.79,
+        "y": -5.6,
+        "z": 16.84
+      },
+      "available": false
+    },
+    {
+      "index": 41,
+      "title": "尖東 → 灣仔會展 → 藍屋",
+      "start": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8
+      },
+      "available": true
+    },
+    {
+      "index": 42,
+      "title": "旺角 → 菲林明道 → 太原街",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 43,
+      "title": "灣仔站 → 利東街 → 修頓看台",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 44,
+      "title": "香港站 → 機場 → 旺角",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 45,
+      "title": "機場 → 青馬大橋 → 灣仔",
+      "start": {
+        "x": -2542.09,
+        "y": 6.6,
+        "z": 10492.52
+      },
+      "available": false
+    },
+    {
+      "index": 46,
+      "title": "迪欣湖 → 機場 → 旺角 → 灣仔",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 47,
+      "title": "香港口岸 → 青嶼幹線 → 彌敦道",
+      "start": {
+        "x": -2483.5895171628345,
+        "y": 0.22,
+        "z": 9839.543127149429
+      },
+      "available": false
+    },
+    {
+      "index": 48,
+      "title": "青嶼幹線 → 旺角 → 尖沙咀",
+      "start": {
+        "x": -2932.5970682855946,
+        "y": 0.22,
+        "z": 5490.836109398123
+      },
+      "available": false
+    },
+    {
+      "index": 49,
+      "title": "深旺道 → 旺角中心 → 女人街",
+      "start": {
+        "x": -1804.282391843909,
+        "y": 0.22,
+        "z": 688.8917969007621
+      },
+      "available": false
+    },
+    {
+      "index": 50,
+      "title": "機場 → 迪士尼 → 西九",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 51,
+      "title": "迪士尼 → 青嶼幹線 → 旺角",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 52,
+      "title": "迪欣湖 → 青馬大橋 → 灣仔",
+      "start": {
+        "x": -1946.07,
+        "y": 0.22,
+        "z": 5837.54
+      },
+      "available": false
+    },
+    {
+      "index": 53,
+      "title": "迪士尼 → 迪欣湖 → 迎樂路",
+      "start": {
+        "x": -1728.51,
+        "y": 0.22,
+        "z": 5516.35
+      },
+      "available": false
+    },
+    {
+      "index": 54,
+      "title": "青嶼轉車站 → 迪欣湖",
+      "start": {
+        "x": -2932.5970682855946,
+        "y": 0.22,
+        "z": 5490.836109398123
+      },
+      "available": false
+    },
+    {
+      "index": 55,
+      "title": "迪欣湖 → 迪士尼站",
+      "start": {
+        "x": -1946.07,
+        "y": 0.22,
+        "z": 5837.540000000001
+      },
+      "available": false
+    },
+    {
+      "index": 56,
+      "title": "尖東夜行 → 星光大道 → 文化中心",
+      "start": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8
+      },
+      "available": true
+    },
+    {
+      "index": 57,
+      "title": "戲曲中心 → 圓方 → M+ → 北京道",
+      "start": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8
+      },
+      "available": true
+    },
+    {
+      "index": 58,
+      "title": "旺角過雲雨 → 空中花園 → 女人街",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 59,
+      "title": "修頓 → 東行電車 → 藍屋",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 60,
+      "title": "柯布連道 → 西行電車 → 和昌大押",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 61,
+      "title": "鐘樓 → 天星小輪 → 中環",
+      "start": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8
+      },
+      "available": true
+    },
+    {
+      "index": 62,
+      "title": "中環7號碼頭 → 尖沙咀",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 63,
+      "title": "麼地道 → 紅磡 → 星光大道",
+      "start": {
+        "x": 80.39379443950885,
+        "y": 0.22,
+        "z": -454.69205871225296
+      },
+      "available": true
+    },
+    {
+      "index": 64,
+      "title": "海洋公園 → 深水灣泳灘 → 尖沙咀",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 65,
+      "title": "銅鑼灣 → 菲林明道 → 藍屋",
+      "start": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8
+      },
+      "available": true
+    },
+    {
+      "index": 66,
+      "title": "修頓 → 菲林明道 → 銅鑼灣",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 67,
+      "title": "會展 → 金鐘海濱 → 尖沙咀",
+      "start": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8
+      },
+      "available": true
+    },
+    {
+      "index": 68,
+      "title": "金鐘 → 分域碼頭街 → 灣仔",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 69,
+      "title": "天星小輪 → 遮打道 → 金鐘",
+      "start": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8
+      },
+      "available": true
+    },
+    {
+      "index": 70,
+      "title": "金鐘 → 遮打花園 → 天星小輪",
+      "start": {
+        "x": 56.86,
+        "y": 0.22,
+        "z": -141.5
+      },
+      "available": true
+    },
+    {
+      "index": 71,
+      "title": "尖沙咀 → 旺角東 → 太子",
+      "start": {
+        "x": 4.5,
+        "y": 0.22,
+        "z": -2.8
+      },
+      "available": true
+    },
+    {
+      "index": 72,
+      "title": "太子 → 花園街 → 尖沙咀",
+      "start": {
+        "x": -1226.21,
+        "y": 0.22,
+        "z": -207.92
+      },
+      "available": true
+    }
+  ],
+  "shared": {
+    "before": {
+      "ports": 157,
+      "fromSpawn": 58,
+      "toSpawn": 58,
+      "both": 58,
+      "presets": 71,
+      "available": 50,
+      "pairs": 3625
+    },
+    "after": {
+      "ports": 157,
+      "fromSpawn": 58,
+      "toSpawn": 58,
+      "both": 58,
+      "presets": 71,
+      "available": 50,
+      "pairs": 3625
+    },
+    "ports": {
+      "added": [
+        "亞皆老街天橋",
+        "旺角東站 B 外",
+        "弼街",
+        "花園街排檔",
+        "太子站 B2 外"
+      ],
+      "removed": [],
+      "gained": [],
+      "lost": []
+    },
+    "presets": {
+      "added": [
+        "尖沙咀 → 旺角東 → 太子",
+        "太子 → 花園街 → 尖沙咀"
+      ],
+      "removed": [],
+      "gained": [],
+      "lost": []
+    }
+  }
+}

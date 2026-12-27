@@ -294,6 +294,18 @@ export function forest(scene:T.Object3D,art:Art) {
   side.panel(title,-979.415,4.618,-279.968,5.55,.889,0,pi/2)
   side.panel(window,-979.57,2.159,-280.627,11.037,3.35,0,pi/2)
   for(let i=0;i<8;i++)plant(side,-979,6.15,-285.37-i*.459,.833)
+  // The extension on Fa Yuen Street reveals the short face of this wing.
+  for(let i=0;i<6;i++){
+    const x=-985.86+i*1.125
+    side.panel(window,x,2.16,-274.433,1.119,3.43)
+    side.box('#978977',x-.56,2.16,-274.362,.091,3.692,.111)
+    side.box('#8e765a',x,7.49,-274.394,1.089,3.213,.122)
+    side.box('#283b43',x,7.41,-274.314,.982,2.807,.104)
+    side.box('#94775a',x,9.237,-274.263,1.036,.398,.461)
+  }
+  side.box(oak,-983.04,4.636,-274.34,6.74,1.33,.24)
+  side.panel(title,-983.04,4.63,-274.206,5.36,.976)
+  side.box(warm,-983.04,3.962,-274.142,6.41,.067,.139)
   side.finish(scene,'THE FOREST · west wing')
   const climb=escalators(scene)
   const guests=new T.Group(); guests.name='THE FOREST · people';scene.add(guests)

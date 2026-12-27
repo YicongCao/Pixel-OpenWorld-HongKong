@@ -479,7 +479,8 @@ export function shops(scene:T.Object3D,art:Art) {
     }else{
       for(let i=0;i<3;i++)row(-923.24-8.209*i,z,yaw,8.2,style===8?(i===1?9:8):style+i,
         z===-275.82&&i===0?'asics':undefined)
-      for(const x of z===-275.82?[-993.16]:[-965.77,-976.32,-989.13])row(x,z,yaw,x===-965.77?8.14:12.72,style,undefined,true)
+      // The east side of the northern corner now opens onto Argyle Street.
+      if(z!==-275.82)for(const x of [-965.77,-976.32,-989.13])row(x,z,yaw,x===-965.77?8.14:12.72,style,undefined,true)
     }
     row(-888.47,z,yaw,30.17,style,undefined,true)
   }

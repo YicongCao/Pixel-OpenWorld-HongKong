@@ -5,6 +5,7 @@ import {expoStreet} from './expoStreet'
 import {lockhartFront} from './lockhartFront'
 import {lockhartStreet} from './lockhartStreet'
 import {lockhartLife} from './lockhartLife'
+import {princeStreet} from './princeStreet'
 import {hungHom} from './hungHom'
 import {starScene} from './starScene'
 import { modyLife } from './modyLife'
@@ -64,6 +65,7 @@ export function harbourDrive(top:T.Group,art:Art){
   const lockhart=lockhartStreet(top,art),workers=lockhartLife(top,art),fronts=lockhartFront(top,art)
   const street=modyStreet(top,art),passage=modyPassage(top,art)
   const centre=top.getObjectByName('Mody · Tsim Sha Tsui Centre')!
+  const prince=princeStreet(top,art)
   const riverside=shaTin(top,art)
   const cars=crossHarbour(road,art)
   const traffic=cells(road)
@@ -86,7 +88,7 @@ export function harbourDrive(top:T.Group,art:Art){
     exhibition(g,yaw,eye)
     lockhart(g,eye)
     fronts(g,yaw,eye)
-    const localCrowd=workers(g,yaw)+shoreWalk(g,yaw,eye)+cotton(g,yaw,eye)
+    const localCrowd=prince(g,yaw,eye)+workers(g,yaw)+shoreWalk(g,yaw,eye)+cotton(g,yaw,eye)
     transfer(g,yaw,close,eye)
     east(g.p,yaw,g.time,close,eye)
     street(g.p,yaw,g.time,g.hour,g.rainAmount,close)

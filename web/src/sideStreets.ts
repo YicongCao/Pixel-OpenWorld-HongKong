@@ -11,6 +11,7 @@ import {driveCrossing} from './resortLayout.ts'
 import { wanCrossings } from './wanChaiLayout.ts'
 import { wanMarketCrossings,wanMarketClear } from './wanMarketLayout.ts'
 import { wanCanCross } from './wanTramLayout.ts'
+import {princeCrossings,princeRoads,princeGreen} from './princeLayout.ts'
 import { mongKokClear, mongKokCrossings } from './mongKokLayout.ts'
 import { gap, type Point } from './road.ts'
 import type { Node } from './network.ts'
@@ -33,10 +34,12 @@ const museum=signals(museumArms,['科學館道','科學館道'])
 const lockhart=signals(lockCrossings,lockRoads)
 const expo=signals(expoCrossings,expoRoads)
 const chater=signals(chaterCrossings,chaterRoads)
-const all=[...chater,...expo,...lockhart,...museum,...mody,...mongKok,...tram,...queen,...drive]
+const prince=signals(princeCrossings,princeRoads)
+const all=[...prince,...chater,...expo,...lockhart,...museum,...mody,...mongKok,...tram,...queen,...drive]
 export const sideCrossings=all.map(({a,b})=>[a,b] as Crossing)
 
 function district(x:number,z:number){
+  if(x< -987&&x> -1245&&z< -204&&z> -363)return prince
   if(x>2300)return south
   if(x>714&&x<942&&z>316&&z<633)return chater
   if(x>800&&x<950&&z> -40&&z<240)return expo
@@ -85,6 +88,10 @@ export function activeArm(p:Point,end:Point,arms:Crossing[]) {
 }
 
 export function crossingWindow(p:Point,target:Point,time:number) {
+  if(district(p.x,p.z)===prince){
+    const i=activeArm(p,target,princeCrossings)
+    return i===undefined||princeGreen(i,time,gap(p,target)/3.45+.32)
+  }
   if(district(p.x,p.z)===chater){
     const i=activeArm(p,target,chaterCrossings)
     return i===undefined||chaterGreen(i,time)&&chaterGreen(i,time+gap(p,target)/3.45+.32)

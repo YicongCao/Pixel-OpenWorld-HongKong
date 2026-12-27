@@ -1,5 +1,7 @@
 # 香港像素漫游
 
+[旺角东到太子](docs/08-blocks/tst-canton-demo/prince-walk.md) · 九巴 2 号上层到旺角，经联运街行人天桥、花园街排档走到太子站 B2 外。广东道可步行往返 63 个地点。 [实机录像](docs/08-blocks/tst-canton-demo/prince-walk-validation/prince.mp4)
+
 [金钟到中环](docs/08-blocks/tst-canton-demo/chater-walk.md) · 从铜锣湾可连续步行至中环 7 号码头，北岸共 62 个地点。周日到遮打道行人区，沿天桥接港铁或天星小轮。[42 秒录像](docs/08-blocks/tst-canton-demo/chater-walk-validation/chater.mp4)
 
 [会展至金钟海滨](docs/08-blocks/tst-canton-demo/north-walk.md) · 港湾道天桥、龙合街安全岛、添马公园平台和海墙。铜锣湾经湾仔至金钟已连通 46 个步行地点。[50 秒实机录像](docs/08-blocks/tst-canton-demo/north-walk-validation/north.mp4)

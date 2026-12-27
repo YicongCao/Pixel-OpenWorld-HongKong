@@ -6,6 +6,7 @@ import {airBus} from './airportLayout.ts'
 import {flightPavements} from './flyoverService.ts'
 import {bbiLifts} from './lantauBBILayout.ts'
 import {wanLift} from './wanChaiLayout.ts'
+import {princeEscalators} from './princeLayout.ts'
 import {sideCrossings} from './sideStreets.ts'
 import { southCrossings } from './southLayout.ts'
 import {nextRamps,nextPaths} from './islandNetwork.ts'
@@ -24,7 +25,7 @@ import { ground, walkable } from './walk.ts'
 
 export type Node = Point & {y?:number}
 export type Waypoint = Node & {link?: 'signal'|'ramp'|'lift'}
-type Edge = {a:Node,b:Node, link?:Waypoint['link']}
+type Edge = {a:Node,b:Node, directed?:boolean, link?:Waypoint['link']}
 const edges: Edge[] = []
 const point = (x:number,z:number):Node=>({x,z})
 const join = (a:Node,b:Node,link?:Waypoint['link']) => edges.push({a,b,link})
@@ -92,6 +93,7 @@ join(airBus,flightPavements[0][1])
 join(flightPavements[6].at(-1)!,nathanPoint(-1000,false))
 join(flightPavements[7][0],nathanPoint(-949.2,false))
 for(const [a,b] of nextRamps)join(a,b,'ramp')
+for(const [a,b] of princeEscalators)edges.push({a,b,link:'ramp',directed:true})
 for(const path of kowloonPaths)chain(...path)
 for(const [a,b] of kowloonRamps)join(a,b,'ramp')
 chain(...westPath)
@@ -143,7 +145,7 @@ export function planWalk(start:Node,target:Node):Waypoint[] {
   // Build adjacency after the two endpoint splits, retaining edge order
   // for equal-cost walks. Avoid rescanning the whole city at every stop.
   const links=new Map<string,Edge[]>()
-  for(const edge of graph)for(const id of [key(edge.a),key(edge.b)]){
+  for(const edge of graph)for(const id of edge.directed?[key(edge.a)]:[key(edge.a),key(edge.b)]){
     const adjacent=links.get(id)
     if(adjacent)adjacent.push(edge)
     else links.set(id,[edge])

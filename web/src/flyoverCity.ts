@@ -166,6 +166,7 @@ function skyline(scene:T.Object3D){
   const tiles=new Map<string,number[][]>()
   for(const row of city.buildings){
     const [,x,z,,,,,,,d]=row
+    if([37517528,388818444,388818447,388818470,388818484,448055152,665731927,665731928,710583147,746310403,746310410,1153305407,1153305412,1299542308].includes(row[0]))continue // Prince Edward street-level replacements
     if([1154901473,1539718066].includes(row[0]))continue // bases bundled with their towers
     const size=d<44?45:176
     const key=[size,Math.floor(x/size),Math.floor(z/size)].join('/')

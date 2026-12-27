@@ -221,6 +221,12 @@ export const routes=[
   {title:'金鐘 → 遮打花園 → 天星小輪',summary:'夏慤道天橋 · 中環7號碼頭 · 尖沙咀',start:a1,
     steps:['尖沙咀站 A1','@A1','>ADM','^ADM-A','夏慤道天橋','德立街','金鐘道天橋','紅棉路天橋',
       '遮打花園','遮打道','雪廠街','畢打街','中環站 A','中環行人天橋',sailNames[1],sailLeg(1),'天星碼頭','鐘樓','文利大廈']},
+  {title:'尖沙咀 → 旺角東 → 太子',summary:'九巴 2 · 聯運街天橋 · 花園街排檔',start:manley,
+    steps:['文利大廈',busLeg('n2',lines.n2.stops[0],lines.n2.stops[6]),'旺角站 E2',
+      '亞皆老街天橋','旺角東站 B 外','弼街','花園街排檔','太子站 B2 外']},
+  {title:'太子 → 花園街 → 尖沙咀',summary:'弼街 · 旺角東站 B 外 · 九巴 2',start:ports.get('太子站 B2 外')!,
+    steps:['太子站 B2 外','花園街排檔','弼街','旺角東站 B 外','亞皆老街天橋','旺角站 E2','銀行中心廣場',
+      busLeg('s2',lines.s2.stops[0],lines.s2.stops[7]),'文利大廈']},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0
