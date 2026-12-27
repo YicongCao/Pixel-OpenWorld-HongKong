@@ -1304,6 +1304,7 @@ node tests/planner-film.mjs --coverage</code></pre>
 <h3 id="tst-canton-demo-long-journeys-34">覆盖与复现</h3>
 <p><a href="tst-canton-demo/long-journeys-validation/coverage.json">本轮末次步网</a>为 172 个标记点、11 个步行区、3,980 对可往返地点。新增浅水湾 3 点、机场 1 点、湖区 3 点，合计增加 12 + 7 + 21 = 40 对。统计按静态步网，在营业时段内计算。夜间遇到关门时，行程停在开放的入口。全部 77 个预设均通过早、晚雨天和夜间复测，其中 56 个可从出生点启动。这里保留<a href="tst-canton-demo/long-journeys-validation/journeys.json">新增两条的三轮记录</a>。共 350 项测试通过。</p>
 <p>起点 9ff194a。WF-BLOCK 2.1 调用 WF-HD2D 2.1、WF-BUILDING 1.4、WF-PROPS 1.1、WF-SCENE 2.6、WF-LIGHT 2.1、WF-ITERATE 1.1。按两份上述资料和前批交通网络接线，复查站牌、阶梯、高差、时段、视线与行李净空。初版浅水湾镜头朝墙，转向大海后有两株树遮住近景，已改为低灌木，并重测左右 20°、近距及帽顶视线。既有角色及交通资产复用，跳过角色重制和 Unity 重建。用户美术验收待定。</p>
+<p>资料补记从 f8f1972 起，依 WF-BLOCK 2.1 回查<a href="../../references/blocks/tst-canton-demo/air-lake.md">接机大堂和园外分岔</a>，补充 A 侧历史影像与 B 侧场景设计的区别，核对转乘站编号。仅改资料并重验文档链接，沿用上述同版实机记录。</p>
 <p>复算 <code>scripts/build_repulse_walk.py --check</code>、<code>scripts/build_air_lake.py --check</code>。在 web 目录构建后运行以下命令。替换 75 为 76 可测浅水湾，替换 airlake 为 beach 可录浅水湾。</p>
 <pre><code>npm test
 node tests/route-times.mjs times

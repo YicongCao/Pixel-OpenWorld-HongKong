@@ -38,6 +38,8 @@
 
 起点 9ff194a。WF-BLOCK 2.1 调用 WF-HD2D 2.1、WF-BUILDING 1.4、WF-PROPS 1.1、WF-SCENE 2.6、WF-LIGHT 2.1、WF-ITERATE 1.1。按两份上述资料和前批交通网络接线，复查站牌、阶梯、高差、时段、视线与行李净空。初版浅水湾镜头朝墙，转向大海后有两株树遮住近景，已改为低灌木，并重测左右 20°、近距及帽顶视线。既有角色及交通资产复用，跳过角色重制和 Unity 重建。用户美术验收待定。
 
+资料补记从 f8f1972 起，依 WF-BLOCK 2.1 回查[接机大堂和园外分岔](../../../references/blocks/tst-canton-demo/air-lake.md)，补充 A 侧历史影像与 B 侧场景设计的区别，核对转乘站编号。仅改资料并重验文档链接，沿用上述同版实机记录。
+
 复算 `scripts/build_repulse_walk.py --check`、`scripts/build_air_lake.py --check`。在 web 目录构建后运行以下命令。替换 75 为 76 可测浅水湾，替换 airlake 为 beach 可录浅水湾。
 
 ```sh
