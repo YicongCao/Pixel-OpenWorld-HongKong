@@ -1,3 +1,5 @@
+import {airBus} from './airportLayout.ts'
+import {flightPavements} from './flyoverService.ts'
 import {wanLift} from './wanChaiLayout.ts'
 import {sideCrossings} from './sideStreets.ts'
 import { southCrossings } from './southLayout.ts'
@@ -71,6 +73,9 @@ for(const [a,b] of sideCrossings)join(a,b,'signal')
 for(const [a,b] of southCrossings)join(a,b,'signal')
 for(const path of nextPaths)chain(...path)
 join(...wanLift,'lift')
+join(airBus,flightPavements[0][1])
+join(flightPavements[6].at(-1)!,nathanPoint(-1000,false))
+join(flightPavements[7][0],nathanPoint(-949.2,false))
 for(const [a,b] of nextRamps)join(a,b,'ramp')
 for(const path of kowloonPaths)chain(...path)
 for(const [a,b] of kowloonRamps)join(a,b,'ramp')

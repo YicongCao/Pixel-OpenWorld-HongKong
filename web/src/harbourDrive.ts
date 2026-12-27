@@ -1,3 +1,4 @@
+import { flyover } from './flyover'
 import {wanChai} from './wanChai'
 import { resort } from './resort'
 import { cityTerminals } from './cityTerminals'
@@ -40,6 +41,7 @@ export function harbourDrive(top:T.Group,art:Art){
   const halls=cityTerminals(top,art)
   const park=resort(top,art)
   const flights=airport(top,art)
+  const airportBus=flyover(top,art)
   const coast=south(top,art)
   const station=oceanStation(top,art)
   const east=eastLinks(top,art)
@@ -58,7 +60,7 @@ export function harbourDrive(top:T.Group,art:Art){
     const wanCrowd=johnston(g.p,yaw,g.clock,g.hour,g.rain,g.day,g.phase==='crossing'?g.waypoints[0]:undefined)
     const resortCrowd=park(g.p,yaw,g.time,g.hour,g.rain,g.day)
     const terminalCrowd=halls(g.p,yaw,g.time,g.hour,close)
-    const airportCrowd=flights(g.p,yaw,g.time,g.hour,g.rain,g.day)
+    const airportCrowd=flights(g.p,yaw,g.time,g.hour,g.rain,g.day,g.clock)+airportBus(g,yaw,close)
     east(g.p,yaw,g.time,close)
     const shaTinCrowd=riverside(g.p,yaw,g.time,g.hour,g.rain,g.day)
     point.set(x,y,z)

@@ -1,3 +1,6 @@
+import {lineMotion} from './flyoverRailLayout'
+import {streamCars} from './flyoverFlow'
+import {lines} from './transit'
 import { wanTramState } from './wanTramLayout'
 import { pads, pitch, busy, onCourt, bounceTime, practiceSeconds, footballPlay } from './southornPlay'
 import { mongKokTraffic } from './mongKokLayout'
@@ -7,7 +10,7 @@ import { atDis,disLake } from './resortLayout'
 import { gap,clamp } from './road'
 import type { RailTrip } from './rail'
 export type AudioFrame = {
-  clock:number, hour:number, day:number, rain:boolean, marketCrowd:number, events:{playing:boolean,marketVisitors:number,wiping:boolean},
+  highway?:number,clock:number, hour:number, day:number, rain:boolean, marketCrowd:number, events:{playing:boolean,marketVisitors:number,wiping:boolean},
   tunnel:number, wet:number, rail: RailTrip|null, dt: number, time: number, listener: { x: number, y: number, z: number }, paused: boolean,
   seat: 'street' | 'lower' | 'upper' | 'open', walking: boolean, distance: number,
   buses: { x: number, z: number, speed: number, doors: number }[],
@@ -173,6 +176,12 @@ function streetSound(ctx: AudioContext) {
   loop(white,filter(spray,'bandpass',1710,.99))
   const fountain=atDis(90.36,0)
 
+  // Wind turbulence and rail joints arrive through opposed side windows.
+  // Both follow the same simulation second as the road and the train models.
+  const pass=spatial(),passBy=gain(pass.inlet)
+  const trackside=spatial(),underframe=gain(trackside.inlet)
+  loop(white,filter(passBy,'bandpass',630,.87))
+  loop(white,filter(underframe,'bandpass',274,1.53))
   function vehicle() {
     const channel = spatial()
     const exhaust = gain(channel.inlet), road = gain(channel.inlet)
@@ -216,6 +225,25 @@ function streetSound(ctx: AudioContext) {
     concrete.gain.setTargetAtTime(f.tunnel,t,.09)
     const rain=f.wet*(1-f.tunnel)
     const inside = f.seat === 'lower' || f.seat === 'upper' || under
+    const s=f.highway
+    if(s!==undefined&&s>=1420&&s<14380){
+      const time=f.clock%lines.a21.duration
+      let nearest=80,side=0
+      for(const vehicle of streamCars(time,s)){
+        const dist=Math.hypot(vehicle.s-s,vehicle.v)
+        if(dist<nearest){nearest=dist;side=vehicle.v}
+      }
+      pass.place(side,nearest,inside)
+      passBy.gain.setTargetAtTime(.67+rain*.29,t,.056)
+      const delta=Math.min(...[-1,1].map(d=>Math.abs(lineMotion(time,d).s-s)))
+      trackside.place(-12,delta,inside)
+      const near=s>3180&&s<6800&&delta<96
+      underframe.gain.setTargetAtTime(near?1.08:0,t,.124)
+      if(continuous&&near&&delta<46&&Math.floor(f.time*6)!==Math.floor(last*6))burst(trackside.inlet,417,.21,.106)
+    }else{
+      passBy.gain.setTargetAtTime(0,t,.084)
+      underframe.gain.setTargetAtTime(0,t,.066)
+    }
     rainfall.gain.setTargetAtTime(rain*(under?.002:inside?.016:.067),t,.12)
     drumming.gain.setTargetAtTime(rain*(under?0:inside?.113:.053),t,.19)
     const a = f.time*2*Math.PI/164, fx = 319+13*Math.sin(a)**2, fz = -112+185*Math.cos(a)
@@ -343,7 +371,7 @@ function streetSound(ctx: AudioContext) {
     rumble.gain.setTargetAtTime(0.085 + 0.016 * Math.sin(f.time * 0.59), t, 0.2)
 
     // Vehicle slots keep their identity across frames, including while parked.
-    const buses=terminal&&f.listener.y<4?[...f.buses,...groundBuses(f.time)]:mk?
+    const buses=terminal&&f.listener.y<4?[...f.buses,...groundBuses(f.clock)]:mk?
       [...f.buses,...mongKokTraffic(f.clock).map(v=>({...v,doors:0,speed:v.z< -240?5.8:5.2}))]:f.buses
     while (fleet.length > buses.length) {
       const tail = fleet.pop()!

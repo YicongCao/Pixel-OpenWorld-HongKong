@@ -14,7 +14,7 @@ function axle(m:Module,x:number,z:number,r:number) {
   }
 }
 
-// The surface buses are scenery only. The operator, line and destination
+// The A11 remains a street vehicle. The operator, line and destination
 // derive from TD rows 1673/2 and 1672/2. Platform timing is a game cycle.
 function airportBus(parent:T.Group,line:string,name:string,english:string) {
   const bus=new T.Group(),m=new Module(),red='#b9322e',ochre='#ef9a22',lightGold='#f2c058'
@@ -132,15 +132,12 @@ function van(parent:T.Group,electric:boolean){
 }
 
 export function vehicles(world:T.Group){
-  const city=airportBus(world,'A21','紅磡站','Hung Hom Station')
   const east=airportBus(world,'A11','北角碼頭','North Point Ferry Pier')
   const ev=van(world,true),cab=van(world,false),taxi=van(world,false)
-  return (f:Frame,time:number)=>{
+  return (f:Frame,time:number,feeder:number)=>{
     const st=airportMotion(time)
     const high=f.y>airFloor.check+.4
-    const late=airportMotion(time+36)
-    city(st,f)
-    east(late,f)
+    east(airportMotion(feeder),f)
     ev(st.vanX,9.02,airFloor.curb-.217,st.vanDoor,high)
     cab(47-((time*6.72+31)%162),2.69,airFloor.curb-.217,0,high)
     taxi(156-(time*7.34)%236,5.88,.001,0,f.y<=airFloor.rail)

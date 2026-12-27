@@ -1,3 +1,4 @@
+import { cutCover } from './flyoverSection'
 import { tunnelAmount } from './crossHarbourLayout'
 import {clockFace,hours,periods,period,setHour} from './day'
 import {services,afterRun,nightService} from './transit'
@@ -156,8 +157,9 @@ async function start() {
       const glance = down('KeyE') - down('KeyQ')
       const stats = world.render(game, paused ? 0 : dt, glance || (game.phase === 'seated' ? Math.max(-1, Math.min(1,ax/60)) : 0))
       ticket.update(game)
-      const tunnel=onboard(game)&&(game.line==='h2'||game.line==='h2k')?tunnelAmount(p.x,p.z):0
-      sound.update({ ...stats, clock:game.clock, hour:game.hour, day:game.day, rain:game.rain, tunnel, wet:game.rainAmount, dt, time: game.time, listener: p, paused, rail:game.rail,
+      const tunnel=onboard(game)&&(game.line==='h2'||game.line==='h2k')?tunnelAmount(p.x,p.z):
+        onboard(game)&&game.line==='a21'?cutCover(stats.a21.s??0):0
+      sound.update({ ...stats,highway:game.line==='a21'&&game.phase==='seated'?stats.a21.s:undefined, clock:game.clock, hour:game.hour, day:game.day, rain:game.rain, tunnel, wet:game.rainAmount, dt, time: game.time, listener: p, paused, rail:game.rail,
         seat: !onboard(game) ? 'street' : p.y-stats[game.line].y < 2 || stats.lens === 'lower' ? 'lower' : isOpen(game) ? 'open' : 'upper',
         walking: p.moving, distance: p.distance, buses: services.map(line=>{
           const v=stats[line]

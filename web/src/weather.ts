@@ -1,9 +1,10 @@
+import {cutCover} from './flyoverSection'
 import * as T from 'three'
 import { Module, seeded } from './art'
 import { tunnelAmount } from './crossHarbourLayout'
 import type { Game } from './journey'
-import { openTop } from './transit'
-import { local, type Pose } from './road'
+import { openTop, type Vehicle } from './transit'
+import { local } from './road'
 
 export function parasol(index:number) {
   const m=new Module(), tint=['#157d7b','#b94651','#deaa46','#395979','#633963'][index%5]
@@ -35,8 +36,12 @@ export function rainField(parent:T.Group) {
     m.box(i%5?'#74838f':'#9da3a0',x,.023,z,r()*.23+.021,.005,r()*.047+.022)
   }
   const spray=m.finish(parent,'Rain · splashes')
-  return(g:Game,bus:Pose)=>{
-    const wet=g.rainAmount*(g.line==='h1'?1:1-tunnelAmount(g.p.x,g.p.z))
+  streaks.name='Rain · falling'
+  return(g:Game,bus:Vehicle)=>{
+    const express=g.line==='a21'&&g.phase==='seated'
+    const shade=express?cutCover(bus.s??0):g.line==='h1'?0:tunnelAmount(g.p.x,g.p.z)
+    const wet=g.rainAmount*(1-shade)
+    streaks.position.y=express?bus.y:0
     const {x,y,z}=g.p
     const tunnel=x< -185 && x> -248 && z>=94 && z<333
     streaks.visible=spray.visible=wet>.02 && !g.rail && !tunnel && y>=.2

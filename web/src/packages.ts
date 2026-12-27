@@ -55,6 +55,9 @@ const toJohnston=['尖沙咀站 A1','@A1','>WAC','^WAC-A3']
 const toBlueHouse=['太原街','交加街','灣仔街市','藍屋']
 const viaSouthorn=['修頓場館','修頓遊樂場','修頓看台','盧押道','和昌大押']
 const backFromLee=['利東街','灣仔站 D','@WAC-D',...railHome]
+const a21=(a:number,b=7)=>busLeg('a21',lines.a21.stops[a],lines.a21.stops[b])
+const boardAirport=['T1 落客區','機場巴士總站',a21(0),'銀行中心廣場']
+const fromArgyle=['女人街','旺角站 D3','@MOK-D3','>WAC','^WAC-A3',...viaSouthorn,...backFromLee]
 export const routes=[
   {title:'旺角 → 西九 → 尖東',summary:'荃灣綫 · H2 · 海防道',start:a1,
     steps:[...toMong,busLeg('h2',grand,eastTst),'尖東站 J','行人隧道','尖沙咀站','@L','^A1','文利大廈']},
@@ -140,6 +143,20 @@ export const routes=[
     steps:[...viaNelson,'女人街','旺角站 D3','@MOK-D3','>WAC','^WAC-A3','菲林明道','灣仔道','莊士敦道',...toBlueHouse,...backFromLee]},
   {title:'灣仔站 → 利東街 → 修頓看台',summary:'灣仔站 D · 地下街 · 和昌大押',start:a1,
     steps:['尖沙咀站 A1','@A1','>WAC','^WAC-D','利東街','和昌大押','修頓看台','修頓遊樂場','灣仔站 A3','@WAC-A3',...railHome]},
+  {title:'香港站 → 機場 → 旺角',summary:'機場快綫 · A21 · 青馬大橋 · 女人街',start:a1,
+    steps:[...toCentral,...toHongKong,...toAirport,...boardAirport,'女人街',...marketHome]},
+  {title:'機場 → 青馬大橋 → 灣仔',summary:'A21 · 旺角中心 · 港島綫 · 修頓',start:airD,
+    steps:['機場站 D','機場巴士總站',a21(0,6),'惠豐中心',...fromArgyle]},
+  {title:'迪欣湖 → 機場 → 旺角 → 灣仔',summary:'迪士尼綫 · 機場快綫 · A21 · 利東街',start:a1,
+    steps:[...toCentral,...toHongKong,...toResort,'迪欣湖',...fromResort,...viaKowloon,
+      '九龍站 D1','@KOW-D1',...toAirport,...boardAirport,...fromArgyle]},
+  {title:'香港口岸 → 青嶼幹線 → 彌敦道',summary:'A21 · 青馬大橋 · 波鞋街 · 九巴 2',start:waitPoint(lines.a21.stops[1]),
+    steps:[a21(1),'銀行中心廣場','女人街',...sports,'THE FOREST','波鞋街','旺角電腦中心','女人街','銀行中心廣場',
+      busLeg('s2',lines.s2.stops[0],lines.s2.stops.at(-1)!),'文利大廈']},
+  {title:'青嶼幹線 → 旺角 → 尖沙咀',summary:'A21 · 長青隧道 · 旺角站 E2',start:waitPoint(lines.a21.stops[2]),
+    steps:[a21(2),'銀行中心廣場','旺角站 E2','@MOK-E2',...railHome]},
+  {title:'深旺道 → 旺角中心 → 女人街',summary:'A21 · 荔枝角道 · 通菜街',start:waitPoint(lines.a21.stops[3]),
+    steps:[a21(3,6),'惠豐中心','女人街',...marketHome]},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

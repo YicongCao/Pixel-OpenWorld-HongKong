@@ -17,12 +17,12 @@ export async function sampleTour(name,test,{port=4201,viewport={width:1280,heigh
     await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
     await page.waitForSelector('[data-walk]',{timeout:20000})
     const read=()=>page.locator('canvas').evaluate(c=>JSON.parse(c.dataset.walk))
-    const until=expr=>page.waitForFunction('(()=>{const {p,x,y,z,time,phase,h2,rail,destination,trips,rides,itinerary,clock,diverted,shop,seat,speed,tunnel,day,rain,islandCrowd,exhibition}=JSON.parse(document.querySelector("canvas").dataset.walk);return '+expr+'})()',null,{timeout:125000})
+    const until=expr=>page.waitForFunction('(()=>{const {p,x,y,z,time,phase,h2,a21,lens,line,rail,destination,trips,rides,itinerary,clock,diverted,shop,seat,speed,tunnel,day,rain,islandCrowd,exhibition}=JSON.parse(document.querySelector("canvas").dataset.walk);return '+expr+'})()',null,{timeout:125000})
     const shot=async(name,expr)=>{
       if(expr)await until(expr)
-      const {phase,time,x,y,z,crowd,diverted,diners,rail,yaw,h2,calls,shop,seat,weatherSince,hour,tunnel,day,islandCrowd,exhibition}=await read()
+      const {phase,time,x,y,z,crowd,diverted,diners,rail,yaw,h2,line,a21,lens,calls,shop,seat,weatherSince,hour,tunnel,day,islandCrowd,exhibition}=await read()
       const state=rail?rail.id+' '+rail.phase:phase
-      shots.push({name,state,time,x,y,z,crowd,diverted,diners,yaw,calls,h2:h2.index,shop,seat,weatherSince,hour,tunnel,day,islandCrowd,exhibition})
+      shots.push({name,state,time,x,y,z,crowd,diverted,diners,yaw,calls,h2:h2.index,line,lens,s:line==="a21"?a21.s:undefined,shop,seat,weatherSince,hour,tunnel,day,islandCrowd,exhibition})
       console.log(name,state,time.toFixed(1),x.toFixed(1),z.toFixed(1))
       await page.screenshot({path:out+'/'+name+'.png'})
     }
@@ -39,7 +39,7 @@ export async function sampleTour(name,test,{port=4201,viewport={width:1280,heigh
         if(now-at>=1000){
           const g=JSON.parse(canvas.dataset.walk)
           console.debug('HKCHECK:'+JSON.stringify({ms:now-at,frames,pauses,peak,clock:g.clock,
-            time:g.time,pass:g.pass,seat:g.seat,phase:g.phase,rail:g.rail?.phase,queue:g.waiting,
+            time:g.time,pass:g.pass,line:g.line,tracked:g.heroTracked,lens:g.lens,s:g.line==="a21"?g.a21.s:undefined,seat:g.seat,phase:g.phase,rail:g.rail?.phase,queue:g.waiting,
             tunnel:g.tunnel,islandCrowd:g.islandCrowd,exhibition:g.exhibition,
             crowd:g.crowd,diverted:g.diverted,heap:performance.memory?.usedJSHeapSize,calls:g.calls}))
           at=now;pauses=0;frames=0;peak=0

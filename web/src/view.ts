@@ -1,3 +1,4 @@
+import { cutCover } from './flyoverSection'
 import { inLeeGallery,pawnView } from './wanChaiLayout'
 import { setback,aisleFraction } from './shoulder'
 import { harbourDrive } from './harbourDrive'
@@ -82,7 +83,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   const screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const uniforms = {
     frame: { value: target.texture }, depth: { value: target.depthTexture },
-    pixels: { value: new T.Vector2() }, focal: { value: 36 }, effect: { value: true },
+    pixels: { value: new T.Vector2() }, focal: { value: 36 }, horizon:{value:180}, effect: { value: true },
   }
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
     uniforms,
@@ -91,12 +92,12 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
     fragmentShader: `varying vec2 p;
       uniform sampler2D frame,depth;
       uniform vec2 pixels;
-      uniform float focal;
+      uniform float focal,horizon;
       uniform bool effect;
       void main() {
         vec3 color=texture2D(frame,p).rgb;
         if(effect){
-          float d=14.4/(180.-179.92*texture2D(depth,p).x);
+          float d=.08*horizon/(horizon-(horizon-.08)*texture2D(depth,p).x);
           float blur=focal<0. ? smoothstep(38.,112.,d)*.67 : smoothstep(3.7,13.5,abs(focal-d));
           vec2 o=(.6+blur*2.1)*pixels;
           vec3 soft=vec3(0.);
@@ -180,7 +181,6 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const rate = 1 - Math.exp(-7 * dt * Math.sqrt(g.speed))
       const indoors = phase === 'boarding' || phase === 'leaving'
       const basement = undergroundPassage(g)||inLeeGallery(p)
-      const shade=phase==='seated'&&(g.line==='h2'||g.line==='h2k')?tunnelAmount(p.x,p.z):0
       const jump = loaded || wasRail || Math.hypot(p.x-focusX,p.z-focusZ)>20
       focusX += (p.x - focusX) * (jump ? 1 : rate)
       focusZ += (p.z - focusZ) * (jump ? 1 : rate)
@@ -189,13 +189,18 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const close = seated && seatZoom !== 3
       const first = close && (seatZoom === 1 || lower)
       const bus = timetable(g.clock)[g.line]
+      const express=seated&&g.line==='a21'
+      const chainage=bus.s??0
+      const shade=express?cutCover(chainage):
+        seated&&(g.line==='h2'||g.line==='h2k')?tunnelAmount(p.x,p.z):0
+      const longView=express?clamp((chainage-165)/133)*clamp((12910-chainage)/360)*(1-shade):0
       const targetLift = close ? 1 : 0
       // Ease up from the entrance cutaway to a stable over-the-shoulder view.
       lift += loaded ? targetLift-lift : clamp(dt*1.65)*Math.sign(targetLift-lift)
       lift = clamp(lift)
       const blend = lift*lift*(3-2*lift)
       const heritage=seated||zoom===1?0:pawnView(p)
-      const desired = (indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30+5*heritage,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
+      const desired = (express? 28 : indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30+5*heritage,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
         Math.min(1.26, Math.max(1, .81 / camera.aspect))
       distance += (desired - distance) * (jump ? 1 : rate)
       rise += ((indoors || basement ? .98 : [2.65, 1.62, 3][zoom]+heritage*1.773) - rise) * (jump ? 1 : rate)
@@ -208,19 +213,23 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const footYaw = heading + yaw * Math.PI / 9 * room
       const reach = Math.cos(angle) * distance
       const elevation = seated || indoors ? (indoors ? Math.min(p.y,2.46) : bus.y+2.46) : p.y
-      const streetX = focusX + Math.sin(footYaw)*reach
-      const streetZ = focusZ + Math.cos(footYaw)*reach
-      const streetY = elevation + rise + Math.sin(angle)*distance
+      const streetX = (express?bus.x:focusX) + Math.sin(footYaw)*reach
+      const streetZ = (express?bus.z:focusZ) + Math.cos(footYaw)*reach
+      const streetY = (express?bus.y+2.45:elevation+rise) + Math.sin(angle)*distance
       const seat = seats[g.seat]
       const side = Math.sign(seat.z)
-      const seatYaw = bus.yaw - Math.PI/2 - (lower ? -1.13 : side*.25) - yaw*1.26
-      const shoulder = lower ? local(bus, 2.31, -.16) :
-        local(bus, seat.x-(first ? -.24 : setback), seat.z*(first ? 1 : aisleFraction))
-      const eye = bus.y+Math.sin(bus.pitch)*(lower?2.31:seat.x-(first?-.24:2.52))+(lower ? 1.83 : first ? 3.95 : isOpen(g) ? 4.73 : 4.08)
+      const glance=express&&first?(seat.x<0?1.06:.047):.25
+      const seatYaw=bus.yaw-Math.PI/2-(lower?-1.13:side*glance)-yaw*1.26
+      const forward=express&&first&&seat.x>0
+      const along=lower?(express?3.52:2.31):seat.x+(first?(forward?.57:.24):-setback)
+      const across=lower?(express?-.48:-.16):seat.z*(first?(forward?.85:1):aisleFraction)
+      const shoulder=local(bus,along,across)
+      const eye=bus.y+Math.sin(bus.pitch)*along+(lower?1.83:first?3.95:isOpen(g)?4.73:4.08)
       const mix = T.MathUtils.lerp
       camera.position.set(mix(streetX, shoulder.x, blend), mix(streetY, eye, blend), mix(streetZ, shoulder.z, blend))
       camera.rotation.y = mix(footYaw, seatYaw, blend)
       camera.rotation.x = mix(-angle, (first ? -.012 : -.133)+bus.pitch, blend)
+      uniforms.horizon.value=camera.far=180+720*longView
       camera.fov = mix(baseFov, Math.min(81, Math.max(62,64/camera.aspect)), blend)
       camera.updateProjectionMatrix()
       const hideEast = camera.position.z < -3 && focusX<215 || focusZ<-23 && focusX<82
@@ -234,10 +243,10 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       for (const obj of streetProps) obj.visible = Math.abs(focusX - obj.position.x)<radius+12 && Math.abs(focusZ)<radius+10
       signal(g.phase === 'crossing' ? g.crossing : undefined)
       const stats = animate(g, camera.rotation.y, close, first, hideEast)
-      exposeHero(camera, p.x, blend>.72 || g.rail ? 300 : p.y+.96, p.z)
+      exposeHero(camera, p.x, express || blend>.72 || g.rail ? 300 : p.y+.96, p.z)
       uniforms.focal.value = blend > .08 ? -1 : distance + .36
-      fog.near = mix(distance + 12, 26, blend)
-      fog.far = mix(distance + 44, 117, blend)
+      fog.near = mix(distance + 12, 26+99*longView, blend)
+      fog.far = mix(distance + 44, 117+563*longView, blend)
       dusk += (Number(g.dusk)-dusk)*(1-Math.exp(-1.45*dt))
       ambient.color.copy(daySky).lerp(violet,dusk)
       ambient.intensity=1.65-.58*dusk-.16*g.rainAmount
@@ -254,15 +263,16 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       fog.color.lerp(storm,g.rainAmount*.72)
       fog.color.lerp(tubeMist,shade*.95)
       fog.far-=g.rainAmount*(blend>.7?22:12)
-      sky(camera,Math.min(1,dusk+g.rainAmount*.37))
+      sky(camera,Math.min(1,dusk+g.rainAmount*.37),express?chainage>=10610:undefined)
       shower(g,bus)
       const port = coast(g,camera.rotation.y,radius,blend>.15,dusk,camera.position)
       const visitors=neighbourhood(g,camera.rotation.y,dusk,radius,blend>.76)
       const otherShore=strait(g,camera.rotation.y,dusk,radius,blend>.76)
       const shadowX = Math.round(focusX / 8)*8
       const shadowZ = Math.round(focusZ / 8)*8
-      sun.position.set(shadowX - 32, 47-23*dusk, shadowZ + 40)
-      sun.target.position.set(shadowX, 0, shadowZ)
+      const deckY=express?bus.y:0
+      sun.position.set(shadowX - 32, deckY+47-23*dusk, shadowZ + 40)
+      sun.target.position.set(shadowX, deckY, shadowZ)
       rail(g.rail)
       wasRail=!!g.rail
       if(g.rail) {

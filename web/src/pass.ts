@@ -25,7 +25,7 @@ const set = (id: string, text: string) => {
 export function pass(get: () => Game, release: () => void) {
   const dialog = el('planner') as HTMLDialogElement
   const departure = el('departure') as HTMLSelectElement
-  let line: Line = 'h2', seat = 0, walking = false
+  let line: Line = 'h2', seat = 0, chosenSeat=false, walking = false
   const boardAt=el('boardAt') as HTMLSelectElement
   const segment=el('segment') as HTMLSelectElement
   const destination=el('walkTo') as HTMLSelectElement
@@ -86,14 +86,14 @@ export function pass(get: () => Game, release: () => void) {
   segment.onchange=destination.onchange=()=>refresh()
   const places = seats.map((_,i) => {
     const button = document.createElement('button')
-    button.onclick = () => { seat = i; refresh() }
+    button.onclick = () => { seat = i; chosenSeat=true; refresh() }
     el('seats').appendChild(button)
     return button
   })
   function refresh() {
     const ordinary=line==='n2'||line==='s2'
     const tab=combined?'combo':walking?'onFoot':ordinary?'ordinary':openTop(line)?'h2':line
-    for(const id of ['h2','kmb','ordinary','onFoot','combo']) el(id).setAttribute('aria-pressed',String(tab===id))
+    for(const id of ['h2','kmb','ordinary','a21','onFoot','combo']) el(id).setAttribute('aria-pressed',String(tab===id))
     direction.hidden=tab!=='ordinary'
     if(ordinary) direction.value=line
     sight.hidden=tab!=='h2'
@@ -111,6 +111,7 @@ export function pass(get: () => Game, release: () => void) {
       const continuation=!append.hidden&&routes[Number(append.value)]
       if(continuation)chosen.push(...continuation.steps)
       const bus=chosen.find(s=>s.startsWith('!'))
+      if(!chosenSeat)seat=bus?.startsWith('!a21!')||get().rain?2:0
       el('seatTitle').hidden=el('seats').hidden=!bus
       places.forEach((button,i)=>{
         button.textContent=(bus?.startsWith('!h')&&i<2?'露天':'有蓋')+' · '+seats[i].label
@@ -143,6 +144,7 @@ export function pass(get: () => Game, release: () => void) {
     }
     if(after.hidden || after.selectedOptions[0]?.disabled)after.value='stop'
     set('origin', a.name); set('originEn', a.en); set('destination', b.name); set('destinationEn', b.en)
+    if(!chosenSeat)seat=line==='a21'||get().rain?2:0
     set('ticketLine', title(line)+'　單程')
     places.forEach((button,i) => {
       const open = openTop(line) && i < 2
@@ -195,6 +197,7 @@ export function pass(get: () => Game, release: () => void) {
   catalogue(select)
   el('h2').onclick=()=>select('h2')
   el('kmb').onclick=()=>select('kmb')
+  el('a21').onclick=()=>select('a21')
   el('ordinary').onclick=()=>select(direction.value as Line)
   el('onFoot').onclick=()=>{
     combined=false;walking=true

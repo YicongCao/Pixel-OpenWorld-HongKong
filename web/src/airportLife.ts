@@ -82,7 +82,7 @@ export function travellers(parent:T.Group,art:Art){
   ticket.box('#c8424e',1.66,arrival+1.11,39.73,.198,.249,.031)
   for(const i of [0,1,2])ticket.box('#365464',1.94,arrival+1.14-i*.078,39.73,.26,.035,.027)
   const placard=ticket.finish(group,'AIR · meet and greet')
-  return (f:Frame,time:number,hour:number)=>{
+  return (f:Frame,time:number,hour:number,feeder:number)=>{
     const dx=Math.cos(f.angle),dz=Math.sin(f.angle)
     const daytime=hour>=5.6||hour<=1
     const near=(x:number,z:number,y:number)=>Math.abs(y-f.y)<3.25&&Math.hypot(x-f.x,z-f.z)<24
@@ -188,12 +188,12 @@ export function travellers(parent:T.Group,art:Art){
       }
     }
     if(f.x>54&&f.y<2.1){
-      const {busTime}=airportMotion(time)
+      const {busTime}=airportMotion(feeder)
       // A11 follows A21 in the shared bay. Move the line forward only after
       // both leaves have opened. The nearest door is 4.91 along the body.
-      const slot=busTime< -18?busTime+36:busTime>=18?busTime-36:busTime
+      const slot=busTime
       for(let i=0;i<5;i++){
-        const u=98.31-i*1.49,t=slot<10?slot:slot-36
+        const u=98.31-i*1.49,t=slot<10?slot:slot-72
         const door=-8.91+i*2.82
         const wait=u-1.54*Math.max(0,-12-t)
         const x=wait+(98.31-u)*clamp((t+9)/(door+9))

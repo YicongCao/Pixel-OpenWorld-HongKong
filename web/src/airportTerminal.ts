@@ -351,12 +351,15 @@ function busStation(kit:AirportKit,art:Art) {
   m.panel(new T.MeshLambertMaterial({map:repeated(art.asphalt,28,13)}),104,-.021,-25,156,50,-pi/2)
   for(let j=0;j<4;j++){
     const z=-18.11-j*9.7
-    kit.deck(m,96.5,y,z,100,5.29,'#cbcfc8',.22)
-    for(let k=0;k<11;k++){
+    const n=j===3?9:j===2?10:11
+    const width=100-(11-n)*9.21
+    kit.deck(m,46.5+width/2,y,z,width,5.29,'#cbcfc8',.22)
+    for(let k=0;k<n;k++){
       const x=50+9.21*k
       m.box(shell,x,.036,z+5.57,3.21,.022,.107)
       m.box(amber,x,y+.012,z+2.34,9.21,.025,.325)
-      m.box('#0b6971',x,y+.17,z+2.56,9.22,.35,.139)
+      if(j||k!==5)m.box('#0b6971',x,y+.17,z+2.56,9.22,.35,.139)
+      else m.box('#0b6971',x-.52,y+.17,z+2.56,1.69,.35,.139)
       if(j>1){
         m.pipe(steel,x,1.85,z,.17,3.77)
         m.box('#698e93',x+4.6,3.9,z,9.226,.17,5.72,.07)
@@ -364,6 +367,7 @@ function busStation(kit:AirportKit,art:Art) {
       }
     }
   }
+  // Open the raised safety lip only at the two stopping doors.
   // Service loop and parking islands remain separate from the footpath.
   m.box('#777c80',100,.018,-7.32,77,.099,.16)
   for(let i=0;i<11;i++){
@@ -399,6 +403,7 @@ function busStation(kit:AirportKit,art:Art) {
   const bays=new Module()
   const gtc=heading('地面運輸中心','Ground Transportation Centre')
   const fly=ink('城巴機場快線','Cityflyer','#943627','#f4df9d')
+  const airportLine=ink('A21　紅磡站','via Mong Kok','#fff6c9','#ac302e')
   const ride=ink('往市區','To city','#167b82')
   for(let j=0;j<=11;j++){
     const x=48+j*8.72
@@ -417,11 +422,14 @@ function busStation(kit:AirportKit,art:Art) {
       for(const s of sides)bays.box(steel,u+s*1.842,4.97,-17.46,.069,.862,.074)
     }
     for(let k=0;k<6;k++) {
+      if(j===5&&k>=1)continue
       const u=x+k*.96+.5
       bays.box(steel,u,.76,-15.62,.069,1.07,.077)
       if(k<5)for(const h of [.59,1.27])bays.box(h>1?dark:steel,u+.48,h,-15.62,.97,.076,.092)
     }
   }
+  sign(bays,airportLine,98.376,3.792,-17.54,3.679,1.136,pi)
+  for(const s of sides)bays.box(steel,98.376+1.411*s,4.835,-17.52,.067,1.016,.086)
   sign(bays,gtc,51.23,3.84,-17.52,6.24,1.43,pi)
   for(const s of sides)bays.box(steel,51.23+2.92*s,4.86,-17.43,.13,1.08,.146)
   kit.place(bays,'GTC · boarding side',f=>landside(f)&&f.z< -12.71)

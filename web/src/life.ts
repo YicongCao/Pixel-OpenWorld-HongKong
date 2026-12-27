@@ -4,6 +4,8 @@ import { actor } from './actor'
 import { type Art, seeded, shade } from './art'
 import { ground } from './walk'
 import { showroomLevel } from './showroom'
+import { airportDisplay } from './airportCoach'
+import { flightStops } from './flyoverService'
 import { createBus, setDoors } from './bus'
 import { createKmb } from './kmb'
 import { createTaxi } from './taxi'
@@ -37,8 +39,9 @@ function busActor(scene: T.Object3D, art: Art, bus: T.Group) {
   const roof = bus.getObjectByName('canopy')!
   const deck = bus.getObjectByName('upperDeck')!
   let last = 0
-  return (v: Vehicle, cut: boolean, upstairs: boolean, operating:boolean) => {
+  return (v: Vehicle, cut: boolean, upstairs: boolean, operating:boolean,clock:number,rain:boolean) => {
     bus.visible=operating&&!afterRun(v)
+    if(v.code==='A21')airportDisplay(bus,clock,flightStops[v.index+(v.parked?1:0)]?.name,rain)
     move(v, v.meters)
     if (last !== v.doors) setDoors(bus, v.doors)
     last = v.doors
@@ -59,7 +62,7 @@ export function life(scene: T.Object3D, art: Art, actors: T.Object3D) {
   const cart = scene.getObjectByName('Manley House · daytime deliveries')!
   const crowd = passengers(scene, art)
   const vehicles = Object.fromEntries(services.map(line=>[line,busActor(scene,art,
-    openTop(line) ? createBus(title(line)) : createKmb(line==='n2'?'長沙灣（蘇屋邨）':line==='s2'?'尖沙咀碼頭':undefined))])) as
+    openTop(line)||line==='a21' ? createBus(title(line)) : createKmb(line==='n2'?'長沙灣（蘇屋邨）':line==='s2'?'尖沙咀碼頭':undefined))])) as
     Record<Line,ReturnType<typeof busActor>>
   const car = createTaxi()
   const drivers = taxis(0).map(() => vehicle(scene, art, car.clone(), false))
@@ -88,7 +91,7 @@ export function life(scene: T.Object3D, art: Art, actors: T.Object3D) {
     const night=nightService(g.hour)||g.line==='h2k'&&(riding||phase==='queue')
     for (const line of services) {
       const v=fleet[line]
-      vehicles[line](v, cut && v.code === own, up,line!=='h2k'||night)
+      vehicles[line](v, cut && v.code === own, up,line!=='h2k'||night,g.clock,g.rain)
     }
     if (first && sit) hero.hide()
     else hero(p.x, p.z, facing(p.facing, sit ? yaw-vehicle.yaw : yaw), p.distance, p.moving, p.y, yaw, sit, !riding)

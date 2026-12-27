@@ -73,7 +73,10 @@ export function nathanVisible(name:string,x:number,z:number,yaw:number) {
   if (face==='north bank') return Math.sin(yaw)>-0.22 && d>3
   if (face==='market east') return Math.cos(yaw)>-0.36 && d>30
   if (d>43) return false
-  if (face==='west alley'&&d< -5&&Math.abs(x-Number(centre))<58)return false
+  // A bus on the southbound lane is framed from the west. Its right
+  // window seat crosses the old east-pavement threshold on the pull-in.
+  if (face==='west alley'&&(d< -5||Math.cos(yaw)>.32&&d<3)&&Math.abs(x-Number(centre))<58)return false
+  if (face==='west crown'&&Math.cos(yaw)>.32&&d<3&&Math.abs(x-Number(centre))<34)return false
   if (face==='E'&&x> -995&&x< -909&&z< -197.1&&z> -236&&Math.abs(x-Number(centre))<54)return false
   if (face==='W') return Math.cos(yaw)<0.32 && d<13
   if (face==='E') return Math.cos(yaw)>-0.32

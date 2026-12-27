@@ -100,7 +100,7 @@ export function passengers(scene: T.Object3D, art: Art) {
       // Three alternating pairs let the next queue form before today's riders
       // finish walking away. Initial through passengers start at the map edge.
       return Array.from({ length: from ? 6 : 2 }, (_, slot) => {
-        const clearance = (stop?:string)=>stop==='CTB:003445'||stop==='td:BUS:stop:965'?11:stop==='CTB:001553'?18:stop==='CTB:001589'?20:30
+        const clearance = (stop?:string)=>route.code==='A21'?10:stop==='CTB:003445'||stop==='td:BUS:stop:965'?11:stop==='CTB:001553'?18:stop==='CTB:001589'?20:30
         // A shared pole has one queue lane. Release it between staggered
         // services rather than holding a second group in the same spot.
         const period=shared(route.stops[i-1]?.id)?69:route.duration
@@ -127,7 +127,8 @@ export function passengers(scene: T.Object3D, art: Art) {
         const aisle=Math.min(1,t*8,(1-t)*8)
         const along=mix(x,x<-2?2.7:3.52,clamp((t-.125)/.75))
         const row=z*(1-aisle*.82)
-        if(upper && seat && inShot(seat,along,row)) {
+        const atLens=route.code==='A21'&&seat&&Math.abs(along-seat.x+2.52)<.76&&Math.abs(row-seat.z*.34)<.98
+        if(upper && seat && (atLens||inShot(seat,along,row))) {
           draw.hide()
           cutaways++
           continue

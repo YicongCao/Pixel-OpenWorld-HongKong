@@ -18,7 +18,7 @@ export type Pattern={label:string,number:string,summary:string,detail:string,poi
 export const matches:Record<string,[Line,number]>={
   '8221-1':['h2',1], '8220-1':['h1',15], '1000437-1':['h2k',11],
   '1000608-1':['h3',4], '1000609-1':['h4',1],
-  '1123-2':['kmb',4], '1054-1':['n2',2], '1054-2':['s2',11],
+  '1673-2':['a21',1], '1123-2':['kmb',4], '1054-1':['n2',2], '1054-2':['s2',11],
 }
 const railNames:Record<string,string>={
   AEL:'機場快綫',TCL:'東涌綫',DRL:'迪士尼綫',KTL:'觀塘綫',TKL:'將軍澳綫',

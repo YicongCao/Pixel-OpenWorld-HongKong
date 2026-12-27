@@ -1,3 +1,4 @@
+import { lines } from './transit.ts'
 import { airPoint } from './airportLayout.ts'
 import { clamp } from './road.ts'
 
@@ -30,7 +31,7 @@ function coachPose(t:number){
   return {busX:x,busZ:-10.85-2.77*u*u*(3-2*u),busYaw:Math.atan(2.77*6*u*(1-u)/29.75)}
 }
 export function airportMotion(time:number) {
-  const busTime=(time+22)%72-36
+  const busTime=((time+22)%72+72)%72-36
   const vanTime=(time+18)%58-29
   return {busTime,vanTime,...coachPose(busTime),vanX:-14-dwell(vanTime,8,6.05),
     busDoors:open(busTime,11),vanDoor:open(vanTime,8)}
@@ -43,8 +44,14 @@ export function apronMotion(time:number) {
   return {planeZ:101.8+14.9*u*u*(3-2*u),haul:4*u*(1-u),baggageX:time*3.69%114-42}
 }
 
-export function groundBuses(time:number){
-  return [time,time+36].map(t=>{
+// Keep the environmental A11 out of the A21 boarding window over the
+// entire service cycle. Reuse the same feeder time for actors and sound.
+export function feederTime(clock:number) {
+  const line=lines.a21
+  return 14+(clock+line.offset-line.arrivals[0])*17*72/line.duration-36
+}
+export function groundBuses(clock:number){
+  return [feederTime(clock)].map(t=>{
     const {busX,busZ,busTime,busDoors}=airportMotion(t)
     const before=coachPose(busTime-.05)
     const speed=Math.hypot(before.busX-busX,before.busZ-busZ)*20

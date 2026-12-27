@@ -18,6 +18,7 @@
     "seat-cameras": "node tests/seat-cameras.mjs",
     "observe": "node tests/observe.mjs",
     "mong-kok": "node tests/mong-kok.mjs",
+    "airport-bus": "node tests/airport-bus.mjs",
     "wan-chai": "node tests/wan-chai.mjs",
     "lantau": "node tests/lantau.mjs",
     "day-trip": "node tests/day-trip.mjs",

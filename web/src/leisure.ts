@@ -8,7 +8,7 @@ import { lines, validRide, title, waitPoint, type Line } from './transit.ts'
 
 // An itinerary consists of real actions. Cutting one short never teleports
 // to a destination, and a following loop must start where we actually arrive.
-export const rangeOf=(i:number)=>[4,16,17,24,34].includes(i)?'short':[14,15,22,25,29,30,31,32,36].includes(i)?'day':'district'
+export const rangeOf=(i:number)=>[4,16,17,24,34,49].includes(i)?'short':[14,15,22,25,29,30,31,32,36,44,45,46,47,48].includes(i)?'day':'district'
 const direction=(s:string)=>{
   const [,k,origin,destination]=s.split('!')
   if(!k||!Object.hasOwn(lines,k))return

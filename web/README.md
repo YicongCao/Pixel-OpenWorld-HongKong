@@ -48,7 +48,11 @@ npm run preview
 
 「尖東 → 灣仔會展 → 藍屋」坐 H2 过海，下车后沿天桥走到升降机，经太原街、街市和蓝屋回利东街，从地下街 D 口坐港铁返程。「灣仔 → 修頓 → 和昌大押」走球场一圈，过电车轨道转往骑楼。电车是沿途景物，暂时只能看它靠站及乘客上下车。用 `npm run wan-chai` 复测[湾仔](../docs/08-blocks/tst-canton-demo/wan-chai.md)。
 
+在行程里选 A21，默认机场出发，坐有盖双层车上层前排左窗，到旺角银行中心下车。选「迪欣湖 → 機場 → 旺角 → 灣仔」可自动走完整个联程。用 `npm run airport-bus` 复测联程，加 `-- --direct` 检查单程与桥上读档，加 `-- --real` 原速单程。详见 [A21](../docs/08-blocks/tst-canton-demo/airport-bus.md)。
+
 ## 修改入口
+
+- [机场巴士停靠和速度](src/flyoverService.ts)、[跨海公路](src/flyover.ts)、[车厢](src/airportCoach.ts)与[沿线剖面](src/flyoverSection.ts)。
 
 - [天桥、球场、电车街道](src/wanChaiLayout.ts)、[太原街与利东街](src/wanMarketLayout.ts)、[电车时刻](src/wanTramLayout.ts)和[球场动作](src/southornPlay.ts)。运行 `node tests/court-sheet.mjs` 可从同一份代码导出球员图集、方向表和锚点。
 

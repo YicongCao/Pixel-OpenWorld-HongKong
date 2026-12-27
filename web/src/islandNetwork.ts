@@ -1,3 +1,4 @@
+import { flightPavements,flightWalkable,flightStops,atFlightStop } from './flyoverService.ts'
 import { wanPaths,wanPorts,wanRamps,wanWalkable,wanYaw } from './wanChaiLayout.ts'
 import { wanMarketPaths,wanMarketPorts,wanMarketRamps,wanMarketWalkable,wanMarketYaw } from './wanMarketLayout.ts'
 import { mokD3,waiFung,argylePaths,argyleWalkable,argyleYaw } from './argyleLayout.ts'
@@ -16,7 +17,7 @@ import { islandPorts, islandPaths, islandRamps, islandWalkable, islandYaw } from
 import { admA, cabC, cenA, wacA5 } from './islandRailLayout.ts'
 
 export const [interchange,elizabeth,hkcec,star]=crossStops
-export const nextPaths=[...wanPaths,...wanMarketPaths,...argylePaths,...mongKokPaths,...resortPaths,...airportPaths,...terminalPaths,...southPaths,...eastPaths,...shaTinPaths,...crossPaths,...admiraltyPaths,...islandPaths]
+export const nextPaths=[...flightPavements,...wanPaths,...wanMarketPaths,...argylePaths,...mongKokPaths,...resortPaths,...airportPaths,...terminalPaths,...southPaths,...eastPaths,...shaTinPaths,...crossPaths,...admiraltyPaths,...islandPaths]
 export const nextRamps=[...wanRamps,...wanMarketRamps,...mongKokRamps,...resortRamps,...airportRamps,...southRamps,...eastRamps,...shaTinRamps,...crossRamps,...admiraltyRamps,...islandRamps]
 export const newPlaces:[string, Point & {y?:number}][]=[
   ...wanPorts,...wanMarketPorts,
@@ -35,6 +36,7 @@ export const newPlaces:[string, Point & {y?:number}][]=[
   ...crossStops.slice(1).map(s=>[s.name,waitPoint(s)] as [string,Point]),
 ]
 export function nextWalkable(x:number,z:number,y:number) {
+  if(Math.abs(y-.22)<.02&&flightWalkable(x,z))return true
   if(z>9800)return airportWalkable(x,z,y)
   if(z>5000)return resortWalkable(x,z,y)
   if(argyleWalkable(x,z,y)||mongKokWalkable(x,z,y)||terminalWalkable(x,z,y))return true
@@ -47,6 +49,10 @@ export function nextWalkable(x:number,z:number,y:number) {
   return admiraltyWalkable(x,z,y)||islandWalkable(x,z,y)
 }
 export function nextYaw(p:Point & {y:number}) {
+  if(Math.abs(p.y-.22)<.021){
+    const stop=atFlightStop(p)
+    if(stop>0&&stop<7)return flightStops[stop].yaw
+  }
   if(p.z>9800)return airportYaw(p)
   if(p.z>5000)return resortYaw(p)
   if(p.x>2300)return southYaw(p)

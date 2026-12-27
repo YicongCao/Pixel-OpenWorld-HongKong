@@ -37,3 +37,5 @@
 [旺角](tst-canton-demo/mong-kok.md)记录从弥敦道进入街市、D3 与 E2 站口和两层商业平台。
 
 [湾仔](tst-canton-demo/wan-chai.md)记录修顿、太原街和蓝屋如何经港铁与巴士连接广东道。
+
+[A21](tst-canton-demo/airport-bus.md)经香港口岸、青屿干线、长青隧道与深旺道返回旺角。

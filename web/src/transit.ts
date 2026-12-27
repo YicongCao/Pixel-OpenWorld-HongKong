@@ -1,3 +1,4 @@
+import { flight } from './flyoverService.ts'
 import { h3Stops,h4Stops,h3Via,h4Via,southHeight } from './southLayout.ts'
 import { h1Stops,h1Via,nightStops,nightVia,eastHeight } from './eastLinksLayout.ts'
 import { eastTst,crossStops,crossVia,crossHeight } from './crossHarbourLayout.ts'
@@ -23,7 +24,8 @@ export const gateway = { x: traffic.stop.position[0] - 1.65, z: 0, yaw: 0, name:
 export const kmbPeking = { x: peking.x + 9, z: 0, yaw: 0, name: '北京道', en: 'Peking Road', id: 'td:BUS:stop:1278' }
 export const crossings = archive.design.crossings.map(c => c.gameX)
 type Leg = { path: Point[], lengths: number[], start: number, end: number,
-  length: number, brake: number, accel: number, peak: number }
+  length: number, brake: number, accel: number, peak: number,
+  sample?:(t:number)=>Pose & {y:number,pitch:number,s:number,speed:number,meters:number} }
 
 // Integrate a trapezoidal velocity profile by arc length. Endpoints are stopped
 // at the platform; a short hop gets a triangular acceleration profile.
@@ -71,7 +73,7 @@ export function service(code: string, stops: Station[], via: Point[][]) {
 }
 
 export type Service = ReturnType<typeof service>
-export type Vehicle = Pose & { code: string, y:number, pitch:number, cycle: number, index: number, parked: boolean,
+export type Vehicle = Pose & { s?:number, code: string, y:number, pitch:number, cycle: number, index: number, parked: boolean,
   since: number, speed: number, meters: number, doors: number, eta: number, fraction: number }
 
 export function coach(route: Service, time: number): Vehicle {
@@ -83,7 +85,8 @@ export function coach(route: Service, time: number): Vehicle {
   }
   const l = route.legs[index], since = t - l.end
   const parked = since >= 0 && index < route.stops.length
-  const pos = travel(l, Math.min(t, l.end))
+  const express=l.sample?.(t)
+  const pos = express ?? travel(l, Math.min(t,l.end))
   const sample=(d:number)=>{
     const x=pos.x+Math.cos(pos.yaw)*d,z=pos.z-Math.sin(pos.yaw)*d
     if(route.code==='H3'||route.code==='H4')return southHeight(x,z,pos.yaw)
@@ -91,8 +94,8 @@ export function coach(route: Service, time: number): Vehicle {
     if(route.code==='H2K')return crossHeight(x,z,pos.yaw)
     return driveHeight(x,z,pos.yaw)+crossHeight(x,z,pos.yaw)
   }
-  const y=route.code.startsWith('H')?sample(0):0
-  const pitch=y!==0?Math.atan2(sample(3)-sample(-3),6):0
+  const y=express?.y??(route.code.startsWith('H')?sample(0):0)
+  const pitch=express?.pitch??(y!==0?Math.atan2(sample(3)-sample(-3),6):0)
   return { ...pos, y, pitch, code: route.code, cycle, index, parked, since,
     meters: total + pos.meters, fraction: pos.meters / l.length, eta: Math.max(0, -since),
     doors: parked ? clamp(Math.min(since, dwell - since) / doorTime) : 0 }
@@ -134,18 +137,18 @@ h3.offset=-45
 h4.offset=-1008
 h1.offset=-241
 night.offset=-320
-export const lines = { h2:tour, kmb:localBus, n2, s2, h1, h2k:night, h3, h4 }
+export const lines = { h2:tour, kmb:localBus, n2, s2, h1, h2k:night, h3, h4, a21:flight }
 export type Line = keyof typeof lines
 // 8221/1 in TD's complete RSTOP table. Other lines here are open sub-sections.
 export function stopUse(route:Service,index:number){
   const present=Number.isInteger(index)&&index>=0&&index<route.stops.length
-  return {board:present&&((route!==tour && route!==h3)||index<route.stops.length-1),
-    alight:present&&((route!==tour && route!==h4)||index>0)}
+  return {board:present&&((route!==tour && route!==h3 && route!==flight)||index<route.stops.length-1),
+    alight:present&&((route!==tour && route!==h4 && route!==flight)||index>0)}
 }
 export const validRide=(route:Service,from:number,to:number)=>
   from<to && stopUse(route,from).board && stopUse(route,to).alight
 export const services = Object.keys(lines) as Line[]
-export const title = (line:Line)=>({h2:'H2',kmb:'271',n2:'2',s2:'2',h1:'H1',h2k:'H2K',h3:'H3',h4:'H4'})[line]
+export const title = (line:Line)=>({h2:'H2',kmb:'271',n2:'2',s2:'2',h1:'H1',h2k:'H2K',h3:'H3',h4:'H4',a21:'A21'})[line]
 export const openTop = (line:Line)=>line.startsWith('h')
 export const afterRun=(v:Vehicle)=>!v.parked&&v.since>=0
 export const nightService=(hour:number)=>hour>=18||hour<6
@@ -155,5 +158,5 @@ for (const line of services) {
 }
 export const vehicleAt = (line:Line,time:number)=>coach(lines[line],time+lines[line].offset)
 export const timetable = (time: number) => ({
-  h3:vehicleAt('h3',time),h4:vehicleAt('h4',time),h1:vehicleAt('h1',time),h2k:vehicleAt('h2k',time),h2:vehicleAt('h2',time),kmb:vehicleAt('kmb',time),n2:vehicleAt('n2',time),s2:vehicleAt('s2',time),
+  a21:vehicleAt('a21',time),h3:vehicleAt('h3',time),h4:vehicleAt('h4',time),h1:vehicleAt('h1',time),h2k:vehicleAt('h2k',time),h2:vehicleAt('h2',time),kmb:vehicleAt('kmb',time),n2:vehicleAt('n2',time),s2:vehicleAt('s2',time),
 })

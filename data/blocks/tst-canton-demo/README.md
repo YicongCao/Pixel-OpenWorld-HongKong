@@ -29,3 +29,7 @@
 ## 湾仔地面与地下
 
 [站口与球场](../../../references/blocks/tst-canton-demo/wan-chai.md)、[路轨和候车岛](../../../references/blocks/tst-canton-demo/wan-tram.md)、[街市与地下街](../../../references/blocks/tst-canton-demo/wan-market.md)保留 3DPN 行人段和 OSM 对象索引。本批沿用 harbour-links.json 的原点与倾角，压缩与平移见来源表。街道轴线、行人端点与球场各层的场景值单独维护，不覆盖地图。
+
+## 机场至旺角
+
+[机场巴士](airport-bus.json)、[沿岸](lantau-shore.json)、[货柜码头与街面](flyover-city.json)使用同一投影。见[来源与误差](../../../references/blocks/tst-canton-demo/airport-bus.md)。在根目录依次运行 `python scripts/build_airport_bus.py hk.pbf --check`、`python scripts/build_lantau_shore.py hk.pbf --check`、`python scripts/build_flyover_city.py hk.pbf --check`，需匹配 SHA256 的外部快照、osmium、pyproj 与 shapely。保持 --check 只验证，去掉后只更新对应 JSON。
