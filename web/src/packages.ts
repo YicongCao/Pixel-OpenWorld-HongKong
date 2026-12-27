@@ -215,6 +215,12 @@ export const routes=[
   {title:'金鐘 → 分域碼頭街 → 灣仔',summary:'港鐵 · 添馬公園 · 港灣道天橋',start:a1,
     steps:['尖沙咀站 A1','@A1','>ADM','^ADM-A','添馬公園','金鐘海濱','立法會道','分域碼頭街',
       '港灣道天橋','會展港灣道入口',...expoHome]},
+  {title:'天星小輪 → 遮打道 → 金鐘',summary:'中環7號碼頭 · 紅棉路天橋 · 港鐵',start:manley,
+    steps:['鐘樓','天星碼頭',sailNames[0],sailLeg(0),'中環行人天橋','中環站 A','畢打街','雪廠街','遮打道',
+      '遮打花園','紅棉路天橋','金鐘道天橋','德立街','添馬街','夏慤道天橋','金鐘站 A','@ADM-A',...railHome]},
+  {title:'金鐘 → 遮打花園 → 天星小輪',summary:'夏慤道天橋 · 中環7號碼頭 · 尖沙咀',start:a1,
+    steps:['尖沙咀站 A1','@A1','>ADM','^ADM-A','夏慤道天橋','德立街','金鐘道天橋','紅棉路天橋',
+      '遮打花園','遮打道','雪廠街','畢打街','中環站 A','中環行人天橋',sailNames[1],sailLeg(1),'天星碼頭','鐘樓','文利大廈']},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

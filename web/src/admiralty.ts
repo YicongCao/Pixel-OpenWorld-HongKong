@@ -74,7 +74,7 @@ function centre(scene:T.Object3D,glass:T.Material,bronze:T.Material) {
   m.box('#ebd9bb',0,4.367,-.32,32.04,.133,.529)
   m.panel(labelPlate('海 富 中 心','ADMIRALTY CENTRE','#534b49'),0,5.799,-.024,7.12,1.356)
   place(m,scene,'Admiralty Centre podium',admA.x,admA.z,-pi/2)
-  for(const [x,z,w,h,gold] of [[956,307,17,54,0],[960,349,19,62,0],[900,375,23,49,1],
+  for(const [x,z,w,h,gold] of [[956,307,17,54,0],[960,349,19,62,0],[890,375,21,49,1],
     [971,321,17,45,0],[936,392,23,61,0],[913,251,16,33,0],[941,240,20,55,0],[929,246,13,48,1],[885,251,16,46,0]]){
     const t=new Module()
     t.box(gold?bronze:glass,0,h/2+4,0,w,h,17)
@@ -125,16 +125,21 @@ function skywalk(scene:T.Object3D,art:Art) {
       m.box('#aaa596',a.x+dx*u,height(a)+dy*u+.004,a.z+dz*u,.042,.012,5.152,0,yaw,slope)
     }
     for(const side of sides) {
-      const u=sections[i-1][side>0?1:0],v=sections[i][side>0?1:0]
-      const theta=angle(u,v), span=gap(u,v), roll=Math.atan2(dy,span)
-      const length=Math.hypot(span,dy), cx=(u.x+v.x)/2,cz=(u.z+v.z)/2
-      m.box('#bdb9ac',cx,y-.07,cz,length,.632,.163,0,theta,roll)
-      m.box(rail,cx,y+.652,cz,length,.859,.091,0,theta,roll)
-      m.box(steel,cx,y+1.087,cz,length,.069,.081,0,theta,roll)
+      const left=sections[i-1][side>0?1:0],right=sections[i][side>0?1:0]
+      // Open the north rail on both sides of the new Harcourt stair.
+      const trim=(p:Point,q:Point)=>({x:p.x+(q.x-p.x)*.21,z:p.z+(q.z-p.z)*.21})
+      const u=side<0&&i===2?trim(left,right):left,v=side<0&&i===1?trim(right,left):right
+      const theta=angle(u,v), span=gap(u,v), roll=Math.atan2(dy,gap(left,right))
+      const rise=side<0&&i===1?dy*.79:dy
+      const length=Math.hypot(span,rise), cx=(u.x+v.x)/2,cz=(u.z+v.z)/2
+      const mid=height(a)+rise*.5
+      m.box('#bdb9ac',cx,mid-.07,cz,length,.632,.163,0,theta,roll)
+      m.box(rail,cx,mid+.652,cz,length,.859,.091,0,theta,roll)
+      m.box(steel,cx,mid+1.087,cz,length,.069,.081,0,theta,roll)
       const posts=Math.ceil(span/1.607)
       for(let j=0;j<posts;j++){
         const t=j/posts, px=u.x+(v.x-u.x)*t,pz=u.z+(v.z-u.z)*t
-        m.box(iron,px,height(a)+dy*t+.646,pz,.077,.879,.126,0,theta)
+        m.box(iron,px,height(a)+rise*t+.646,pz,.077,.879,.126,0,theta)
       }
     }
     // The paired open half stays in view when the removable glass roof is cut.

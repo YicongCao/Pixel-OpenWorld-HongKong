@@ -1,3 +1,5 @@
+import {chaterFront} from './chaterFront'
+import {chaterStreet} from './chaterStreet'
 import {expoFront} from './expoFront'
 import {expoStreet} from './expoStreet'
 import {lockhartFront} from './lockhartFront'
@@ -57,6 +59,7 @@ export function harbourDrive(top:T.Group,art:Art){
   const station=oceanStation(top,art)
   const east=eastLinks(top,art),mody=modyLife(top,art)
   const transfer=hungHom(top,art)
+  const cotton=chaterStreet(top,art),chater=chaterFront(top,art)
   const shoreWalk=expoStreet(top,art),exhibition=expoFront(top,art)
   const lockhart=lockhartStreet(top,art),workers=lockhartLife(top,art),fronts=lockhartFront(top,art)
   const street=modyStreet(top,art),passage=modyPassage(top,art)
@@ -79,10 +82,11 @@ export function harbourDrive(top:T.Group,art:Art){
     const resortCrowd=park(g.p,yaw,g.time,g.hour,g.rain,g.day,g.clock,!close&&g.phase==='seated'&&g.line.startsWith('r8'))
     const terminalCrowd=halls(g.p,yaw,g.time,g.hour,close)
     const airportCrowd=flights(g.p,yaw,g.time,g.hour,g.rain,g.day,g.clock)+airportBus(g,yaw,close)
+    chater(g,yaw,eye)
     exhibition(g,yaw,eye)
     lockhart(g,eye)
     fronts(g,yaw,eye)
-    const localCrowd=workers(g,yaw)+shoreWalk(g,yaw,eye)
+    const localCrowd=workers(g,yaw)+shoreWalk(g,yaw,eye)+cotton(g,yaw,eye)
     transfer(g,yaw,close,eye)
     east(g.p,yaw,g.time,close,eye)
     street(g.p,yaw,g.time,g.hour,g.rainAmount,close)

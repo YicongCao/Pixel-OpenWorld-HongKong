@@ -1,0 +1,234 @@
+{
+  "rate": 30,
+  "total": 1260,
+  "manifest": [
+    {
+      "shot": 0,
+      "source": [
+        -1,
+        6,
+        "畢打街",
+        8,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "crossing",
+        "line": "h2",
+        "time": 6.833333333333319
+      }
+    },
+    {
+      "shot": 1,
+      "source": [
+        -1,
+        36,
+        "行人專用區",
+        12,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 36.833333333333805
+      }
+    },
+    {
+      "shot": 2,
+      "source": [
+        -1,
+        43,
+        "星期日",
+        12,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 43.83333333333341
+      }
+    },
+    {
+      "shot": 3,
+      "source": [
+        -1,
+        74,
+        "遮打花園",
+        12,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 74.83333333333165
+      }
+    },
+    {
+      "shot": 4,
+      "source": [
+        -1,
+        93,
+        "天橋",
+        12,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 93.83333333333057
+      }
+    },
+    {
+      "shot": 5,
+      "source": [
+        -1,
+        112,
+        "上層",
+        12,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 112.83333333332949
+      }
+    },
+    {
+      "shot": 6,
+      "source": [
+        -1,
+        141,
+        "德立街",
+        16,
+        0,
+        true,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 141.83333333332786
+      }
+    },
+    {
+      "shot": 7,
+      "source": [
+        -1,
+        171,
+        "夏慤道",
+        17.8,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 171.83333333332615
+      }
+    },
+    {
+      "shot": 8,
+      "source": [
+        -1,
+        182,
+        "金鐘天橋",
+        17.8,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 182.83333333332553
+      }
+    },
+    {
+      "shot": 9,
+      "source": [
+        70,
+        212,
+        "紅棉路",
+        19,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 212.83333333332382
+      }
+    },
+    {
+      "shot": 10,
+      "source": [
+        70,
+        272,
+        "遮打道",
+        19,
+        0,
+        true,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 272.83333333333474
+      }
+    },
+    {
+      "shot": 11,
+      "source": [
+        70,
+        761,
+        "天星小輪",
+        19,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 761.8333333332978
+      }
+    }
+  ]
+}

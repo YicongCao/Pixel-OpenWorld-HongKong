@@ -1,0 +1,98 @@
+{
+  "times": [
+    {
+      "index": 69,
+      "title": "天星小輪 → 遮打道 → 金鐘",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 5,
+      "hour": 7,
+      "rain": false,
+      "endRain": false,
+      "seat": 0,
+      "seconds": 1094.5,
+      "rail": 1,
+      "buses": []
+    },
+    {
+      "index": 70,
+      "title": "金鐘 → 遮打花園 → 天星小輪",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 5,
+      "hour": 7,
+      "rain": false,
+      "endRain": false,
+      "seat": 0,
+      "seconds": 994.4,
+      "rail": 1,
+      "buses": []
+    }
+  ],
+  "night": [
+    {
+      "index": 69,
+      "title": "天星小輪 → 遮打道 → 金鐘",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 6,
+      "hour": 21,
+      "rain": false,
+      "endRain": false,
+      "seat": 1,
+      "seconds": 1094.5,
+      "rail": 1,
+      "buses": []
+    },
+    {
+      "index": 70,
+      "title": "金鐘 → 遮打花園 → 天星小輪",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 6,
+      "hour": 21,
+      "rain": false,
+      "endRain": false,
+      "seat": 1,
+      "seconds": 994.4,
+      "rail": 1,
+      "buses": []
+    }
+  ],
+  "wet": [
+    {
+      "index": 69,
+      "title": "天星小輪 → 遮打道 → 金鐘",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 0,
+      "hour": 18,
+      "rain": true,
+      "endRain": true,
+      "seat": 2,
+      "seconds": 1094.5,
+      "rail": 1,
+      "buses": []
+    },
+    {
+      "index": 70,
+      "title": "金鐘 → 遮打花園 → 天星小輪",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 0,
+      "hour": 18,
+      "rain": true,
+      "endRain": true,
+      "seat": 2,
+      "seconds": 994.4,
+      "rail": 1,
+      "buses": []
+    }
+  ]
+}

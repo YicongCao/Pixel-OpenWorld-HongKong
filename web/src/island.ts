@@ -526,7 +526,7 @@ function central(scene:T.Object3D,art:Art) {
   tower(scene,pos(676,617,2.358),18,13,21,'#567182','Exchange Square')
   tower(scene,pos(679,577,-.87),23,13,17,'#68747c','Connaught Place')
   tower(scene,pos(682,539,-half),27,17,8,'#94705d','Connaught Place')
-  tower(scene,pos(721,607,-half),33,16,13,'#a48c73','Connaught Road Central')
+  tower(scene,pos(711,595,-half),24,11,13,'#a48c73','Connaught Road Central')
   tower(scene,pos(728,641,-half),32,14,17,'#73838b','Connaught Road Central')
   tower(scene,pos(707,644,Math.PI),21,11,19,'#496878','Pedder Street')
   const ground=new Module()

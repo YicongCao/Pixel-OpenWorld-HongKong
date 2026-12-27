@@ -17,7 +17,7 @@ header strong{font-size:16px;color:#1c5553}button em{font-size:13px;font-weight:
 <main>
 <header><h1>港岛北岸扩图计划</h1><small><strong id="current"></strong><br><span id="change"></span></small></header>
 <div class="map">
-<svg viewBox="0 0 1200 450" role="img" aria-label="铜锣湾经湾仔到金钟已开通，金钟至中环待扩展。用下方按钮选择阶段。">
+<svg viewBox="0 0 1200 450" role="img" aria-label="铜锣湾经湾仔、金钟到中环已全程开通。用下方按钮选择阶段。">
 <defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path stroke="#28505a" fill="none" opacity=".44" d="M0 100V0H100"/></pattern></defs>
 <rect width="1200" height="450" fill="url(#grid)"/>
 <path stroke="#63848a" stroke-width=".92" fill="none" opacity=".64" d="__CONTEXT__"/>
@@ -28,7 +28,7 @@ header strong{font-size:16px;color:#1c5553}button em{font-size:13px;font-weight:
 <path stroke="#fff8ed" d="M34 412v7h100v-7" fill="none" stroke-width="2"/><text x="34" y="403" style="font-size:15px">250 米</text>
 </g></svg>
 </div>
-<div class="legend"><span><b></b>户外步网</span><span><b class="open"></b>已开通</span><span><b class="pending"></b>待扩展</span><span><b class="selected"></b>当前选择</span></div>
+<div class="legend"><span><b></b>户外步网</span><span><b class="open"></b>已开通</span><span><b class="selected"></b>当前选择</span></div>
 <nav aria-label="选择扩图阶段"></nav>
 <section class="summary" aria-live="polite"><div><h2 id="title"></h2><p id="info"></p></div><aside><small id="basis"></small><p id="gain"></p><small id="comparison"></small></aside></section>
 <footer><span>游戏内可步行往返的两个地点计为一对。路线和里程取自地理档案。</span>
@@ -40,12 +40,12 @@ const audit=__COVERAGE__
 const notes=[
  ['铜锣湾 ↔ 湾仔','从波斯富街走到菲林明道','沿骆克道向西，在坚拿道桥下换到南侧，经史钊域道和轩尼诗道安全岛抵达菲林明道。反向可从卢押道 41E 乘东行电车，在菲林明道 45E 下车，再步行回铜锣湾。','#ffc66b',['波斯富街','菲林明道 · 45E 过路处'],[-16,33],'已开通'],
  ['湾仔 ↔ 金钟','从会展走到添马公园','经港湾道安全岛、会展花园和分域码头街过龙合街。公园平台有一条支路到海边，可折返金钟站 A。图中另画出会展接驳和海滨支线，里程只计港湾道地面到公园的主线。','#68deca',['港湾道','添马公园'],[34,-22],'已开通'],
- ['金钟 → 中环','沿夏悫道绕开限时通道','海富中心靠德立街的一段记录为每日 09:00–17:00 开放。图中候选改走夏悫道室外楼梯，连到原有金钟天桥。待验证两端接驳及晚间通行。','#f8a3a0',['中环站 A 附近','金钟天桥'],[-22,33],'待扩展']
+ ['金钟 ↔ 中环','从金钟沿夏悫道步行到中环','海富中心靠德立街的一段记录为每日 09:00–17:00 开放。实际采用夏悫道室外楼梯，接回原有金钟天桥，经红棉路抵达遮打花园。夜间仍可步行。','#f8a3a0',['中环站 A 附近','金钟天桥'],[-22,33],'已开通']
 ]
 const nav=document.querySelector('nav'),map=document.querySelector('.map'),lines=document.querySelector('#lines')
-document.querySelector('#current').textContent='铜锣湾、湾仔和金钟已有 '+audit.merged+' 个地点可步行往返'
+document.querySelector('#current').textContent='铜锣湾至中环已有 '+audit.merged+' 个地点可步行往返'
 document.querySelector('#change').textContent='沿线新增 '+audit.added+' 个地点，全图从 '+audit.original+' 增至 '+audit.current+' 个'
-let selection=1
+let selection=2
 function centerMap(){
  const [[a],[b]]=data[selection].pins
  map.scrollLeft=map.scrollWidth*(a+b)/2400-map.clientWidth/2

@@ -1,3 +1,4 @@
+import {chaterCrossings,chaterLights,chaterStairs} from './chaterLayout.ts'
 import {expoCrossings,expoLights,expoSlopes,expoStairs} from './expoLayout'
 import {dayMenu} from './dayMenu'
 import {piers,sailNames,sailLeg,sailDue} from './starTrip'
@@ -371,7 +372,7 @@ export function pass(get: () => Game, release: () => void) {
           const other=distance(ramp[0],p)<1.65?ramp[1]:ramp[0]
           const up=(other.y??.22)>p.y
           prompt=expoSlopes.some(s=>s===ramp)?(up?'沿斜道上平台':'沿斜道落地面'):
-            expoStairs.some(s=>s===ramp)?(up?'沿樓梯上行':'沿樓梯下行'):hungStairs.some(s=>s===ramp)?(up?'上暢運道天橋':'沿樓梯落街'):westLifts.some(s=>s===ramp)?westLiftName(ramp[0].z,up):modyStairs.some(s=>s===ramp)?(up?'上梳士巴利道天橋':'沿樓梯落街'):bbiLifts.some(pair=>ramp===pair)?(up?'乘升降機到月台':'乘升降機到隧道'):ramp===wanLift?(up?'乘升降機上天橋':'乘升降機落街'):
+            chaterStairs.some(s=>s===ramp)||expoStairs.some(s=>s===ramp)?(up?'沿樓梯上行':'沿樓梯下行'):hungStairs.some(s=>s===ramp)?(up?'上暢運道天橋':'沿樓梯落街'):westLifts.some(s=>s===ramp)?westLiftName(ramp[0].z,up):modyStairs.some(s=>s===ramp)?(up?'上梳士巴利道天橋':'沿樓梯落街'):bbiLifts.some(pair=>ramp===pair)?(up?'乘升降機到月台':'乘升降機到隧道'):ramp===wanLift?(up?'乘升降機上天橋':'乘升降機落街'):
             ramp===wanRamps[1]?(up?'乘扶手電梯上樓':'乘扶手電梯落樓'):up?'上樓':'落樓'
           interact=()=>go(g,other,false,prompt)
         }else if(arm){
@@ -457,7 +458,7 @@ export function pass(get: () => Game, release: () => void) {
       } else if (phase === 'approach' || phase === 'signal') {
         if(phase==='signal'){
           const near=(pair:typeof museumArms[number]|typeof lockCrossings[number])=>pair.some(q=>distance(q,p)<1.9)
-          const caution=expoCrossings.some((pair,i)=>!expoLights(i)&&near(pair))||museumArms.some(near)||lockCrossings.some((pair,i)=>!controlled(i)&&near(pair))
+          const caution=chaterCrossings.some((pair,i)=>!chaterLights(i)&&near(pair))||expoCrossings.some((pair,i)=>!expoLights(i)&&near(pair))||museumArms.some(near)||lockCrossings.some((pair,i)=>!controlled(i)&&near(pair))
           message=caution?'留意來車':'等候綠燈'
         }else message=g.board ? '步行往' + route.stops[g.from].name : g.destination?'步行往'+g.destination:'步行中'
         action = '取消'

@@ -1,3 +1,4 @@
+import {chaterPaths,chaterCrossings,chaterStairs} from '../src/chaterLayout.ts'
 import {expoPaths,expoCrossings,expoStairs,expoSlopes} from '../src/expoLayout.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -101,7 +102,7 @@ function clear({x,y=.22,z,yaw=0,pitch=0},volume){
 }
 const passenger=new Box3(new Vector3(-.29,.08,-.29),new Vector3(.29,2.38,.29))
 const vehicle=new Box3(new Vector3(-6,.137,-1.29),new Vector3(6,4.62,1.29))
-const urban=[...expoPaths,...expoCrossings,...expoStairs,...expoSlopes,...lockPaths,...lockCrossings,...hungPaths,...hungStairs,...museumArms,...westWalks,...kowloonPaths,...kowloonRamps,westPath,westPalacePath,galleryPath,gamesWalk,shorePath,
+const urban=[...chaterPaths,...chaterCrossings,...chaterStairs,...expoPaths,...expoCrossings,...expoStairs,...expoSlopes,...lockPaths,...lockCrossings,...hungPaths,...hungStairs,...museumArms,...westWalks,...kowloonPaths,...kowloonRamps,westPath,westPalacePath,galleryPath,gamesWalk,shorePath,
   ...argylePaths,...mongKokPaths,...mongKokRamps,...mongKokCrossings,nathanPath,nathanMarket,jordanPath,haiphongPath,
   austinPath,...terminalPaths,...modyPaths,...modyCrossings,...modyStairs,...eastPaths,...eastRamps,...crossPaths,
   ...crossRamps,...islandPaths,...islandRamps,...admiraltyPaths,...admiraltyRamps,...wanPaths,...wanRamps,

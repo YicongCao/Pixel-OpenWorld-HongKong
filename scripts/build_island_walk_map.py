@@ -9,7 +9,7 @@ ARCHIVE = ROOT / '.local/bbi/3dpn.zip'
 PLAN = ROOT / 'docs/06-production/island-walks.html'
 BLOCK = ROOT / 'docs/08-blocks/tst-canton-demo'
 BASELINE = BLOCK / 'map-expansion-validation/coverage.json'
-REPORTS = [BLOCK / (name+'-validation/coverage.json') for name in ('lockhart-walk', 'north-walk')]
+REPORTS = [BLOCK / (name+'-validation/coverage.json') for name in ('lockhart-walk', 'north-walk', 'chater-walk')]
 SURVEY = ROOT / 'data/blocks/tst-canton-demo/north-walk.json'
 
 

@@ -21,7 +21,7 @@ export function coachInfill(top:T.Group,art:Art){
   coachNathan(blocks)
   coachIsland(blocks)
   for(const [x,z,yaw,w,d,n,way] of citySites){
-    if(lockhartReserve({x,z}))continue
+    if(way===1223091711||way===107324767||lockhartReserve({x,z}))continue
     blocks.building(x>420?'Island · upper streets':'Kowloon · upper streets',{x,z,yaw},w,d,n,way%6)
   }
   blocks.finish(root)

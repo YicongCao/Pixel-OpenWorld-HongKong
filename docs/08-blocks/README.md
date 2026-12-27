@@ -1,5 +1,7 @@
 # 08 · 街区档案
 
+[金钟到中环](tst-canton-demo/chater-walk.md) · 从铜锣湾可连续步行至中环 7 号码头，北岸共 62 个地点。周日到遮打道行人区，沿天桥接港铁或天星小轮。[42 秒录像](tst-canton-demo/chater-walk-validation/chater.mp4)
+
 [会展至金钟海滨](tst-canton-demo/north-walk.md) · 港湾道天桥、龙合街安全岛、添马公园平台和海墙。铜锣湾经湾仔至金钟已连通 46 个步行地点。[50 秒实机录像](tst-canton-demo/north-walk-validation/north.mp4)
 
 [铜锣湾至湾仔](tst-canton-demo/lockhart-walk.md) · 从波斯富街沿骆克道走到菲林明道，经坚拿道桥底和轩尼诗道安全岛。两端共 37 个地点可以互相步行到达。 [63 秒实机录像](tst-canton-demo/lockhart-walk-validation/lockhart.mp4)

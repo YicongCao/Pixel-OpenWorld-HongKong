@@ -1,3 +1,6 @@
+// Names from the first 118 entries at 7a5da14. New districts can insert
+// stops before them without silently replacing members of this cohort.
+import original from './west-walk-ports.json' with {type:'json'}
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {Box3,Vector3} from 'three'
@@ -34,12 +37,17 @@ test('Austin sections have continuous pavement, headroom and space beside the gu
 })
 test('the former 118 and 56 stay a fixed cohort when the three west lifts enter service',()=>{
  const g=newGame()
- const old=[...ports].slice(0,118).filter(([,p])=>planWalk(p,g.p).length&&planWalk(g.p,p).length)
+ assert.equal(new Set(original).size,118)
+ const old=original.filter(key=>{
+   assert(ports.has(key),key)
+   const p=ports.get(key)
+   return planWalk(p,g.p).length&&planWalk(g.p,p).length
+ })
  assert(old.length>=46)
  assert(routes.slice(0,56).filter((_,i)=>available(g,i)).length>=34)
  for(const key of ['藝術公園','M+ 前地','香港故宮文化博物館','草地球場邊']){
    const p=ports.get(key)
-   assert(old.some(([k])=>k===key))
+   assert(old.includes(key))
    for(const path of [planWalk(g.p,p),planWalk(p,g.p)])assert.equal(path.filter(n=>n.link==='lift').length,3)
  }
  for(const path of westWalks)for(const {x,z,y} of path)assert(walkable(x,z,y),[x,z,y].join(' '))

@@ -1,5 +1,7 @@
 # 广东道 Three.js 试走
 
+[中环与金钟](../docs/08-blocks/tst-canton-demo/chater-walk.md) · 周日午间从中环站 A 走到金钟站 A 用 `/?walk=chater`，平日傍晚反向走到中环 7 号码头用 `/?walk=chater-return`。从广东道按 B →「聯程」可选「天星小輪 → 遮打道 → 金鐘」或「金鐘 → 遮打花園 → 天星小輪」。
+
 [会展至金钟海滨](../docs/08-blocks/tst-canton-demo/north-walk.md) · 以 `/?walk=expo` 从会展入口走向海边，以 `/?walk=expo-return` 从金钟站 A 走回会展。两项均直接开始新游戏，不自动存档。广东道出发时，按 B →「聯程」选「會展 → 金鐘海濱 → 尖沙咀」，或选「金鐘 → 分域碼頭街 → 灣仔」。
 
 [骆克道](../docs/08-blocks/tst-canton-demo/lockhart-walk.md) · 从波斯富街出发用 `/?walk=lockhart`，从菲林明道回程用 `/?walk=lockhart-return`。直达入口以新游戏开始自动步行，途中可取消，不写存档。默认仍从广东道出发。按 B →「聯程」选择「銅鑼灣 → 菲林明道 → 藍屋」或「修頓 → 菲林明道 → 銅鑼灣」。复测用 `node tests/city-walk.mjs 65` 和 `node tests/city-walk.mjs 66`。

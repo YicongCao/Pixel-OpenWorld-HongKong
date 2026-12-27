@@ -1,5 +1,7 @@
 # 广东道实景核对 · 2026-11-01
 
+中环 · [遮打道实景和行人时段](chater-front.md) · [夏悫道室外路线](north-walk.md) · [中环至金钟运行记录](../../../docs/08-blocks/tst-canton-demo/chater-walk.md)
+
 北岸 · [会展、添马及中环的步道和替代段](north-walk.md) · [门禁与实景](north-access.md) · [会展至添马运行记录](../../../docs/08-blocks/tst-canton-demo/north-walk.md)
 
 骆克道 · [过街节点和 45E 站岛](lockhart-walk.md) · [街屋与转角](lockhart-front.md) · [坚拿道桥底](lockhart-street.md) · [店门与过街活动](lockhart-life.md) · [运行验证](../../../docs/08-blocks/tst-canton-demo/lockhart-walk.md)

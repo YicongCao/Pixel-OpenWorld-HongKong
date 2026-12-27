@@ -23,7 +23,8 @@ offer('kowloon','文利大廈','草地球場邊','天星碼頭','鐘樓','女人
   '香港故宮文化博物館','圓方中庭','尖沙咀東 · 麼地道','海濱長廊','文化中心','油麻地街市','空中花園')
 offer('kowloon','科學館徑','暢運道天橋','紅磡站 D1 外')
 offer('deep','深水灣泳灘')
-offer('central','中環行人天橋','國際金融中心平台','中環7號碼頭')
+offer('wan','畢打街','雪廠街','遮打道','遮打花園','紅棉路天橋','金鐘道天橋','德立街','添馬街','夏慤道天橋')
+offer('wan','中環行人天橋','國際金融中心平台','中環7號碼頭')
 offer('wan','藍屋','修頓看台','利東街','灣仔街市','會展港灣道入口')
 offer('wan','波斯富街','駱克道','堅拿道天橋底','馬師道','杜老誌道','史釗域道','譚臣道','菲林明道')
 offer('wan','港灣道天橋','分域碼頭街','龍合街安全島','立法會道','添馬公園平台','金鐘海濱','添馬公園')
@@ -36,7 +37,7 @@ export const places=[...destinations.keys()]
 const rides:Ride[]=[]
 // Use the same station entrances and paid interchanges as chooseRail.
 // J's street marker is above its entrance, and Airport A only sets down.
-const railArea:Record<string,string>={AIR:'airport',DIS:'resort',CEN:'central',HOK:'central',
+const railArea:Record<string,string>={AIR:'airport',DIS:'resort',CEN:'wan',HOK:'wan',
   SHT:'sht',WAC:'wan',CAB:'wan',ADM:'wan',HUH:'kowloon',OCP:'ocean'}
 const gates=Object.entries(portals).map(([id,{station,point,name}])=>({
   id,station,p:point,area:railArea[station]??'kowloon',
@@ -62,7 +63,7 @@ function bus(line:Line,areas:string[]){
   }
 }
 const kowloon='kowloon'
-bus('h2',[...Array(10).fill(kowloon),'wan','wan','central'])
+bus('h2',[...Array(10).fill(kowloon),'wan','wan','wan'])
 bus('h1',[kowloon,kowloon,kowloon,kowloon])
 for(const line of ['n2','s2','kmb'] as const)bus(line,lines[line].stops.map(()=>kowloon))
 bus('h3',['ocean','deep','repulse','stanley','stanley','prison','stanley'])
@@ -71,7 +72,7 @@ bus('a21',['airport','border','link','a21-3','a21-4','a21-5',kowloon,kowloon])
 bus('r8a',['resort','resort','link'])
 bus('r8b',['link','resort','resort'])
 for(const [i,p] of piers.entries()){
-  rides.push({from:{p,area:i?'central':kowloon},to:{p:landings[1-i],area:i?kowloon:'central'},
+  rides.push({from:{p,area:i?'wan':kowloon},to:{p:landings[1-i],area:i?kowloon:'wan'},
     mode:'ship',steps:[sailNames[i],sailLeg(i)],cost:185})
 }
 for(const [a,stop] of tramIslands.entries())for(const [b,end] of tramIslands.entries()){
@@ -166,7 +167,7 @@ function detour(start:Place,target:string,choice:Choice){
     if(target==='天星碼頭'&&near('西九文化區站',142))return [
       '西九文化區站',busLeg('h2',lines.h2.stops[5],lines.h2.stops[8]),
       '尖東站 J','行人隧道','海濱升降機','梳士巴利花園','星光大道','文化中心','鐘樓']
-    if(target==='藍屋'&&start.area==='central')return [
+    if(target==='藍屋'&&start.area==='wan'&&near('中環站 A',322))return [
       '中環站 A','@CEN-A','>WAC','^WAC-A3','修頓看台',tramNames[0],tramLeg(0,2),'灣仔道','太原街','交加街','灣仔街市']
     if(target==='文利大廈'&&near('藍屋',33))return ['利東街','灣仔站 D','@WAC-D','>TST','^A1']
   }
