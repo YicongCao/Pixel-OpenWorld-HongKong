@@ -82,7 +82,15 @@ test('H1 links Hung Hom and the south shore on foot only at the relevant stops',
     assert(!planWalk(stop,north).length)
   }
   const mody=waitPoint(nightStops[1])
-  for(const s of [manley,north,waitPoint(eastTst),gate]) {
+  for(const s of [manley,waitPoint(eastTst),waitPoint(h1Stops[1])]){
+    for(const [a,b] of [[s,mody],[mody,s]]){
+      const path=planWalk(a,b)
+      assert(path.length)
+      assert(path.filter(n=>n.link==='ramp').length>=2)
+      assert.equal(path.filter(n=>n.link==='signal'&&n.z< -400).length,2)
+    }
+  }
+  for(const s of [north,gate]) {
     assert(!planWalk(mody,s).length)
     assert(!planWalk(s,mody).length)
   }

@@ -211,8 +211,10 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       lift += loaded ? targetLift-lift : clamp(dt*1.65)*Math.sign(targetLift-lift)
       lift = clamp(lift)
       const blend = lift*lift*(3-2*lift)
+      const gallery=!seated&&!indoors&&p.x>50&&p.x<254&&p.z< -332&&p.z> -485
+      const vista=gallery?T.MathUtils.smoothstep(p.y,3.8,6.42)*T.MathUtils.smoothstep(p.x,215,224)*(1-T.MathUtils.smoothstep(p.x,235,243)):0
       const heritage=seated||zoom===1?0:pawnView(p)
-      const desired = (express? 28 : indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30+5*heritage,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
+      const desired = (express? 28 : gallery?[29,21,36][zoom]: indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30+5*heritage,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
         Math.min(1.26, Math.max(1, .81 / camera.aspect))
       distance += (desired - distance) * (jump ? 1 : rate)
       rise += ((indoors || basement ? .98 : [2.65, 1.62, 3][zoom]+heritage*1.773) - rise) * (jump ? 1 : rate)
@@ -241,8 +243,20 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       camera.position.set(mix(streetX, shoulder.x, blend), mix(streetY, eye, blend), mix(streetZ, shoulder.z, blend))
       camera.rotation.y = mix(footYaw, seatYaw, blend)
       camera.rotation.x = mix(-angle, (first ? -.012 : -.133)+bus.pitch, blend)
+      if(vista>0){
+        // The game camera comes down to the rail as the walker reaches the
+        // centre of the span. Keep the view parallel to the direction of travel
+        // on the steps, then let the sea and moving traffic enter the frame.
+        const turn=-.65+.56*yaw
+        const d=zoom===1?5.9:zoom===2?11.2:7.9
+        camera.position.x=mix(camera.position.x,focusX+Math.sin(turn)*d,vista)
+        camera.position.z=mix(camera.position.z,focusZ+Math.cos(turn)*d,vista)
+        camera.position.y=mix(camera.position.y,p.y+4.46,vista)
+        camera.rotation.x=mix(camera.rotation.x,-.328,vista)
+        camera.rotation.y=mix(camera.rotation.y,turn,vista)
+      }
       uniforms.horizon.value=camera.far=180+720*longView
-      camera.fov = mix(baseFov, Math.min(81, Math.max(62,64/camera.aspect)), blend)
+      camera.fov = mix(baseFov+vista*25, Math.min(81, Math.max(62,64/camera.aspect)), blend)
       camera.updateProjectionMatrix()
       const hideEast = camera.position.z < -3 && focusX<215 || focusZ<-23 && focusX<82
       const hideWest = camera.position.z > 15.8
@@ -256,9 +270,10 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       signal(g.phase === 'crossing' ? g.crossing : undefined)
       const stats = animate(g, camera.rotation.y, close, first, hideEast)
       exposeHero(camera, p.x, express || blend>.72 || g.rail ? 300 : p.y+.96, p.z)
-      uniforms.focal.value = blend > .08 ? -1 : distance + .36
+      uniforms.focal.value = blend > .08 ? -1 : mix(distance+.36,8.6,vista)
       fog.near = mix(distance + 12, 26+99*longView, blend)
       fog.far = mix(distance + 44, 117+563*longView, blend)
+      fog.far+=vista*108
       const light=solar.sample(g.hour,g.rainAmount)
       const dusk=light.night
       const inside=basement?1:shade
@@ -282,7 +297,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       shower(g,bus)
       const port = coast(g,camera.rotation.y,radius,blend>.15,dusk,camera.position)
       const visitors=neighbourhood(g,camera.rotation.y,dusk,radius,blend>.76)
-      const otherShore=strait(g,camera.rotation.y,dusk,radius,blend>.76)
+      const otherShore=strait(g,camera.rotation.y,dusk,radius,blend>.76,camera.position)
       // Snap in light-space, so a moving vehicle does not pull the shadow
       // grid through storefronts or jump the entire frustum every eight metres.
       const {shadowDir}=light

@@ -1,0 +1,1811 @@
+{
+ "sourceSHA256": {
+  "data/blocks/tst-canton-demo/harbour-links.json": "fb78fb99eee5bfc0bfeb6673b83f1ad137439666b2897bd426db218fff170c91",
+  "data/blocks/tst-canton-demo/sightseeing.json": "9c97d9fc4113917ef4d1741c6de75c2c02faee30696bbfc6e52597d9846dabfb",
+  "data/hong-kong/pedestrian/paths-hk1980.json": "57bbf57b31e1cda41423e6bbffbab89d87d25d3f41056652561b29ab0b46ba0b",
+  "data/hong-kong/pedestrian/relations.json": "a818de34f46d3855a8c001472db71440cbe0c5ed6f0ee4f30ba842051c5a0b82",
+  "data/hong-kong/osm/roads.geojson": "907d4846546debe80b8fe7463b02cd59c8f6b0d2c410e25f1bfbb912799d27c4",
+  "data/hong-kong/osm/buildings.geojson": "de47bc569e36e8eaa75f0bfd619eb758c517f893d3f59e5e688f2f620946b64e",
+  "data/hong-kong/osm/poi_areas.geojson": "8b4b46f9ec1558df536f3858e937900e7c1ed6ed61265ac8c263458a12587a92",
+  "data/hong-kong/osm/pois.geojson": "cbc9c23486940da74b65857aab6f7790e7a99159bd3db9a5927231007fa85f81",
+  "data/hong-kong/osm/transport.geojson": "99b694384c6d959fa8275c14c9f30977df8df164abd8aefce85bd860fa1f5490"
+ },
+ "selection": "2026-11-01",
+ "tdGenerated": "2026-12-21T13:47:14",
+ "axes": "ENH = EPSG:2326 easting,northing + EPSG:5738 HKPD metres. lonLat = OGC:CRS84.",
+ "stops": {
+  "003887": {
+   "ctb": "003887",
+   "name": "尖沙咀東, 麼地道",
+   "direction": "H2K-inbound",
+   "ctbSeq": 9,
+   "ctbAt": "2026-12-27T02:39:17+08:00",
+   "lonLat": [
+    114.17870618053,
+    22.298897212091
+   ],
+   "ctbEN": [
+    836456.7599,
+    817773.6234
+   ],
+   "tdRoute": 1000437,
+   "tdDirection": 1,
+   "tdSeq": 12,
+   "td": 10000344,
+   "use": 3,
+   "tdEN": [
+    836447,
+    817762
+   ],
+   "tdCtbOffsetM": 15.18,
+   "footway": 240019753,
+   "alongM": 1.2,
+   "lateralM": 2.09,
+   "fromRouteEndENH": [
+    [
+     836457.2534,
+     817771.2623,
+     4.0895
+    ],
+    [
+     836458.1513,
+     817772.063,
+     4.0831
+    ]
+   ]
+  },
+  "003301": {
+   "ctb": "003301",
+   "name": "星光大道, 梳士巴利道",
+   "direction": "H1-outbound",
+   "ctbSeq": 18,
+   "ctbAt": "2026-12-27T02:39:14+08:00",
+   "lonLat": [
+    114.17726327053,
+    22.296542402091
+   ],
+   "ctbEN": [
+    836308.0768,
+    817512.8638
+   ],
+   "tdRoute": 8220,
+   "tdDirection": 1,
+   "tdSeq": 16,
+   "td": 4147,
+   "use": 3,
+   "tdEN": [
+    836281,
+    817487
+   ],
+   "tdCtbOffsetM": 37.44,
+   "footway": 240019377,
+   "alongM": 35.9,
+   "lateralM": 4.18,
+   "fromRouteEndENH": [
+    [
+     836337.7252,
+     817531.6356,
+     3.2604
+    ],
+    [
+     836337.2169,
+     817528.7859,
+     3.1519
+    ],
+    [
+     836334.0869,
+     817525.4868,
+     3.1313
+    ],
+    [
+     836324.9588,
+     817521.4386,
+     3.3876
+    ],
+    [
+     836310.7449,
+     817509.6476,
+     3.5743
+    ]
+   ]
+  }
+ },
+ "access": {
+  "AccessTime": [
+   {
+    "AccessTimeID": 290001241,
+    "AccessTimeType": "CLOSE",
+    "DescriptionTC": "升降機",
+    "DescriptionEN": "Lift",
+    "CreationDate": "2026-03-01T00:00:00.000",
+    "ModifiedBy": "LANDSD",
+    "LastAmendmentDate": "2026-03-09T00:00:00.000"
+   },
+   {
+    "AccessTimeID": 290000974,
+    "AccessTimeType": "CLOSE",
+    "DescriptionTC": "升降機",
+    "DescriptionEN": "Lift",
+    "CreationDate": "2026-02-28T00:00:00.000",
+    "ModifiedBy": "LANDSD",
+    "LastAmendmentDate": "2026-02-28T00:00:00.000"
+   },
+   {
+    "AccessTimeID": 240000104,
+    "AccessTimeType": "OPEN",
+    "DescriptionTC": "尖沙咀海濱花園",
+    "DescriptionEN": "Tsim Sha Tsui Promenade",
+    "CreationDate": "2022-01-24T00:00:00.000",
+    "ModifiedBy": "LANDSD",
+    "LastAmendmentDate": "2022-01-24T00:00:00.000"
+   }
+  ],
+  "AccessTimeDetails": [
+   {
+    "AccessTimeID": 290000974,
+    "DayCode": "TUE",
+    "FromTime": 830,
+    "ToTime": 1130
+   },
+   {
+    "AccessTimeID": 290001241,
+    "DayCode": "TUE",
+    "FromTime": 1430,
+    "ToTime": 1730
+   },
+   {
+    "AccessTimeID": 240000104,
+    "DayCode": "ED",
+    "FromTime": 0,
+    "ToTime": 2359
+   }
+  ]
+ },
+ "liftAccess": {
+  "290065142": 290001241,
+  "240020367": 290000974
+ },
+ "alternatives": {
+  "unrestricted": {
+   "lengthM": 365.92,
+   "ids": [
+    240020025,
+    240020027,
+    240020026,
+    240019414,
+    240019661,
+    240019984,
+    240019985,
+    240019986,
+    240020435,
+    240019471,
+    240020028,
+    240020030,
+    240020359,
+    240020358,
+    240020029,
+    240020247,
+    240023546,
+    240020249,
+    240020439,
+    240020437,
+    240020248,
+    240020246,
+    290045839,
+    240019446,
+    240019462,
+    240019597,
+    240020362,
+    240019766,
+    290065150,
+    240019765,
+    240020367,
+    240019786,
+    240020188,
+    240020189,
+    240020190,
+    240019929
+   ],
+   "stairs": [
+    240019462
+   ],
+   "lifts": [
+    240020367
+   ]
+  },
+  "excludeFlaggedBarriers": {
+   "lengthM": 424.02,
+   "ids": [
+    240020025,
+    240020027,
+    240020026,
+    240019414,
+    240019661,
+    240019984,
+    240019985,
+    240019986,
+    240020038,
+    240020035,
+    240020036,
+    240020037,
+    240020034,
+    240019547,
+    240020253,
+    290061325,
+    240020252,
+    240020351,
+    240020022,
+    240020024,
+    240020350,
+    240020349,
+    240020023,
+    240019590,
+    240019687,
+    240019440,
+    240020214,
+    240020215,
+    290065140,
+    290065141,
+    290065142,
+    290065139,
+    290065143,
+    240019774,
+    240019850,
+    240020362,
+    240019766,
+    290065150,
+    240019765,
+    240020367,
+    240019786,
+    240020188,
+    240020189,
+    240020190,
+    240019929
+   ],
+   "stairs": [],
+   "lifts": [
+    290065142,
+    240020367
+   ]
+  }
+ },
+ "route": {
+  "startIntersection": [
+   240019753,
+   240019385
+  ],
+  "finishFootway": 240019377,
+  "lengthM": 429.699,
+  "enh": [
+   [
+    836457.2534,
+    817771.2623,
+    4.0895
+   ],
+   [
+    836458.081,
+    817770.3203,
+    4.0552
+   ],
+   [
+    836461.5123,
+    817766.4143,
+    4.0107
+   ],
+   [
+    836462.5859,
+    817765.1923,
+    4.0652
+   ],
+   [
+    836461.7717,
+    817764.4572,
+    4.0682
+   ],
+   [
+    836446.3256,
+    817750.5119,
+    4.045
+   ],
+   [
+    836440.7549,
+    817748.905,
+    4.0694
+   ],
+   [
+    836439.4464,
+    817748.5275,
+    4.0883
+   ],
+   [
+    836428.1339,
+    817749.4702,
+    4.1638
+   ],
+   [
+    836427.5401,
+    817749.5197,
+    4.1595
+   ],
+   [
+    836423.2621,
+    817745.734,
+    4.1735
+   ],
+   [
+    836395.5409,
+    817721.203,
+    4.1994
+   ],
+   [
+    836391.9194,
+    817717.6178,
+    4.1698
+   ],
+   [
+    836396.1529,
+    817712.627,
+    4.1751
+   ],
+   [
+    836393.2874,
+    817709.9858,
+    4.1254
+   ],
+   [
+    836388.3977,
+    817705.4788,
+    4.1294
+   ],
+   [
+    836387.1364,
+    817704.3163,
+    4.1294
+   ],
+   [
+    836381.5329,
+    817699.1514,
+    4.133
+   ],
+   [
+    836377.6027,
+    817695.5288,
+    3.9442
+   ],
+   [
+    836381.3008,
+    817691.3816,
+    3.9438
+   ],
+   [
+    836385.9763,
+    817686.1383,
+    3.951
+   ],
+   [
+    836403.7027,
+    817666.2588,
+    3.9494
+   ],
+   [
+    836408.2323,
+    817661.1791,
+    3.9358
+   ],
+   [
+    836413.1299,
+    817655.6867,
+    3.9003
+   ],
+   [
+    836400.3136,
+    817644.2552,
+    3.7859
+   ],
+   [
+    836353.7764,
+    817602.7464,
+    4.417
+   ],
+   [
+    836351.9764,
+    817601.1409,
+    4.4364
+   ],
+   [
+    836356.1135,
+    817596.4077,
+    3.5083
+   ],
+   [
+    836352.4283,
+    817592.9517,
+    3.5155
+   ],
+   [
+    836340.6502,
+    817582.0144,
+    9.735
+   ],
+   [
+    836338.5158,
+    817579.8042,
+    9.735
+   ],
+   [
+    836359.2793,
+    817556.4279,
+    9.735
+   ],
+   [
+    836361.5001,
+    817558.5353,
+    9.735
+   ],
+   [
+    836373.4366,
+    817568.9482,
+    3.5204
+   ],
+   [
+    836376.9838,
+    817572.1252,
+    3.3966
+   ],
+   [
+    836377.8557,
+    817571.1657,
+    3.3699
+   ],
+   [
+    836387.9646,
+    817560.0406,
+    2.5743
+   ],
+   [
+    836355.2957,
+    817530.7246,
+    2.5792
+   ],
+   [
+    836337.7252,
+    817531.6356,
+    3.2604
+   ]
+  ],
+  "legs": [
+   {
+    "id": 240020025,
+    "reverse": true,
+    "vertices": [
+     0,
+     1
+    ],
+    "name": "行人道",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-25",
+    "lengthM": 1.254
+   },
+   {
+    "id": 240020027,
+    "reverse": true,
+    "vertices": [
+     1,
+     2
+    ],
+    "name": "麼地道過路處",
+    "type": 33,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-25",
+    "lengthM": 5.199
+   },
+   {
+    "id": 240020026,
+    "reverse": true,
+    "vertices": [
+     2,
+     3
+    ],
+    "name": "麼地道",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-25",
+    "lengthM": 1.628
+   },
+   {
+    "id": 240019414,
+    "reverse": true,
+    "vertices": [
+     3,
+     4
+    ],
+    "name": "麼地道",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-13",
+    "lengthM": 1.097
+   },
+   {
+    "id": 240019661,
+    "reverse": true,
+    "vertices": [
+     4,
+     6
+    ],
+    "name": "麼地道",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-13",
+    "lengthM": 26.608
+   },
+   {
+    "id": 240019984,
+    "reverse": true,
+    "vertices": [
+     6,
+     8
+    ],
+    "name": "麼地道",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-13",
+    "lengthM": 12.714
+   },
+   {
+    "id": 240019985,
+    "reverse": true,
+    "vertices": [
+     8,
+     10
+    ],
+    "name": "麼地道車輛出入口",
+    "type": 7,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-13",
+    "lengthM": 6.308
+   },
+   {
+    "id": 240019986,
+    "reverse": true,
+    "vertices": [
+     10,
+     11
+    ],
+    "name": "麼地道",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-13",
+    "lengthM": 37.017
+   },
+   {
+    "id": 240020435,
+    "reverse": true,
+    "vertices": [
+     11,
+     12
+    ],
+    "name": "麼地道",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-25",
+    "lengthM": 5.096
+   },
+   {
+    "id": 240019471,
+    "reverse": true,
+    "vertices": [
+     12,
+     13
+    ],
+    "name": "麼地里",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-13",
+    "lengthM": 6.545
+   },
+   {
+    "id": 240020028,
+    "reverse": false,
+    "vertices": [
+     13,
+     14
+    ],
+    "name": "麼地里",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-25",
+    "lengthM": 3.897
+   },
+   {
+    "id": 240020030,
+    "reverse": false,
+    "vertices": [
+     14,
+     15
+    ],
+    "name": "麼地里過路處",
+    "type": 30,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-25",
+    "lengthM": 6.65
+   },
+   {
+    "id": 240020359,
+    "reverse": false,
+    "vertices": [
+     15,
+     16
+    ],
+    "name": "麼地里安全島",
+    "type": 6,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-25",
+    "lengthM": 1.715
+   },
+   {
+    "id": 240020358,
+    "reverse": false,
+    "vertices": [
+     16,
+     17
+    ],
+    "name": "麼地里過路處",
+    "type": 30,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-25",
+    "lengthM": 7.621
+   },
+   {
+    "id": 240020029,
+    "reverse": false,
+    "vertices": [
+     17,
+     18
+    ],
+    "name": "麼地里",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-25",
+    "lengthM": 5.348
+   },
+   {
+    "id": 240020247,
+    "reverse": false,
+    "vertices": [
+     18,
+     19
+    ],
+    "name": "麼地里",
+    "type": 1,
+    "covered": true,
+    "barrier": false,
+    "access": null,
+    "amended": "2024-09-05",
+    "lengthM": 5.557
+   },
+   {
+    "id": 240023546,
+    "reverse": false,
+    "vertices": [
+     19,
+     20
+    ],
+    "name": "麼地里",
+    "type": 1,
+    "covered": true,
+    "barrier": false,
+    "access": null,
+    "amended": "2024-09-05",
+    "lengthM": 7.025
+   },
+   {
+    "id": 240020249,
+    "reverse": false,
+    "vertices": [
+     20,
+     21
+    ],
+    "name": "麼地里",
+    "type": 1,
+    "covered": true,
+    "barrier": false,
+    "access": null,
+    "amended": "2025-11-28",
+    "lengthM": 26.635
+   },
+   {
+    "id": 240020439,
+    "reverse": false,
+    "vertices": [
+     21,
+     22
+    ],
+    "name": "麼地里",
+    "type": 1,
+    "covered": true,
+    "barrier": false,
+    "access": null,
+    "amended": "2025-11-28",
+    "lengthM": 6.806
+   },
+   {
+    "id": 240020437,
+    "reverse": false,
+    "vertices": [
+     22,
+     23
+    ],
+    "name": "麼地里",
+    "type": 1,
+    "covered": true,
+    "barrier": false,
+    "access": null,
+    "amended": "2025-11-28",
+    "lengthM": 7.359
+   },
+   {
+    "id": 240020248,
+    "reverse": false,
+    "vertices": [
+     23,
+     24
+    ],
+    "name": "梳士巴利道",
+    "type": 1,
+    "covered": true,
+    "barrier": false,
+    "access": null,
+    "amended": "2024-09-05",
+    "lengthM": 17.174
+   },
+   {
+    "id": 240020246,
+    "reverse": false,
+    "vertices": [
+     24,
+     25
+    ],
+    "name": "梳士巴利道",
+    "type": 1,
+    "covered": true,
+    "barrier": false,
+    "access": null,
+    "amended": "2024-09-05",
+    "lengthM": 62.363
+   },
+   {
+    "id": 290045839,
+    "reverse": false,
+    "vertices": [
+     25,
+     26
+    ],
+    "name": "梳士巴利道",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2024-09-05",
+    "lengthM": 2.412
+   },
+   {
+    "id": 240019446,
+    "reverse": false,
+    "vertices": [
+     26,
+     28
+    ],
+    "name": "梳士巴利道",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": null,
+    "amended": "2024-09-05",
+    "lengthM": 11.407
+   },
+   {
+    "id": 240019462,
+    "reverse": true,
+    "vertices": [
+     28,
+     29
+    ],
+    "name": "梳士巴利道樓梯",
+    "type": 12,
+    "covered": true,
+    "barrier": true,
+    "access": null,
+    "amended": "2025-06-05",
+    "lengthM": 17.235
+   },
+   {
+    "id": 240019597,
+    "reverse": false,
+    "vertices": [
+     29,
+     30
+    ],
+    "name": "梳士巴利道天橋",
+    "type": 2,
+    "covered": true,
+    "barrier": false,
+    "access": null,
+    "amended": "2025-11-28",
+    "lengthM": 3.073
+   },
+   {
+    "id": 240020362,
+    "reverse": true,
+    "vertices": [
+     30,
+     31
+    ],
+    "name": "梳士巴利道天橋",
+    "type": 2,
+    "covered": true,
+    "barrier": false,
+    "access": null,
+    "amended": "2025-11-28",
+    "lengthM": 31.266
+   },
+   {
+    "id": 240019580,
+    "reverse": false,
+    "vertices": [
+     31,
+     32
+    ],
+    "name": "梳士巴利道天橋",
+    "type": 2,
+    "covered": true,
+    "barrier": false,
+    "access": null,
+    "amended": "2022-06-25",
+    "lengthM": 3.062
+   },
+   {
+    "id": 240019430,
+    "reverse": false,
+    "vertices": [
+     32,
+     33
+    ],
+    "name": "梳士巴利道樓梯",
+    "type": 12,
+    "covered": true,
+    "barrier": true,
+    "access": null,
+    "amended": "2022-06-25",
+    "lengthM": 17.016
+   },
+   {
+    "id": 240019888,
+    "reverse": false,
+    "vertices": [
+     33,
+     35
+    ],
+    "name": "行人道",
+    "type": 1,
+    "covered": true,
+    "barrier": false,
+    "access": 240000104.0,
+    "amended": "2022-06-13",
+    "lengthM": 6.06
+   },
+   {
+    "id": 240019889,
+    "reverse": false,
+    "vertices": [
+     35,
+     36
+    ],
+    "name": "尖沙咀海濱花園",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": 240000104.0,
+    "amended": "2022-06-25",
+    "lengthM": 15.053
+   },
+   {
+    "id": 240019550,
+    "reverse": false,
+    "vertices": [
+     36,
+     37
+    ],
+    "name": "尖沙咀海濱花園",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": 240000104.0,
+    "amended": "2022-06-25",
+    "lengthM": 43.894
+   },
+   {
+    "id": 240019524,
+    "reverse": true,
+    "vertices": [
+     37,
+     38
+    ],
+    "name": "尖沙咀海濱花園",
+    "type": 1,
+    "covered": false,
+    "barrier": false,
+    "access": 240000104.0,
+    "amended": "2022-06-25",
+    "lengthM": 17.607
+   }
+  ]
+ },
+ "design": {
+  "axis": "build_cross_harbour.stage, no street or height remapping",
+  "originEN": [
+   835416.617,
+   817781.248
+  ],
+  "cantDegrees": 9.275097,
+  "scale": 0.45,
+  "stageXZ": [
+   [
+    79.94,
+    -453.77
+   ],
+   [
+    80.42,
+    -454.06
+   ],
+   [
+    82.4,
+    -455.26
+   ],
+   [
+    83.02,
+    -455.63
+   ],
+   [
+    83.29,
+    -455.21
+   ],
+   [
+    88.37,
+    -447.22
+   ],
+   [
+    88.68,
+    -444.62
+   ],
+   [
+    88.76,
+    -444.01
+   ],
+   [
+    87.52,
+    -439.09
+   ],
+   [
+    87.45,
+    -438.83
+   ],
+   [
+    88.82,
+    -436.62
+   ],
+   [
+    97.72,
+    -422.32
+   ],
+   [
+    99.05,
+    -420.42
+   ],
+   [
+    101.57,
+    -421.88
+   ],
+   [
+    102.54,
+    -420.4
+   ],
+   [
+    104.19,
+    -417.86
+   ],
+   [
+    104.62,
+    -417.2
+   ],
+   [
+    106.5,
+    -414.3
+   ],
+   [
+    107.83,
+    -412.26
+   ],
+   [
+    109.94,
+    -413.55
+   ],
+   [
+    112.62,
+    -415.19
+   ],
+   [
+    122.74,
+    -421.38
+   ],
+   [
+    125.33,
+    -422.96
+   ],
+   [
+    128.12,
+    -424.68
+   ],
+   [
+    132.28,
+    -418.06
+   ],
+   [
+    147.36,
+    -394.03
+   ],
+   [
+    147.94,
+    -393.11
+   ],
+   [
+    150.34,
+    -394.54
+   ],
+   [
+    151.61,
+    -392.62
+   ],
+   [
+    155.62,
+    -386.51
+   ],
+   [
+    156.45,
+    -385.38
+   ],
+   [
+    168.35,
+    -392.63
+   ],
+   [
+    167.57,
+    -393.79
+   ],
+   [
+    163.81,
+    -399.93
+   ],
+   [
+    162.65,
+    -401.76
+   ],
+   [
+    163.14,
+    -402.07
+   ],
+   [
+    168.82,
+    -405.62
+   ],
+   [
+    179.48,
+    -388.73
+   ],
+   [
+    177.8,
+    -381.04
+   ]
+  ],
+  "stops": {
+   "003887": {
+    "ctbXZ": [
+     78.86,
+     -453.75
+    ],
+    "tdXZ": [
+     83.31,
+     -448.47
+    ],
+    "fromRouteEndXZ": [
+     [
+      79.94,
+      -453.77
+     ],
+     [
+      79.65,
+      -454.24
+     ]
+    ]
+   },
+   "003301": {
+    "ctbXZ": [
+     184.0,
+     -366.37
+    ],
+    "tdXZ": [
+     193.53,
+     -352.25
+    ],
+    "fromRouteEndXZ": [
+     [
+      177.8,
+      -381.04
+     ],
+     [
+      179.03,
+      -380.57
+     ],
+     [
+      180.27,
+      -378.92
+     ],
+     [
+      181.42,
+      -374.55
+     ],
+     [
+      185.62,
+      -367.28
+     ]
+    ]
+   }
+  },
+  "osm": [
+   {
+    "source": "osm-snapshot:gis_osm_roads_free:103020536",
+    "name": "",
+    "kind": "service",
+    "bridge": "F",
+    "layer": 0,
+    "xz": [
+     [
+      73.24,
+      -461.99
+     ],
+     [
+      84.73,
+      -443.25
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_roads_free:236028391",
+    "name": "",
+    "kind": "service",
+    "bridge": "F",
+    "layer": 0,
+    "xz": [
+     [
+      73.24,
+      -461.99
+     ],
+     [
+      77.23,
+      -460.64
+     ],
+     [
+      85.89,
+      -446.97
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_roads_free:103020450",
+    "name": "麼地道 Mody Road",
+    "kind": "tertiary",
+    "bridge": "F",
+    "layer": 0,
+    "xz": [
+     [
+      97.74,
+      -416.17
+     ],
+     [
+      96.19,
+      -418.65
+     ],
+     [
+      93.47,
+      -422.98
+     ],
+     [
+      92.85,
+      -423.96
+     ],
+     [
+      83.24,
+      -439.29
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_roads_free:494502147",
+    "name": "麼地里 Mody Lane",
+    "kind": "tertiary",
+    "bridge": "F",
+    "layer": 0,
+    "xz": [
+     [
+      97.74,
+      -416.17
+     ],
+     [
+      103.44,
+      -419.38
+     ],
+     [
+      108.15,
+      -422.02
+     ],
+     [
+      117.39,
+      -426.16
+     ],
+     [
+      122.25,
+      -429.94
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_roads_free:37664230",
+    "name": "麼地里 Mody Lane",
+    "kind": "tertiary",
+    "bridge": "F",
+    "layer": 0,
+    "xz": [
+     [
+      132.38,
+      -430.67
+     ],
+     [
+      128.18,
+      -428.46
+     ],
+     [
+      107.16,
+      -416.88
+     ],
+     [
+      105.55,
+      -416.0
+     ],
+     [
+      100.1,
+      -412.14
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_roads_free:236051920",
+    "name": "",
+    "kind": "footway",
+    "bridge": "T",
+    "layer": 1,
+    "xz": [
+     [
+      124.22,
+      -421.57
+     ],
+     [
+      117.23,
+      -432.73
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_roads_free:1194005844",
+    "name": "",
+    "kind": "footway",
+    "bridge": "F",
+    "layer": 0,
+    "xz": [
+     [
+      107.4,
+      -413.36
+     ],
+     [
+      121.0,
+      -421.31
+     ],
+     [
+      129.49,
+      -426.33
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_roads_free:37664262",
+    "name": "梳士巴利道 Salisbury Road",
+    "kind": "primary",
+    "bridge": "F",
+    "layer": 0,
+    "xz": [
+     [
+      140.27,
+      -434.82
+     ],
+     [
+      142.48,
+      -430.37
+     ],
+     [
+      151.89,
+      -411.91
+     ],
+     [
+      158.58,
+      -400.04
+     ],
+     [
+      165.52,
+      -388.66
+     ],
+     [
+      172.25,
+      -378.07
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_roads_free:244583098",
+    "name": "梳士巴利道 Salisbury Road",
+    "kind": "primary",
+    "bridge": "F",
+    "layer": 0,
+    "xz": [
+     [
+      181.28,
+      -355.17
+     ],
+     [
+      154.64,
+      -396.33
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_roads_free:149521428",
+    "name": "",
+    "kind": "steps",
+    "bridge": "T",
+    "layer": 1,
+    "xz": [
+     [
+      151.59,
+      -392.65
+     ],
+     [
+      154.91,
+      -387.12
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_roads_free:149521431",
+    "name": "",
+    "kind": "footway",
+    "bridge": "T",
+    "layer": 1,
+    "xz": [
+     [
+      117.71,
+      -362.44
+     ],
+     [
+      122.07,
+      -364.97
+     ],
+     [
+      139.43,
+      -375.44
+     ],
+     [
+      155.96,
+      -385.38
+     ],
+     [
+      168.05,
+      -393.24
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_roads_free:1119859997",
+    "name": "",
+    "kind": "steps",
+    "bridge": "T",
+    "layer": 1,
+    "xz": [
+     [
+      164.05,
+      -399.87
+     ],
+     [
+      167.56,
+      -394.07
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_roads_free:102642100",
+    "name": "",
+    "kind": "pedestrian",
+    "bridge": "F",
+    "layer": 0,
+    "xz": [
+     [
+      225.25,
+      -324.79
+     ],
+     [
+      223.03,
+      -327.34
+     ],
+     [
+      220.96,
+      -329.72
+     ],
+     [
+      219.16,
+      -331.79
+     ],
+     [
+      213.65,
+      -338.12
+     ],
+     [
+      201.84,
+      -351.68
+     ],
+     [
+      179.4,
+      -387.41
+     ],
+     [
+      168.12,
+      -405.38
+     ],
+     [
+      149.65,
+      -434.75
+     ],
+     [
+      131.79,
+      -464.0
+     ],
+     [
+      120.39,
+      -482.13
+     ],
+     [
+      117.39,
+      -486.32
+     ],
+     [
+      115.25,
+      -489.93
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_buildings_a_free:236062126",
+    "name": "",
+    "kind": "building",
+    "bridge": null,
+    "layer": null,
+    "xz": [
+     [
+      100.19,
+      -422.01
+     ],
+     [
+      117.23,
+      -432.73
+     ],
+     [
+      120.66,
+      -434.89
+     ],
+     [
+      117.88,
+      -439.27
+     ],
+     [
+      109.02,
+      -453.22
+     ],
+     [
+      88.55,
+      -440.35
+     ],
+     [
+      97.4,
+      -426.41
+     ],
+     [
+      100.19,
+      -422.01
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_buildings_a_free:236062125",
+    "name": "",
+    "kind": "building",
+    "bridge": null,
+    "layer": null,
+    "xz": [
+     [
+      132.55,
+      -385.28
+     ],
+     [
+      146.7,
+      -393.8
+     ],
+     [
+      127.62,
+      -423.72
+     ],
+     [
+      124.22,
+      -421.57
+     ],
+     [
+      113.83,
+      -415.0
+     ],
+     [
+      132.55,
+      -385.28
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_pois_a_free:56754242",
+    "name": "海景嘉福洲際酒店 InterContinental Grand Stanford Hong Kong",
+    "kind": "hotel",
+    "bridge": null,
+    "layer": null,
+    "xz": [
+     [
+      70.86,
+      -468.25
+     ],
+     [
+      92.57,
+      -481.49
+     ],
+     [
+      80.68,
+      -500.77
+     ],
+     [
+      58.95,
+      -487.51
+     ],
+     [
+      70.86,
+      -468.25
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_pois_a_free:56754251",
+    "name": "富豪九龍酒店 Regal Kowloon Hotel",
+    "kind": "hotel",
+    "bridge": null,
+    "layer": null,
+    "xz": [
+     [
+      64.02,
+      -403.76
+     ],
+     [
+      72.08,
+      -408.68
+     ],
+     [
+      80.05,
+      -413.53
+     ],
+     [
+      88.57,
+      -418.72
+     ],
+     [
+      79.02,
+      -434.21
+     ],
+     [
+      54.42,
+      -419.15
+     ],
+     [
+      64.02,
+      -403.76
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_pois_a_free:236051916",
+    "name": "帝苑酒店 The Royal Garden Hotel",
+    "kind": "hotel",
+    "bridge": null,
+    "layer": null,
+    "xz": [
+     [
+      91.33,
+      -384.15
+     ],
+     [
+      97.9,
+      -388.15
+     ],
+     [
+      104.84,
+      -392.38
+     ],
+     [
+      100.74,
+      -399.0
+     ],
+     [
+      99.85,
+      -400.44
+     ],
+     [
+      90.0,
+      -416.41
+     ],
+     [
+      76.5,
+      -408.18
+     ],
+     [
+      80.97,
+      -400.95
+     ],
+     [
+      91.33,
+      -384.15
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_pois_a_free:236062121",
+    "name": "九龍香格里拉大酒店 Kowloon Shangri-La Hotel",
+    "kind": "hotel",
+    "bridge": null,
+    "layer": null,
+    "xz": [
+     [
+      155.31,
+      -339.15
+     ],
+     [
+      175.64,
+      -351.9
+     ],
+     [
+      156.94,
+      -381.42
+     ],
+     [
+      141.77,
+      -371.91
+     ],
+     [
+      141.43,
+      -371.69
+     ],
+     [
+      146.87,
+      -363.12
+     ],
+     [
+      142.04,
+      -360.09
+     ],
+     [
+      145.31,
+      -354.92
+     ],
+     [
+      149.92,
+      -347.65
+     ],
+     [
+      152.52,
+      -343.55
+     ],
+     [
+      155.31,
+      -339.15
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_pois_free:1350925542",
+    "name": "Wooloomooloo Steakhouse",
+    "kind": "restaurant",
+    "bridge": null,
+    "layer": null,
+    "xz": [
+     [
+      131.49,
+      -418.31
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_transport_free:2193608943",
+    "name": "尖沙咀 (麼地道) Tsim Sha Tsui (Mody Road)",
+    "kind": "bus_station",
+    "bridge": null,
+    "layer": null,
+    "xz": [
+     [
+      86.51,
+      -448.73
+     ]
+    ]
+   },
+   {
+    "source": "osm-snapshot:gis_osm_transport_free:1189559241",
+    "name": "尖沙咀東（麼地道）Tsim Sha Tsui East (Mody Road)",
+    "kind": "bus_station",
+    "bridge": null,
+    "layer": null,
+    "xz": [
+     [
+      173.28,
+      -300.77
+     ]
+    ]
+   }
+  ]
+ }
+}

@@ -1,3 +1,4 @@
+import {modyCrossings,modyGreen} from './modyWalkLayout.ts'
 import {driveCrossing} from './resortLayout.ts'
 import { wanCrossings } from './wanChaiLayout.ts'
 import { wanMarketCrossings,wanMarketClear } from './wanMarketLayout.ts'
@@ -17,10 +18,12 @@ const mongKok=signals(mongKokCrossings,
 const tram=signals(wanCrossings,wanCrossings.map(()=>'莊士敦道'))
 const queen=signals(wanMarketCrossings,['皇后大道東'])
 const drive=signals([driveCrossing],['迪欣路'])
-const all=[...mongKok,...tram,...queen,...drive]
+const mody=signals(modyCrossings,['麼地里','麼地里'])
+const all=[...mody,...mongKok,...tram,...queen,...drive]
 export const sideCrossings=all.map(({a,b})=>[a,b] as Crossing)
 
 function district(x:number,z:number){
+  if(x>97&&x<119&&z> -432&&z< -402)return mody
   if(x< -1970&&x> -1985&&z>5802&&z<5830)return drive
   if(x>1080&&x<1160&&z> -130&&z<61)return tram
   if(x>1230&&x<1260&&z> -52&&z< -30)return queen
@@ -62,6 +65,8 @@ export function activeArm(p:Point,end:Point,arms:Crossing[]) {
 }
 
 export function crossingWindow(p:Point,target:Point,time:number) {
+  if(district(p.x,p.z)===mody&&activeArm(p,target,modyCrossings)!==undefined)
+    return modyGreen(time)&&modyGreen(time+gap(p,target)/3.45+.32)
   if(district(p.x,p.z)!==tram)return true
   const arm=activeArm(p,target,wanCrossings)
   return arm===undefined||wanCanCross(target.z,time,gap(p,target)/3.45+.32)

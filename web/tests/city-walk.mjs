@@ -1,0 +1,110 @@
+// Select a trip using the real controls, then reload on an elevated deck.
+// This is a functional replay. Use street-soak and day-soak for frame timing.
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+import { mkdir,writeFile } from 'node:fs/promises'
+import assert from 'node:assert/strict'
+import { routes } from '../src/packages.ts'
+import { ports } from '../src/harbourLayout.ts'
+import { gap } from '../src/road.ts'
+const id=Number(process.argv[2]??56)
+const dir='../.local/city-walk/'+id
+const server=await preview({preview:{port:4284,host:'127.0.0.1'}})
+const browser=await chromium.launch({headless:true,channel:'chrome'})
+const errors=[]
+try{
+ const page=await browser.newPage({viewport:{width:1152,height:648}})
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ await mkdir(dir,{recursive:true})
+ await page.addInitScript(()=>{
+   const steps=[]
+   let now
+   window.requestAnimationFrame=f=>steps.push(f)
+   window.tick=()=>{
+     now??=performance.now()
+     now+=1000/16
+     for(const f of steps.splice(0))f(now)
+     return JSON.parse(document.querySelector('canvas').dataset.walk)
+   }
+ })
+ const ready=()=>page.waitForFunction(()=>document.querySelector('canvas[data-walk]'),null,{polling:80})
+ await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
+ await ready()
+ const initial=await page.evaluate(index=>{
+   const click=id=>document.getElementById(id).click()
+   const select=(id,value)=>{
+     const e=document.getElementById(id)
+     e.value=value
+     if(e.selectedOptions[0]?.disabled||!e.value)throw Error('unavailable '+id)
+     e.dispatchEvent(new Event('change'))
+   }
+   click('tours');click('combo')
+   select('preset',index)
+   select('period',index===56?'4':'0')
+   click('start')
+   window.tick()
+   click('pace');click('pace')
+   return window.tick().lastPlan
+ },String(id))
+ assert.equal(initial,id)
+ let restored=false,last='',end
+ const events=[],seats=[],stats={frames:0,maxCalls:0,apex:0,visible:0}
+ for(let i=0;i<8200;i++){
+   const row=await page.evaluate(reloaded=>{
+     for(let j=0;j<10;j++){
+       const g=window.tick()
+       const {p,phase,time,line,speed,trips,rides,calls,error,heroTracked}=g
+       const save=!reloaded&&phase==='approach'&&(g.lastPlan===56?p.y>6&&Math.abs(p.x-231)<1:p.y>11)
+       const done=!g.itinerary.length&&phase==='foot'
+       const changed=window.old!==phase
+       window.old=phase
+       if(!heroTracked||error||!calls)throw Error(JSON.stringify({p,phase,error,heroTracked,calls}))
+       if(changed||save||done||j===9){
+         return {p,phase,line,trips,rides,speed,time,save,done,calls,n:j+1,crowd:g.modyCrowd??0,
+          image:save||done?document.querySelector('canvas').toDataURL('image/png').split(',')[1]:''}
+       }
+     }
+   },restored)
+   stats.frames+=row.n
+   stats.maxCalls=Math.max(stats.maxCalls,row.calls)
+   stats.apex=Math.max(stats.apex,row.p.y)
+   stats.visible=Math.max(stats.visible,row.crowd)
+   const {image,...state}=row
+   if(row.phase!==last||row.save){
+     events.push(state)
+     if(row.phase==='seated'&&last!=='seated')seats.push(row.line)
+     last=row.phase
+   }
+   if(row.save){
+     await writeFile(dir+'/above.png',Buffer.from(image,'base64'))
+     await page.evaluate(()=>{
+       document.getElementById('pause').click()
+       document.getElementById('save').click()
+     })
+     await page.reload();await ready()
+     const loaded=await page.evaluate(()=>{
+       const click=id=>document.getElementById(id).click()
+       click('pause');click('load')
+       const p=window.tick().p
+       click('resume')
+       return p
+     })
+     assert.deepEqual(loaded,row.p)
+     restored=true
+   }
+   if(row.done){
+     await writeFile(dir+'/end.png',Buffer.from(image,'base64'))
+     end=state
+     break
+   }
+ }
+ assert.deepEqual(errors,[])
+ assert(restored&&end&&gap(end.p,ports.get(routes[id].steps.at(-1)))<.02)
+ if(id===56){
+   assert.deepEqual(seats,['h2k','h1'])
+   assert(stats.visible>0)
+ }
+ await writeFile(dir+'/run.json',JSON.stringify({id,restored,seats,stats,errors,events},null,2)+'\n')
+ console.log(id,restored,seats,stats,end.p)
+}finally{await browser.close();await server.close()}

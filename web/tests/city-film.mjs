@@ -13,7 +13,8 @@ import assert from 'node:assert/strict'
 // Plan, elapsed seconds (without fast-forwarded waits), chapter, light,
 // view number, weather and optional seat. The hour is set after travelling to the shot.
 const solar=process.argv.includes('--solar')
-const shots=solar?[
+const street=process.argv.includes('--mody')?(await import('./mody-cuts.mjs')).cuts(process.argv):null
+const shots=street?street.shots:solar?[
   [null,0,'廣東道',4.95],
   [0,550,'H2　露天上層',7.9],
   [38,193,'修頓遊樂場',11.9],
@@ -58,17 +59,17 @@ const shots=solar?[
   [16,2,'尖沙咀　廣東道',20,0,true]
 ]
 const indexOnly=!process.argv.includes('--film')
-const dir=solar?'../.local/solar-film':'../.local/film'
-const duration=solar?5:3
+const dir=street?'../.local/'+street.dir:solar?'../.local/solar-film':'../.local/film'
+const duration=street?.duration??(solar?5:3)
 const rate=30
 const groups=new Map()
-for(const [i,[plan,start]] of shots.entries()){
+if(!street)for(const [i,[plan,start]] of shots.entries()){
   const seat=shots[i][6]??(plan===50||plan===51?2:0)
   const key=(plan??-1)*10+seat
   if(!groups.has(key))groups.set(key,[])
   groups.get(key).push({i,start})
 }
-const saves=[]
+const saves=street?.games.map(encode)??[]
 for(const [key,scenes]of groups){
   const n=Math.floor(key/10)
   const g=newGame()

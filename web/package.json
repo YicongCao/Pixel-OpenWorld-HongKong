@@ -27,7 +27,8 @@
     "day-soak": "node tests/day-soak.mjs",
     "daylight": "node tests/daylight.mjs",
     "solar-views": "node tests/solar-views.mjs",
-    "street-soak": "node tests/street-soak.mjs"
+    "street-soak": "node tests/street-soak.mjs",
+    "city-walk": "node tests/city-walk.mjs"
   },
   "dependencies": {
     "three": "0.188.0"

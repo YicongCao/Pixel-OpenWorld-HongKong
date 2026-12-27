@@ -1,3 +1,4 @@
+import { modySound,type ModyScene } from './modySound'
 import { bbiBelow } from './lantauBBILayout'
 import { resortCab } from './resortCabs'
 import {lineMotion} from './flyoverRailLayout'
@@ -12,6 +13,7 @@ import { atDis,disLake } from './resortLayout'
 import { gap,clamp } from './road'
 import type { RailTrip } from './rail'
 export type AudioFrame = {
+  modyScene?:ModyScene|null
   highway?:number,clock:number, hour:number, day:number, rain:boolean, marketCrowd:number, events:{playing:boolean,marketVisitors:number,wiping:boolean},
   tunnel:number, wet:number, rail: RailTrip|null, dt: number, time: number, listener: { x: number, y: number, z: number }, paused: boolean,
   seat: 'street' | 'lower' | 'upper' | 'open', walking: boolean, distance: number,
@@ -203,6 +205,7 @@ function streetSound(ctx: AudioContext) {
     master.gain.linearRampToValueAtTime(open ? 0.82 : 0, t + (open ? 0.08 : 0.02))
   }
 
+  const passage=modySound(master,burst)
   function update(f: AudioFrame) {
     if (!audible || ctx.state !== 'running') {
       ringing = f.ring
@@ -212,6 +215,7 @@ function streetSound(ctx: AudioContext) {
     const t = ctx.currentTime
     const { x, z } = f.rail ? {x:-1400,z:-1400}:f.listener
     const continuous = last >= 0 && f.time >= last && f.time - last < 0.35
+    passage(f,continuous)
     const r=f.rail
     const rolling=r?.phase==='seated'?Math.max(0,Math.min(1,(r.elapsed-1.2)/2,(13-r.elapsed)/2)):0
     trainRoom.gain.setTargetAtTime(r?.phase ? .036 : 0,t,.13)
@@ -409,7 +413,9 @@ function streetSound(ctx: AudioContext) {
       tail.engine.stop()
       tail.tyres.stop()
     }
-    let breeze = 0
+    const aboveRoad=f.seat==='street'&&x>211&&x<249&&z> -388&&z< -364
+      ?Math.min(1,Math.max(0,(f.listener.y-.22)/6.22)):0
+    let breeze = aboveRoad*(.56+.12*rain)
     buses.forEach((bus, i) => {
       const active = continuous && !!fleet[i]
       const v = fleet[i] ??= vehicle()
@@ -422,7 +428,7 @@ function streetSound(ctx: AudioContext) {
       v.channel.place(dx, dz, inside, aboard)
       v.engine.playbackRate.setTargetAtTime((0.93 + 0.045 * i + roll * 0.84) * pitch, t, 0.18)
       v.exhaust.gain.setTargetAtTime((0.14 + 0.12 * roll) * (f.seat === 'lower' ? 1 : 0.8), t, 0.09)
-      v.road.gain.setTargetAtTime((.14+.052*rain) * roll, t, 0.085)
+      v.road.gain.setTargetAtTime((.14+.052*rain) * roll*(1-.73*aboveRoad), t, 0.085)
       if (active && d < 32) {
         const out = v.channel.inlet
         if (v.speed > 0.63 && bus.speed <= 0.63) burst(out, 1560, 0.26, 1.21)

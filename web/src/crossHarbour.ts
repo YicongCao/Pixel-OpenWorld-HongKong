@@ -357,11 +357,16 @@ function easternRoad(scene:T.Object3D,art:Art) {
         const t=sub(p,0,side*(p.x>49?11.68:8.44))
         if(side===1 && i>=201&&i<=286 || side===-1&&i>=161&&i<190)continue
         if(side===-1 && p.x< -218 || p.x<-126 && p.z<-606)continue
-        if(random()<.72)tree(m,t.x,t.z,i*3+side)
+        // Leave the reconstructed stair approaches open on both banks.
+        const entry=t.x>207&&t.x<255&&t.z> -397&&t.z< -352
+        if(random()<.72&&!entry)tree(m,t.x,t.z,i*3+side)
         for(let j=-4;j<4;j++) {
           const q=sub(t,.92*j,side*(random()+1.46))
-          m.add(leaf,random()<.56?'#4d6c46':'#809459',q.x,.57,q.z,1.68,.74+random()*.91,1.35,.22,i)
-          if(j%3===0)m.add(leaf,random()<.5?'#ef9c79':'#d09a47',q.x,1.11,q.z,.41,.39,.44)
+          const colour=random()<.56?'#4d6c46':'#809459',height=.74+random()*.91
+          const flower=j%3===0?(random()<.5?'#ef9c79':'#d09a47'):''
+          if(entry)continue
+          m.add(leaf,colour,q.x,.57,q.z,1.68,height,1.35,.22,i)
+          if(flower)m.add(leaf,flower,q.x,1.11,q.z,.41,.39,.44)
         }
       }
       plant=d+8.7
@@ -371,6 +376,12 @@ function easternRoad(scene:T.Object3D,art:Art) {
     const width=17+random()*18, height=25+random()*29
     const t=sub(p,0,-21)
     lot=d+width+5.3
+    // Replace these procedural slabs with the Mody Road hotel and arcades.
+    // Keep the following plots on their existing seeded material sequence.
+    if((t.x>68&&t.x<140&&t.z< -420)||(t.x>164&&t.x<210&&t.z< -370)){
+      for(let u=-width*.47;u<width*.48;u+=2.58)random()
+      continue
+    }
     m.box(clad,t.x,height/2,t.z,width,height,16.2,0,p.yaw)
     for(let y=2.13;y<height-1.5;y+=2.77) {
       m.box(glass,t.x,y,t.z,width+.19,1.98,16.42,0,p.yaw)

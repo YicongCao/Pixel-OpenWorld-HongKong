@@ -7,7 +7,7 @@ import { kowD1,hokA } from './cityTerminalsLayout.ts'
 import { shtA3 } from './shaTinLayout.ts'
 import { ocpA, h3Stops, h4Stops } from './southLayout.ts'
 import { crossPorts } from './crossHarbourLayout.ts'
-import { h1Stops } from './eastLinksLayout.ts'
+import { h1Stops,nightStops } from './eastLinksLayout.ts'
 import { elizabeth,hkcec,star } from './islandNetwork.ts'
 import { cenA,wacA5,admA,cabC } from './islandRailLayout.ts'
 import { eastTst, lines, waitPoint, type Line } from './transit.ts'
@@ -179,6 +179,8 @@ export const routes=[
     steps:['青嶼轉車站 · 往樂園',shuttle('r8b',0,1),'迪欣湖']},
   {title:'迪欣湖 → 迪士尼站',summary:'迪欣路 · R8 · 迎樂路',start:waitPoint(lines.r8b.stops[1]),
     steps:[shuttle('r8b',1),'迪士尼站 A','迎樂路廣場']},
+  {title:'尖東夜行 → 星光大道 → 文化中心',summary:'H2K · 梳士巴利道天橋 · H1（遊戲夜班）',start:manley,
+    steps:[busLeg('h2k',eastTst,nightStops[1]),'星光大道站',busLeg('h1',h1Stops[1],h1Stops[3]),'文化中心']},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

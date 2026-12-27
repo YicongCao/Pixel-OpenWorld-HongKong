@@ -1,5 +1,7 @@
 # 广东道实景核对 · 2026-11-01
 
+[尖东接驳步行](mody-walk.md)列出站位、行人网、天桥、门廊、商铺与运营时间证据。
+
 - [Apple 广东道官方页](https://www.apple.com/hk/en/retail/cantonroad/)：地址 100 Canton Road；实际查看官方外观照片，核对两层通高玻璃、细金属框、右侧楼梯、路边栏杆。照片年代未注明，不推断全街今日状态。
 - [官方外观图](https://rtlimages.apple.com/cmc/dieter/store/16_9/R499.png?interpolation=progressive-bicubic&output-format=jpg&output-quality=85&resize=2880%3A1612)：仅在线视觉参考，未作为贴图或再分发文件。
 - [海港城官方交通说明](https://www.harbourcity.com.hk/en/explore-hc/about/access/)：广东道入口与从尖沙咀 A1 沿海防道步行连接；不代表本 demo 已覆盖整条连接。

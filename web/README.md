@@ -1,5 +1,7 @@
 # 广东道 Three.js 试走
 
+在组合行程选择「尖東夜行 → 星光大道 → 文化中心」。H1 夜班为游戏安排。构建后运行 `npm run city-walk -- 56` 与 `node tests/city-film.mjs --mody --review`。见[尖东夜行](../docs/08-blocks/tst-canton-demo/mody-walk.md)。
+
 按 **T** 或点右上角时钟可以拖到任意一分钟、切换星期与晴雨，选择正常、固定或一分钟一天。车速另调。暂停会冻结两套时间，恢复存档保留模式。自动游历指定出发时段或选 H2K 夜车会先调到该时段。按 **F** 对比后处理。
 
 完成构建后，`npm run daylight -- --cycle` 验证操作与实时时钟，`npm run solar-views` 输出十处机位，`node tests/city-film.mjs --solar --film` 输出 30 fps 帧序列。单独运行 `npm run street-soak` 做三轮冷热启动和十分钟原速步行。证据和限制见[光照与昼夜](../docs/08-blocks/tst-canton-demo/daylight.md)。

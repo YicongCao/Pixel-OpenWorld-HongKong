@@ -73,9 +73,9 @@ test('each island and Hung Hom landing has two-way paths within its own precinct
     assert(path.length,name+' → '+other)
     assert(distance(path.at(-1),ports.get(other))<.01)
   }
-  // The Nathan corridor links both market pavements to Canton Road.
+  // Nathan Road and the Salisbury footbridge meet the original Canton network.
   // Every other new district still needs a transfer across the water or a rail ride.
-  const direct=new Set(['星光大道站','尖東站 · 往天星碼頭','香港文化中心站',
+  const direct=new Set(['尖沙咀東 · 麼地道','星光大道站','尖東站 · 往天星碼頭','香港文化中心站',
     '旺角站 D3','惠豐中心','旺角站 E2','銀行中心廣場','西洋菜南街','山東街','女人街',
     '龍豐 Mall','NB 1906','旺角電腦中心','波鞋街','THE FOREST','空中花園'])
   for(const [name,p] of newPlaces){

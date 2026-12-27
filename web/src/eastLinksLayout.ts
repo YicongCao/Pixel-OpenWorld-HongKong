@@ -88,9 +88,9 @@ export const eastPaths:Node[][]=[
   [aisle(north,-21),edge(north,-21,-8.55),toNorth],
   eastBridge,
   [toSouth,edge(south,-12,-8.55),aisle(south,-12),crossPaths[0][1]],
-  [aisle(mody,-33),aisle(mody),aisle(mody,26)],
+  [aisle(mody,-33),aisle(mody,-24),aisle(mody),aisle(mody,26)],
   [waitPoint(mody),aisle(mody)],
-  [pavement(stars.z),pavement(-295),pavement(station.z),pavement(-189.63),
+  [pavement(-355),pavement(stars.z),pavement(-295),pavement(station.z),pavement(-189.63),
     pavement(-128),pavement(culture.z),pavement(6)],
   ...h1Stops.slice(1).map(p=>[waitPoint(p),pavement(p.z)]),
 ]

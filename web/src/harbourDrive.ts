@@ -1,3 +1,4 @@
+import { modyLife } from './modyLife'
 import { flyover } from './flyover'
 import {wanChai} from './wanChai'
 import { resort } from './resort'
@@ -5,6 +6,8 @@ import { cityTerminals } from './cityTerminals'
 import { airport } from './airport'
 import { south } from './south'
 import { oceanStation } from './oceanStation'
+import { modyStreet } from './modyStreet'
+import { modyPassage } from './modyPassage'
 import { eastLinks } from './eastLinks'
 import { shaTin } from './shaTin'
 import { foreshore } from "./foreshore"
@@ -44,7 +47,9 @@ export function harbourDrive(top:T.Group,art:Art){
   const airportBus=flyover(top,art)
   const coast=south(top,art)
   const station=oceanStation(top,art)
-  const east=eastLinks(top,art)
+  const east=eastLinks(top,art),mody=modyLife(top,art)
+  const street=modyStreet(top,art),passage=modyPassage(top,art)
+  const centre=top.getObjectByName('Mody · Tsim Sha Tsui Centre')!
   const riverside=shaTin(top,art)
   const cars=crossHarbour(road,art)
   const traffic=cells(road)
@@ -55,13 +60,16 @@ export function harbourDrive(top:T.Group,art:Art){
   piers(access)
   const doors=cells(access)
   const point=new T.Vector3()
-  return(g:Game,yaw:number,dusk:number,range:number,close:boolean)=>{
+  return(g:Game,yaw:number,dusk:number,range:number,close:boolean,eye?:T.Vector3)=>{
     const {x,y,z}=g.p
     const wanCrowd=johnston(g.p,yaw,g.clock,g.hour,g.rain,g.day,g.phase==='crossing'?g.waypoints[0]:undefined)
     const resortCrowd=park(g.p,yaw,g.time,g.hour,g.rain,g.day,g.clock,!close&&g.phase==='seated'&&g.line.startsWith('r8'))
     const terminalCrowd=halls(g.p,yaw,g.time,g.hour,close)
     const airportCrowd=flights(g.p,yaw,g.time,g.hour,g.rain,g.day,g.clock)+airportBus(g,yaw,close)
-    east(g.p,yaw,g.time,close)
+    east(g.p,yaw,g.time,close,eye)
+    street(g.p,yaw,g.time,g.hour,g.rainAmount,close)
+    centre.visible=Math.hypot(x-125,z+400)<(close?170:94)
+    passage(g.p,g.clock,close,g.hour,g.rainAmount)
     const shaTinCrowd=riverside(g.p,yaw,g.time,g.hour,g.rain,g.day)
     point.set(x,y,z)
     station(point)
@@ -91,6 +99,6 @@ export function harbourDrive(top:T.Group,art:Art){
         obj.visible=!behind&&box.distanceToPoint(point)<range+8
       }
     }
-    return {wanCrowd,resortCrowd,terminalCrowd,airportCrowd,southCrowd,shaTinCrowd,exhibition:outcome.event,islandCrowd:outcome.crowd+admiraltyCrowd}
+    return {...mody(g,yaw),wanCrowd,resortCrowd,terminalCrowd,airportCrowd,southCrowd,shaTinCrowd,exhibition:outcome.event,islandCrowd:outcome.crowd+admiraltyCrowd}
   }
 }

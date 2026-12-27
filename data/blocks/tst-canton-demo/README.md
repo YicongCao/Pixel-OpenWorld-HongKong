@@ -1,5 +1,7 @@
 # 广东道 demo 数据
 
+[尖东步行](mody-walk.json)含 33 段行人网、两端短接和核对编号。用 [build_mody_walk.py](../../../scripts/build_mody_walk.py) 的 `--check` 离线复算。
+
 本包从本仓库已归档的 `game-research` 香港快照中提取；不修改上游。`manifest.json` 记录来源哈希、窗口、原始几何与输出哈希。OSM 经纬度为 CRS84，行人网为 EPSG:2326 / HKPD；公交来自完整表，站序仍仅为局部。港铁街道图存 `tst-street.pdf`。
 
 `layout.json` 是独立游戏设计：取广东道 OSM 564217668 约 151.4 米中心线，拉直并缩放为 68.1 游戏米，北向屏幕左、东向纵深。人行道宽度、楼高、店面摆放、平地及海防道连接口是快速 demo 编排，不是测绘还原。原始道路与建筑没有被改写。

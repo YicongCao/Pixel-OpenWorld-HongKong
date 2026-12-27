@@ -1,5 +1,7 @@
 import {bbiLifts} from './lantauBBILayout'
 import {wanLift,wanRamps} from './wanChaiLayout'
+import {h1Stops,nightStops} from './eastLinksLayout'
+import {modyStairs} from './modyWalkLayout'
 import {crossingFrom} from './sideStreets'
 import { catalogue } from './catalogue'
 import { beginRoute,breakPoints,onward,rangeOf,resumeRoute } from './leisure'
@@ -161,7 +163,7 @@ export function pass(get: () => Game, release: () => void) {
     if(after.hidden || after.selectedOptions[0]?.disabled)after.value='stop'
     set('origin', a.name); set('originEn', a.en); set('destination', b.name); set('destinationEn', b.en)
     if(!chosenSeat)seat=isExpress(line)||get().rain?2:0
-    set('ticketLine', title(line)+(line.startsWith('r8')?'　經迪欣湖':'　單程'))
+    set('ticketLine', title(line)+(line.startsWith('r8')?'　經迪欣湖':line==='h1'&&(get().hour>=18||get().hour<6)?'　遊戲夜班':'　單程'))
     places.forEach((button,i) => {
       const open = openTop(line) && i < 2
       button.textContent = (open ? '露天' : '有蓋') + ' · ' + seats[i].label
@@ -303,7 +305,7 @@ export function pass(get: () => Game, release: () => void) {
         if(ramp){
           const other=distance(ramp[0],p)<1.65?ramp[1]:ramp[0]
           const up=(other.y??.22)>p.y
-          prompt=bbiLifts.some(pair=>ramp===pair)?(up?'乘升降機到月台':'乘升降機到隧道'):ramp===wanLift?(up?'乘升降機上天橋':'乘升降機落街'):
+          prompt=modyStairs.some(s=>s===ramp)?(up?'上梳士巴利道天橋':'沿樓梯落街'):bbiLifts.some(pair=>ramp===pair)?(up?'乘升降機到月台':'乘升降機到隧道'):ramp===wanLift?(up?'乘升降機上天橋':'乘升降機落街'):
             ramp===wanRamps[1]?(up?'乘扶手電梯上樓':'乘扶手電梯落樓'):up?'上樓':'落樓'
           interact=()=>go(g,other,false,prompt)
         }else if(arm){
@@ -361,6 +363,9 @@ export function pass(get: () => Game, release: () => void) {
         } else if(gap(p,pier)<5) {
           prompt='步行回廣東道'
           interact=()=>go(g,marketGate,false,'廣東道')
+        } else if (g.trips&&route.stops[g.to]===nightStops[1]&&gap(p,nightStops[1])<8&&gap(p,waitPoint(nightStops[1]))>2.6) {
+          prompt='過天橋往星光大道站'
+          interact=()=>go(g,waitPoint(h1Stops[1]),false,'星光大道站')
         } else if (nearby) {
           prompt = title(nearby.line) + '　' + nearby.stop.name + ' 上車'
           interact = () => show(nearby.line,nearby.index)

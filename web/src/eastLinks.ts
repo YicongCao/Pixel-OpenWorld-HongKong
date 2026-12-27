@@ -89,11 +89,11 @@ function stops(scene:T.Object3D,art:Art) {
     const start=transfer?-33:terminus?-27:-9, end=island?22:4
     for(let i=start;i<end;i+=4) {
       // The stair opening is on the landward side, opposite the stopping lane.
-      const clear=transfer&&i>=-25&&i<=-17
+      const clear=transfer&&i>=-25&&i<=-17||terminus&&i===-23
       if(!clear) {
         m.box(rail,i,1.89,-5.32,.166,3.35,.146)
-        m.box('#87938c',i,3.29,-4.53,.191,.23,2.7,.16)
-        if(i%3===0) {
+        cover.box('#87938c',i,3.29,-4.53,.191,.23,2.7,.16)
+        if(i%3===0&&(!terminus||i===-15||i===9)) {
           m.box('#658179',i+1.82,1.78,-5.34,3.52,1.48,.114)
           for(const k of sides) {
             m.box('#e3d3ae',i+1.82+k*.84,1.71,-5.26,1.49,1.13,.057)
@@ -102,7 +102,7 @@ function stops(scene:T.Object3D,art:Art) {
           }
         }
       }
-      m.box(rail,i+2,3.49,-5.37,4.017,.132,.12)
+      cover.box(rail,i+2,3.49,-5.37,4.017,.132,.12)
       cover.box(terminus?'#a49383':'#748989',i+2,3.58,-4.01,4.033,.153,4.37,.06)
       cover.box(terminus?'#a85534':'#286760',i+2,3.44,-1.89,4.033,.34,.182)
       cover.box(milk,i+2,3.51,-1.78,4.033,.071,.087)
@@ -269,8 +269,7 @@ function streets(scene:T.Group,art:Art) {
     garden.add(crown,'#64844b',u,6.81,7.59,4.74,1.72,2.19)
   }
   garden.finish(scene,'East · podium garden',198,-321.5,pi)
-  for(const [u,v,w,f] of [[-41,43,21,9],[-12,43,32,11],[23,43,33,8],[55,43,25,14],[87,43,34,7],
-    [77,2,38,13],[110,3,23,9]]) {
+  for(const [u,v,w,f] of [[-41,43,21,9],[-12,43,32,11],[23,43,33,8],[55,43,25,14],[87,43,34,7]]) {
     frontage(scene,{...local(mody,u,v),yaw:v>25?mody.yaw+pi:mody.yaw},w,f,f%2===1)
   }
   frontage(scene,{x:179,z:-355,yaw:0},42,8,true)
@@ -310,32 +309,8 @@ function terminus(scene:T.Group,art:Art) {
     }
   }
   const board=print(label('尖沙咀東','East Tsim Sha Tsui','#fff9dd','#23557a',488))
-  // The opposite side of the office slabs forms the rear of the
-  // terminal. Supply a recessed service entrance and ventilation louvres.
-  for(let j=-8;j<=8;j++){
-    const u=j*3.79
-    m.box('#566964',u,2.47,-11.07,3.83,4.93,1.96)
-    m.box('#263947',u,2.14,-10.06,3.51,3.55,.324)
-    if(Math.abs(j)<3){
-      m.box(j%2?'#566868':'#467683',u,1.96,-9.88,3.03,3.1,.22)
-      for(let k=-2;k<=2;k++)m.box('#abb6ad',u+k*.71,2.13,-9.71,.061,3.51,.097)
-      m.box('#d9b076',u,3.43,-9.7,3.13,.22,.142)
-      m.box(lamp,u,3.84,-9.41,2.81,.079,.111)
-    }else{
-      for(let k=0;k<9;k++)m.box(k%2?'#6d7774':'#545e5c',u,.51+k*.337,-9.73,3.29,.21,.17,.29)
-    }
-    m.box('#93755b',u-1.84,2.25,-9.8,.28,4.46,.64)
-    m.box('#916145',u,4.16,-9.41,3.84,.53,3.08)
-    m.box('#dfa46d',u,4.23,-7.84,3.84,.13,.099)
-    m.box('#e3d6b5',u,4.79,-9.87,3.8,.34,.94)
-    m.box('#acb2a4',u,5.24,-9.67,3.83,.12,.094)
-    if(j%3===0){
-      m.box('#85816e',u,.48,-8.42,2.81,.65,.84)
-      for(const s of sides)m.add(crown,s>0?'#617a4d':'#445f3d',u+s*.52,1.08,-8.43,1.58,.94,.99)
-    }
-  }
-  m.box('#174566',-21,2.53,-5.18,6.41,1.47,.21)
-  m.panel(board,-21,2.53,-5.04,6.23,1.31)
+  m.box('#174566',-9,2.53,-5.18,6.41,1.47,.21)
+  m.panel(board,-9,2.53,-5.04,6.23,1.31)
   for(const u of [-30,-13,2,18]){
     for(const i of [-1,0,1]){
       m.box('#966547',u,.66,-6.52+i*.18,3.04,.08,.16)
@@ -354,11 +329,6 @@ function terminus(scene:T.Group,art:Art) {
       m.box(lamp,u+3.61,6.22,32.61,.48,.13,1.31)
     }
   }
-  for(let k=-1;k<=1;k++){
-    m.box('#8b7b6d',35,1.65,-5.84+k*2.13,6.1,3.28,2.11)
-    m.box('#2d4550',35,1.69,-5.89+k*2.13,6.34,1.59,2.01)
-  }
-  m.box(milk,35,3.41,-5.84,6.81,.25,7)
   for(const v of sides){
     const k=v===1?-31:31
     m.box('#35586d',k,2.36,8.11,1.46,.83,.18)
@@ -395,8 +365,7 @@ function promenade(scene:T.Group,art:Art) {
 
 function pedestrians(scene:T.Group,art:Art) {
   const paths:[Station,number,number,number][]=[
-    [mody,-25,23,15.94],[mody,-19,14,16.62],[mody,-27,20,-7.36],[mody,-19,26,31.53],
-    [stars,-28,22,-9.38],[stars,-11,18,-8.85],[stars,-21,15,-10.1],
+    [mody,-25,23,15.94],[mody,-19,14,16.62],[mody,-19,26,31.53],
     [north,-16,10,-4.29],[north,-16,17,-3.91],
   ]
   const cast=paths.map(([p,a,b,v],i)=>({p,a,b,v,i,draw:actor(scene,art,i%4,1.6+.057*(i%5))}))
@@ -423,13 +392,21 @@ export function eastLinks(scene:T.Object3D,art:Art) {
   const blocks=group.children.map(obj=>({obj,box:new T.Box3().setFromObject(obj)}))
   const eye=new T.Vector3()
   const traffic=pedestrians(group,art)
-  return (p:Node,yaw:number,time:number,close:boolean)=>{
+  const line=new T.Ray(),hit=new T.Vector3()
+  return (p:Node,yaw:number,time:number,close:boolean,camera?:T.Vector3)=>{
     const h=p.y??.22
     eye.set(p.x,h,p.z)
+    const cutaway=camera&&!close&&p.x>92&&p.x<255&&p.z< -335&&p.z> -437
+    const dist=cutaway?eye.distanceTo(camera):0
+    if(cutaway){
+      line.origin.set(p.x,h+1,p.z)
+      line.direction.subVectors(camera,line.origin).normalize()
+    }
     traffic(p,yaw,time)
     for(const {obj,box} of blocks) {
       const near=box.distanceToPoint(eye)
       obj.visible=near<(close?170:88)
+      if(cutaway&&obj.name==='East · facade'&&line.intersectBox(box,hit)&&hit.distanceTo(eye)<dist+1.4)obj.visible=false
       if(obj.name.startsWith('East · roof'))obj.visible&&=close||near>16
       if(obj.name.startsWith('East · flyover'))obj.visible&&=close||h>1.6&&p.z> -518
     }
