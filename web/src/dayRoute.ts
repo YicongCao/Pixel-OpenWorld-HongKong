@@ -12,7 +12,7 @@ import {openTram,tramLeg,tramNames} from './tramRide.ts'
 export type Choice='deck'|'shore'|'few'|'rain'
 
 // A district is a connected piece of the walking network, not a bounding
-// box. In particular Hung Hom and Kowloon Station have different access.
+// box. The Hung Hom footbridge now connects both platforms to Kowloon.
 type Place={p:Node,area:string}
 type Ride={from:Place,to:Place,steps:string[],mode:'bus'|'rail'|'tram'|'ship',cost:number,transfer?:boolean}
 const destinations=new Map<string,Place>()
@@ -21,6 +21,8 @@ function offer(area:string,...names:string[]){
 }
 offer('kowloon','文利大廈','草地球場邊','天星碼頭','鐘樓','女人街','M+ 前地','藝術公園',
   '香港故宮文化博物館','圓方中庭','尖沙咀東 · 麼地道','海濱長廊','文化中心','油麻地街市','空中花園')
+offer('kowloon','科學館徑','暢運道天橋','紅磡站 D1 外')
+offer('deep','深水灣泳灘')
 offer('central','中環行人天橋','國際金融中心平台','中環7號碼頭')
 offer('wan','藍屋','修頓看台','利東街','灣仔街市','會展港灣道入口')
 offer('adm','添馬公園')
@@ -34,7 +36,7 @@ const rides:Ride[]=[]
 // Use the same station entrances and paid interchanges as chooseRail.
 // J's street marker is above its entrance, and Airport A only sets down.
 const railArea:Record<string,string>={AIR:'airport',DIS:'resort',CEN:'central',HOK:'central',
-  SHT:'sht',WAC:'wan',CAB:'bay',ADM:'adm',HUH:'hung',OCP:'ocean'}
+  SHT:'sht',WAC:'wan',CAB:'bay',ADM:'adm',HUH:'kowloon',OCP:'ocean'}
 const gates=Object.entries(portals).map(([id,{station,point,name}])=>({
   id,station,p:point,area:railArea[station]??'kowloon',
   stop:id==='J'?'行人隧道':id==='HUH-D1'?'紅磡站 D1 外':name,
@@ -59,8 +61,8 @@ function bus(line:Line,areas:string[]){
   }
 }
 const kowloon='kowloon'
-bus('h2',[...Array(9).fill(kowloon),'hung','bay','wan','central'])
-bus('h1',['hung',kowloon,kowloon,kowloon])
+bus('h2',[...Array(10).fill(kowloon),'bay','wan','central'])
+bus('h1',[kowloon,kowloon,kowloon,kowloon])
 for(const line of ['n2','s2','kmb'] as const)bus(line,lines[line].stops.map(()=>kowloon))
 bus('h3',['ocean','deep','repulse','stanley','stanley','prison','stanley'])
 bus('h4',['stanley','stanley','repulse','deep','ocean'])

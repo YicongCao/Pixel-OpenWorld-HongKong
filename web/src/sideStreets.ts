@@ -1,3 +1,6 @@
+import {southCrossings} from './southLayout.ts'
+import {deepGreen} from './deepWaterSignal.ts'
+import {museumArms} from './hungHomLayout.ts'
 import {islandGreen,islandWalkable} from './tramIsland.ts'
 import {modyCrossings,modyGreen} from './modyWalkLayout.ts'
 import {driveCrossing} from './resortLayout.ts'
@@ -20,10 +23,15 @@ const tram=signals(wanCrossings,wanCrossings.map(()=>'莊士敦道'))
 const queen=signals(wanMarketCrossings,['皇后大道東'])
 const drive=signals([driveCrossing],['迪欣路'])
 const mody=signals(modyCrossings,['麼地里','麼地里'])
-const all=[...mody,...mongKok,...tram,...queen,...drive]
+// Southern crossings are already graph edges in network.ts.
+const south=signals(southCrossings,['赤柱村道','淺水灣道','香島道'])
+const museum=signals(museumArms,['科學館道','科學館道'])
+const all=[...museum,...mody,...mongKok,...tram,...queen,...drive]
 export const sideCrossings=all.map(({a,b})=>[a,b] as Crossing)
 
 function district(x:number,z:number){
+  if(x>2300)return south
+  if(x>26&&x<48&&z> -515&&z< -509)return museum
   if(x>97&&x<119&&z> -432&&z< -402)return mody
   if(x< -1970&&x> -1985&&z>5802&&z<5830)return drive
   if(x>1080&&x<1160&&z> -130&&z<61)return tram
@@ -67,6 +75,8 @@ export function activeArm(p:Point,end:Point,arms:Crossing[]) {
 }
 
 export function crossingWindow(p:Point,target:Point,time:number) {
+  if(p.x>2300&&activeArm(p,target,southCrossings)===2)
+    return deepGreen(time)&&deepGreen(time+gap(p,target)/3.45+.32)
   if(district(p.x,p.z)===mody&&activeArm(p,target,modyCrossings)!==undefined)
     return modyGreen(time)&&modyGreen(time+gap(p,target)/3.45+.32)
   if(district(p.x,p.z)!==tram)return true

@@ -1,3 +1,4 @@
+import {hungPaths,hungPorts,hungStairs,hungWalkable,hungYaw} from './hungHomLayout.ts'
 import {modyPaths,modyStairs,modyWalkable,modyYaw} from './modyWalkLayout.ts'
 import {shuttleFootways,shuttlePorts,shuttleWalkable} from './resortDriveWalk.ts'
 import {bbiPaths,bbiRamps,bbiWalkable,bbiYaw} from './lantauBBILayout.ts'
@@ -20,8 +21,8 @@ import { islandPorts, islandPaths, islandRamps, islandWalkable, islandYaw } from
 import { admA, cabC, cenA, wacA5 } from './islandRailLayout.ts'
 
 export const [interchange,elizabeth,hkcec,star]=crossStops
-export const nextPaths=[...bbiPaths,...shuttleFootways,...flightPavements,...wanPaths,...wanMarketPaths,...argylePaths,...mongKokPaths,...resortPaths,...airportPaths,...terminalPaths,...southPaths,...eastPaths,...modyPaths,...shaTinPaths,...crossPaths,...admiraltyPaths,...islandPaths]
-export const nextRamps=[...bbiRamps,...wanRamps,...wanMarketRamps,...mongKokRamps,...resortRamps,...airportRamps,...southRamps,...eastRamps,...modyStairs,...shaTinRamps,...crossRamps,...admiraltyRamps,...islandRamps]
+export const nextPaths=[...bbiPaths,...shuttleFootways,...flightPavements,...wanPaths,...wanMarketPaths,...argylePaths,...mongKokPaths,...resortPaths,...airportPaths,...terminalPaths,...southPaths,...eastPaths,...hungPaths,...modyPaths,...shaTinPaths,...crossPaths,...admiraltyPaths,...islandPaths]
+export const nextRamps=[...bbiRamps,...wanRamps,...wanMarketRamps,...mongKokRamps,...resortRamps,...airportRamps,...southRamps,...eastRamps,...hungStairs,...modyStairs,...shaTinRamps,...crossRamps,...admiraltyRamps,...islandRamps]
 export const newPlaces:[string, Point & {y?:number}][]=[
   ...wanPorts,...wanMarketPorts,...shuttlePorts,
   ['旺角站 D3',mokD3],['惠豐中心',waiFung],
@@ -32,7 +33,7 @@ export const newPlaces:[string, Point & {y?:number}][]=[
   ['香港站 A',hokA],['九龍站 D1',kowD1],['圓方中庭',plaza],
   ['海洋公園站 A',ocpA],...southPorts,
   ...southStops.map((s,i)=>[s.name+(i===1||i===2?' · 往赤柱':i>6?' · 往海洋公園':'')+'站',waitPoint(s)] as [string,Point]),
-  ...eastPorts, ...crossPorts, ...islandPorts,
+  ...eastPorts,...hungPorts, ...crossPorts, ...islandPorts,
   ['沙田站 A3',shtA3],['新城市廣場',newTown],['沙田大會堂',townHall],['沙田公園',shaTinPark],
   ['銅鑼灣站 C',cabC],['灣仔站 A5',wacA5],['金鐘站 A',admA],['中環站 A',cenA],
   ['添馬公園',tamar],
@@ -48,7 +49,7 @@ export function nextWalkable(x:number,z:number,y:number) {
   if(x>2300)return southWalkable(x,z,y)
   if(x<-3000)return shaTinWalkable(x,z,y)
   if(modyWalkable(x,z,y))return true
-  if(eastWalkable(x,z,y))return true
+  if(hungWalkable(x,z,y)||eastWalkable(x,z,y))return true
   if(z<-545 && x<0)return crossWalkable(x,z,y)
   if(x<430||x>1230)return false
   return admiraltyWalkable(x,z,y)||islandWalkable(x,z,y)
@@ -74,7 +75,7 @@ export function nextYaw(p:Point & {y:number}) {
   }
   const sky=terminalYaw(p,islandYaw(p))
   if(sky!==undefined)return sky
-  const east=modyYaw(p)??eastYaw(p)
+  const east=modyYaw(p)??hungYaw(p)??eastYaw(p)
   if(east!==undefined)return east
   if(p.z<-540 && p.x<0)return crossYaw(p)
   if(p.x<430)return

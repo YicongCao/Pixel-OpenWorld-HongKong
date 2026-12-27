@@ -318,7 +318,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       shower(g,bus)
       const port = coast(g,camera.rotation.y,radius,blend>.15,dusk,camera.position)
       const visitors=neighbourhood(g,camera.rotation.y,dusk,radius,blend>.76)
-      coachEdges(g,camera.rotation.y,camera.position)
+      coachEdges(g,camera.rotation.y,camera.position,blend>.76)
       const urbanCrowd=neighbourhoodLife(g,camera.rotation.y,camera.position)
       const otherShore=strait(g,camera.rotation.y,dusk,radius,blend>.76,camera.position,windowSeat)
       const westVisitors=rooms(g,camera.rotation.y)

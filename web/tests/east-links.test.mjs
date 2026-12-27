@@ -68,18 +68,18 @@ test('stairs, opposite directions and the south Salisbury stops have real walkab
   assert(!walkable((b.x+c.x)/2,(b.z+c.z)/2,ground))
 })
 
-test('H1 links Hung Hom and the south shore on foot only at the relevant stops',()=>{
+test('H1 passengers can reach D1 on one stair and the promenade via two crossings',()=>{
   const north=waitPoint(h1Stops[0]),gate=crossPorts[1][1]
   for(const [a,b] of [[north,gate],[gate,north]]) {
     const route=planWalk(a,b)
-    assert.equal(route.filter(p=>p.link==='ramp').length,3)
+    assert.equal(route.filter(p=>p.link==='ramp').length,1)
     assert(!route.some(p=>p.link==='signal'))
   }
   for(const station of h1Stops.slice(1)){
     const stop=waitPoint(station)
     assert(planWalk(stop,manley).length)
     assert(planWalk(manley,stop).length)
-    assert(!planWalk(stop,north).length)
+    assert.equal(planWalk(stop,north).filter(p=>p.link==='signal'&&p.z< -500).length,2)
   }
   const mody=waitPoint(nightStops[1])
   for(const s of [manley,waitPoint(eastTst),waitPoint(h1Stops[1])]){
@@ -91,7 +91,10 @@ test('H1 links Hung Hom and the south shore on foot only at the relevant stops',
     }
   }
   for(const s of [north,gate]) {
-    assert(!planWalk(mody,s).length)
-    assert(!planWalk(s,mody).length)
+    for(const [a,b] of [[mody,s],[s,mody]]){
+      const path=planWalk(a,b)
+      assert.equal(path.filter(p=>p.link==='signal').length,2)
+      assert.equal(path.filter(p=>p.link==='ramp').length,s===north?2:1)
+    }
   }
 })

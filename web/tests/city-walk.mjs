@@ -1,4 +1,4 @@
-// Select a trip using the real controls, then reload on an elevated deck.
+// Select a trip using the real controls, then reload during a real transfer.
 // This is a functional replay. Use street-soak and day-soak for frame timing.
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
@@ -55,7 +55,10 @@ try{
      for(let j=0;j<10;j++){
        const g=window.tick()
        const {p,phase,time,line,speed,trips,rides,calls,error,heroTracked}=g
-       const save=!reloaded&&(g.lastPlan>=61?g.sail?.step==='seat'&&g.clock-g.sail.call>114:
+       const save=!reloaded&&(
+         g.lastPlan===64?phase==='crossing'&&p.x>2839&&p.x<2844:
+         g.lastPlan===63?phase==='ramp'&&p.x< -38&&p.x> -52&&p.y>2.4&&p.y<4:
+         g.lastPlan>=61?g.sail?.step==='seat'&&g.clock-g.sail.call>114:
          g.lastPlan===59?g.tram?.step==='up'&&p.y>1.3&&p.y<2:
          g.lastPlan===60?g.tram?.step==='seat':
          g.lastPlan===58?phase==='market'&&g.rain&&g.market.seconds>=27&&g.market.seconds<30:
@@ -106,6 +109,11 @@ try{
  }
  assert.deepEqual(errors,[])
  assert(restored&&end&&gap(end.p,ports.get(routes[id].steps.at(-1)))<.02)
+ if(id===63||id===64){
+   assert.deepEqual(seats,id===63?['h1']:['h3','h4'])
+   assert.equal(events.find(e=>e.save).phase,id===63?'ramp':'crossing')
+   assert.equal(end.rides,id===63?0:2)
+ }
  if(id===61||id===62){
    assert.equal(end.voyages,1)
    assert.equal(events.find(e=>e.save).sail,'seat')

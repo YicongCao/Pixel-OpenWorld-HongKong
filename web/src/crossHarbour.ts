@@ -359,6 +359,7 @@ function easternRoad(scene:T.Object3D,art:Art) {
         if(side===-1 && p.x< -218 || p.x<-126 && p.z<-606)continue
         // Leave the reconstructed stair approaches open on both banks.
         const entry=t.x>207&&t.x<255&&t.z> -397&&t.z< -352
+          ||t.x> -62&&t.x< -18&&t.z> -516&&t.z< -500
         if(random()<.72&&!entry)tree(m,t.x,t.z,i*3+side)
         for(let j=-4;j<4;j++) {
           const q=sub(t,.92*j,side*(random()+1.46))

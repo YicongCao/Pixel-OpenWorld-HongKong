@@ -1,5 +1,7 @@
 # 香港像素漫游
 
+[第四轮扩图计划](docs/06-production/map-expansion.md) · [港岛互动图](docs/06-production/island-walks.html) · [尖东至红磡、深水湾泳滩](docs/08-blocks/tst-canton-demo/map-expansion.md) · [61 秒实机短片](docs/08-blocks/tst-canton-demo/map-expansion-validation/coverage.mp4)
+
 [第三轮计划](docs/06-production/city-depth.md) · [巴士车窗与海旁街景](docs/08-blocks/tst-canton-demo/window-streets.md) · [实机短片](docs/08-blocks/tst-canton-demo/window-streets-validation/window.mp4)
 
 [自己排一天](docs/08-blocks/tst-canton-demo/day-plan.md) · 从广东道走到西九，坐露天巴士、天星小轮、港铁和电车去蓝屋，途中可离队再继续。 [实机短片](docs/08-blocks/tst-canton-demo/day-plan-validation/planner.mp4)

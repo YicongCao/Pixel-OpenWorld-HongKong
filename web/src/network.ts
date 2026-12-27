@@ -102,6 +102,8 @@ chain(galleryPath[0],westPath[12],...galleryPath.slice(1))
 chain(...jordanPath)
 join(jordanPath[3],jordanCafe)
 
+const refuges=sideCrossings.flatMap(([a,b],i)=>
+  sideCrossings.slice(i+1).flat().filter(p=>p===a||p===b))
 const key=(n:Node)=>[n.x,n.z,height(n)].join('/')
 function clear(a:Node,b:Node) {
   if(Math.abs(height(a)-height(b))>.01) return false
@@ -121,6 +123,10 @@ export function planWalk(start:Node,target:Node):Waypoint[] {
   if(clear(start,target)) return [target]
   const graph = edges.slice()
   for(const p of [startPoint,target]) {
+    // A safety island can be bounded entirely by controlled edges. Attach
+    // to its kerb, never split or strip the link on a crossing itself.
+    const island=refuges.find(q=>gap(q,p)<1.13&&clear(p,q))
+    if(island){graph.push({a:p,b:island});continue}
     const choices = graph.flatMap(({a,b,link},i)=>{
       if(link || Math.abs(height(p)-height(a))>.02) return []
       const dx=b.x-a.x,dz=b.z-a.z

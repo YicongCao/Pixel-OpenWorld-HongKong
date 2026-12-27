@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>香港像素漫游 · 港岛北岸扩图计划</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1e8;color:#182f36;font-family:system-ui,"PingFang SC",sans-serif}main{width:min(1180px,94%);margin:32px auto}
+header,footer,.summary,.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h1{font-weight:720;font-size:clamp(22px,3.25vw,36px);margin:0}small,footer,.legend{font-size:13px;color:#51656a}header small{line-height:1.75}header{margin-bottom:20px}
+.map{overflow:auto;background:#102931;border-radius:9px}svg{display:block;width:100%;min-width:700px}svg text{fill:#fffaed;letter-spacing:.5px;font-size:18px;font-weight:630;paint-order:stroke;stroke:#102931;stroke-width:6;stroke-linejoin:round}
+.legend{margin:12px 0 20px;justify-content:flex-start;gap:20px}.legend b{display:inline-block;width:20px;margin-right:6px;border-top:3px solid #638386;vertical-align:middle}.legend span:last-child b{border-top:3px dashed #577b78}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}button{color:inherit;font:inherit;cursor:pointer;border-radius:6px;border:1px solid #bec6bf;text-align:left;background:transparent;padding:15px 18px 16px;position:relative}button[aria-pressed=true]{background:#fffefa;border:2px solid #253e40;padding:14px 17px 15px}button:hover{background:#fffefa}button:focus-visible{outline:3px solid #286ea3}
+button i{display:inline-block;color:#113138;font:bold 14px monospace;background:var(--accent);padding:4px 8px;border-radius:3px;margin-right:10px}button strong{font-size:clamp(16px,1.6vw,20px)}button span{display:block;margin-top:9px;font-size:14px;color:#51656a}
+.summary{display:grid;grid-template-columns:1.8fr 1fr;gap:28px;margin:24px 0;border-top:1px solid #bec6bf;padding-top:18px;align-items:start}p{font-size:15px;line-height:1.7;margin:6px 0 0}h2{font-size:18px;margin:0}aside{border-left:1px solid #bec6bf;padding-left:24px}aside b{font-size:25px}footer{border-top:1px solid #bec6bf;padding:14px 0;line-height:1.7}a{color:inherit}
+@media(max-width:720px){main{margin:18px auto}nav{grid-template-columns:1fr;gap:7px}button,button[aria-pressed=true]{padding:10px 14px}button span{margin-top:4px}.summary{grid-template-columns:1fr;gap:12px}aside{border:0;padding:0}.legend{gap:9px}}
+</style>
+<main>
+<header><h1>港岛北岸扩图计划</h1><small>候选步道 · 尚未开放<br>香港地政总署 3DPN　2026-09-16</small></header>
+<div class="map">
+<svg viewBox="0 0 1200 450" role="img" aria-label="由西向东，三条户外候选线分别位于中环与金钟、添马与会展、湾仔与铜锣湾之间。用下方按钮选择阶段。">
+<defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path stroke="#28505a" fill="none" opacity=".44" d="M0 100V0H100"/></pattern></defs>
+<rect width="1200" height="450" fill="url(#grid)"/>
+<path stroke="#63848a" stroke-width=".92" fill="none" opacity=".64" d="__CONTEXT__"/>
+<g id="lines"></g>
+<g fill="#c2dad6" font-size="14">
+<text x="616" y="54" text-anchor="middle" style="letter-spacing:14px;font-weight:400;fill:#789fa4">维多利亚港</text>
+<path fill="#fff8ed" d="M1155 23l-7 27 7-5 7 5z"/><text x="1155" y="71" text-anchor="middle">北</text>
+<path stroke="#fff8ed" d="M34 412v7h100v-7" fill="none" stroke-width="2"/><text x="34" y="403" style="font-size:15px">250 米</text>
+</g></svg>
+</div>
+<div class="legend"><span><b></b>户外行人网</span><span><b id="key"></b>所选阶段</span><span><b></b>其余候选</span></div>
+<nav aria-label="选择扩图阶段"></nav>
+<section class="summary" aria-live="polite"><div><h2 id="title"></h2><p id="info"></p></div><aside><small>若前序路段均已全时开放</small><p id="gain"></p></aside></section>
+<footer><span>按本轮 134 个地点估算。步道端点仍需核实街侧和站口高差。</span>
+<a href="https://portal.csdi.gov.hk/csdi-webpage/dataset/landsd_rcd_1637222018065_52265">地政总署三维行人网络 · 香港特别行政区政府</a></footer>
+</main>
+<script>
+const data=__ROUTES__
+const notes=[
+ ['铜锣湾 → 湾仔','先走波斯富街至坚拿道','沿骆克道向西，接菲林明道 45E 过路处。先核对 5 段灯控、7 段警示和 2 段其他过路。安全岛和电车轨道要分别检查。','#ffc66b',['波斯富街','菲林明道'],[-16,33]],
+ ['湾仔 → 金钟','会展与添马之间保留高差','从港湾道接海滨，核查临时花园围封和三段楼梯，再把公园平台接上金钟站。雨天须能原路返回会展。','#68deca',['港湾道','添马公园'],[34,-22]],
+ ['金钟 → 中环','先找到夜间也能走的路径','海富中心靠德立街的一段记录为每日 09:00–17:00 开放。优先核查室外绕行，关闭时保留港铁接驳。','#f8a3a0',['中环站 A 附近','金钟站 A 附近'],[-22,33]]
+]
+const nav=document.querySelector('nav'),map=document.querySelector('.map'),lines=document.querySelector('#lines')
+function pick(k){
+ const row=data[k],n=notes[k]
+ nav.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(k===i)))
+ lines.innerHTML=data.map(({d,pins},i)=>{
+   const [,,,color,names,offset]=notes[i]
+   return '<g><path d="'+d+'" fill="none" stroke="#102931" stroke-width="9"/><path d="'+d+'" stroke="'+color+'" fill="none" stroke-linejoin="round" stroke-width="'+(i===k?5:3.5)+'" stroke-dasharray="'+(i===k?'none':'7 5')+'"/>'+
+    pins.map(([x,y],j)=>'<circle cx="'+x+'" cy="'+y+'" fill="'+color+'" r="7" stroke="#102931" stroke-width="3"/><text text-anchor="middle" x="'+x+'" y="'+(y+offset[j])+'">'+names[j]+'</text>').join('')+'</g>'
+ }).join('')
+ document.querySelector('#key').style.borderColor=n[3]
+ document.querySelector('#title').textContent=n[1]
+ document.querySelector('#info').textContent=n[2]
+ document.querySelector('#gain').innerHTML='<b>'+row.left+' + '+row.right+' → '+(row.left+row.right)+'</b> 个互通地点<br>新增 '+row.left*row.right+' 对步行往返组合'
+ map.scrollLeft=map.scrollWidth*(row.pins[0][0]+row.pins[1][0])/2400-map.clientWidth/2
+}
+data.forEach(({metres,edges,stairs},i)=>{
+ const b=document.createElement('button')
+ b.style.setProperty('--accent',notes[i][3])
+ b.innerHTML='<i>0'+(i+1)+'</i><strong>'+notes[i][0]+'</strong><span>'+metres.toLocaleString('zh-Hans')+' 米　·　'+edges+' 段　·　'+stairs+' 段楼梯</span>'
+ b.onclick=()=>pick(i)
+ nav.append(b)
+})
+pick(0)
+</script></html>

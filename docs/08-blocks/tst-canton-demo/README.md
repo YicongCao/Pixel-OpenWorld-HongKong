@@ -1,5 +1,7 @@
 # 广东道 · 首个可玩复用 demo
 
+[第四轮扩图计划](../../06-production/map-expansion.md) · [尖东至红磡、深水湾泳滩](map-expansion.md) · [61 秒实机短片](map-expansion-validation/coverage.mp4)
+
 [第三轮计划](../../06-production/city-depth.md) · [巴士车窗与海旁街景](window-streets.md) · [实机短片](window-streets-validation/window.mp4)
 
 [自己排一天](day-plan.md) · 从广东道走到西九，坐露天巴士、天星小轮、港铁和电车去蓝屋，途中可离队再继续。 [实机短片](day-plan-validation/planner.mp4)

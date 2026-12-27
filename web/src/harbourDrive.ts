@@ -1,3 +1,4 @@
+import {hungHom} from './hungHom'
 import {starScene} from './starScene'
 import { modyLife } from './modyLife'
 import { flyover } from './flyover'
@@ -50,6 +51,7 @@ export function harbourDrive(top:T.Group,art:Art){
   const coast=south(top,art)
   const station=oceanStation(top,art)
   const east=eastLinks(top,art),mody=modyLife(top,art)
+  const transfer=hungHom(top,art)
   const street=modyStreet(top,art),passage=modyPassage(top,art)
   const centre=top.getObjectByName('Mody · Tsim Sha Tsui Centre')!
   const riverside=shaTin(top,art)
@@ -70,6 +72,7 @@ export function harbourDrive(top:T.Group,art:Art){
     const resortCrowd=park(g.p,yaw,g.time,g.hour,g.rain,g.day,g.clock,!close&&g.phase==='seated'&&g.line.startsWith('r8'))
     const terminalCrowd=halls(g.p,yaw,g.time,g.hour,close)
     const airportCrowd=flights(g.p,yaw,g.time,g.hour,g.rain,g.day,g.clock)+airportBus(g,yaw,close)
+    transfer(g,yaw,close,eye)
     east(g.p,yaw,g.time,close,eye)
     street(g.p,yaw,g.time,g.hour,g.rainAmount,close)
     centre.visible=Math.hypot(x-125,z+400)<(close?170:94)
@@ -77,7 +80,7 @@ export function harbourDrive(top:T.Group,art:Art){
     const shaTinCrowd=riverside(g.p,yaw,g.time,g.hour,g.rain,g.day)
     point.set(x,y,z)
     station(point)
-    const southCrowd=coast(g.time,g.hour,g.rain,yaw,dusk,g.day,g.p,close).crowd
+    const southCrowd=coast(g.time,g.hour,g.rain,yaw,dusk,g.day,g.p,close,g.clock).crowd
     waterfront(g.p,g.time,yaw,close,afloat,dusk)
     road.visible=z<-240||x>370
     if(road.visible){

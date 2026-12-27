@@ -73,7 +73,8 @@
       "tripo-pilot-prompt.md",
       "city-expansion.md",
       "city-next.md",
-      "city-depth.md"
+      "city-depth.md",
+      "map-expansion.md"
     ]
   },
   {
@@ -130,7 +131,8 @@
       "tst-canton-demo/tram-ride.md",
       "tst-canton-demo/star-ride.md",
       "tst-canton-demo/day-plan.md",
-      "tst-canton-demo/window-streets.md"
+      "tst-canton-demo/window-streets.md",
+      "tst-canton-demo/map-expansion.md"
     ]
   }
 ]

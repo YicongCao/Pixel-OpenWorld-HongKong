@@ -1,0 +1,272 @@
+{
+  "rate": 30,
+  "total": 1830,
+  "manifest": [
+    {
+      "shot": 0,
+      "source": [
+        "h2",
+        624.5121114751416,
+        "科學館道",
+        8.4,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 18.833333333333428
+      }
+    },
+    {
+      "shot": 1,
+      "source": [
+        "h2",
+        635.5121114751316,
+        "尖東消防局",
+        8.4,
+        1,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 1,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 29.833333333333975
+      }
+    },
+    {
+      "shot": 2,
+      "source": [
+        "h2",
+        640.5121114751271,
+        "康莊道",
+        8.4,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 34.83333333333392
+      }
+    },
+    {
+      "shot": 3,
+      "source": [
+        "h2",
+        649.5121114751189,
+        "科學館徑",
+        8.4,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 43.83333333333341
+      }
+    },
+    {
+      "shot": 4,
+      "source": [
+        "h2",
+        660.5121114751089,
+        "暢運道天橋",
+        8.4,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 54.83333333333278
+      }
+    },
+    {
+      "shot": 5,
+      "source": [
+        "h2",
+        670.5121114750998,
+        "暢運道",
+        8.4,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 64.83333333333222
+      }
+    },
+    {
+      "shot": 6,
+      "source": [
+        "h2",
+        679.5121114750916,
+        "紅磡站　D1",
+        8.4,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 73.83333333333171
+      }
+    },
+    {
+      "shot": 7,
+      "source": [
+        "h2",
+        621.5121114751444,
+        "往海底隧道巴士轉乘站",
+        18.4,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 15.833333333333332
+      }
+    },
+    {
+      "shot": 8,
+      "source": [
+        "h2",
+        632.5121114751344,
+        "海底隧道巴士轉乘站",
+        18.4,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 26.833333333333826
+      }
+    },
+    {
+      "shot": 9,
+      "source": [
+        "h1",
+        2784.1544084323896,
+        "H1　露天上層",
+        18.40001111111111,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "shoulder",
+        "phase": "seated",
+        "line": "h1",
+        "time": 2784.987741765722
+      }
+    },
+    {
+      "shot": 10,
+      "source": [
+        "h2",
+        610.5121114751544,
+        "深水灣",
+        15.5,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 4.8333333333333925
+      }
+    },
+    {
+      "shot": 11,
+      "source": [
+        "h2",
+        615.5121114751498,
+        "香島道",
+        15.5,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "crossing",
+        "line": "h2",
+        "time": 9.833333333333353
+      }
+    },
+    {
+      "shot": 12,
+      "source": [
+        "h2",
+        623.5121114751425,
+        "深水灣泳灘入口",
+        15.5,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 17.833333333333343
+      }
+    },
+    {
+      "shot": 13,
+      "source": [
+        "h2",
+        636.5121114751307,
+        "深水灣泳灘",
+        15.5,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 30.833333333333847
+      }
+    }
+  ]
+}

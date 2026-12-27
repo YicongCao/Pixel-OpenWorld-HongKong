@@ -89,6 +89,7 @@ function stops(scene:T.Object3D,art:Art) {
     const start=transfer?-33:terminus?-27:-9, end=island?22:4
     for(let i=start;i<end;i+=4) {
       // The stair opening is on the landward side, opposite the stopping lane.
+      if(transfer&&i< -25)continue // Cheong Wan Road stair and its cover
       const clear=transfer&&i>=-25&&i<=-17||terminus&&i===-23
       if(!clear) {
         m.box(rail,i,1.89,-5.32,.166,3.35,.146)

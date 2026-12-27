@@ -84,7 +84,8 @@ test('all extended plans end at the stated destination, without stranded links',
     t.diagnostic(r.title+' · '+g.rides+' rail, '+g.trips+' bus')
   }
   const g=newGame()
-  assert(!beginRoute(g,19,routes[19].steps.length,2))
+  assert(available(g,19)) // the Mody walk now reaches Hung Hom
+  assert(!beginRoute(g,18,routes[18].steps.length,2))
   assert(!beginRoute(g,11,2,2))
   assert(beginRoute(g,11,7,2))
   const atPark=finish(g)
@@ -136,7 +137,8 @@ test('only marked crossings join opposite sides and all doors lead back to the p
     const a=waitPoint(s),b=local(s,-4.35,-2.8)
     assert(planWalk(a,b).length&&planWalk(b,a).length,s.name)
   }
-  assert(!planWalk(waitPoint(lines.h3.stops[1]),waitPoint(lines.h4.stops[3])).length)
+  const deep=waitPoint(lines.h3.stops[1]),back=waitPoint(lines.h4.stops[3])
+  for(const [a,b] of [[deep,back],[back,deep]])assert.equal(planWalk(a,b).filter(q=>q.link==='signal').length,1)
   assert(!planWalk(waitPoint(lines.h3.stops[0]),manley).length)
 })
 test('shared poles have non-overlapping service windows even across midnight',()=>{

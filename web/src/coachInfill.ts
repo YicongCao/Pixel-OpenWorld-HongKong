@@ -24,9 +24,12 @@ export function coachInfill(top:T.Group,art:Art){
   }
   blocks.finish(root)
   const cells=root.children.map(obj=>({obj,box:new T.Box3().setFromObject(obj)}))
-  return (g:Game,_yaw:number,eye:T.Vector3)=>{
+  return (g:Game,_yaw:number,eye:T.Vector3,close=true)=>{
     root.visible=!g.rail
     if(!root.visible)return
-    for(const {obj,box} of cells)obj.visible=box.distanceToPoint(eye)<165
+    for(const {obj,box} of cells){
+      obj.visible=box.distanceToPoint(eye)<165
+      if(obj.name.includes('flyover parapet'))obj.visible&&=close||g.p.y>1.6&&g.p.z> -518
+    }
   }
 }

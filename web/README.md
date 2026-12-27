@@ -1,5 +1,7 @@
 # 广东道 Three.js 试走
 
+[扩图与复验](../docs/08-blocks/tst-canton-demo/map-expansion.md) · 按 B →「聯程」，选「麼地道 → 紅磡 → 星光大道」或「海洋公園 → 深水灣泳灘 → 尖沙咀」。构建后用 `node tests/city-walk.mjs 63` 和 `64` 复走。用 `node tests/map-coverage.mjs` 检查步行互通区，可传旧 JSON 报告作唯一参数，对比原名单。
+
 [车窗与海旁实机复拍](../docs/08-blocks/tst-canton-demo/window-streets.md) · 构建后用 `node tests/window-survey.mjs` 比对车窗，`node tests/city-film.mjs --window --review` 检查分时街角、机场与码头。
 
 按 B 选「自選行程」，改目的地和偏好后出发。离队后按 B 选「繼續行程」。从 web 目录用 `node tests/planner-play.mjs` 复验两次离队与整页刷新。 见[自己排一天](../docs/08-blocks/tst-canton-demo/day-plan.md)。

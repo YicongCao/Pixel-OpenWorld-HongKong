@@ -197,6 +197,12 @@ export const routes=[
     steps:['鐘樓','天星碼頭',sailNames[0],sailLeg(0),'中環行人天橋','中環站 A','@CEN-A',...railHome]},
   {title:'中環7號碼頭 → 尖沙咀',summary:'港鐵 · 中環行人天橋 · 天星小輪',start:a1,
     steps:[...toCentral,'中環行人天橋',sailNames[1],sailLeg(1),'天星碼頭','鐘樓','文利大廈']},
+  {title:'麼地道 → 紅磡 → 星光大道',summary:'科學館徑 · 暢運道天橋 · H1',start:waitPoint(nightStops[1]),
+    steps:['尖沙咀東 · 麼地道','科學館徑','暢運道天橋','紅磡站 D1 外','海隧轉乘站 · 往尖沙咀',
+      busLeg('h1',h1Stops[0],h1Stops[1]),'海濱長廊']},
+  {title:'海洋公園 → 深水灣泳灘 → 尖沙咀',summary:'H3 · 香島道 · H4 · 港鐵',start:a1,
+    steps:['尖沙咀站 A1','@A1','>OCP','^OCP-A',busLeg('h3',h3Stops[0],h3Stops[1]),
+      '深水灣泳灘入口','深水灣泳灘',busLeg('h4',h4Stops[3],h4Stops[4]),...fromPark]},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

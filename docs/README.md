@@ -1,5 +1,7 @@
 # 香港 HD-2D 研究总目录
 
+[第四轮扩图计划](06-production/map-expansion.md) · [尖东至红磡、深水湾泳滩](08-blocks/tst-canton-demo/map-expansion.md) · [61 秒实机短片](08-blocks/tst-canton-demo/map-expansion-validation/coverage.mp4)
+
 本目录是工作流依赖的静态知识库，按八个主题保存事实、研究、设计建议、计划、资产清单与实施证据。**执行步骤统一在 [workflows](../workflows/README.md)，docs 是名词，workflows 是动词。** 当前已有可运行广东道切片及午后烘焙，但没有通过完整 v0.1 与最终美术验收的街区；研究建议和实际测试分开标识。
 
 浏览器阅读从 [项目总纲图文版](01-vision/index.html) 进入；左侧可切换八章。每章 HTML 只包含自己的主题，图片／地图在所属页面内嵌，跨章跳转需保留目录结构。Markdown 是维护源，HTML 由脚本生成。
