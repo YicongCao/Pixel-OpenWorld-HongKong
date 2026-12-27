@@ -21,11 +21,11 @@ export function catalogue(choose:(line:Line)=>void) {
     count.textContent=entry.label+'　'+entry.detail+' · '+entry.points.length+' 站'
     back.hidden=false
     const line=entry.play
-    if(line){
-      const stops=lines[line].stops
+    for(const take of entry.sections??[]){
+      const stops=lines[take].stops
       const go=make('button','可乘　'+stops[0].name+' → '+stops.at(-1)!.name)
       go.className='openSection'
-      go.onclick=()=>{panel.close();choose(line)}
+      go.onclick=()=>{panel.close();choose(take)}
       results.append(go)
     }
     const list=document.createElement('ol')

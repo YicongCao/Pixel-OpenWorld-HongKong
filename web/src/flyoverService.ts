@@ -1,3 +1,4 @@
+import {motorLeg} from './motorLeg.ts'
 import data from '../../data/blocks/tst-canton-demo/airport-bus.json' with {type:'json'}
 import { airPoint,airportAxis } from './airportLayout.ts'
 import { flyoverAt,flyoverHeight,flyingDistance } from './flyoverLayout.ts'
@@ -86,49 +87,13 @@ export function flightWalkable(x:number,z:number){
   return across<(door?-.48:-.97)&&across> -3.794&&along>=-gap(start,a)-.015&&along<=gap(end,a)+.015
 }
 
-// Sweep forward for traction and backward for braking. Corner limits are
-// local to the curved part of each leg. Time is integrated from the two
-// end speeds of every short chord, then inverted analytically for rendering.
-function flightLeg(a:number,b:number,start:number){
-  const n=Math.ceil((b-a)/1.47),ds=(b-a)/n
-  const path:Point[]=[],lengths=[0],speed:number[]=[],seconds=[0]
-  const accel=1.45,brake=1.91
-  for(let i=0;i<=n;i++){
-    const s=a+i*ds,p=flightPath(s)
-    path.push(p)
-    if(i)lengths.push(lengths[i-1]+gap(p,path[i-1]))
-    if(!i||i===n){speed.push(0);continue}
-    const before=flightPath(s-4.5),after=flightPath(s+4.5)
-    const j=Math.atan2(before.z-p.z,p.x-before.x)-Math.atan2(p.z-after.z,after.x-p.x)
-    const curvature=Math.abs(Math.atan2(Math.sin(j),Math.cos(j)))/4.5
-    const limit=s<78?3.6:s<210?7.1:s<515?11:s<1030?16:s<1495?9.4:
+const speedLimit=(s:number)=>s<78?3.6:s<210?7.1:s<515?11:s<1030?16:s<1495?9.4:
       s<2480?18.55:s<6440?22.14:s<6970?14:s<11990?21.86:s<12560?15.7:s<14110?11.3:7.65
-    speed.push(Math.min(limit,Math.sqrt(1.901/Math.max(curvature,.00001)),
-      Math.sqrt(speed[i-1]**2+2*accel*(lengths[i]-lengths[i-1]))))
-  }
-  for(let i=n-1;i>0;i--)speed[i]=Math.min(speed[i],Math.sqrt(speed[i+1]**2+2*brake*(lengths[i+1]-lengths[i])))
-  for(let i=1;i<=n;i++)seconds.push(seconds[i-1]+2*(lengths[i]-lengths[i-1])/(speed[i-1]+speed[i]))
-  const end=start+seconds[n],length=lengths[n]
-  function sample(time:number){
-    const t=Math.min(seconds[n],Math.max(0,time-start))
-    let l=0,r=n
-    while(r>l+1){
-      const m=(l+r)>>1
-      if(seconds[m]<t)l=m
-      else r=m
-    }
-    const dt=t-seconds[l],v=speed[l]+(speed[r]-speed[l])*dt/(seconds[r]-seconds[l])
-    const d=(speed[l]+v)*.5*dt,meters=lengths[l]+d
-    const s=a+(l+clamp(d/(lengths[r]-lengths[l])))*ds
-    return {...flightPose(s),s,speed:Math.max(0,v),meters}
-  }
-  return {start,end,path,lengths,length,peak:Math.max(...speed),accel,brake,sample}
-}
 function schedule(){
-  const legs:ReturnType<typeof flightLeg>[]=[]
+  const legs:ReturnType<typeof motorLeg>[]=[]
   const boundaries=[0,...flightCalls,flyingDistance]
   for(const [i,s] of boundaries.slice(1).entries()){
-    legs.push(flightLeg(boundaries[i],s,i?legs[i-1].end+dwell:0))
+    legs.push(motorLeg(boundaries[i],s,i?legs[i-1].end+dwell:0,flightPath,flightPose,speedLimit))
   }
   return {code:'A21',stops:flightStops,legs,arrivals:flightStops.map((_,i)=>legs[i].end),
     duration:legs.at(-1)!.end,offset:0}

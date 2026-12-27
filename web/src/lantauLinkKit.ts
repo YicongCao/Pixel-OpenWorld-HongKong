@@ -8,7 +8,7 @@ export const centre=5.49
 export const iron='#374754', concrete='#bac0b8', stone='#888e8c', bright='#ecdfca', brass='#c19156'
 export type Ink=string|T.Material
 export type Position=Point&{y:number}
-export type Shot={p:Point,time:number,hour:number,dusk:number,rain:boolean,yaw:number}
+export type Shot={p:Point,time:number,hour:number,dusk:number,rain:boolean,yaw:number,follow:boolean}
 export function mark(s:number,offset=0,dy=0):Position{
   const pose=flyoverAt(s)
   return {...local(pose,0,centre+offset),y:pose.y+dy}
@@ -44,7 +44,7 @@ export function linkKit(scene:T.Object3D,art:Art,
   }
   const animate=(f:(f:Shot)=>void)=>cues.push(f)
   const here=new T.Vector3()
-  function update(p:Point,yaw:number,clock:number,hour:number,rain:boolean) {
+  function update(p:Point,yaw:number,clock:number,hour:number,rain:boolean,follow=false) {
     root.visible=active(p)
     if(!root.visible)return
     here.set(p.x,22,p.z)
@@ -52,7 +52,7 @@ export function linkKit(scene:T.Object3D,art:Art,
     const dusk=hour<6?1:T.MathUtils.smoothstep(hour,16.8,18.9)
     lamps.color.copy(white).lerp(amber,dusk).multiplyScalar(.7+1.28*dusk)
     red.color.setRGB(.57+.52*Math.pow(Math.max(0,Math.cos(clock*2.41)),6),.048,.035)
-    const f={p,yaw,time:clock,hour,dusk,rain}
+    const f={p,yaw,time:clock,hour,dusk,rain,follow}
     for(const cue of cues)cue(f)
   }
   return {art,root,random,place,animate,update,lamps,red}

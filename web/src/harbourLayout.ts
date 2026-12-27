@@ -1,7 +1,7 @@
 import {gamesWalk} from './westLayout.ts'
 import {newPlaces,nextYaw} from './islandNetwork.ts'
 import {atSouthPole} from './eastLinksLayout.ts'
-import {ausF} from './austinLayout.ts'
+import {ausF,austinWalkable,austinCross} from './austinLayout.ts'
 import {kowloonRamps,kowloonYaw} from './kowloonDriveLayout.ts'
 import {grand,icc,nearNathan,peninsula} from './cityLayout.ts'
 import {nathanYaw,ymtC,mokE1,nathanMarket} from './nathanLayout.ts'
@@ -86,3 +86,15 @@ export function streetYaw(p:Point & {y:number}, west:boolean, bay=false) {
 export const linkNearby = (p:Point & {y:number}) =>
   p.y<0 ? gap(p,liftBottom)<3.3 ? southLift : gap(p,jLower)<3.3 ? jTop : undefined :
     gap(p,southLift)<2.8 ? liftBottom : gap(p,jTop)<2.8 ? jLower : undefined
+
+// Only these three entrances lead to the cutaway below the Kowloon
+// waterfront. An escalator on a different street also uses phase 'ramp'.
+export function harbourBelow(p:Point & {y:number},phase:string){
+  const {x,y,z}=p
+  if(phase==='ramp'){
+    if(x>=jTop.x-.01&&x<=jLower.x+.01&&Math.abs(z-jTop.z)<.01)return true
+    if(x>=austinCross[0].x-.01&&x<=austinCross[1].x+.01&&Math.abs(z-austinCross[0].z)<.01)return true
+  }
+  if(phase==='lift'&&gap(p,southLift)<.01)return true
+  return Math.abs(y-passageY)<.01&&(subWalkable(x,z)||austinWalkable(x,z,y))
+}

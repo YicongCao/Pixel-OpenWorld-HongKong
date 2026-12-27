@@ -13,10 +13,21 @@ const front = frontDoor, exit = middleDoor, floor = 0.36, cushion = 0.81
 
 // Coordinates are relative to a stopped coach, including the pavement. Each
 // stop keeps its own heading, even when the coach has already pulled away.
-function journey(second: boolean, period: number, entry:number, exitLength:number) {
+function journey(second: boolean, period: number, entry:number, exitLength:number, from?:string, to?:string) {
   const x = second ? -0.61 : -1.66, z = second ? -0.832 : 0.832
   const board = second ? 1.57 : 0.79
-  const enter: Key[] = second ? [
+  const terminal = 'td:BUS:stop:12351'
+  const aisle = front + .69
+  const wait = second ? 4.65 : 3.49
+  const approach = -period + (second ? 24 : -29)
+  // The resort terminus has separate arrival and departure islands. Walk
+  // through the canopy centre and turn into the front-door railing gap.
+  // Leave the centre of the gap free for the waiting player.
+  const enter: Key[] = from === terminal ? [
+    [approach-(entry+.69)/1.46,front-entry,-dock-4.65,ground],
+    [approach,aisle,-dock-4.65,ground],[approach+.8,aisle,-dock-wait,ground],
+    [board-(wait-1.14)/1.48,aisle,-dock-wait,ground],
+  ] : second ? [
     [-period+24-(entry-2.06)/1.46, front-entry, -dock-2.4, ground], [-period+24, front-2.06, -dock-2.4, ground],
     [-period+25, front-2.06, -dock-1.18, ground], [0.95, front-2.06, -dock-1.18, ground],
   ] : [
@@ -25,7 +36,7 @@ function journey(second: boolean, period: number, entry:number, exitLength:numbe
     [-period-28, front-3.07, -dock-1.26, ground], [-period+1.08, front-3.07, -dock-1.26, ground],
     [-period+2.52, front-1.08, -dock-1.14, ground],
   ]
-  enter.push([board, front-1.08, -dock-1.14, ground],
+  enter.push([board, from === terminal ? aisle : front-1.08, -dock-1.14, ground],
     [board+0.67, front, -dock-0.56, ground], [board+1.08, front, -1.22, floor],
     [board+1.74, front, 0, floor], [6.25, x+0.39, 0, floor],
     [6.77, x+0.39, z, floor], [7.15, x, z, cushion])
@@ -33,12 +44,19 @@ function journey(second: boolean, period: number, entry:number, exitLength:numbe
   // Stand up while slowing, wait on the lower deck until both doors are open.
   // The passenger nearest the door walks out first.
   const start = second ? 0.69 : 1.55
+  // On the opposite island the MTR link leads towards the front of the
+  // coach. At Inspiration Lake leave ahead of the bench and turn along
+  // the covered pavement before it narrows towards the car park.
+  const dir = to === terminal ? 1 : -1
+  const lake = to === 'td:BUS:stop:12356'
+  const depth = lake ? 2.37 : 3.1
+  const length = lake ? 7 : exitLength
   const leave: Key[] = [
     [start-1.91, x, z, cushion], [start-1.62, x+0.39, z, floor],
     [start-1.08, x+0.39, 0, floor], [start-0.09, exit, 0, floor], [start, exit, 0, floor],
     [start+0.67, exit, -1.22, floor], [start+1.12, exit, -dock-0.56, ground],
-    [start+2.43, exit, -dock-2.64, ground], [start+2.96, exit-0.71, -dock-3.1, ground],
-    [start+2.96+(exitLength-.71)/1.44, exit-exitLength, -dock-3.1, ground],
+    [start+2.43, exit, -dock-(lake?2.21:2.64), ground], [start+2.96, exit+dir*.71, -dock-depth, ground],
+    [start+2.96+(length-.71)/1.44, exit+dir*length, -dock-depth, ground],
   ]
   return { enter, leave, x, z, board }
 }
@@ -100,11 +118,12 @@ export function passengers(scene: T.Object3D, art: Art) {
       // Three alternating pairs let the next queue form before today's riders
       // finish walking away. Initial through passengers start at the map edge.
       return Array.from({ length: from ? 6 : 2 }, (_, slot) => {
-        const clearance = (stop?:string)=>route.code==='A21'?10:stop==='CTB:003445'||stop==='td:BUS:stop:965'?11:stop==='CTB:001553'?18:stop==='CTB:001589'?20:30
+        const clearance = (stop?:string)=>(route.code==='A21'||route.code.startsWith('R8'))?10:stop==='CTB:003445'||stop==='td:BUS:stop:965'?11:stop==='CTB:001553'?18:stop==='CTB:001589'?20:30
         // A shared pole has one queue lane. Release it between staggered
         // services rather than holding a second group in the same spot.
         const period=shared(route.stops[i-1]?.id)?69:route.duration
-        const path = journey(slot%2 === 1, period,clearance(route.stops[i-1]?.id),clearance(route.stops[i]?.id)-2)
+        const a=route.stops[i-1]?.id,b=route.stops[i]?.id
+        const path = journey(slot%2 === 1, period,clearance(a),clearance(b)-2,a,b)
         const draw = person(3*i + slot)
         // Dither in at the far end of the pavement, retaining depth writes
         // behind the vehicle glass and in front of the other pedestrians.
@@ -127,7 +146,7 @@ export function passengers(scene: T.Object3D, art: Art) {
         const aisle=Math.min(1,t*8,(1-t)*8)
         const along=mix(x,x<-2?2.7:3.52,clamp((t-.125)/.75))
         const row=z*(1-aisle*.82)
-        const atLens=route.code==='A21'&&seat&&Math.abs(along-seat.x+2.52)<.76&&Math.abs(row-seat.z*.34)<.98
+        const atLens=(route.code==='A21'||route.code.startsWith('R8'))&&seat&&Math.abs(along-seat.x+2.52)<.76&&Math.abs(row-seat.z*.34)<.98
         if(upper && seat && (atLens||inShot(seat,along,row))) {
           draw.hide()
           cutaways++

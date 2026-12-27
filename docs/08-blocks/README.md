@@ -39,3 +39,5 @@
 [湾仔](tst-canton-demo/wan-chai.md)记录修顿、太原街和蓝屋如何经港铁与巴士连接广东道。
 
 [A21](tst-canton-demo/airport-bus.md)经香港口岸、青屿干线、长青隧道与深旺道返回旺角。
+
+[R8](tst-canton-demo/resort-bus.md)接通青屿两侧站台、迪欣湖、迪士尼站与 A21，含机场至西九原速联程。

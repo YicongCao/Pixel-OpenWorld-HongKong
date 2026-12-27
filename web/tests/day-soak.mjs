@@ -6,13 +6,14 @@ import { manley } from '../src/harbourLayout.ts'
 import { gap } from '../src/road.ts'
 
 const runs={
+  resort:{plan:50,day:5,period:0,trips:3,rides:3,port:4264,buses:['a21','r8b','h2']},
   river:{plan:14,day:6,period:0,trips:2,rides:3,port:4220,buses:['h1','h2']},
   coast:{plan:15,day:0,period:2,trips:2,rides:2,port:4221,buses:['h3','h4']},
   night:{plan:23,append:12,then:13,day:5,period:1,trips:4,rides:3,port:4222,buses:['h2','h2k','h1']},
 }
 const name=process.argv[2]
 const config=runs[name]
-if(!config)throw new Error('npm run day-soak -- river | coast | night')
+if(!config)throw new Error('npm run day-soak -- river | coast | night | resort')
 const dir='../.local/soak-'+name
 await mkdir(dir,{recursive:true})
 const server=await preview({preview:{host:'127.0.0.1',port:config.port}})
@@ -123,7 +124,8 @@ try{
       cleared=true
       continue
     }
-    const landmark=g.rail?(g.rail.phase==='transfer'?g.rail.id:null):
+    const bbi=g.x> -2962&&g.x< -2848&&g.z>5458&&g.z<5545&&g.y< -3.86
+    const landmark=bbi?'subway':g.rail?(g.rail.phase==='transfer'?g.rail.id:null):
       g.phase==='seated'?g.line+'-'+g[g.line].index:
       g.x<-3800&&g.y<1?'river':g.x>4220&&g.z>-1340?'market':
       g.z>482&&g.z<510&&g.x<-140&&g.x>-168?'fair':g.x>520&&g.z>414&&g.y>=6?'bridge':null
@@ -149,6 +151,11 @@ try{
   assert(samples.every((s,i)=>s.waiting>=0&&s.riding>=0&&(!i||s.clock>=samples[i-1].clock)))
   assert.deepEqual(errors,[])
   if(name==='coast')assert(cleared&&samples.some(s=>!s.rain)&&samples.some(s=>s.rain))
+  if(name==='resort'){
+    assert(samples.some(q=>q.xyz[2]>10400&&q.line==='a21'))
+    assert(samples.some(q=>q.xyz[0]< -2850&&q.xyz[2]>5458&&q.xyz[1]< -3.8))
+    assert(samples.some(q=>q.line==='r8b'&&q.phase==='seated'&&q.xyz[1]>10))
+  }
   if(name==='river')assert(peak('shaTinCrowd')>0&&peak('islandCrowd')>0)
   if(name==='night')assert(peak('fans')>0&&peak('stalls')>0&&samples.some(s=>s.line==='h2k'&&s.hour>=18))
   console.log('Passed',name,report.elapsed,report.metrics)

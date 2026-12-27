@@ -69,3 +69,5 @@ Three.js 乘车版记录依次见[广东道](three-ride.md)、[尖东](harbour.m
 [湾仔步行](wan-chai.md)收录站厅三个出口、天桥、电车过街、球场和街市。
 
 [机场巴士](airport-bus.md)收录八个站位、机场联程和原速乘车验证。
+
+[R8](resort-bus.md)记录青屿转乘、迪欣湖停站和乐园公共空间的双向行程。

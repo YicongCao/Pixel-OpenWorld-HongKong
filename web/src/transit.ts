@@ -1,3 +1,4 @@
+import { r8a,r8b } from './resortDriveService.ts'
 import { flight } from './flyoverService.ts'
 import { h3Stops,h4Stops,h3Via,h4Via,southHeight } from './southLayout.ts'
 import { h1Stops,h1Via,nightStops,nightVia,eastHeight } from './eastLinksLayout.ts'
@@ -137,18 +138,19 @@ h3.offset=-45
 h4.offset=-1008
 h1.offset=-241
 night.offset=-320
-export const lines = { h2:tour, kmb:localBus, n2, s2, h1, h2k:night, h3, h4, a21:flight }
+export const lines = { h2:tour, kmb:localBus, n2, s2, h1, h2k:night, h3, h4, a21:flight,r8a,r8b }
 export type Line = keyof typeof lines
 // 8221/1 in TD's complete RSTOP table. Other lines here are open sub-sections.
 export function stopUse(route:Service,index:number){
   const present=Number.isInteger(index)&&index>=0&&index<route.stops.length
-  return {board:present&&((route!==tour && route!==h3 && route!==flight)||index<route.stops.length-1),
-    alight:present&&((route!==tour && route!==h4 && route!==flight)||index>0)}
+  return {board:present&&((route!==tour && route!==h3 && route!==flight && route!==r8a && route!==r8b)||index<route.stops.length-1),
+    alight:present&&((route!==tour && route!==h4 && route!==flight && route!==r8a && route!==r8b)||index>0)}
 }
 export const validRide=(route:Service,from:number,to:number)=>
   from<to && stopUse(route,from).board && stopUse(route,to).alight
 export const services = Object.keys(lines) as Line[]
-export const title = (line:Line)=>({h2:'H2',kmb:'271',n2:'2',s2:'2',h1:'H1',h2k:'H2K',h3:'H3',h4:'H4',a21:'A21'})[line]
+export const title = (line:Line)=>({h2:'H2',kmb:'271',n2:'2',s2:'2',h1:'H1',h2k:'H2K',h3:'H3',h4:'H4',a21:'A21',r8a:'R8',r8b:'R8'})[line]
+export const isExpress=(line:Line)=>line==='a21'||line==='r8a'||line==='r8b'
 export const openTop = (line:Line)=>line.startsWith('h')
 export const afterRun=(v:Vehicle)=>!v.parked&&v.since>=0
 export const nightService=(hour:number)=>hour>=18||hour<6
@@ -158,5 +160,5 @@ for (const line of services) {
 }
 export const vehicleAt = (line:Line,time:number)=>coach(lines[line],time+lines[line].offset)
 export const timetable = (time: number) => ({
-  a21:vehicleAt('a21',time),h3:vehicleAt('h3',time),h4:vehicleAt('h4',time),h1:vehicleAt('h1',time),h2k:vehicleAt('h2k',time),h2:vehicleAt('h2',time),kmb:vehicleAt('kmb',time),n2:vehicleAt('n2',time),s2:vehicleAt('s2',time),
+  r8a:vehicleAt('r8a',time),r8b:vehicleAt('r8b',time),a21:vehicleAt('a21',time),h3:vehicleAt('h3',time),h4:vehicleAt('h4',time),h1:vehicleAt('h1',time),h2k:vehicleAt('h2k',time),h2:vehicleAt('h2',time),kmb:vehicleAt('kmb',time),n2:vehicleAt('n2',time),s2:vehicleAt('s2',time),
 })

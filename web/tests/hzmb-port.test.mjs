@@ -78,3 +78,28 @@ test('The platform and the U-turn stay visible under the upper roadway at both o
     assert.deepEqual(standing.slice(0,2),[])
   }
 })
+
+test('T1 can warm the port in steps or resume directly without a partial world or duplicate hall',async()=>{
+  const cases=[]
+  for(const count of [0,1,3,5,6]){
+    await build(async(scene,art)=>{
+      const {hzmbPort,portStages}=await import('../src/hzmbPort.ts')
+      const pending=portStages(scene,art)
+      let tick
+      for(let j=0;j<count;j++){
+        const step=pending.next()
+        if(step.done)tick=step.value
+        assert.equal(scene.getObjectByName('A21 · Hong Kong Port').visible,false)
+      }
+      tick??=hzmbPort(scene,art,pending)
+      const crowd=tick(port,port.yaw,726,12,false,true)
+      const items=[],rendered=[]
+      scene.traverse(n=>{if(n.name)items.push(n.name)})
+      scene.traverseVisible(n=>{if(n.isMesh)rendered.push(n.geometry.attributes.position.count)})
+      assert.equal(items.filter(n=>n==='A21 · Hong Kong Port').length,1)
+      assert(rendered.length>8)
+      cases.push({crowd,items,rendered})
+    })
+  }
+  for(const result of cases.slice(1))assert.deepEqual(result,cases[0])
+})

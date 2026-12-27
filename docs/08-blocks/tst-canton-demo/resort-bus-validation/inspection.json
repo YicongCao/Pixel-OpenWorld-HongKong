@@ -1,0 +1,281 @@
+[
+  {
+    "n": 0,
+    "name": "尖沙咀　廣東道",
+    "min_levels": 50,
+    "min_range": 204,
+    "darkest": 40,
+    "mean_change": 6.805,
+    "max_change": 7.6
+  },
+  {
+    "n": 1,
+    "name": "H2　廣東道",
+    "min_levels": 42,
+    "min_range": 167,
+    "darkest": 87,
+    "mean_change": 6.18,
+    "max_change": 9.41
+  },
+  {
+    "n": 2,
+    "name": "H2　廣東道",
+    "min_levels": 46,
+    "min_range": 180,
+    "darkest": 20,
+    "mean_change": 10.676,
+    "max_change": 16.83
+  },
+  {
+    "n": 3,
+    "name": "H2　廣東道",
+    "min_levels": 48,
+    "min_range": 191,
+    "darkest": 39,
+    "mean_change": 14.093,
+    "max_change": 16.31
+  },
+  {
+    "n": 4,
+    "name": "機場快綫　香港站",
+    "min_levels": 44,
+    "min_range": 179,
+    "darkest": 8,
+    "mean_change": 2.468,
+    "max_change": 8.33
+  },
+  {
+    "n": 5,
+    "name": "機場　一號客運大樓",
+    "min_levels": 45,
+    "min_range": 177,
+    "darkest": 82,
+    "mean_change": 5.477,
+    "max_change": 20.86
+  },
+  {
+    "n": 6,
+    "name": "機場　一號客運大樓",
+    "min_levels": 49,
+    "min_range": 194,
+    "darkest": 34,
+    "mean_change": 4.413,
+    "max_change": 30.1
+  },
+  {
+    "n": 7,
+    "name": "機場　巴士總站",
+    "min_levels": 37,
+    "min_range": 145,
+    "darkest": 52,
+    "mean_change": 5.046,
+    "max_change": 8.48
+  },
+  {
+    "n": 8,
+    "name": "A21　機場",
+    "min_levels": 35,
+    "min_range": 158,
+    "darkest": 1,
+    "mean_change": 2.064,
+    "max_change": 4.19
+  },
+  {
+    "n": 9,
+    "name": "A21　香港口岸",
+    "min_levels": 40,
+    "min_range": 154,
+    "darkest": 37,
+    "mean_change": 1.136,
+    "max_change": 2.05
+  },
+  {
+    "n": 10,
+    "name": "A21　北大嶼山公路",
+    "min_levels": 42,
+    "min_range": 161,
+    "darkest": 0,
+    "mean_change": 1.361,
+    "max_change": 3.77
+  },
+  {
+    "n": 11,
+    "name": "青嶼幹線　轉乘站",
+    "min_levels": 42,
+    "min_range": 171,
+    "darkest": 33,
+    "mean_change": 3.668,
+    "max_change": 57.43
+  },
+  {
+    "n": 12,
+    "name": "青嶼幹線　行人隧道",
+    "min_levels": 53,
+    "min_range": 219,
+    "darkest": 26,
+    "mean_change": 5.129,
+    "max_change": 5.58
+  },
+  {
+    "n": 13,
+    "name": "青嶼幹線　往樂園",
+    "min_levels": 50,
+    "min_range": 198,
+    "darkest": 89,
+    "mean_change": 6.348,
+    "max_change": 19.89
+  },
+  {
+    "n": 14,
+    "name": "R8　竹篙灣",
+    "min_levels": 39,
+    "min_range": 154,
+    "darkest": 0,
+    "mean_change": 0.924,
+    "max_change": 2.32
+  },
+  {
+    "n": 15,
+    "name": "R8　神奇道",
+    "min_levels": 38,
+    "min_range": 147,
+    "darkest": 54,
+    "mean_change": 2.825,
+    "max_change": 4.11
+  },
+  {
+    "n": 16,
+    "name": "R8　迪欣湖",
+    "min_levels": 42,
+    "min_range": 167,
+    "darkest": 86,
+    "mean_change": 3.325,
+    "max_change": 4.28
+  },
+  {
+    "n": 17,
+    "name": "迪欣湖　湖畔",
+    "min_levels": 42,
+    "min_range": 167,
+    "darkest": 69,
+    "mean_change": 3.718,
+    "max_change": 20.06
+  },
+  {
+    "n": 18,
+    "name": "R8　幻想道",
+    "min_levels": 35,
+    "min_range": 147,
+    "darkest": 10,
+    "mean_change": 5.826,
+    "max_change": 7.14
+  },
+  {
+    "n": 19,
+    "name": "迪士尼站　迎樂路",
+    "min_levels": 39,
+    "min_range": 152,
+    "darkest": 1,
+    "mean_change": 4.685,
+    "max_change": 5.43
+  },
+  {
+    "n": 20,
+    "name": "A21　汲水門大橋",
+    "min_levels": 36,
+    "min_range": 142,
+    "darkest": 80,
+    "mean_change": 17.532,
+    "max_change": 24.99
+  },
+  {
+    "n": 21,
+    "name": "A21　青馬大橋",
+    "min_levels": 38,
+    "min_range": 151,
+    "darkest": 0,
+    "mean_change": 5.376,
+    "max_change": 7.44
+  },
+  {
+    "n": 22,
+    "name": "A21　青馬大橋",
+    "min_levels": 40,
+    "min_range": 158,
+    "darkest": 20,
+    "mean_change": 8.661,
+    "max_change": 15.97
+  },
+  {
+    "n": 23,
+    "name": "旺角　通菜街",
+    "min_levels": 41,
+    "min_range": 160,
+    "darkest": 0,
+    "mean_change": 5.248,
+    "max_change": 15.26
+  },
+  {
+    "n": 24,
+    "name": "旺角　空中花園",
+    "min_levels": 33,
+    "min_range": 146,
+    "darkest": 58,
+    "mean_change": 3.262,
+    "max_change": 26.05
+  },
+  {
+    "n": 25,
+    "name": "灣仔　修頓遊樂場",
+    "min_levels": 28,
+    "min_range": 188,
+    "darkest": 85,
+    "mean_change": 1.941,
+    "max_change": 3.41
+  },
+  {
+    "n": 26,
+    "name": "灣仔　莊士敦道",
+    "min_levels": 33,
+    "min_range": 135,
+    "darkest": 34,
+    "mean_change": 1.003,
+    "max_change": 1.59
+  },
+  {
+    "n": 27,
+    "name": "灣仔　和昌大押",
+    "min_levels": 30,
+    "min_range": 115,
+    "darkest": 73,
+    "mean_change": 5.797,
+    "max_change": 11.37
+  },
+  {
+    "n": 28,
+    "name": "灣仔　利東街",
+    "min_levels": 29,
+    "min_range": 151,
+    "darkest": 42,
+    "mean_change": 6.078,
+    "max_change": 11.37
+  },
+  {
+    "n": 29,
+    "name": "H2　中環",
+    "min_levels": 46,
+    "min_range": 178,
+    "darkest": 0,
+    "mean_change": 1.579,
+    "max_change": 6.4
+  },
+  {
+    "n": 30,
+    "name": "尖沙咀　廣東道",
+    "min_levels": 51,
+    "min_range": 204,
+    "darkest": 1,
+    "mean_change": 6.006,
+    "max_change": 6.74
+  }
+]

@@ -4,7 +4,24 @@
 
 玩家从广东道的橱窗前走过，抬头看见一辆开篷巴士。下一次从戏曲中心出发时，白帽小巫师坐在开篷车的二层，平常仰头看的楼名、招牌背架和窗台到了眼前。到站后可以沿海边慢走，或钻进港铁站，到下一个街区再出发。回来时，早上的货箱已经拆完，店员在收门口的货架，刚下班的人开始在站前排队。
 
-当前已有 [68.131 游戏米的广东道切片](../../data/blocks/tst-canton-demo/layout.json)、八栋可见街面、海防道口与经过的 H2。用户认可这一轮建模方向。下文保留制定时的计划口径。[近一交付与回归](../08-blocks/tst-canton-demo/three-ride.md)、[近二尖东与海防道](../08-blocks/tst-canton-demo/harbour.md)、[近三西九至佐敦](../08-blocks/tst-canton-demo/interchange.md)、[远一九龙联程](../08-blocks/tst-canton-demo/kowloon.md)、[远二港岛联程](../08-blocks/tst-canton-demo/island.md)、[远三自由行](../08-blocks/tst-canton-demo/day-trip.md)单独记录。后续扩展见[机场与大屿山](../08-blocks/tst-canton-demo/lantau.md)、[旺角](../08-blocks/tst-canton-demo/mong-kok.md)、[湾仔](../08-blocks/tst-canton-demo/wan-chai.md)、[机场巴士](../08-blocks/tst-canton-demo/airport-bus.md)。沿用 Three.js 与 TypeScript，保留 Unity 样板作参考。原 v0.1 步行验收范围单独保留，本计划增加乘客体验，不引入玩家驾驶、战斗或强制任务。
+规划起点是 [68.131 游戏米的广东道切片](../../data/blocks/tst-canton-demo/layout.json)、八栋可见街面、海防道口与经过的 H2。沿用 Three.js 与 TypeScript，保留 Unity 样板作参考。原 v0.1 步行验收范围单独保留，本计划增加乘客体验，不引入玩家驾驶、战斗或强制任务。
+
+## 实施进度 · 2026-12-27
+
+[试玩与五条推荐行程](../08-blocks/tst-canton-demo/resort-bus.md) · [93 秒实机录像](../08-blocks/tst-canton-demo/resort-bus-validation/hong-kong.mp4) · [本地启动](../../web/README.md)
+
+近三的自动回归通过后再开始远一。下表的测试数是各阶段当时通过的累计项目数，浏览器行程另计。下文保留制定时的体验目标，具体可走的街区、设计取舍与遗留项以各批记录为准。
+
+| 阶段与证据 | 实机可做的事 | 自动测试 | 提交 |
+|---|---|---:|---|
+| [近一](../08-blocks/tst-canton-demo/three-ride.md) | 戏曲中心上 H2，登楼坐露天后排，到北京道下车 | 28 | `ea97dc8` |
+| [近二](../08-blocks/tst-canton-demo/harbour.md) | 从尖东站 J 出口到海滨、天星码头、海防道和 A1 | 31 | `9c67bd4` |
+| [近三](../08-blocks/tst-canton-demo/interchange.md) | 西九巴士换步行和港铁，往返佐敦，原速验证十分钟 | 46 | `9aeeff5` |
+| [远一](../08-blocks/tst-canton-demo/kowloon.md) | 弥敦道双向乘车、尖沙咀与尖东闸外换乘、街区补货 | 58 | `41a4c3f` |
+| [远二](../08-blocks/tst-canton-demo/island.md) | 过红隧到港岛，经金钟换线，从港铁回九龙 | 71 | `6d5d96e` |
+| [远三](../08-blocks/tst-canton-demo/day-trip.md) | 中途按铃、下车存档、换时段续乘，串联沙田和南区行程 | 89 | `7825b5a` |
+
+六阶段后依次扩展了[机场与大屿山](../08-blocks/tst-canton-demo/lantau.md)、[旺角](../08-blocks/tst-canton-demo/mong-kok.md)、[湾仔](../08-blocks/tst-canton-demo/wan-chai.md)、[A21 机场巴士](../08-blocks/tst-canton-demo/airport-bus.md)及 [R8 青屿换乘与迪欣湖](../08-blocks/tst-canton-demo/resort-bus.md)。现有 56 条预设，打通的范围限于已建步行区与可乘线路。自动测试不能代替玩家的美术和操控验收。
 
 ## 近期三阶段
 

@@ -14,10 +14,11 @@ import { buildings } from './shops'
 import { street } from './street'
 import { life } from './life'
 import { tunnelAmount } from './crossHarbourLayout'
+import {bbiBelow} from './lantauBBILayout'
 import { harbour,undergroundPassage } from './harbour'
 import { streetYaw } from './harbourLayout'
 import { type Game, seats, isOpen, lines } from './journey'
-import { local, timetable, clamp } from './transit'
+import { local, timetable, clamp, isExpress } from './transit'
 import { skyline } from './skyline'
 
 export function view(canvas: HTMLCanvasElement, art: Art) {
@@ -180,7 +181,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       if (loaded) { yaw=0; dusk=Number(g.dusk); seatZoom=0 }
       const rate = 1 - Math.exp(-7 * dt * Math.sqrt(g.speed))
       const indoors = phase === 'boarding' || phase === 'leaving'
-      const basement = undergroundPassage(g)||inLeeGallery(p)
+      const basement = undergroundPassage(g)||inLeeGallery(p)||bbiBelow(p)
       const jump = loaded || wasRail || Math.hypot(p.x-focusX,p.z-focusZ)>20
       focusX += (p.x - focusX) * (jump ? 1 : rate)
       focusZ += (p.z - focusZ) * (jump ? 1 : rate)
@@ -189,7 +190,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const close = seated && seatZoom !== 3
       const first = close && (seatZoom === 1 || lower)
       const bus = timetable(g.clock)[g.line]
-      const express=seated&&g.line==='a21'
+      const express=seated&&isExpress(g.line)
       const chainage=bus.s??0
       const shade=express?cutCover(chainage):
         seated&&(g.line==='h2'||g.line==='h2k')?tunnelAmount(p.x,p.z):0

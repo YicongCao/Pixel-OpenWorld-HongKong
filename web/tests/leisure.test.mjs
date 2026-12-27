@@ -30,14 +30,15 @@ test('lookup preserves variants, pick-up flags, branches and the two airport far
   assert.equal(search(rail,'ISL').filter(r=>r.points.some(p=>p.name==='銅鑼灣'&&p.active)).length,2)
   assert.equal(search(rail,'迪士尼').length,2)
   assert(!local.some(p=>p.points.some(s=>s.active)))
-  assert.equal(new Set(buses.filter(b=>b.play).map(b=>b.play)).size,services.length)
+  assert.equal(new Set(buses.flatMap(b=>b.sections??[])).size,services.length)
   for(const r of buses.filter(b=>b.play)){
     const route=lines[r.play]
     const active=r.points.filter(p=>p.active)
-    assert.equal(active.length,route.stops.length)
+    const linked=r.sections.flatMap(key=>lines[key].stops)
+    assert.equal(active.length,linked.length)
     const first=matches[r.detail.split(' ')[1]+'-'+r.detail.split(' ')[3]][1]
     if(!r.play.startsWith('h')){
-      assert.deepEqual(route.stops.map(s=>s.id.split(':').at(-1)),active.map(s=>s.key))
+      assert.deepEqual(linked.map(s=>s.id.split(':').at(-1)),active.map(s=>s.key))
       continue
     }
     if(r.play!=='h2'){

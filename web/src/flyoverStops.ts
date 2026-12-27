@@ -11,7 +11,7 @@ const shields=[['機場','Airport'],['香港口岸','Hong Kong Port'],['青嶼�
 export function flyoverStops(root:T.Group) {
   const stops=flightStops.slice(1).map((q,index)=>{
     const i=index+1,m=new Module(),roof=new Module()
-    stopPole(m,1.67,-.57,q.x,q,shields[i],'A21')
+    stopPole(m,1.67,-.57,q.x,q,shields[i],i===2?'A21  R8':'A21')
     const long=i<=2
     if(i<6) {
       // Leave a continuous passage between the front pole, the middle

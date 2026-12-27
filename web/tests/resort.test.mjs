@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Box3, Vector3 } from 'three'
 import { gap } from '../src/road.ts'
+import {lines,vehicleAt} from '../src/transit.ts'
 import { planWalk } from '../src/network.ts'
 import { disA, disHub, disWalk, disLake, resortWalkable, resortYaw,
   resortPaths, resortRamps, tunnelWalk } from '../src/resortLayout.ts'
@@ -102,7 +103,8 @@ test('the covered bus queue empties through the opening before the next group ar
   const queue=walkers.find(o=>o.name.endsWith('R8 boarding'))
   const prev=new Map()
   let boarded=0,peak=0
-  for(let t=20;t<64;t+=.16){
+  const arrival=lines.r8a.arrivals[0]-lines.r8a.offset
+  for(let t=arrival-29;t<arrival+16;t+=.14){
     visit(disHub,resortYaw(disHub),t,14,false,6)
     let visible=0
     for(const o of queue.children){
@@ -113,6 +115,8 @@ test('the covered bus queue empties through the opening before the next group ar
         prev.set(o,o.position.clone())
         visible++
       }else if(a){
+        const bus=vehicleAt('r8a',t)
+        assert(bus.parked&&bus.index===0&&bus.doors>.99)
         assert(Math.hypot(a.x,a.z)<.31)
         boarded++
         prev.delete(o)

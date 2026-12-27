@@ -1,0 +1,49 @@
+{
+  "browser": "159.0.8154.113",
+  "actions": [
+    {
+      "line": "a21",
+      "to": 2,
+      "prompt": "步行往青嶼轉車站 · 往樂園",
+      "action": "青嶼轉車站 · 往樂園"
+    },
+    {
+      "line": "r8a",
+      "to": 2,
+      "prompt": "A21　青嶼幹線巴士轉乘站 上車",
+      "action": 2
+    },
+    {
+      "line": "r8a",
+      "to": 1,
+      "prompt": "步行往迪欣湖",
+      "action": "迪欣湖"
+    },
+    {
+      "line": "r8b",
+      "to": 1,
+      "prompt": "步行往迪欣湖",
+      "action": "迪欣湖"
+    },
+    {
+      "line": "r8b",
+      "to": 2,
+      "prompt": "步行往迪士尼站 A",
+      "action": "迪士尼站 A"
+    },
+    {
+      "line": "a21",
+      "to": 1,
+      "prompt": "A21　港珠澳大橋香港口岸 上車",
+      "action": 1
+    },
+    {
+      "line": "a21",
+      "to": 7,
+      "prompt": "步行往銀行中心廣場",
+      "action": "銀行中心廣場"
+    }
+  ],
+  "message": "行程已暫存，刷新或關閉頁面後失效",
+  "errors": []
+}

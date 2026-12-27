@@ -1,3 +1,4 @@
+import {driveCrossing} from './resortLayout.ts'
 import { wanCrossings } from './wanChaiLayout.ts'
 import { wanMarketCrossings,wanMarketClear } from './wanMarketLayout.ts'
 import { wanCanCross } from './wanTramLayout.ts'
@@ -15,10 +16,12 @@ const mongKok=signals(mongKokCrossings,
   ['西洋菜南街','奶路臣街','西洋菜南街','花園街','花園街','花園街','奶路臣街','奶路臣街'])
 const tram=signals(wanCrossings,wanCrossings.map(()=>'莊士敦道'))
 const queen=signals(wanMarketCrossings,['皇后大道東'])
-const all=[...mongKok,...tram,...queen]
+const drive=signals([driveCrossing],['迪欣路'])
+const all=[...mongKok,...tram,...queen,...drive]
 export const sideCrossings=all.map(({a,b})=>[a,b] as Crossing)
 
 function district(x:number,z:number){
+  if(x< -1970&&x> -1985&&z>5802&&z<5830)return drive
   if(x>1080&&x<1160&&z> -130&&z<61)return tram
   if(x>1230&&x<1260&&z> -52&&z< -30)return queen
   if(x< -900&&x> -980&&z< -201&&z> -290)return mongKok

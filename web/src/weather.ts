@@ -3,7 +3,7 @@ import * as T from 'three'
 import { Module, seeded } from './art'
 import { tunnelAmount } from './crossHarbourLayout'
 import type { Game } from './journey'
-import { openTop, type Vehicle } from './transit'
+import { openTop, isExpress, type Vehicle } from './transit'
 import { local } from './road'
 
 export function parasol(index:number) {
@@ -38,7 +38,7 @@ export function rainField(parent:T.Group) {
   const spray=m.finish(parent,'Rain · splashes')
   streaks.name='Rain · falling'
   return(g:Game,bus:Vehicle)=>{
-    const express=g.line==='a21'&&g.phase==='seated'
+    const express=isExpress(g.line)&&g.phase==='seated'
     const shade=express?cutCover(bus.s??0):g.line==='h1'?0:tunnelAmount(g.p.x,g.p.z)
     const wet=g.rainAmount*(1-shade)
     streaks.position.y=express?bus.y:0

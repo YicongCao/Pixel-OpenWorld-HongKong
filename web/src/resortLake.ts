@@ -1,4 +1,7 @@
+import { circulation } from './resortCabs'
+import { lakeBay } from './resortDriveWalk'
 import { stream } from './islandLife'
+import { inspirationBank,inspirationIslet } from './pennyBayLayout'
 import * as T from 'three'
 import { Module, paint, repeated } from './art'
 import { gap, local, type Point } from './road'
@@ -28,9 +31,9 @@ function crossing(m:Module,x:number,w:number){
 // The north-west link passes several coach entrances before it bends
 // towards Fantasy Road. The car park is a background, not another route.
 function carPark(k:Kit){
-  walkSurface(k,carParkWalk,'car park footway',5.24)
+  walkSurface(k,[...carParkWalk,{x:-1865.03,z:5565.11,y:.22}],'car park footway',5.24)
   const m=new Module()
-  m.pipe('#a08873',-130.35,.085,80.36,4.893,.218)
+  m.pipe('#a08873',-120,.085,90,4.893,.218)
   k.deck(m,-63.51,79.457,99,39.516,.011,true)
   for(let i=0;i<13;i++){
     const u=-84.5+4.304*i
@@ -43,11 +46,11 @@ function carPark(k:Kit){
     lantern(k,edge,u,v)
     palm(edge,u+1.238,v-.247,6.547)
   }
-  for(const u of [-110,-100]){
-    palm(m,u,60.78,6.318)
-    tree(k,m,u+2.958,58.68,5.415)
+  for(const u of [-98,-92]){
+    palm(m,u,87.78,6.318)
+    tree(k,m,u+2.958,88.68,5.415)
   }
-  for(let i=0;i<4;i++)tree(k,m,-119+i*5.524,99.518+k.random(),5.358+k.random())
+  for(let i=0;i<4;i++)tree(k,m,-117+i*5.524,93.518+k.random(),2.521+k.random())
   k.place(m,'coach parking')
   k.place(edge,'coach verge',disAxis,disAxis.yaw,f=>f.v>54||f.u< -76.5)
   const [,a,b]=carParkWalk,w=new Module()
@@ -97,7 +100,7 @@ function fantasy(k:Kit){
   const lawn=new Module()
   lawn.box(grass,-1912,-.402,5641,228,.754,239.92)
   k.place(lawn,'plantation',world,0)
-  for(let i=-1;i<6;i++){
+  for(let i=0;i<5;i++){
     const o=local({...base,yaw},i*39,0),m=new Module()
     for(const v of [6.657,14.718]){
       k.deck(m,19.5,v,39,7.448,.02,true)
@@ -107,20 +110,21 @@ function fantasy(k:Kit){
         m.box('#ada28e',19.5,.082,v+3.736*d,39,.198,.163)
       }
     }
+    const trees=new Module(),centre=new Module()
     for(let j=0;j<6;j++){
       const u=j*6.5+2.541,t=u+i*39
-      if(t>=212)continue
+      if(t>=191)continue
       if(Math.abs(t-104.105)>9&&Math.abs(t-157.903)>13){
         verge(k,m,u,10.745,6.476)
         if(j%3===0){
           streetLight(k,m,u,9.834,-1)
-          palm(m,u+1.4,10.78,7.088+k.random()*1.399)
+          palm(centre,u+1.4,10.78,7.088+k.random()*1.399)
         }
       }
       if(i>=0) {
-        tree(k,m,u,23.39+k.random()*8,6.994+k.random()*2.42)
-        tree(k,m,u+2.396,31.737+k.random()*7,8.024+k.random()*4.33)
-        if(j%2)tree(k,m,u-1.317,21.593,5.428+k.random())
+        tree(k,trees,u,23.39+k.random()*8,6.994+k.random()*2.42)
+        tree(k,trees,u+2.396,31.737+k.random()*7,8.024+k.random()*4.33)
+        if(j%2)tree(k,trees,u-1.317,21.593,5.428+k.random())
       }
     }
     if(i>=0){
@@ -132,11 +136,14 @@ function fantasy(k:Kit){
         const x=9.23+j*13.1,t=x+i*39
         if(Math.abs(t-104.105)>10&&Math.abs(t-157.903)>12&&t<196){
           verge(k,m,x,-3.829,13.098)
-          if(j!==1)palm(m,x,19.413,6.448+k.random()*2.62)
+          if(j!==1)palm(trees,x,19.413,6.448+k.random()*2.62)
         }
       }
     }
     k.place(m,'Fantasy Road avenues',o,yaw)
+    k.place(centre,'median palms',o,yaw,f=>!f.follow||gap(f.p,local({...o,yaw},19.5,10.78))>41)
+    k.place(trees,'Fantasy Road trees',o,yaw,f=>!f.follow||Math.cos(f.yaw-yaw)<0||
+      gap(f.p,local({...o,yaw},19.5,20))>49)
   }
   const sign=new Module()
   blade(sign,nameplate('幻想道','Fantasy Road'),8.574,2.794)
@@ -151,17 +158,18 @@ function fantasy(k:Kit){
     }
   }
   k.place(sign,'side road crossings',base,yaw)
-  const loop=new Module(),x=-1989.64,z=5765.134
+  const loop=new Module(),foliage=new Module(),x=-1989.64,z=5765.134
   loop.add(new T.RingGeometry(14.18,24.527,48),'#50505a',0,.037,0,1,1,1,-pi/2)
   loop.add(new T.RingGeometry(14.18,14.342,48),pale,0,.059,0,1,1,1,-pi/2)
   for(let i=0;i<35;i++){
     const a=i*2*pi/35,c=Math.cos(a),s=Math.sin(a)
     loop.box(pale,19.341*s,.052,19.341*c,1.783,.017,.118,0,a)
     loop.add(leaf,hedge,12.926*s,.719,12.926*c,3.277,1.66,2.914,0,a)
-    if(i%4===0)tree(k,loop,9.22*s,9.22*c,4.501+k.random()*3.278)
+    if(i%4===0)tree(k,foliage,9.22*s,9.22*c,4.501+k.random()*3.278)
   }
-  for(let i=0;i<5;i++)palm(loop,5.5*Math.sin(i*1.257),5.5*Math.cos(i*1.257),8.231)
+  for(let i=0;i<5;i++)palm(foliage,5.5*Math.sin(i*1.257),5.5*Math.cos(i*1.257),8.231)
   k.place(loop,'roundabout',{x,z},0)
+  k.place(foliage,'roundabout trees',{x,z},0,f=>!f.follow||gap(f.p,{x,z})>34)
   const corner=new Module()
   blade(corner,nameplate('神奇道','Magic Road'),2.183,3.035)
   lantern(k,corner,9.527,3.117,1)
@@ -272,37 +280,37 @@ function subway(k:Kit){
   edge.box('#878d7c',d/2,.057,2.382,d-1.519,.263,.348)
   for(const u of [d/2-1.456,d/2+1.456])edge.box(pale,u,-3.397,0,.119,.016,4.49)
   k.place(edge,'subway lighting and signs',a,yaw)
-  k.deck(hood,d/2,-13.412,d-2.37,47.19,.046,true)
+  k.deck(hood,d/2,-4.14,d-2.37,13.414,.046,true)
   for(const j of [-1,1]){
     const u=d/2+j*4.942
-    hood.box('#d8c9a4',u,.093,-13.41,.115,.011,47.18)
-    hood.box(stone,u+j*.465,.122,-13.41,.748,.172,47.16)
-    for(let i=-7;i<2;i++){
+    hood.box('#d8c9a4',u,.093,-4.14,.115,.011,13.41)
+    hood.box(stone,u+j*.465,.122,-4.14,.748,.172,13.41)
+    for(let i=-2;i<1;i++){
       hood.box(chalk,u-2.46*j,.068,i*5,.124,.028,2.58)
       hood.pipe(iron,u+.511*j,.626,i*5,.093,.946)
     }
-    for(const y of [.601,1.043])hood.box(iron,u+.511*j,y,-13.41,.094,.088,47.19)
+    for(const y of [.601,1.043])hood.box(iron,u+.511*j,y,-4.14,.094,.088,13.41)
   }
-  hood.box('#799357',d/2,.136,-13.41,.68,.213,47.17)
+  hood.box('#799357',d/2,.136,-4.14,.68,.213,13.41)
   k.place(hood,'Magic Road deck',a,yaw,f=>opens(f.p))
   // The far carriageway and guardrail stay in frame in the cutaway.
   // A short gap at each end keeps both landings outside the deck.
   const north=new Module()
-  k.deck(north,d/2,8.827,d-4.208,12.34,.043,true)
+  k.deck(north,d/2,5.831,d-4.208,6.45,.043,true)
   for(const s of side){
     const u=d/2+s*(d/2-2.212)
-    north.box(stone,u,.118,8.827,.265,.213,12.339)
-    for(const y of [.631,1.017])north.box(ash,u,y,8.827,.095,.095,12.339)
-    for(let i=0;i<7;i++)north.pipe(ash,u,.579,2.91+1.97*i,.096,.997)
-    north.box(pale,u-s*.429,.057,8.827,.108,.023,12.32)
+    north.box(stone,u,.118,5.831,.265,.213,6.319)
+    for(const y of [.631,1.017])north.box(ash,u,y,5.831,.095,.095,6.319)
+    for(let i=0;i<4;i++)north.pipe(ash,u,.579,2.91+1.97*i,.096,.997)
+    north.box(pale,u-s*.429,.057,5.831,.108,.023,6.27)
   }
   for(let i=0;i<3;i++)north.box(pale,d/2,.057,4.156+i*4.74,.121,.023,2.183)
   north.box('#535862',d/2,-.268,2.625,d-3.96,.627,.371)
   north.box(ash,d/2,.081,2.626,d-3.941,.163,.551)
   for(let i=0;i<13;i++)north.box('#365f5c',2.163+i*.824,.501,2.625,.107,1.074,.107)
   for(const y of [.528,.992])north.box(ash,d/2,y,2.625,d-3.942,.092,.073)
-  streetLight(k,north,.476,8.311)
-  tree(k,north,17.843,9.294,4.395)
+  streetLight(k,north,.476,7.082)
+  tree(k,north,17.843,6.294,3.671)
   verge(k,north,15.821,4.413,5.217)
   tree(k,north,21.027,4.194,5.332)
   k.place(north,'upper guardrails',a,yaw)
@@ -444,8 +452,8 @@ function forecourt(k:Kit){
     [-2015,5807],[-2015,5816]]
   land(m,bank.map(([x,z])=>({x,z})),grass,-.036)
   for(let i=0;i<4;i++){
-    tree(k,m,-1994+i*3.482,5805.64,5.82+1.186*k.random())
-    tree(k,m,-2005.092+i*2.89,5812.416,6.751+k.random()*2.601)
+    tree(k,m,-1994+i*3.482,5800.64,5.82+1.186*k.random())
+    tree(k,m,-1999.092+i*2.89,5821.416,1.53+k.random()*.49)
   }
   k.place(m,'lakeshore embankment',world,0)
   const square=new Module()
@@ -457,18 +465,25 @@ function forecourt(k:Kit){
   }
   tree(k,square,26.871,-3.516,3.131)
   blade(square,nameplate('迪欣路','Inspiration Drive'),19.738,-14.075)
-  for(const [u,v] of [[14,-15.917],[10.87,-27],[14.103,16.904],[12.071,26.86],[19,12.2],[19,-34.47]]){
+  for(const [u,v] of [[14,-15.917],[5.27,-26],[14.103,16.904],[12.071,26.86],[19,12.2],[19,-42.47]]){
     tree(k,square,u,v,Math.abs(v)>15?3.42:4.052+k.random()*1.065)
     verge(k,square,u,v+1.799,4.938)
   }
-  lantern(k,square,21.433,-19.885)
+  lantern(k,square,21.433,-13.885)
   lantern(k,square,15.499,-4.31)
   lantern(k,square,16.459,4.441)
-  lantern(k,square,18.617,-38.121)
-  bench(square,17.641,-22.188)
-  bench(square,18.189,-28.731)
+  lantern(k,square,20.617,-41.121)
+  bench(square,13.641,-20.188)
+  bench(square,10.189,-24.731)
   k.place(square,'Inspiration Drive',disLake,lakeAxis.yaw)
-  walkSurface(k,approachWalk,'lake entrance')
+  walkSurface(k,approachWalk.slice(0,3),'lake entrance')
+  walkSurface(k,approachWalk.slice(3),'lake entrance')
+  walkSurface(k,lakeBay,'Inspiration Lake bus queue',3.59)
+  const bar=new Module(),[a,b]=approachWalk.slice(2,4)
+  const w=gap(a,b)
+  bar.box('#656061',w/2,.195,0,w+3.18,.039,4.35)
+  for(let j=0;j<18;j++)bar.box(chalk,1.49+j*(w-2.98)/17,.221,0,.272,.012,4.27)
+  k.place(bar,'lake crossing',a,aim(a,b))
   // The map continues around the lake beyond this playable fragment.
   // Carry the sidewalk and its opposite tree lines out of the camera cone.
   const point=(x:number,z:number)=>({x,z,y:.22})
@@ -642,9 +657,20 @@ function water(k:Kit){
       c.fillRect(Math.floor(k.random()*128),Math.floor(k.random()*128),1,2+Math.floor(k.random()*9))
     }
   })
-  const map=repeated(ripples,13,7.85)
+  const map=repeated(ripples,1,1)
   const waves=new T.MeshPhongMaterial({map,shininess:19,specular:'#40746a'})
-  m.panel(waves,-70.68,-.404,7.53,143.241,127.458,-pi/2)
+  // Match the original landing in local metres but keep the full mapped
+  // shoreline visible from both bridges and the west approach.
+  const bank=(path:number[][])=>path.map(([x,z])=>{
+    const q=fromLake({x,z})
+    return new T.Vector2(q.u,-q.v)
+  })
+  const island=bank(inspirationIslet)
+  const outline=new T.Shape(bank(inspirationBank))
+  outline.holes.push(new T.Path(island))
+  const basin=new T.ShapeGeometry(outline),uv=basin.attributes.uv
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/11.02,uv.getY(i)/16.23)
+  m.add(basin,waves,0,-.404,0,1,1,1,-pi/2)
   const jets=new Module()
   for(let i=0;i<95;i++){
     const t=k.random()*pi*2,r=.132+k.random()*.935,h=4.093+k.random()*6.4
@@ -654,12 +680,13 @@ function water(k:Kit){
   const mist=k.place(jets,'fountain',local(lakeAxis,-29.463,-7.6),lakeAxis.yaw)
   for(let i=0;i<5;i++)m.add(new T.RingGeometry(1.84+i*.314,1.87+i*.314,32),
     '#b1ccb9',-29.463,-.377,-7.6,1,1,1,-pi/2)
-  // Depth behind the near shore, with an irregular bank and tree line.
-  for(let j=0;j<16;j++) {
-    const v=j*7.413-53.187
-    m.add(leaf,hedge,-84.515,1.017,v,19.01,6.97,19.16,.28,j)
-    tree(k,m,-79.121+k.random(),v,k.random()*3.896+5.137)
-    if(j%3===0)m.add(leaf,'#4a7a5b',-109,4.33,v,54.231,27.819+k.random()*32.311,59.211,.11,j)
+  const ledge=new T.ExtrudeGeometry(new T.Shape(island),{depth:1.641,bevelEnabled:false})
+  m.add(ledge,hedge,0,-1.308,0,1,1,1,-pi/2)
+  for(let j=0;j<17;j++) {
+    const a=j*2.391,r=2.819+j*.403
+    const loc=fromLake({x:-2137.7+r*Math.cos(a),z:5789.12+r*.727*Math.sin(a)})
+    m.add(leaf,hedge,loc.u,.626,loc.v,4.426,2.98,5.681,.18,j)
+    if(j%2===0)tree(k,m,loc.u,loc.v,k.random()*4.812+5.369)
   }
   const lake=k.place(m,'Inspiration Lake',disLake,lakeAxis.yaw)
   k.animate(f=>{
@@ -673,47 +700,13 @@ function water(k:Kit){
   cycleRack(k,11.735,1)
 }
 
-// Hong Kong left-hand circulation. The inbound taxis join the clockwise
-// roundabout tangentially and return on the far carriageway. Both ends of
-// the animation are beyond the last visible portion of Fantasy Road.
-function circulation(k:Kit){
-  const group=new T.Group(),start=fantasyWalk[1],end=fantasyWalk[6]
-  group.name='DIS · Fantasy Road traffic'
-  group.position.set(start.x,.044,start.z)
-  group.rotation.y=aim(start,end)
-  k.root.add(group)
-  const points=[[-39,5.241],[98,5.241],[186,5.241],[199,5.241],[206.71,4.378],[212.87,.787]]
-  for(let i=0;i<=18;i++){
-    const a=(i-9)*pi/12
-    points.push([233.255+20.813*Math.cos(a),9.741+20.813*Math.sin(a)])
-  }
-  points.push([212.87,19.527],[206.92,16.827],[199,16.381],[173,16.381],[91,16.381],[-39,16.381])
-  const loop=new T.CatmullRomCurve3(points.map(([u,v])=>new T.Vector3(u,0,v)))
-  const len=loop.getLength(),cab=createTaxi(),fleet=[cab,cab.clone(),cab.clone()]
-  const wheels=fleet.map(o=>o.children.filter(c=>c.name.endsWith('Axle')))
-  group.add(...fleet)
-  const q=new T.Vector3(),forward=new T.Vector3()
-  k.animate(f=>{
-    group.visible=f.p.z>5506&&f.p.z<5821&&f.p.x< -1795
-    for(const [j,obj] of fleet.entries()) {
-      const t=(f.time*8.528/len+[.198,.458,.844][j])%1
-      loop.getPointAt(t,q)
-      loop.getTangentAt(t,forward)
-      obj.position.copy(q)
-      obj.rotation.y=Math.atan2(-forward.z,forward.x)
-      for(const wheel of wheels[j])wheel.rotation.z=-t*len/.32
-    }
-    return 0
-  })
-}
-
 function visitors(k:Kit){
   for(const [title,path,n,returning] of [
     ['station bus link',carParkWalk,7,false],
     ['walking to the lake',fantasyWalk.slice(0,6),7,false],
     ['returning to the train',fantasyWalk.slice(4),5,true],
     ['underpass',tunnelWalk,2,false],
-    ['arrival walk',approachWalk,7,false],
+    ['arrival walk',approachWalk.slice(3),6,false],
     ['shore walk',lakeWalk,6,false],['shore return',lakeWalk,4,true],
   ] as const) {
     const draw=stream(k.root,k.art,title,path,n,returning?-1:1)

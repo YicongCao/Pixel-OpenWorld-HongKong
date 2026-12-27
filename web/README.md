@@ -28,7 +28,7 @@ npm run preview
 
 选 H2 至尖东站后，可在出发前把后续步行设为「經 J 出口、海濱、天星碼頭步行至 A1」。B 还可选步行目的地。途中点 1× 加速或恢复，Esc 切换时段和雨天。海滨步行时可转身看维港。构建后用 `npm run harbour` 重走[尖东至海防道](../docs/08-blocks/tst-canton-demo/harbour.md)。港铁 J 斜道和升降机需按提示换层。
 
-选 H2 西九文化区至尖东站，在「落車後」选「往返佐敦，經 A1 回廣東道」。从 J 经中间道通道走到尖沙咀站，进入荃湾线，体验来回两个方向。单独进入站厅时可自行选出口和方向。Esc 里的储存与读取使用当前浏览器、本网站下的一个本地存档。文件格式变化时回到已确认站点或起始步行区。
+选 H2 西九文化区至尖东站，在「落車後」选「往返佐敦，經 A1 回廣東道」。从 J 经中间道通道走到尖沙咀站，进入荃湾线，体验来回两个方向。单独进入站厅时可自行选出口和方向。Esc 里的储存与读取使用当前浏览器、本网站下的一个本地存档。内嵌页面被浏览器限制本地储存时会提示暂存，刷新或关闭页面后失效。文件格式变化时回到已确认站点或起始步行区。
 
 在生产构建后运行 `npm run interchange` 测试[换乘旅程](../docs/08-blocks/tst-canton-demo/interchange.md)。设 `SOAK=1 npm run interchange` 以原速跑十分钟及三个中途存读档点。另用 `npm run reload` 在竖屏上测试 271、整页重载和步行返站。
 
@@ -48,9 +48,24 @@ npm run preview
 
 「尖東 → 灣仔會展 → 藍屋」坐 H2 过海，下车后沿天桥走到升降机，经太原街、街市和蓝屋回利东街，从地下街 D 口坐港铁返程。「灣仔 → 修頓 → 和昌大押」走球场一圈，过电车轨道转往骑楼。电车是沿途景物，暂时只能看它靠站及乘客上下车。用 `npm run wan-chai` 复测[湾仔](../docs/08-blocks/tst-canton-demo/wan-chai.md)。
 
-在行程里选 A21，默认机场出发，坐有盖双层车上层前排左窗，到旺角银行中心下车。选「迪欣湖 → 機場 → 旺角 → 灣仔」可自动走完整个联程。用 `npm run airport-bus` 复测联程，加 `-- --direct` 检查单程与桥上读档，加 `-- --real` 原速单程。详见 [A21](../docs/08-blocks/tst-canton-demo/airport-bus.md)。
+在「A21 / R8」中选 A21，默认机场出发，坐有盖双层车上层前排左窗，到旺角银行中心下车。选「迪欣湖 → 機場 → 旺角 → 灣仔」可自动走完整个联程。用 `npm run airport-bus` 复测联程，加 `-- --direct` 检查单程与桥上读档，加 `-- --real` 原速单程。详见 [A21](../docs/08-blocks/tst-canton-demo/airport-bus.md)。
+
+在「自動遊歷」中选「聯程」，从广东道可选「機場 → 迪士尼 → 西九」或「迪士尼 → 青嶼幹線 → 旺角」。只坐 R8 则用「A21 / R8」选方向，落车后可接驳。游戏重放经迪欣湖的日间走法。观光巴士二层有两处露天座位，A21 与 R8 上层均有盖。
+
+用 `npm run resort-bus` 验证从机场经青屿地下通道换车去乐园及西九回程，追加 `-- --out` 验证同站去旺角，追加 `-- --direct` 验证目录、座位及单程。用 `npm run day-soak -- resort` 原速走完全程。详见 [R8](../docs/08-blocks/tst-canton-demo/resort-bus.md)。
+
+- 用 `node tests/route-times.mjs` 从出生点或行程的指定起点重跑全部预设。每 0.05 秒推进一步，检查落点与可通行面，周六清晨的结果写入 `../.local/route-times/times.json`。追加参数 `wet` 或 `night` 可验证周一黄昏下雨与周日晚上，分别输出同目录下的 `wet.json` 与 `night.json`。
+- 构建后用 `npm run airport-load` 复测首次进机场巴士站至就座的原速帧间隔。用 `node tests/shuttle-exits.mjs` 逐项验证单程下车按钮、读档和浏览器禁止本地储存时的暂存。
+- 在 `web/` 里用 `node tests/city-film.mjs` 获取各镜头首图，追加 `--film` 输出连续 JPEG。录像使用固定时间步，仅用于检查画面。若已安装 FFmpeg，在同一目录运行下列命令合成无声短片。生成的帧和视频均在仓库的 `.local/film/`，请预留足够空间。
+
+```sh
+cd ../.local/film
+ffmpeg -framerate 30 -i frame-%05d.jpg -vf 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p' -colorspace bt709 -color_primaries bt709 -color_trc bt709 -an -c:v libx264 -crf 19 -preset medium -maxrate 2550k -bufsize 5200k -movflags +faststart -metadata comment="© OpenStreetMap contributors https://www.openstreetmap.org/copyright · HKSAR TD · Texture adapted from LN9267 https://commons.wikimedia.org/wiki/File:Haiphong_Road_13-04-2024.jpg CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/" hong-kong.mp4
+```
 
 ## 修改入口
+
+- [R8 行车与停靠](src/resortDriveService.ts)、[沿街设施](src/resortVerges.ts)、[竹篙湾](src/pennyBay.ts)、[青屿转乘站](src/lantauBBI.ts)、[巴士](src/resortBus.ts)。
 
 - [机场巴士停靠和速度](src/flyoverService.ts)、[跨海公路](src/flyover.ts)、[车厢](src/airportCoach.ts)与[沿线剖面](src/flyoverSection.ts)。
 

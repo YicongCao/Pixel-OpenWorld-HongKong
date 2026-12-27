@@ -36,7 +36,7 @@ function paving(){
     }
   })
 }
-export type Frame={p:ResortNode,u:number,v:number,yaw:number,time:number,hour:number,rain:boolean,day:number}
+export type Frame={p:ResortNode,u:number,v:number,yaw:number,time:number,hour:number,rain:boolean,day:number,clock:number,follow:boolean}
 type Gate=(f:Frame)=>boolean
 type Cue=(f:Frame)=>number
 export function resortKit(scene:T.Object3D,art:Art){
@@ -60,13 +60,13 @@ export function resortKit(scene:T.Object3D,art:Art){
     m.panel(new T.MeshLambertMaterial({map}),u,h,v,w,d,-pi/2)
   }
   const here=new T.Vector3()
-  function update(p:ResortNode,yaw:number,time:number,hour:number,rain:boolean,day:number){
+  function update(p:ResortNode,yaw:number,time:number,hour:number,rain:boolean,day:number,clock=time,follow=false){
     root.visible=p.z>5200&&p.z<6070&&p.x< -1400&&p.x> -2390
     if(!root.visible)return 0
     const dx=p.x-disAxis.x,dz=p.z-disAxis.z,c=Math.cos(disAxis.yaw),s=Math.sin(disAxis.yaw)
-    const f={p,u:dx*c-dz*s,v:dx*s+dz*c,yaw,time,hour,rain,day}
+    const f={p,u:dx*c-dz*s,v:dx*s+dz*c,yaw,time,hour,rain,day,clock,follow}
     here.set(p.x,p.y,p.z)
-    for(const {box,obj,rule} of cells)obj.visible=box.distanceToPoint(here)<56&&(!rule||rule(f))
+    for(const {box,obj,rule} of cells)obj.visible=box.distanceToPoint(here)<(p.y>1.5?442:86)&&(!rule||rule(f))
     const night=hour<6.1?1:T.MathUtils.smoothstep(hour,16.95,18.5)
     lamps.color.copy(off).lerp(beam,night).multiplyScalar(.73+.971*night)
     let crowd=0

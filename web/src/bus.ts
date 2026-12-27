@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { airportCoach, airportSeat } from './airportCoach.ts'
+import { resortBus, resortOrange, resortSeat, resortWaist } from './resortBus.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const axles = [-4, -2.75, 3.8]
@@ -33,7 +34,7 @@ export function setDoors(bus: T.Group, open: number) {
 }
 
 /**
- * Sightseeing-H2, KMB and Cityflyer share a chassis and door pivots. Metres, +X
+ * Sightseeing, KMB, Cityflyer and Long Win share a chassis and door pivots. +X
  * forward, -Z kerb. The passenger layout is design staging, not a survey.
  * Axles 0…2 rotate around local Z by -distance / 0.49 radians.
  */
@@ -43,11 +44,13 @@ export function createBus(code = 'H2'): T.Group {
 
 export function doubleDecker(route: string): T.Group {
   const airport = route === 'A21'
-  const enclosed = airport || route === '271'
-  const body = airport ? 0xb41c32 : enclosed ? 0xd71f36 : yellow
-  const handrail = airport ? 0xbf1835 : yellow
+  const resort = route === 'R8'
+  const coach = airport || resort
+  const enclosed = coach || route === '271'
+  const body = resort ? resortOrange : airport ? 0xb41c32 : enclosed ? 0xd71f36 : yellow
+  const handrail = resort ? 0xff9429 : airport ? 0xbf1835 : yellow
   const bus = new T.Group()
-  bus.name = airport ? 'Cityflyer-A21' : enclosed ? 'KMB-271' : 'Sightseeing-'+route
+  bus.name = resort ? 'Long Win-R8' : airport ? 'Cityflyer-A21' : enclosed ? 'KMB-271' : 'Sightseeing-'+route
   const deck = new T.Group()
   deck.name = 'upperDeck'
   bus.add(deck)
@@ -162,20 +165,27 @@ export function doubleDecker(route: string): T.Group {
     }
     box(trim, -0.04, 2.34, s * 1.19, 11.3, 0.105, 0.1)
     box(body, -5.47, 1.75, s * 1.183, 0.52, 1.21, 0.098)
-    for (const x of [-5.04, -1.67, 1.97, 4.75]) {
+    for (const x of [-5.04, -1.67, resort && s > 0 ? 2.42 : 1.97, 4.75]) {
       if (s > 0 || x < 4) box(gold, x, 0.62, s * 1.241, 0.2, 0.095, 0.028)
     }
     for (let i = 0; i < 6; i++) decal(trim, -5.1, 0.51 + i * 0.091, 0.77, 0.044, 1.24)
-    box(trim, 5.52, 2.29, s * 1.274, 0.12, 0.065, 0.18)
-    box(trim, 5.52, 2.13, s * 1.362, 0.17, 0.36, 0.085)
+    // Shorter stalks keep the joint-operation stop flag clear on R8.
+    const mirror = resort ? 1.322 : 1.362
+    box(trim, 5.52, 2.29, s * (mirror - 0.088), 0.12, 0.065, 0.18)
+    box(trim, 5.52, 2.13, s * mirror, 0.17, 0.36, 0.085)
     batch(side, s > 0 ? 'Offside' : 'Kerbside')
 
-    box(body, -0.05, 2.795, s * 1.185, 11.35, 0.76, 0.098)
+    if (resort && s > 0) {
+      const [aft, window, fore] = resortWaist()
+      shell(body, aft, 1.185, 0.098)
+      shell(body, fore, 1.185, 0.098)
+      part(new T.ShapeGeometry(window).translate(0, 0, 1.19), glass, true)
+    } else box(body, -0.05, 2.795, s * 1.185, 11.35, 0.76, 0.098)
     if (enclosed) {
       // Full-height windows continue aft of the front bay on service buses.
       part(new T.PlaneGeometry(11.12, 1.21).translate(-0.1, 3.786, s * 1.19), glass, true)
       for (let i = 0; i <= 10; i++) {
-        box(trim, -5.66 + i * 1.112, 3.79, s * 1.19, airport ? 0.057 : 0.081, 1.25, 0.08)
+        box(trim, -5.66 + i * 1.112, 3.79, s * 1.19, coach ? 0.057 : 0.081, 1.25, 0.08)
       }
       for (const y of [3.194, 4.35]) box(trim, -0.1, y, s * 1.19, 11.2, 0.094, 0.086)
       box(body, -5.49, 3.77, s * 1.194, 0.45, 1.27, 0.102)
@@ -213,7 +223,7 @@ export function doubleDecker(route: string): T.Group {
       box(0x555661, x, 1.053, s * 0.894, 1.14, 0.042, 0.55)
     }
     box(trim, s * 5.68, 0.435, 0, 0.22, 0.139, 2.46)
-    if (!airport) box(ivory, 5.71, 0.71, s * 0.95, 0.13, 0.18, 0.35)
+    if (!coach) box(ivory, 5.71, 0.71, s * 0.95, 0.13, 0.18, 0.35)
     box(0xc52024, -5.714, 0.78, s * 1.15, 0.11, 0.39, 0.18)
     box(trim, 5.66, 1.72, s * 1.14, 0.104, 1.33, 0.106, 0.085)
   }
@@ -292,7 +302,7 @@ export function doubleDecker(route: string): T.Group {
     box(trim, (start + end) / 2, lower + rise / 2, z, rail, 0.074, 0.051, -pitch)
     box(handrail, (start + end) / 2, lower + rise / 2 + 0.951, z, rail * 0.74, 0.052, 0.049, -pitch)
     for (const t of [0.14, 0.5, 0.86]) {
-      rod(airport ? handrail : steel, start - run * t, lower + rise * t + 0.47, z, 0.024, 0.94)
+      rod(coach ? handrail : steel, start - run * t, lower + rise * t + 0.47, z, 0.024, 0.94)
     }
   }
   batch(bus, 'Stairs')
@@ -303,7 +313,7 @@ export function doubleDecker(route: string): T.Group {
     .quadraticCurveTo(5.51, 4.575, 5.21, 4.575).lineTo(roofStart, 4.575), 0, 2.5)
   for (const z of [-0.71, 0, 0.71]) {
     if (enclosed) {
-      if (!airport && z) box(ivory, -0.1, 4.39, z, 10.72, 0.02, 0.065)
+      if (!coach && z) box(ivory, -0.1, 4.39, z, 10.72, 0.02, 0.065)
     } else {
       box(gold, 3.77, 4.58, z, 2.45, 0.02, 0.045)
       if (z) box(ivory, 3.81, 4.39, z, 2.74, 0.02, 0.065)
@@ -315,6 +325,7 @@ export function doubleDecker(route: string): T.Group {
   // Four player window seats are at X = -2.2 / 4.4, Z = ±0.83, cushion Y = 2.91.
   box(trim, 0, 0.169, 0, 0.18, 0.338, 0.362)
   if (airport) airportSeat({ box, rod, part })
+  else if (resort) resortSeat({ box, rod, part })
   else {
     box(enclosed ? 0x543442 : 0x204977, 0, 0.354, 0, 0.477, 0.108, 0.551)
     box(enclosed ? 0x8e2b42 : 0x2977a3, 0.01, 0.416, 0, 0.477, 0.068, 0.53)
@@ -370,7 +381,7 @@ export function doubleDecker(route: string): T.Group {
     disc(steel, 0.304, 1.23, 0.028)
     disc(trim, 0.244, 1.247, 0.016)
     disc(steel, 0.139, 1.255, 0.025)
-    if (airport) {
+    if (coach) {
       for (const r of [0.351, 0.436]) {
         part(new T.TorusGeometry(r, 0.009, 4, 24).translate(0, 0, s * 1.221), 0x303036)
       }
@@ -379,7 +390,7 @@ export function doubleDecker(route: string): T.Group {
     for (let i = 0; i < 8; i++) {
       part(new T.BoxGeometry(0.07, 0.134, 0.023)
         .translate(0, 0.19, s * 1.249).rotateZ(i * Math.PI / 4), steel)
-      if (airport) {
+      if (coach) {
         part(new T.CylinderGeometry(0.016, 0.016, 0.025, 6).rotateX(Math.PI/2)
           .translate(0, 0.112, s*1.269).rotateZ(i*Math.PI/4), trim)
       }
@@ -395,5 +406,6 @@ export function doubleDecker(route: string): T.Group {
     bus.add(axle)
   })
   if (airport) airportCoach(bus, deck, streetSide, { box, rod, part, batch })
+  else if (resort) resortBus(bus, deck, streetSide, { box, rod, part, batch })
   return bus
 }

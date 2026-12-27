@@ -6,7 +6,7 @@ import { terrain } from './lantauLinkTerrain'
 import { channel } from './lantauLinkChannel'
 
 export function lantauLink(scene:T.Object3D,art:Art) {
-  const k=linkKit(scene,art)
+  const k=linkKit(scene,art,p=>p.x> -4000&&p.x<(p.z>5270?-1784:-2150)&&p.z>2240&&p.z<6130)
   bridges(k)
   terrain(k)
   channel(k)

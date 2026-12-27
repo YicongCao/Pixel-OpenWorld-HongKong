@@ -1,3 +1,5 @@
+import {lines} from './transit'
+import { resortVerges } from './resortVerges'
 import { inspiration } from './resortLake'
 import * as T from 'three'
 import { type Art, Module, paint, print } from './art'
@@ -188,15 +190,17 @@ function gardens(k:Kit) {
   // fills the triangular cuts between the angled decks and the station.
   m.box('#7ea153',-2,-.336,11,251,.593,209)
   m.box('#59864b',-71,-.411,17,189,.654,209)
+  const sideTrees=new Module()
   for(let j=0;j<8;j++){
     const u=-24.578+j*4.334
-    if(j<7)tree(k,m,u,-23.69-(j%2)*2.605,5.246+k.random()*4.124)
+    if(j<7)tree(k,sideTrees,u,-23.69-(j%2)*2.605,5.246+k.random()*4.124)
     planter(k,m,u,-11.469,4.242)
-    if(j%2===0)palm(m,u,-14.369,7.42+k.random()*1.33)
+    if(j%2===0)palm(sideTrees,u,-14.369,7.42+k.random()*1.33)
     if(j%3===0)lantern(k,m,u,-8.257)
   }
   for(let j=0;j<5;j++)tree(k,m,111.651,j*8.017-17.3,6.1+k.random()*2.751)
   k.place(m,'red brick promenade')
+  k.place(sideTrees,'bus entrance trees',disAxis,disAxis.yaw,f=>f.v> -11||f.u< -46||f.u> -17)
   for(const d of side)for(let j=0;j<6;j++){
     const u=14.991+16.188*j,b=new Module(),open=d<0&&j===2
     if(!open){
@@ -291,7 +295,7 @@ function busShelter(k:Kit,v:number,title:string,en:string) {
     cover.box(mint,0,5.433,2.126*s,w+.511,.137,4.347,slope)
     cover.box('#dddbc6',0,5.31,2.126*s,w+.493,.101,4.336,slope)
     cover.box(jade,0,4.957,4.199*s,w+.691,.179,.181)
-    m.box(jade,0,4.583,3.325*s,w+.14,.208,.16)
+    cover.box(jade,0,4.583,3.325*s,w+.14,.208,.16)
     for(let j=-Math.floor(w/2);j<=w/2;j++){
       cover.box('#789682',j,5.516,2.126*s,.061,.034,4.342,slope)
       bar(cover,jade,[j,4.651,s*3.35],[j+.677,5.104,s*3.35],.071)
@@ -305,14 +309,14 @@ function busShelter(k:Kit,v:number,title:string,en:string) {
       row.pipe(brass,u,1.32,3.323*s,.343,.079)
       row.pipe(jade,u,4.186,3.323*s,.37,.421)
       bar(row,jade,[u,3.675,3.32*s],[u,4.568,2.416*s],.106)
-      bar(m,jade,[u,4.502,3.35*s],[u,4.502,0],.117,.183)
+      bar(cover,jade,[u,4.502,3.35*s],[u,4.502,0],.117,.183)
       bar(cover,jade,[u,4.52,3.35*s],[u,5.48,0],.117)
       bar(cover,jade,[u,4.52,0],[u,5.063,1.738*s],.103)
       if(s>0){
         m.pipe(jade,u,4.116,0,.041,.731)
         m.add(bead,k.lamps,u,3.783,0,.425,.489,.425)
       }
-      if(j===n||v===0&&s<0&&j===6)continue
+      if(j===n||v===0&&s<0&&(j===5||j===6)||v===-24.68&&s>0&&(j===4||j===5))continue
       const x=u+w/n*.5
       if((j+Number(s===1))%3===0)bench(row,x,2.961*s,-s)
       else {
@@ -465,9 +469,7 @@ function interchange(k:Kit){
   }
   k.place(m,'interchange apron')
   const shuttle=nameplate('穿梭巴士','Shuttle','#273732')
-  for(const u of [-101.1,-115.4,-86.8])coach(k,u,51.234,shuttle,false)
-  const bus=nameplate('青嶼幹線　R8','Lantau Link','#302d2e')
-  coach(k,-56.832,-5.721,bus,true)
+  for(const u of [-97.1,-82.8])coach(k,u,51.234,shuttle,false)
   coach(k,-77.718,-30.407,nameplate('巴士','Bus','#302d2e'),true)
   coach(k,-54.513,43.327,shuttle,false)
   const clock=new Module()
@@ -510,7 +512,7 @@ function interchange(k:Kit){
 // The line waits under the central canopy. During a boarding wave it
 // turns through a break in the railing and disappears at the open door.
 function connection(k:Kit){
-  const queue=new T.Group(),door=atDis(-62.015,-4.164)
+  const queue=new T.Group(),door=atDis(-66.83,-4.164)
   queue.name='Island · people · R8 boarding'
   queue.position.set(door.x,0,door.z)
   k.root.add(queue)
@@ -519,10 +521,13 @@ function connection(k:Kit){
     const count=f.hour<7||f.hour>23.3||gap(f.p,door)>52?0:f.day%7>=5?8:5
     let n=0
     for(const [i,person] of riders.entries()){
-      const t=(f.time+26)%44-i*.804
-      const left=Math.max(0,1.303*(t-26)),x=i*1.048+.471-left
+      const {arrivals,offset,duration}=lines.r8a
+      // Two simulated riders and the player take the front of the line.
+      // The last of eight trailing visitors clears the door before closing.
+      const t=(f.clock+offset-arrivals[0]+25+duration)%duration-i*.42
+      const left=Math.max(0,1.447*(t-28.7)),x=i*1.048+.471-left
       if(i>=count||t<1||x< -2.174){person.hide();continue}
-      const q=atDis(-62.015+Math.max(x,0),-1.941+Math.min(x,0))
+      const q=atDis(-66.83+Math.max(x,0),-1.941+Math.min(x,0))
       const alpha=Math.min(1,t-1,(x+2.174)*1.534)
       person.mesh.material.opacity=alpha
       person(q.x-door.x,q.z-door.z,x>0?'left':'back',left,left>0,g,f.yaw,false,alpha>.52)
@@ -557,6 +562,7 @@ export function resort(scene:T.Object3D,art:Art) {
   fountain(k)
   interchange(k)
   inspiration(k)
+  resortVerges(k)
   walkers(k)
   return k.update
 }

@@ -1,0 +1,491 @@
+{
+  "rate": 30,
+  "total": 2790,
+  "manifest": [
+    {
+      "shot": 0,
+      "source": [
+        16,
+        1,
+        "尖沙咀　廣東道",
+        10
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 1.833333333333336
+      }
+    },
+    {
+      "shot": 1,
+      "source": [
+        0,
+        550,
+        "H2　廣東道",
+        11,
+        0
+      ],
+      "state": {
+        "lens": "shoulder",
+        "phase": "seated",
+        "line": "h2",
+        "time": 1255.4110415730534
+      }
+    },
+    {
+      "shot": 2,
+      "source": [
+        0,
+        561,
+        "H2　廣東道",
+        11,
+        1
+      ],
+      "state": {
+        "lens": "eye",
+        "phase": "seated",
+        "line": "h2",
+        "time": 1266.4110415730433
+      }
+    },
+    {
+      "shot": 3,
+      "source": [
+        0,
+        563.5,
+        "H2　廣東道",
+        11,
+        3
+      ],
+      "state": {
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 1268.911041573041
+      }
+    },
+    {
+      "shot": 4,
+      "source": [
+        50,
+        215,
+        "機場快綫　香港站",
+        12
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "rail",
+        "line": "h2",
+        "time": 215.83333333332365
+      }
+    },
+    {
+      "shot": 5,
+      "source": [
+        50,
+        293,
+        "機場　一號客運大樓",
+        12
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 293.83333333335145
+      }
+    },
+    {
+      "shot": 6,
+      "source": [
+        50,
+        310,
+        "機場　一號客運大樓",
+        12
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 310.833333333365
+      }
+    },
+    {
+      "shot": 7,
+      "source": [
+        50,
+        445,
+        "機場　巴士總站",
+        12
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "boarding",
+        "line": "a21",
+        "time": 685.3407581788862
+      }
+    },
+    {
+      "shot": 8,
+      "source": [
+        50,
+        482,
+        "A21　機場",
+        13,
+        3
+      ],
+      "state": {
+        "lens": "follow",
+        "phase": "seated",
+        "line": "a21",
+        "time": 722.3407581788525
+      }
+    },
+    {
+      "shot": 9,
+      "source": [
+        50,
+        572,
+        "A21　香港口岸",
+        13,
+        1
+      ],
+      "state": {
+        "lens": "eye",
+        "phase": "seated",
+        "line": "a21",
+        "time": 812.3407581787707
+      }
+    },
+    {
+      "shot": 10,
+      "source": [
+        50,
+        860,
+        "A21　北大嶼山公路",
+        13,
+        1
+      ],
+      "state": {
+        "lens": "eye",
+        "phase": "seated",
+        "line": "a21",
+        "time": 1100.3407581785088
+      }
+    },
+    {
+      "shot": 11,
+      "source": [
+        50,
+        972,
+        "青嶼幹線　轉乘站",
+        14
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "approach",
+        "line": "a21",
+        "time": 1212.340758178407
+      }
+    },
+    {
+      "shot": 12,
+      "source": [
+        50,
+        984,
+        "青嶼幹線　行人隧道",
+        14
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "approach",
+        "line": "a21",
+        "time": 1224.340758178396
+      }
+    },
+    {
+      "shot": 13,
+      "source": [
+        50,
+        1010.5,
+        "青嶼幹線　往樂園",
+        14
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "boarding",
+        "line": "r8b",
+        "time": 1281.5197693550713
+      }
+    },
+    {
+      "shot": 14,
+      "source": [
+        50,
+        1085,
+        "R8　竹篙灣",
+        14,
+        1
+      ],
+      "state": {
+        "lens": "eye",
+        "phase": "seated",
+        "line": "r8b",
+        "time": 1356.0197693550035
+      }
+    },
+    {
+      "shot": 15,
+      "source": [
+        50,
+        1131,
+        "R8　神奇道",
+        14,
+        1
+      ],
+      "state": {
+        "lens": "eye",
+        "phase": "seated",
+        "line": "r8b",
+        "time": 1402.0197693549617
+      }
+    },
+    {
+      "shot": 16,
+      "source": [
+        50,
+        1175.2,
+        "R8　迪欣湖",
+        14,
+        3
+      ],
+      "state": {
+        "lens": "follow",
+        "phase": "seated",
+        "line": "r8b",
+        "time": 1446.2197693549215
+      }
+    },
+    {
+      "shot": 17,
+      "source": [
+        46,
+        629,
+        "迪欣湖　湖畔",
+        14
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 629.8333333334178
+      }
+    },
+    {
+      "shot": 18,
+      "source": [
+        50,
+        1218,
+        "R8　幻想道",
+        15,
+        3
+      ],
+      "state": {
+        "lens": "follow",
+        "phase": "seated",
+        "line": "r8b",
+        "time": 1489.0197693548826
+      }
+    },
+    {
+      "shot": 19,
+      "source": [
+        50,
+        1308,
+        "迪士尼站　迎樂路",
+        15
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "approach",
+        "line": "r8b",
+        "time": 1579.0197693548007
+      }
+    },
+    {
+      "shot": 20,
+      "source": [
+        51,
+        775,
+        "A21　汲水門大橋",
+        16,
+        1,
+        false,
+        0
+      ],
+      "state": {
+        "lens": "eye",
+        "phase": "seated",
+        "line": "a21",
+        "time": 1261.4053792722711
+      }
+    },
+    {
+      "shot": 21,
+      "source": [
+        51,
+        801,
+        "A21　青馬大橋",
+        16,
+        1
+      ],
+      "state": {
+        "lens": "eye",
+        "phase": "seated",
+        "line": "a21",
+        "time": 1286.3387126055818
+      }
+    },
+    {
+      "shot": 22,
+      "source": [
+        51,
+        829,
+        "A21　青馬大橋",
+        16,
+        3
+      ],
+      "state": {
+        "lens": "follow",
+        "phase": "seated",
+        "line": "a21",
+        "time": 1314.3387126055563
+      }
+    },
+    {
+      "shot": 23,
+      "source": [
+        34,
+        382,
+        "旺角　通菜街",
+        17
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 382.83333333342085
+      }
+    },
+    {
+      "shot": 24,
+      "source": [
+        34,
+        417,
+        "旺角　空中花園",
+        17.6
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 417.8333333334487
+      }
+    },
+    {
+      "shot": 25,
+      "source": [
+        38,
+        193,
+        "灣仔　修頓遊樂場",
+        17.9
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 193.8333333333249
+      }
+    },
+    {
+      "shot": 26,
+      "source": [
+        38,
+        212,
+        "灣仔　莊士敦道",
+        18.1
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "signal",
+        "line": "h2",
+        "time": 212.83333333332382
+      }
+    },
+    {
+      "shot": 27,
+      "source": [
+        38,
+        225,
+        "灣仔　和昌大押",
+        18.5
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 225.83333333332308
+      }
+    },
+    {
+      "shot": 28,
+      "source": [
+        38,
+        247,
+        "灣仔　利東街",
+        19,
+        0,
+        true
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 247.83333333332183
+      }
+    },
+    {
+      "shot": 29,
+      "source": [
+        14,
+        1563,
+        "H2　中環",
+        20,
+        0
+      ],
+      "state": {
+        "lens": "shoulder",
+        "phase": "seated",
+        "line": "h2",
+        "time": 3116.7034405351737
+      }
+    },
+    {
+      "shot": 30,
+      "source": [
+        16,
+        2,
+        "尖沙咀　廣東道",
+        20,
+        0,
+        true
+      ],
+      "state": {
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 2.833333333333211
+      }
+    }
+  ]
+}

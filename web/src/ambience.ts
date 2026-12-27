@@ -1,3 +1,5 @@
+import { bbiBelow } from './lantauBBILayout'
+import { resortCab } from './resortCabs'
 import {lineMotion} from './flyoverRailLayout'
 import {streamCars} from './flyoverFlow'
 import {lines} from './transit'
@@ -174,7 +176,7 @@ function streetSound(ctx: AudioContext) {
   loop(white,whine)
   loop(white,filter(rollingCases,'bandpass',362,.75))
   loop(white,filter(spray,'bandpass',1710,.99))
-  const fountain=atDis(90.36,0)
+  const fountain=atDis(90.36,0),busPark=atDis(-66.83,-4.164)
 
   // Wind turbulence and rail joints arrive through opposed side windows.
   // Both follow the same simulation second as the road and the train models.
@@ -226,20 +228,32 @@ function streetSound(ctx: AudioContext) {
     const rain=f.wet*(1-f.tunnel)
     const inside = f.seat === 'lower' || f.seat === 'upper' || under
     const s=f.highway
+    const subway=under&&!r&&bbiBelow(f.listener)
+    const cabs=!r&&x< -1819&&x> -2037&&z>5474&&z<5800
     if(s!==undefined&&s>=1420&&s<14380){
       const time=f.clock%lines.a21.duration
       let nearest=80,side=0
       for(const vehicle of streamCars(time,s)){
-        const dist=Math.hypot(vehicle.s-s,vehicle.v)
-        if(dist<nearest){nearest=dist;side=vehicle.v}
+        const dist=Math.hypot(vehicle.x-x,vehicle.z-z,vehicle.y-f.listener.y)
+        if(dist<nearest){nearest=dist;side=vehicle.x-x}
       }
-      pass.place(side,nearest,inside)
-      passBy.gain.setTargetAtTime(.67+rain*.29,t,.056)
+      pass.place(side,Math.sqrt(Math.max(0,nearest*nearest-side*side)),inside)
+      passBy.gain.setTargetAtTime(subway?.23:.67+rain*.29,t,.056)
       const delta=Math.min(...[-1,1].map(d=>Math.abs(lineMotion(time,d).s-s)))
       trackside.place(-12,delta,inside)
       const near=s>3180&&s<6800&&delta<96
       underframe.gain.setTargetAtTime(near?1.08:0,t,.124)
       if(continuous&&near&&delta<46&&Math.floor(f.time*6)!==Math.floor(last*6))burst(trackside.inlet,417,.21,.106)
+    }else if(cabs){
+      let nearest=62,dx=0,dz=62,speed=0
+      for(let i=0;i<3;i++){
+        const cab=resortCab(f.clock,i)
+        const d=Math.hypot(cab.x-x,cab.z-z)
+        if(d<nearest){nearest=d;dx=cab.x-x;dz=cab.z-z;speed=cab.speed}
+      }
+      pass.place(dx,dz,inside)
+      passBy.gain.setTargetAtTime((.24+rain*.31)*clamp(speed/10),t,.083)
+      underframe.gain.setTargetAtTime(0,t,.066)
     }else{
       passBy.gain.setTargetAtTime(0,t,.084)
       underframe.gain.setTargetAtTime(0,t,.066)
@@ -328,9 +342,26 @@ function streetSound(ctx: AudioContext) {
     }
     previousClock=f.clock
     nearCourt=wan
-    const lake=clamp(1-gap({x,z},disLake)/49)
+    // The lake landing and the bus stop are separated by 68 stage
+    // metres. Keep the water faint at the road, with a second audible
+    // edge at the trees behind the shelter. Cut both below the pavement.
+    const shoreDistance=gap({x,z},disLake)
+    const outside=under?0:inside?.21:1
+    const lake=Math.max(clamp(1-shoreDistance/49),.48*clamp(1-shoreDistance/108))*outside
+    const garden=clamp(1-Math.hypot(x+1944,z-5849)/62)*outside
+    const park=clamp(1-gap({x,z},busPark)/42)*outside
+    const fronds=Math.max(park*.69,garden)*(1-rain*.66)
+    if(fronds>0&&continuous&&f.hour>6&&f.hour<18.8&&pulse(6.71)){
+      burst(master,2683,fronds*.101,.142,0,5)
+      burst(master,3296,fronds*.064,.183,.129,4)
+    }
+    if(park>0&&continuous&&f.hour>=7&&f.hour<=23.3&&pulse(3.89)){
+      // Wheels clack in pairs as luggage crosses the joints in the paving.
+      for(let i=0;i<4;i++)burst(master,i%2?759:533,park*.093,.102,i*.283)
+    }
     const plaza=clamp(1-(gap({x,z},fountain)-6)/22)
-    spray.gain.setTargetAtTime(plaza*(.102+.013*Math.sin(f.time*1.75)),t,.097)
+    spray.gain.setTargetAtTime(plaza*(.102+.013*Math.sin(f.time*1.75))+
+      fronds*(.037+.011*Math.sin(f.time*.76)+.009*Math.cos(f.time*1.18)),t,.097)
     if(lake>0&&continuous&&pulse(3.17)){
       burst(master,296,lake*.086,.86)
       burst(master,917,lake*.058,.44,.37)
@@ -391,7 +422,7 @@ function streetSound(ctx: AudioContext) {
       v.channel.place(dx, dz, inside, aboard)
       v.engine.playbackRate.setTargetAtTime((0.93 + 0.045 * i + roll * 0.84) * pitch, t, 0.18)
       v.exhaust.gain.setTargetAtTime((0.14 + 0.12 * roll) * (f.seat === 'lower' ? 1 : 0.8), t, 0.09)
-      v.road.gain.setTargetAtTime(0.14 * roll, t, 0.085)
+      v.road.gain.setTargetAtTime((.14+.052*rain) * roll, t, 0.085)
       if (active && d < 32) {
         const out = v.channel.inlet
         if (v.speed > 0.63 && bus.speed <= 0.63) burst(out, 1560, 0.26, 1.21)
@@ -425,6 +456,10 @@ function streetSound(ctx: AudioContext) {
       const weight = step % 2 ? 1 : 0.88
       burst(master, stone ? 252 : 155, weight * 0.42, 0.18)
       burst(master, stone ? 1670 : 726, weight * 0.096, 0.158, 0.037)
+      if (subway) {
+        burst(master, 489, weight*.131, .226, .046)
+        burst(master, 926, weight*.061, .32, .082)
+      }
       if (stair) burst(master, 397, 0.35, 0.28, 0.01, 5)
     }
     if (!continuous || !f.walking || step !== foot) footY = f.listener.y

@@ -45,11 +45,37 @@ try{
     await check('#results','rail-'+width)
     await page.tap('#closeDirectory')
     assert.equal(await page.inputValue('#appendPlan'),'12')
+    // Changing the alighting stop must not keep a transfer that has
+    // become impossible. Each R8 direction has its own onward service.
+    await page.tap('#a21')
+    const connections=async(line,stop,choices)=>{
+      await page.selectOption('#lantau',line)
+      await page.selectOption('#segment',stop)
+      assert(await page.locator('#after').isVisible())
+      const offered=await page.locator('#after option').evaluateAll(options=>
+        options.filter(o=>!o.hidden&&!o.disabled).map(o=>o.value))
+      assert.deepEqual(offered,['stop',...choices])
+      assert.equal(await page.inputValue('#after'),'stop')
+      await page.selectOption('#after',choices.at(-1))
+      if(line!=='a21'){
+        assert.match(await page.innerText('#ticketLine'),/經迪欣湖/)
+        assert(!/露天/.test(await page.innerText('#seats')))
+      }
+      await check('#planner',line+'-'+stop+'-'+width)
+    }
+    await connections('a21','2',['lake','resort'])
+    await connections('r8a','2',['kowloon'])
+    await connections('r8a','1',['garden'])
+    await connections('r8b','2',['station'])
+    await page.selectOption('#lantau','a21')
+    await page.selectOption('#segment','7')
+    assert(await page.locator('#after').isHidden())
+    assert.equal(await page.inputValue('#after'),'stop')
     await page.tap('#dismiss')
   }
   assert.equal(downloads,1)
   assert.deepEqual(errors,[])
-  console.log('Pass · three touch sizes, selected connection preserved, one lazy directory request')
+  console.log('Pass · three touch sizes, selected connection preserved, all R8 transfers, one lazy directory request')
 }finally{
   await browser.close()
   await server.close()

@@ -3,6 +3,7 @@ import { Module, paint, seeded } from './art'
 import { clamp } from './road'
 import { type LinkKit, iron, mark, pi, sides } from './lantauLinkKit'
 import { north, yi, lantau, ma, tang, tanks, parkIsland } from './lantauLinkCoast'
+import { interchangeTerrace, pennyGrade, roadside } from './pennyBayLayout'
 
 const crown=new T.IcosahedronGeometry(.5,0)
 const brush=new T.OctahedronGeometry(.5,0)
@@ -52,7 +53,11 @@ export function shoreline(k:LinkKit,name:string,ring:number[][],hills:number[][]
   const rock=new T.Color('#8d897c'),r=k.random
   const m=new Module(),grove=new Module(),coast=new Module()
   const coords:number[]=[],colors:number[]=[]
-  const path=ring.map(([x,z])=>new T.Vector2(x,z))
+  // This is the southern tile of lantau-shore.json. Snap the old
+  // overview's two cut corners to the detailed north shore at z=6065.
+  const path=ring.map(([x,z])=>name==='Lantau'&&z===6070?
+    new T.Vector2(x===-2834?-2839.72:x,6065):new T.Vector2(x,z))
+  const penny=name==='Lantau'||name==='North Lantau · 0'
   const outline=path.map((a,i)=>{
     const b=path[(i+1)%path.length]
     const dx=b.x-a.x,dz=b.y-a.y
@@ -69,10 +74,11 @@ export function shoreline(k:LinkKit,name:string,ring:number[][],hills:number[][]
     if(name.startsWith('North Lantau')){
       const yard=z>7870&&z<8850&&road(x,z).d<185
       const shore=Math.sqrt(d2)
-      return new T.Vector3(x,yard?-.327:Math.max(-.47,Math.min(h,.46+.96*shore)),z)
+      const y=yard?-.327:Math.max(-.47,Math.min(h,.46+.96*shore))
+      return new T.Vector3(x,penny?pennyGrade(x,z,y):y,z)
     }
     const y=h<0?h:Math.min(h,.34+.695*Math.sqrt(d2))
-    return new T.Vector3(x,y,z)
+    return new T.Vector3(x,penny?pennyGrade(x,z,y):y,z)
   }
   function face(a:T.Vector3,b:T.Vector3,c:T.Vector3,color:T.Color){
     coords.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z)
@@ -81,8 +87,20 @@ export function shoreline(k:LinkKit,name:string,ring:number[][],hills:number[][]
   // Bisect the longest projected edge to preserve the coastline exactly
   // while adding enough interior samples for relief and road cuttings.
   const length=(a:T.Vector3,b:T.Vector3)=>sq(a.x-b.x)+sq(a.z-b.z)
+  function priority(a:T.Vector3,b:T.Vector3){
+    const d=length(a,b)
+    if(!penny||d<11*11)return d
+    if(d>32*32)return d+1024
+    const x=(a.x+b.x)*.5,z=(a.z+b.z)*.5
+    if(x< -3010||z<5340||z>6120)return d
+    // Decide from the edge alone so both adjacent faces use its midpoint.
+    const portal=x> -2440&&x< -2280&&z>5864&&z<5937
+    const lake=x> -2270&&z>5710&&z<5910
+    if(interchangeTerrace(x,z)||portal||lake||roadside(x,z).d<38)return d+1024
+    return d
+  }
   function subdivide(a:T.Vector3,b:T.Vector3,c:T.Vector3) {
-    const ab=length(a,b),bc=length(b,c),ca=length(c,a)
+    const ab=priority(a,b),bc=priority(b,c),ca=priority(c,a)
     if(Math.max(ab,bc,ca)>32*32){
       if(bc>ab&&bc>=ca)[a,b,c]=[b,c,a]
       else if(ca>ab&&ca>bc)[a,b,c]=[c,a,b]
@@ -96,6 +114,7 @@ export function shoreline(k:LinkKit,name:string,ring:number[][],hills:number[][]
     face(a,b,c,industrial?rock:palette[index])
     if(y<.34||industrial||r()>.42||Math.max(ab,bc,ca)<12*12)return
     if(name==='Ma Wan'&&x< -3298&&z<4571)return
+    if(penny&&z>5270&&z<6150&&(interchangeTerrace(x,z)||roadside(x,z).d<31))return
     const dist=road(x,z).d
     if(dist<29||dist>=285||dist>132&&r()>.59)return
     const size=4.1+r()*9.32
@@ -108,6 +127,10 @@ export function shoreline(k:LinkKit,name:string,ring:number[][],hills:number[][]
   for(const [a,b,c] of T.ShapeUtils.triangulateShape(path,[]))subdivide(pts[a],pts[c],pts[b])
   for(const [i,a] of pts.entries()){
     const b=pts[(i+1)%pts.length]
+    // These are clipping seams, not coast. The next tile and the resort
+    // pavement continue through them at a different local grade.
+    if(name==='Lantau'&&a.x===-1880&&b.x===-1880)continue
+    if(penny&&a.z===6065&&b.z===6065)continue
     const u=new T.Vector3(a.x,-5,a.z),v=new T.Vector3(b.x,-5,b.z)
     face(a,u,b,rock);face(b,u,v,rock)
     const len=a.distanceTo(b)

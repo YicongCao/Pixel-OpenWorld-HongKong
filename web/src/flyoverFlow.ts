@@ -35,6 +35,10 @@ export function streamCars(clock:number,s:number) {
       const q=distance(t+(i+(hash%101)*.0036)*interval)
       const end=lane===3?11985:lane===0?12160:14216
       if(q<1777||q>end||Math.abs(s-q)>391) continue
+      // Keep a gap in the outside lane for the westbound R8. Drop a
+      // complete trip at its source so trucks never vanish during a merge.
+      const westExit=clock+(roadTime(q)-roadTime(6720))/speed
+      if(lane===3&&westExit>621&&westExit<678)continue
       const available=lane===3?8:6
       const type=lane===3?6+hash%2:hash%available
       cars.push({...streamPose(q,lane),s:q,lane,id:i,type,dir,

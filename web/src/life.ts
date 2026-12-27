@@ -4,13 +4,14 @@ import { actor } from './actor'
 import { type Art, seeded, shade } from './art'
 import { ground } from './walk'
 import { showroomLevel } from './showroom'
+import { updateResortBus } from './resortBus'
 import { airportDisplay } from './airportCoach'
 import { flightStops } from './flyoverService'
 import { createBus, setDoors } from './bus'
 import { createKmb } from './kmb'
 import { createTaxi } from './taxi'
 import { type Game, facing, onboard, seats, taxis } from './journey'
-import { type Pose, type Vehicle, type Line, afterRun,nightService,openTop,title,services, timetable } from './transit'
+import { type Pose, type Vehicle, type Line, afterRun,nightService,openTop,isExpress,lines,title,services, timetable } from './transit'
 import {parasol} from './weather'
 import {deliveryTime} from './day.ts'
 import { stock } from './stock'
@@ -42,6 +43,11 @@ function busActor(scene: T.Object3D, art: Art, bus: T.Group) {
   return (v: Vehicle, cut: boolean, upstairs: boolean, operating:boolean,clock:number,rain:boolean) => {
     bus.visible=operating&&!afterRun(v)
     if(v.code==='A21')airportDisplay(bus,clock,flightStops[v.index+(v.parked?1:0)]?.name,rain)
+    if(v.code==='R8A'||v.code==='R8B'){
+      const outbound=v.code==='R8A'
+      const stops=lines[outbound?'r8a':'r8b'].stops
+      updateResortBus(bus,clock,stops[v.index+(v.parked?1:0)]?.name,rain,outbound?1:-1)
+    }
     move(v, v.meters)
     if (last !== v.doors) setDoors(bus, v.doors)
     last = v.doors
@@ -62,7 +68,7 @@ export function life(scene: T.Object3D, art: Art, actors: T.Object3D) {
   const cart = scene.getObjectByName('Manley House · daytime deliveries')!
   const crowd = passengers(scene, art)
   const vehicles = Object.fromEntries(services.map(line=>[line,busActor(scene,art,
-    openTop(line)||line==='a21' ? createBus(title(line)) : createKmb(line==='n2'?'長沙灣（蘇屋邨）':line==='s2'?'尖沙咀碼頭':undefined))])) as
+    openTop(line)||isExpress(line) ? createBus(title(line)) : createKmb(line==='n2'?'長沙灣（蘇屋邨）':line==='s2'?'尖沙咀碼頭':undefined))])) as
     Record<Line,ReturnType<typeof busActor>>
   const car = createTaxi()
   const drivers = taxis(0).map(() => vehicle(scene, art, car.clone(), false))

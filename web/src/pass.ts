@@ -1,10 +1,11 @@
+import {bbiLifts} from './lantauBBILayout'
 import {wanLift,wanRamps} from './wanChaiLayout'
 import {crossingFrom} from './sideStreets'
 import { catalogue } from './catalogue'
 import { beginRoute,breakPoints,onward,rangeOf,resumeRoute } from './leisure'
 import {nextRamps,star,elizabeth,hkcec,interchange} from './islandNetwork'
 import {austinCross} from './austinLayout'
-import {routes,centralHome,bayHome,expoHome,available as canStart,eastAustin} from './packages'
+import {routes,onwardBus,centralHome,bayHome,expoHome,available as canStart,eastAustin} from './packages'
 import {shopGate} from './haiphongLayout'
 import {icc,nathanGate} from './cityLayout'
 import {kowloonRamps} from './kowloonDriveLayout'
@@ -16,11 +17,21 @@ import './pass.css'
 import { book, cancel, cross, go, isOpen, lines, nearestCrossing, requestStop, seats, seafront, skipWait, waitSeconds, type Game, type Line } from './journey'
 import { manley, a1, jTop, linkNearby, marketGate, pier, ports, shore } from './harbourLayout'
 import { planWalk, distance } from './network'
-import { eastTst, validRide, gap, vehicleAt, waitPoint, title, openTop } from './transit'
+import { eastTst, validRide, gap, vehicleAt, waitPoint, title, openTop, isExpress } from './transit'
 
 export const el = (id: string) => document.getElementById(id)!
 const set = (id: string, text: string) => {
-  if (el(id).textContent !== text) el(id).textContent = text
+  const node=el(id)
+  if(node.textContent===text)return
+  // Keep a terminus name and its type legible on a two-column ticket.
+  const parts=(id==='origin'||id==='destination')&&text.match(/^(.{1,5})(巴士總站|巴士轉乘站|活動中心)$/u)
+  if(!parts){node.textContent=text;return}
+  const pieces=parts.slice(1).map(part=>{
+    const unit=document.createElement('i')
+    unit.textContent=part
+    return unit
+  })
+  node.replaceChildren(...pieces)
 }
 export function pass(get: () => Game, release: () => void) {
   const dialog = el('planner') as HTMLDialogElement
@@ -35,6 +46,8 @@ export function pass(get: () => Game, release: () => void) {
   const preset=el('preset') as HTMLSelectElement
   const railTo=el('railTo') as HTMLSelectElement
   const selectBox=(id:string)=>el(id) as HTMLSelectElement
+  const lantau=selectBox('lantau')
+  lantau.onchange=()=>select(lantau.value as Line)
   const sight=selectBox('sight'),range=selectBox('length'),period=selectBox('period')
   const finish=selectBox('finishAt'),append=selectBox('appendPlan')
   function endingsOfPlan(){
@@ -92,10 +105,12 @@ export function pass(get: () => Game, release: () => void) {
   })
   function refresh() {
     const ordinary=line==='n2'||line==='s2'
-    const tab=combined?'combo':walking?'onFoot':ordinary?'ordinary':openTop(line)?'h2':line
+    const tab=combined?'combo':walking?'onFoot':ordinary?'ordinary':openTop(line)?'h2':isExpress(line)?'a21':line
     for(const id of ['h2','kmb','ordinary','a21','onFoot','combo']) el(id).setAttribute('aria-pressed',String(tab===id))
     direction.hidden=tab!=='ordinary'
     if(ordinary) direction.value=line
+    lantau.hidden=tab!=='a21'
+    if(!lantau.hidden)lantau.value=line
     sight.hidden=tab!=='h2'
     if(!sight.hidden)sight.value=line
     preset.hidden=el('scope').hidden=finish.hidden=!combined
@@ -111,7 +126,7 @@ export function pass(get: () => Game, release: () => void) {
       const continuation=!append.hidden&&routes[Number(append.value)]
       if(continuation)chosen.push(...continuation.steps)
       const bus=chosen.find(s=>s.startsWith('!'))
-      if(!chosenSeat)seat=bus?.startsWith('!a21!')||get().rain?2:0
+      if(!chosenSeat)seat=bus?.startsWith('!a21!')||bus?.startsWith('!r8')||get().rain?2:0
       el('seatTitle').hidden=el('seats').hidden=!bus
       places.forEach((button,i)=>{
         button.textContent=(bus?.startsWith('!h')&&i<2?'露天':'有蓋')+' · '+seats[i].label
@@ -137,15 +152,16 @@ export function pass(get: () => Game, release: () => void) {
     const route = lines[line]
     const [from,to]=indices()
     const a = route.stops[from], b = route.stops[to]
-    const connection=b===star?'central':b===elizabeth?'bay':b===hkcec?'expo':b===eastTst?'tst':''
+    const connection=b===lines.a21.stops[2]?(line==='a21'?'eastBay':'cityBay'):
+      line.startsWith('r8')&&to===1?'park':line==='r8b'&&to===2?'terminal':b===star?'central':b===elizabeth?'bay':b===hkcec?'expo':b===eastTst?'tst':''
     after.hidden=!connection
     for(const option of after.options){
       option.hidden=option.disabled=option.value!=='stop' && (option.dataset.stop??'tst')!==connection
     }
     if(after.hidden || after.selectedOptions[0]?.disabled)after.value='stop'
     set('origin', a.name); set('originEn', a.en); set('destination', b.name); set('destinationEn', b.en)
-    if(!chosenSeat)seat=line==='a21'||get().rain?2:0
-    set('ticketLine', title(line)+'　單程')
+    if(!chosenSeat)seat=isExpress(line)||get().rain?2:0
+    set('ticketLine', title(line)+(line.startsWith('r8')?'　經迪欣湖':'　單程'))
     places.forEach((button,i) => {
       const open = openTop(line) && i < 2
       button.textContent = (open ? '露天' : '有蓋') + ' · ' + seats[i].label
@@ -187,7 +203,8 @@ export function pass(get: () => Game, release: () => void) {
       const [from,to]=indices()
       g.suspended=[]
       book(g,line,from,to,seat,departure.value as 'walk'|'start'|'next')
-      g.itinerary=after.value==='central'?[...centralHome]:after.value==='bay'?[...bayHome]:
+      g.itinerary=Object.hasOwn(onwardBus,after.value)?[...onwardBus[after.value]]:
+        after.value==='central'?[...centralHome]:after.value==='bay'?[...bayHome]:
         after.value==='expo'?[...expoHome]:after.value==='tml'?[...eastAustin]:after.value==='harbour' ? Object.keys(seafront) :
         after.value==='jordan' ? [...jordanTrip] : after.value==='round' ? [...jordanTrip,...returnTrip] : []
     }
@@ -197,7 +214,7 @@ export function pass(get: () => Game, release: () => void) {
   catalogue(select)
   el('h2').onclick=()=>select('h2')
   el('kmb').onclick=()=>select('kmb')
-  el('a21').onclick=()=>select('a21')
+  el('a21').onclick=()=>select(lantau.value as Line)
   el('ordinary').onclick=()=>select(direction.value as Line)
   el('onFoot').onclick=()=>{
     combined=false;walking=true
@@ -280,13 +297,13 @@ export function pass(get: () => Game, release: () => void) {
           .map((stop,index)=>({line,stop,index}))).find(q=>gap(p,waitPoint(q.stop))<4.4 && p.y>0)
         const arm=crossingFrom(p)
         const entrance=nearbyEntrance(g)
-        const ramp=[...kowloonRamps,...nextRamps,austinCross,wanLift]
+        const ramp=[...kowloonRamps,...nextRamps,austinCross,wanLift,...bbiLifts]
           .map(pair=>({pair,d:Math.min(...pair.map(pt=>distance(pt,p)))}))
           .filter(c=>c.d<1.65).sort((a,b)=>a.d-b.d)[0]?.pair
         if(ramp){
           const other=distance(ramp[0],p)<1.65?ramp[1]:ramp[0]
           const up=(other.y??.22)>p.y
-          prompt=ramp===wanLift?(up?'乘升降機上天橋':'乘升降機落街'):
+          prompt=bbiLifts.some(pair=>ramp===pair)?(up?'乘升降機到月台':'乘升降機到隧道'):ramp===wanLift?(up?'乘升降機上天橋':'乘升降機落街'):
             ramp===wanRamps[1]?(up?'乘扶手電梯上樓':'乘扶手電梯落樓'):up?'上樓':'落樓'
           interact=()=>go(g,other,false,prompt)
         }else if(arm){
@@ -307,6 +324,21 @@ export function pass(get: () => Game, release: () => void) {
         } else if(gap(p,a1)<4) {
           prompt='步行回廣東道'
           interact=()=>go(g,marketGate,false,'廣東道')
+        } else if(g.trips && isExpress(g.line) && p.y>0 && gap(p,route.stops[g.to])<6.2){
+          // The middle door is 4.46 units away from the boarding queue.
+          // Choose the connection from the actual arrival, not the first
+          // matching line at the shared kerb.
+          const name=g.line==='a21'
+            ?g.to===2?'青嶼轉車站 · 往樂園':g.to===7?'銀行中心廣場':''
+            :g.to===1?'迪欣湖':g.line==='r8b'?'迪士尼站 A':''
+          if(name){
+            prompt='步行往'+name
+            interact=()=>go(g,ports.get(name)!,false,name)
+          }else{
+            const index=g.line==='r8a'?2:g.to
+            prompt='A21　'+lines.a21.stops[index].name+' 上車'
+            interact=()=>show('a21',index)
+          }
         } else if(p.x>430 || p.z<-540){
           if(nearby){
             prompt=title(nearby.line)+'　'+nearby.stop.name+' 上車'
@@ -342,7 +374,7 @@ export function pass(get: () => Game, release: () => void) {
           } else if(route.stops[g.to]===icc){
             prompt='經圓方往 M+'
             interact=()=>go(g,ports.get('M+ 前地')!,false,'M+ 前地')
-          } else {
+          } else if(!isExpress(g.line)) {
             prompt = '步行回文利大廈'
             interact = () => go(g, {x:4.5,z:-2.8})
           }

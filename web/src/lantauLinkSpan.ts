@@ -110,7 +110,27 @@ function tower(k:LinkKit,s:number,stay:boolean) {
   const m=new Module(),offset=stay?13.81:14.156,top=stay?32.501:57.7
   const width=stay?3.169:3.976, depth=stay?4.442:5.383
   const beams=stay?[17.21]:[13.883,32.48,51.97]
+  const label=(stay?'Kap Shui Mun':'Tsing Ma')+' tower '+s
+  const front=new Module()
+  for(const y of [...beams,-8.69]){
+    const w=stay?2.875:3.656,h=y<0?4.887:stay?2.827:3.925
+    for(const d of sides){
+      // At the widest yaw the bottom Tsing Ma brace can also pass
+      // between the camera and the upper deck. Split it at mid-span.
+      const t=!stay&&d>0&&y===beams[0]?front:m
+      const half=offset-2.087/2,lip=offset-2.33/2
+      t.box('#b6b4a8',0,y,d*half/2,w,h,half)
+      t.box('#d0cabc',0,y+h/2,d*lip/2,w+.114,.152,lip)
+      t.box('#777e79',0,y-h/2,d*lip/2,w-.131,.188,lip)
+      t.box(concrete,0,y-h*.521,d*(offset-width/2-.357),w-.061,1.791,2.193,pi/4*d)
+      if(y>0){
+        t.box(bright,0,y,d*8.481,w+.044,h,.101)
+        t.box(k.lamps,0,y-h/2-.149,d*5.52,.627,.063,.356)
+      }
+    }
+  }
   for(const z of sides.map(d=>d*offset)){
+    const m=z>0?front:new Module()
     m.box(stone,0,-33.964,z,12.413,6.623,10.692)
     m.box(concrete,0,-29.469,z,9.227,3.813,8.671)
     m.box('#adafa3',0,(top-29.53)/2,z,depth,top+29.53,width-.702)
@@ -138,21 +158,20 @@ function tower(k:LinkKit,s:number,stay:boolean) {
     }
     m.pipe(iron,0,top+(stay?.817:3.163),z,.114,1.298)
     m.pipe(k.red,0,top+(stay?1.493:3.874),z,.313,.396)
+    const leg=k.place(m,label+' leg '+Math.sign(z),850,along(s))
+    const origin=mark(s,z)
+    // Treat each shaft separately. Only remove the one between the
+    // exterior camera and the moving coach. The opposite shaft, transverse
+    // head beams, stay fans and interior views keep their full silhouettes.
+    k.animate(({p,yaw,follow})=>{
+      if(!follow||!leg.visible)return
+      const dx=origin.x-p.x,dz=origin.z-p.z
+      const u=Math.cos(yaw),v=Math.sin(yaw)
+      const depth=dx*v+dz*u,lateral=dx*u-dz*v
+      if(depth>0&&depth<38&&Math.abs(lateral)<14.5)leg.visible=false
+    })
   }
-  for(const y of [...beams,-8.69]){
-    const w=stay?2.875:3.656,h=y<0?4.887:stay?2.827:3.925
-    m.box('#b6b4a8',0,y,0,w,h,2*offset-2.087)
-    m.box('#d0cabc',0,y+h/2,0,w+.114,.152,2*offset-2.33)
-    m.box('#777e79',0,y-h/2,0,w-.131,.188,2*offset-2.33)
-    for(const d of sides) {
-      m.box(concrete,0,y-h*.521,d*(offset-width/2-.357),w-.061,1.791,2.193,pi/4*d)
-      if(y>0){
-        m.box(bright,0,y,d*8.481,w+.044,h,.101)
-        m.box(k.lamps,0,y-h/2-.149,d*5.52,.627,.063,.356)
-      }
-    }
-  }
-  k.place(m,(stay?'Kap Shui Mun':'Tsing Ma')+' tower '+s,850,along(s))
+  k.place(m,label,850,along(s))
 }
 
 function cableStayed(k:LinkKit) {

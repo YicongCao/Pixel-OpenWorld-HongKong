@@ -1,5 +1,6 @@
 import {airBus} from './airportLayout.ts'
 import {flightPavements} from './flyoverService.ts'
+import {bbiLifts} from './lantauBBILayout.ts'
 import {wanLift} from './wanChaiLayout.ts'
 import {sideCrossings} from './sideStreets.ts'
 import { southCrossings } from './southLayout.ts'
@@ -72,6 +73,7 @@ chain(...austinPath.slice(4))
 for(const [a,b] of sideCrossings)join(a,b,'signal')
 for(const [a,b] of southCrossings)join(a,b,'signal')
 for(const path of nextPaths)chain(...path)
+for(const lift of bbiLifts)join(...lift,'lift')
 join(...wanLift,'lift')
 join(airBus,flightPavements[0][1])
 join(flightPavements[6].at(-1)!,nathanPoint(-1000,false))

@@ -56,6 +56,16 @@ const toBlueHouse=['太原街','交加街','灣仔街市','藍屋']
 const viaSouthorn=['修頓場館','修頓遊樂場','修頓看台','盧押道','和昌大押']
 const backFromLee=['利東街','灣仔站 D','@WAC-D',...railHome]
 const a21=(a:number,b=7)=>busLeg('a21',lines.a21.stops[a],lines.a21.stops[b])
+const shuttle=(line:'r8a'|'r8b',a=0,b=2)=>busLeg(line,lines[line].stops[a],lines[line].stops[b])
+const toBay=['青嶼轉車站 · 往樂園',shuttle('r8b')]
+const toCity=[shuttle('r8a'),a21(2),'銀行中心廣場']
+export const onwardBus:Record<string,string[]>={
+  resort:toBay,
+  lake:['青嶼轉車站 · 往樂園',shuttle('r8b',0,1),'迪欣湖'],
+  kowloon:[a21(2),'銀行中心廣場'],
+  garden:['迪欣湖'],
+  station:['迪士尼站 A'],
+}
 const boardAirport=['T1 落客區','機場巴士總站',a21(0),'銀行中心廣場']
 const fromArgyle=['女人街','旺角站 D3','@MOK-D3','>WAC','^WAC-A3',...viaSouthorn,...backFromLee]
 export const routes=[
@@ -157,6 +167,18 @@ export const routes=[
     steps:[a21(2),'銀行中心廣場','旺角站 E2','@MOK-E2',...railHome]},
   {title:'深旺道 → 旺角中心 → 女人街',summary:'A21 · 荔枝角道 · 通菜街',start:waitPoint(lines.a21.stops[3]),
     steps:[a21(3,6),'惠豐中心','女人街',...marketHome]},
+  {title:'機場 → 迪士尼 → 西九',summary:'A21 · 行人隧道 · R8 · 迪士尼綫 · H2',start:a1,
+    steps:[...toCentral,...toHongKong,...toAirport,'T1 落客區','機場巴士總站',a21(0,2),...toBay,'迎樂路廣場',...fromResort,...viaKowloon,...fromICC]},
+  {title:'迪士尼 → 青嶼幹線 → 旺角',summary:'迪士尼綫 · R8 · A21 · 荃灣綫',start:a1,
+    steps:[...toCentral,...toHongKong,...toResort,...toCity,'旺角站 E2','@MOK-E2',...railHome]},
+  {title:'迪欣湖 → 青馬大橋 → 灣仔',summary:'R8 · A21 · 女人街 · 利東街',start:waitPoint(lines.r8a.stops[1]),
+    steps:['迪欣湖','迪欣湖巴士站',shuttle('r8a',1),a21(2),'銀行中心廣場',...fromArgyle]},
+  {title:'迪士尼 → 迪欣湖 → 迎樂路',summary:'R8 · 迪欣湖活動中心 · 幻想道',start:disA,
+    steps:['迪士尼巴士總站',shuttle('r8a',0,1),'迪欣湖','迪士尼公共運輸交匯處','迎樂路廣場']},
+  {title:'青嶼轉車站 → 迪欣湖',summary:'行人隧道 · R8 · 湖畔',start:waitPoint(lines.a21.stops[2]),
+    steps:['青嶼轉車站 · 往樂園',shuttle('r8b',0,1),'迪欣湖']},
+  {title:'迪欣湖 → 迪士尼站',summary:'迪欣路 · R8 · 迎樂路',start:waitPoint(lines.r8b.stops[1]),
+    steps:[shuttle('r8b',1),'迪士尼站 A','迎樂路廣場']},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

@@ -70,3 +70,5 @@
 湾仔分为[修顿、站口与和昌大押](wan-chai.md)、[莊士敦道电车](wan-tram.md)、[太原街、街市、蓝屋与利东街](wan-market.md)。
 
 [机场巴士](airport-bus.md)分列八个站点与车门偏差，链接[车厢](airport-coach.md)、[口岸](hzmb-port.md)、[青屿干线](lantau-link.md)、[长青隧道](cheung-tsing.md)、[货柜码头与九龙](flyover-city.md)。
+
+[R8](resort-bus.md)保留经迪欣湖的日间走法、站点偏差和消防局依据，另见[巴士车厢](resort-coach.md)、[青屿转乘站](lantau-bbi.md)与[竹篙湾](penny-bay.md)。

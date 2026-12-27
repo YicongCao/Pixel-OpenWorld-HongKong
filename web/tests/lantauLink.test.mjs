@@ -136,3 +136,34 @@ test('Cheung Tsing · 5.5 m clear in both tubes, including portal signals and th
   scene.traverseVisible(o=>{if(o.isMesh)ray.intersectObject(o,false,cover)})
   assert(cover.some(hit=>hit.object.parent.name.includes('roof')&&hit.distance>2.5&&hit.distance<5))
 })
+
+test('all four towers keep the coach visible in follow mode and both shafts in the window view',async()=>{
+  const {scene,update}=await link()
+  const {flightPose}=await import('../src/flyoverService.ts')
+  const ray=new Raycaster(),point=new Vector3(),dir=new Vector3()
+  for(const s of [7414.6,7599.3,8130.9,8751.7]){
+    const label='Link · '+(s<7700?'Kap Shui Mun':'Tsing Ma')+' tower '+s
+    const near=scene.getObjectByName(label+' leg 1'),far=scene.getObjectByName(label+' leg -1')
+    const beam=scene.getObjectByName(label)
+    for(let offset=-22;offset<=22;offset+=.33){
+      const bus=flightPose(s+offset)
+      for(const orbit of [-Math.PI/9,0,Math.PI/9])for(const seat of [-4,4]){
+        const yaw=bus.yaw+orbit
+        const p=local(bus,seat,.85)
+        update(p,yaw,100,15,false,true)
+        assert(far.visible&&beam.visible)
+        dir.set(Math.sin(yaw),.4663,Math.cos(yaw)).normalize()
+        for(const x of [-4.83,0,4.83]){
+          const side=local(bus,x,0)
+          ray.set(point.set(side.x,bus.y+2.85,side.z),dir)
+          ray.far=34
+          for(const group of [near,far,beam])group.traverseVisible(o=>{
+            if(o.isMesh)assert(!ray.intersectObject(o,false).length,group.name+' at '+offset+', '+orbit+', '+seat+', '+x)
+          })
+        }
+      }
+      update(bus,bus.yaw-Math.PI/2,100,15,false,false)
+      assert(near.visible&&far.visible&&beam.visible)
+    }
+  }
+})

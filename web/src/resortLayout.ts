@@ -32,15 +32,16 @@ export const fantasyWalk=[carParkWalk.at(-1)!,pt(-1866.94,5566.52),pt(-1916.5,56
   pt(-1919.59,5660.45),pt(-1943.29,5702.08),pt(-1948.93,5712.12),pt(-1967.37,5745.37),
   pt(-1967.33,5750.51),pt(-1962.98,5761.12)]
 export const tunnelWalk=[pt(-1961.45,5784.41,-3.42),pt(-1971.11,5794.48,-3.42)]
-export const approachWalk=[pt(-1965.71,5806.7),pt(-1968.37,5812.49),pt(-1978.12,5810.89),
-  pt(-1979.2,5817.69),pt(-1979.08,5825.39),pt(-1977.38,5832.65),pt(-1980.33,5836.54),
+export const approachWalk=[pt(-1965.71,5806.7),pt(-1966.88,5809.91),pt(-1976.41,5808.11),
+  pt(-1979.08,5825.39),pt(-1977.38,5832.65),pt(-1980.33,5836.54),
   pt(-1987.38,5836.49),pt(-1992.88,5838.54),pt(-1997.48,5845.82),disLake]
+export const driveCrossing:[ResortNode,ResortNode]=[approachWalk[2],approachWalk[3]]
 export const lakeWalk=[pt(-2007.19,5814.02),pt(-2006.32,5821.06),pt(-2009.26,5828.31),disLake,
   pt(-2019.13,5853),pt(-2023.97,5862.01),pt(-2026.51,5864.56)]
 export const resortPaths:ResortNode[][]=[
   stationWalk,gardenWalk,fountainWalk,hubWalk,interchangeWalk,westWalk,carParkWalk,fantasyWalk,
-  tunnelWalk,approachWalk,lakeWalk,[start,atDis(-27.76,5.27),west,junction],
-  [bus,atDis(-75,-24.6)],[taxi,atDis(-86,23.49)],[hotel,atDis(-64,49.05)],
+  tunnelWalk,approachWalk.slice(0,3),lakeWalk,[start,atDis(-27.76,5.27),west,junction],
+  approachWalk.slice(3),[bus,atDis(-75,-24.6)],[taxi,atDis(-86,23.49)],[hotel,atDis(-64,49.05)],
 ]
 export const resortRamps:[ResortNode,ResortNode][]=[
   [fantasyWalk.at(-1)!,tunnelWalk[0]],[tunnelWalk[1],approachWalk[0]],

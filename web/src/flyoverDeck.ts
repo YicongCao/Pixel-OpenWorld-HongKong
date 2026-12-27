@@ -9,8 +9,7 @@ type Cross=ReturnType<typeof streetSection>
 const white='#fcf4dc', stone='#b9b8ac', grey='#818789', blue='#485467', gold='#edac42'
 const bridge=(s:number)=>s>=7020&&s<9650
 const bore=(s:number)=>s>=9714&&s<10445
-export function flyoverDeck(scene:T.Group) {
-  const material=tarmac()
+export function flyoverDeck(scene:T.Group,material=tarmac()) {
   const top=new T.Group()
   scene.add(top)
   function construct(start:number){
@@ -53,6 +52,11 @@ export function flyoverDeck(scene:T.Group) {
             const p=a.at(x+u/2)
             fine.box('#887469',p.x,a.y+.221,p.z,.018,.008,Math.abs(u),0,a.yaw)
           }
+        }else if(l&&s>6328&&s<6480||!l&&(s>6277&&s<6423||s>6714&&s<6788)){
+          // Painted merge nose. Keep the links driveable through both
+          // junctions and the westbound interchange exit.
+          if(s%9<3)line(white,x-sign*.33,y-sign*.33,.153)
+          continue
         }else if(!bridge(s)&&!inside&&s>316&&!(s>1079&&s<1514)){
           const w=.27*sign
           skin(stone,x,x+w,.421,y,y+w)
@@ -102,10 +106,19 @@ export function flyoverDeck(scene:T.Group) {
     return {s,p:streetSection(Math.min(roadEnd,s+96)),built:undefined as undefined|ReturnType<typeof construct>}
   })
   const point=new T.Vector3()
-  return (p:{x:number,y?:number,z:number},range:number)=>{
+  return (p:{x:number,y?:number,z:number},range:number,approach=0)=>{
+    let budget=approach>range?1:0
     point.set(p.x,p.y??0,p.z)
     for(const cell of cells){
-      if(!cell.built&&Math.hypot(p.x-cell.p.x,p.z-cell.p.z)>range+142)continue
+      if(!cell.built){
+        const radius=Math.hypot(p.x-cell.p.x,p.z-cell.p.z)
+        if(radius>range+142){
+          // Build at most one distant road cell per frame while boarding.
+          // This never delays a cell needed by the current camera.
+          if(!budget||radius>approach+142)continue
+          budget--
+        }
+      }
       const {obj,box,near}=cell.built??=construct(cell.s)
       const dist=box.distanceToPoint(point)
       obj.visible=dist<range

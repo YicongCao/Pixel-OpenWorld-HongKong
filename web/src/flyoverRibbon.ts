@@ -1,16 +1,18 @@
 import * as T from 'three'
 import { paint,repeated,seeded } from './art'
-import type { streetSection } from './flyoverSection'
+import type {Point} from './road'
 
-type Sample=ReturnType<typeof streetSection>
+type Sample={s:number,y:number,at:(v:number)=>Point}
 const palette=new Map<string,T.Color>()
 export function tarmac(){
   const rand=seeded(803),map=paint(256,256,c=>{
-    for(let i=0;i<65536;i++){
-      const v=213+rand()*42
-      c.fillStyle='rgb('+v+','+v+','+v+')'
-      c.fillRect(i%256,Math.floor(i/256),1,1)
+    const pixels=c.createImageData(256,256)
+    for(let i=0;i<pixels.data.length;i+=4){
+      const v=Math.round(213+rand()*42)
+      pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=v
+      pixels.data[i+3]=255
     }
+    c.putImageData(pixels,0,0)
     for(let i=0;i<420;i++){
       c.fillStyle=i%2?'#31324120':'#dee4e41b'
       c.fillRect(rand()*256,rand()*256,2+rand()*7,1+rand())

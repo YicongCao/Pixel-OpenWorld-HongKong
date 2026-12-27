@@ -1,3 +1,4 @@
+import {checkStreet} from './street-pixels.mjs'
 import assert from 'node:assert/strict'
 import {sampleTour} from './sample-tour.mjs'
 import {manley,ports} from '../src/harbourLayout.ts'
@@ -41,6 +42,7 @@ await sampleTour('mong-kok',async({page,begin,shot,read,until,resumeSampling})=>
   await shot('escalator','phase==="ramp"&&y>1')
   await page.click('#pause')
   const saved=await read()
+  await checkStreet(page,"THE FOREST before saving")
   await page.click('#save')
   await page.reload({waitUntil:'networkidle'})
   await page.click('#pause')
@@ -51,6 +53,7 @@ await sampleTour('mong-kok',async({page,begin,shot,read,until,resumeSampling})=>
   assert.deepEqual(saved.p,restored.p)
   assert.deepEqual(saved.waypoints,restored.waypoints)
   assert.deepEqual(saved.itinerary,restored.itinerary)
+  await checkStreet(page,"THE FOREST after loading")
   await resumeSampling()
   await page.click('#resume')
   await shot('garden',done)

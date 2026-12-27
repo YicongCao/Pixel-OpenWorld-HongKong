@@ -1,3 +1,4 @@
+import { sharedHighway } from './resortDriveLayout'
 import { cutCover } from './flyoverSection'
 import { tunnelAmount } from './crossHarbourLayout'
 import {clockFace,hours,periods,period,setHour} from './day'
@@ -64,17 +65,27 @@ async function start() {
     }
     button(id).onlostpointercapture = () => keys.delete(key)
   }
-  const restore = () => {
-    const data=localStorage.getItem(slot)
-    if (!data) throw new Error('未有存檔')
-    game=decode(data)
-    dayLabels()
-  }
+  // A private embedded preview can deny access even to the storage getter.
+  // Keep only the last explicit save in memory and tell the player its lifetime.
+  let sessionSave:string|undefined
   const remember = (write:boolean) => {
     try {
-      if(write) localStorage.setItem(slot,encode(game))
-      else restore()
-      button('memory').textContent=write?'行程已儲存在此瀏覽器':'已讀取行程'
+      if(write){
+        const data=encode(game)
+        try {
+          localStorage.setItem(slot,data)
+          sessionSave=undefined
+        } catch {
+          sessionSave=data
+        }
+        button('memory').textContent=sessionSave?'行程已暫存，刷新或關閉頁面後失效':'行程已儲存在此瀏覽器'
+      }else{
+        const data=sessionSave??localStorage.getItem(slot)
+        if(!data)throw new Error('未有存檔')
+        game=decode(data)
+        dayLabels()
+        button('memory').textContent=sessionSave?'已讀取暫存行程':'已讀取行程'
+      }
     } catch (e) {
       button('memory').textContent=e instanceof Error && !(e instanceof DOMException) ? e.message : '此瀏覽器無法使用本機存檔'
     }
@@ -159,7 +170,8 @@ async function start() {
       ticket.update(game)
       const tunnel=onboard(game)&&(game.line==='h2'||game.line==='h2k')?tunnelAmount(p.x,p.z):
         onboard(game)&&game.line==='a21'?cutCover(stats.a21.s??0):0
-      sound.update({ ...stats,highway:game.line==='a21'&&game.phase==='seated'?stats.a21.s:undefined, clock:game.clock, hour:game.hour, day:game.day, rain:game.rain, tunnel, wet:game.rainAmount, dt, time: game.time, listener: p, paused, rail:game.rail,
+      const highway=game.rail?undefined:sharedHighway(p,game.line,game.phase==='seated'?stats[game.line].s:undefined)
+      sound.update({ ...stats,highway, clock:game.clock, hour:game.hour, day:game.day, rain:game.rain, tunnel, wet:game.rainAmount, dt, time: game.time, listener: p, paused, rail:game.rail,
         seat: !onboard(game) ? 'street' : p.y-stats[game.line].y < 2 || stats.lens === 'lower' ? 'lower' : isOpen(game) ? 'open' : 'upper',
         walking: p.moving, distance: p.distance, buses: services.map(line=>{
           const v=stats[line]

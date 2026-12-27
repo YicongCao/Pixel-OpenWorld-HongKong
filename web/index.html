@@ -73,7 +73,7 @@
       <div class="path"><i></i><strong id="ticketLine"></strong><i></i></div>
     </div>
     <section>
-      <div class="choice" id="services"><button id="h2">觀光</button><button id="kmb">271 九巴</button><button id="ordinary">2 九巴</button><button id="a21">A21</button><button id="combo">聯程</button><button id="onFoot">步行</button></div>
+      <div class="choice" id="services"><button id="h2">觀光</button><button id="kmb">271 九巴</button><button id="ordinary">2 九巴</button><button id="a21">A21 / R8</button><button id="combo">聯程</button><button id="onFoot">步行</button></div>
       <button id="resumeTrip" hidden></button>
       <select id="sight" aria-label="觀光路線">
         <option value="h2">H2　半島酒店 → 中環碼頭</option>
@@ -81,6 +81,11 @@
         <option value="h2k">H2K　尖東站 → 伊利莎伯大廈 · 夜遊</option>
         <option value="h3">H3　海洋公園 → 赤柱警署</option>
         <option value="h4">H4　赤柱警署 → 海洋公園</option>
+      </select>
+      <select id="lantau" hidden aria-label="大嶼山巴士">
+        <option value="a21">A21　機場 → 旺角</option>
+        <option value="r8a">R8　迪士尼 → 青嶼幹線</option>
+        <option value="r8b">R8　青嶼幹線 → 迪士尼</option>
       </select>
       <select id="direction" hidden aria-label="行車方向"><option value="n2">2　北行 · 往蘇屋</option><option value="s2">2　南行 · 往尖沙咀碼頭</option></select>
       <div class="filters" id="scope" hidden>
@@ -99,7 +104,12 @@
       <select id="after" aria-label="落車後"><option value="stop">下車後自由行走</option><option value="harbour">經 J 出口、海濱、天星碼頭步行至 A1</option><option value="jordan">轉荃灣綫往佐敦，步行至德成街</option><option value="round">往返佐敦，經 A1 回廣東道</option><option value="tml">轉屯馬綫往柯士甸</option>
         <option data-stop="central" value="central">經七號碼頭，搭荃灣綫回廣東道</option>
         <option data-stop="bay" value="bay">經銅鑼灣站、金鐘回廣東道</option>
-        <option data-stop="expo" value="expo">經灣仔站、金鐘回廣東道</option></select>
+        <option data-stop="expo" value="expo">經灣仔站、金鐘回廣東道</option>
+        <option data-stop="eastBay" value="lake">過行人隧道，轉 R8 到迪欣湖</option>
+        <option data-stop="eastBay" value="resort">過行人隧道，轉 R8 到迪士尼</option>
+        <option data-stop="cityBay" value="kowloon">同站轉 A21 到旺角</option>
+        <option data-stop="park" value="garden">步行到迪欣湖</option>
+        <option data-stop="terminal" value="station">步行到迪士尼站 A</option></select>
       <button id="start" >出發</button>
     </section>
   </dialog>

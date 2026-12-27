@@ -5,7 +5,7 @@ import * as T from 'three'
 import { Module, type Art, label, paint, print, repeated, seeded } from './art'
 import { ground as g } from './walk'
 import { eastTst } from './transit'
-import { jTop, northTrees, passageY, southLift, southTrees } from './harbourLayout'
+import { harbourBelow, jTop, northTrees, passageY, southLift, southTrees } from './harbourLayout'
 import { stopPole, vegetation } from './avenue'
 import { lamp, railing } from './furniture'
 import { haiphong } from './haiphong'
@@ -249,7 +249,5 @@ export function harbour(world:T.Group, below:T.Group, art:Art) {
 // A double-decker below sea level stays in the same road scene. Only the
 // J and F pedestrian access routes use the underground cutaway.
 export function undergroundPassage(g:Game) {
-  const {p,phase}=g
-  return (phase==='lift'&&p.x<300)||(p.z>-325 && p.z<290 && p.x<300 &&
-    (p.y<.2 || phase==='ramp'))
+  return harbourBelow(g.p,g.phase)
 }

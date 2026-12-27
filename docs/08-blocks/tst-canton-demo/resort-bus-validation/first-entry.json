@@ -1,0 +1,217 @@
+[
+  {
+    "id": "before",
+    "browser": "159.0.8154.113",
+    "frames": 3604,
+    "stats": [
+      {
+        "phase": "ramp",
+        "frames": 1006,
+        "peak": 16.8,
+        "slow": 0
+      },
+      {
+        "phase": "approach",
+        "frames": 1301,
+        "peak": 149.9,
+        "slow": 1
+      },
+      {
+        "phase": "foot",
+        "frames": 1,
+        "peak": 16.7,
+        "slow": 0
+      },
+      {
+        "phase": "queue",
+        "frames": 393,
+        "peak": 100,
+        "slow": 0
+      },
+      {
+        "phase": "boarding",
+        "frames": 470,
+        "peak": 16.8,
+        "slow": 0
+      },
+      {
+        "phase": "seated",
+        "frames": 433,
+        "peak": 33.4,
+        "slow": 0
+      }
+    ]
+  },
+  {
+    "id": "warm",
+    "browser": "159.0.8154.113",
+    "frames": 3604,
+    "stats": [
+      {
+        "phase": "ramp",
+        "frames": 1005,
+        "peak": 16.8,
+        "slow": 0
+      },
+      {
+        "phase": "approach",
+        "frames": 1305,
+        "peak": 16.8,
+        "slow": 0
+      },
+      {
+        "phase": "foot",
+        "frames": 1,
+        "peak": 16.6,
+        "slow": 0
+      },
+      {
+        "phase": "queue",
+        "frames": 395,
+        "peak": 50,
+        "slow": 0
+      },
+      {
+        "phase": "boarding",
+        "frames": 470,
+        "peak": 16.8,
+        "slow": 0
+      },
+      {
+        "phase": "seated",
+        "frames": 428,
+        "peak": 133.3,
+        "slow": 1
+      }
+    ]
+  },
+  {
+    "id": "ready",
+    "browser": "159.0.8154.113",
+    "frames": 3607,
+    "stats": [
+      {
+        "phase": "ramp",
+        "frames": 1005,
+        "peak": 16.8,
+        "slow": 0
+      },
+      {
+        "phase": "approach",
+        "frames": 1303,
+        "peak": 50,
+        "slow": 0
+      },
+      {
+        "phase": "foot",
+        "frames": 1,
+        "peak": 16.7,
+        "slow": 0
+      },
+      {
+        "phase": "queue",
+        "frames": 394,
+        "peak": 66.7,
+        "slow": 0
+      },
+      {
+        "phase": "boarding",
+        "frames": 470,
+        "peak": 16.8,
+        "slow": 0
+      },
+      {
+        "phase": "seated",
+        "frames": 434,
+        "peak": 16.8,
+        "slow": 0
+      }
+    ]
+  },
+  {
+    "id": "gold",
+    "browser": "159.0.8154.113",
+    "frames": 3610,
+    "stats": [
+      {
+        "phase": "ramp",
+        "frames": 1006,
+        "peak": 16.8,
+        "slow": 0
+      },
+      {
+        "phase": "approach",
+        "frames": 1305,
+        "peak": 16.8,
+        "slow": 0
+      },
+      {
+        "phase": "foot",
+        "frames": 1,
+        "peak": 16.7,
+        "slow": 0
+      },
+      {
+        "phase": "queue",
+        "frames": 394,
+        "peak": 66.7,
+        "slow": 0
+      },
+      {
+        "phase": "boarding",
+        "frames": 470,
+        "peak": 16.8,
+        "slow": 0
+      },
+      {
+        "phase": "seated",
+        "frames": 434,
+        "peak": 16.8,
+        "slow": 0
+      }
+    ]
+  },
+  {
+    "id": "last",
+    "browser": "159.0.8154.113",
+    "frames": 3610,
+    "stats": [
+      {
+        "phase": "ramp",
+        "frames": 1006,
+        "peak": 16.8,
+        "slow": 0
+      },
+      {
+        "phase": "approach",
+        "frames": 1304,
+        "peak": 33.3,
+        "slow": 0
+      },
+      {
+        "phase": "foot",
+        "frames": 1,
+        "peak": 16.6,
+        "slow": 0
+      },
+      {
+        "phase": "queue",
+        "frames": 395,
+        "peak": 50,
+        "slow": 0
+      },
+      {
+        "phase": "boarding",
+        "frames": 470,
+        "peak": 16.8,
+        "slow": 0
+      },
+      {
+        "phase": "seated",
+        "frames": 434,
+        "peak": 16.8,
+        "slow": 0
+      }
+    ]
+  }
+]

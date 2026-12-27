@@ -33,3 +33,7 @@
 ## 机场至旺角
 
 [机场巴士](airport-bus.json)、[沿岸](lantau-shore.json)、[货柜码头与街面](flyover-city.json)使用同一投影。见[来源与误差](../../../references/blocks/tst-canton-demo/airport-bus.md)。在根目录依次运行 `python scripts/build_airport_bus.py hk.pbf --check`、`python scripts/build_lantau_shore.py hk.pbf --check`、`python scripts/build_flyover_city.py hk.pbf --check`，需匹配 SHA256 的外部快照、osmium、pyproj 与 shapely。保持 --check 只验证，去掉后只更新对应 JSON。
+
+## 青屿干线至迪士尼巴士总站
+
+[R8 行车线](resort-bus.json)、[沿街轮廓](resort-verges.json)、[竹篙湾交通与景物](penny-bay.json)共用 A21 投影与香港 PBF 快照。见[来源与车门偏差](../../../references/blocks/tst-canton-demo/resort-bus.md)。在根目录按顺序执行 `python scripts/build_resort_bus.py hk.pbf --check`、`python scripts/build_resort_verges.py hk.pbf --check`、`python scripts/build_penny_bay.py hk.pbf --check`。依赖同上，去掉 --check 仅更新各自 JSON。竹篙湾还会核对前一步的 R8 路线输入。

@@ -1,12 +1,15 @@
 import { lines, newGame, onboard, type Game, seats } from './journey.ts'
 import { edgeOf, stations } from './rail.ts'
-import { waitPoint, type Point } from './road.ts'
+import { gap, waitPoint, type Point } from './road.ts'
+import { planWalk, type Node } from './network.ts'
+import { approachWalk, driveCrossing } from './resortLayout.ts'
+import { inCrossing } from './sideStreets.ts'
 import { timetable } from './transit.ts'
 import { walkable } from './walk.ts'
 import { portals, stationExits } from './transfer.ts'
 
 export const slot = 'hk.walk.saved'
-const version = '4.1'
+const version = '4.2'
 const format = (g:Game)=>lines[g.line].stops.map(p=>p.id).join('/')
 const modes = ['rail','foot','approach','signal','crossing','ramp','lift','queue','boarding','seated','leaving']
 const railModes = ['hall','queue','gateIn','toPlatform','down','platform','waiting','boarding',
@@ -24,13 +27,43 @@ export function encode(g:Game) {
   return JSON.stringify({version,route:format(g),fallback,game:g})
 }
 
+// 4.1 allowed free walking across the old Inspiration Lake access road.
+// Only move a walker if that pavement disappeared. An active ramp must
+// finish at its own landing before the new signalled route takes over.
+function migrateLake(g:Game) {
+  if(g.phase!=='foot'&&g.phase!=='approach'&&g.phase!=='ramp')return
+  const affected=({x,z,y=.22}:Node)=>x>=-1981&&x<=-1964&&z>=5805&&z<=5827&&
+    Math.abs(y-.22)<.01&&(!walkable(x,z,y)||inCrossing(x,z))
+  const moving=g.phase!=='foot', ramp=g.phase==='ramp'
+  const displaced=!ramp&&affected(g.p)
+  if(!displaced&&(!moving||!g.waypoints.some(affected)))return
+  const landing=(p:Node)=>approachWalk.slice(0,4).reduce((a,b)=>gap(a,p)<gap(b,p)?a:b)
+  const end=g.waypoints.at(-1)
+  if(displaced){
+    const [near,far]=driveCrossing
+    const road=g.p.z>near.z&&g.p.z<far.z&&g.p.x<near.x+1.5
+    Object.assign(g.p,road&&moving&&end?(end.z>=far.z?near:far):landing(g.p))
+  }
+  if(!moving||!end)return
+  const keep=ramp?[g.waypoints[0]]:[]
+  const path=planWalk(keep[0]??g.p,affected(end)?landing(end):end)
+  if(path.length)g.waypoints=[...keep,...path]
+  else {
+    g.waypoints=keep
+    if(!ramp)g.phase='foot'
+    g.itinerary=[]
+    g.board=g.express=false
+    g.error='步道已更新，請重新選擇目的地'
+  }
+}
+
 export function decode(data:string):Game {
   let save
   try {save=JSON.parse(data)} catch {throw new Error('無法識別存檔')}
   const g=save?.game as Game
   if(!g || !Object.hasOwn(lines,g.line)) throw new Error('無法識別存檔')
   const line=lines[g.line]
-  if(save.version!==version || save.route!==format(g)) {
+  if((save.version!==version&&save.version!=='4.1') || save.route!==format(g)) {
     const fresh=newGame(), stop=line.stops.find(p=>p.id===save.fallback)
     const exit=String(save.fallback).split('MTR:')[1]
     const p=stop ? waitPoint(stop) : portals[exit]?.point
@@ -59,5 +92,6 @@ export function decode(data:string):Game {
       (!['hall','exit'].includes(r.phase) && !edgeOf(r)))) ||
     (['approach','crossing','signal','ramp','lift'].includes(g.phase) && !g.waypoints.length))
     throw new Error('存檔不完整')
+  if(save.version==='4.1')migrateLake(g)
   return g
 }

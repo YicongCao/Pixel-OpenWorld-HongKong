@@ -100,3 +100,23 @@ test('canvases, clerks, visitors respond to opening, rain and time',async()=>{
   assert.ok(evening>morning&&evening>run(18,true,6))
   assert.equal(update({x:0,z:0},0,20,12,false,3),0)
 })
+
+test('only the J ramp, waterfront lift and Austin subway switch out the surface',async()=>{
+  const {harbourBelow,jTop,jLower,southLift,liftBottom}=await import('../src/harbourLayout.ts')
+  const {austinCross,austinPath}=await import('../src/austinLayout.ts')
+  const {unpaidPath}=await import('../src/unpaidLayout.ts')
+  const {nextRamps}=await import('../src/islandNetwork.ts')
+  const {kowloonRamps}=await import('../src/kowloonDriveLayout.ts')
+  const {bbiLifts}=await import('../src/lantauBBILayout.ts')
+  const {wanLift}=await import('../src/wanChaiLayout.ts')
+  for(let j=0;j<=40;j++){
+    for(const [a,b] of [[jTop,jLower],austinCross])assert(harbourBelow(step(a,b,j/40),'ramp'))
+    assert(harbourBelow(step(southLift,liftBottom,j/40),'lift'))
+    for(const [a,b] of [...nextRamps,...kowloonRamps])assert(!harbourBelow(step(a,b,j/40),'ramp'))
+    for(const [a,b] of [...bbiLifts,wanLift])assert(!harbourBelow(step(a,b,j/40),'lift'))
+  }
+  for(const p of [...austinPath.slice(0,4),...unpaidPath,liftBottom,jLower]){
+    assert(harbourBelow(p,'foot'),JSON.stringify(p))
+    assert(!harbourBelow({...p,y:.22},'foot'))
+  }
+})
