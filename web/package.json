@@ -24,7 +24,10 @@
     "wan-chai": "node tests/wan-chai.mjs",
     "lantau": "node tests/lantau.mjs",
     "day-trip": "node tests/day-trip.mjs",
-    "day-soak": "node tests/day-soak.mjs"
+    "day-soak": "node tests/day-soak.mjs",
+    "daylight": "node tests/daylight.mjs",
+    "solar-views": "node tests/solar-views.mjs",
+    "street-soak": "node tests/street-soak.mjs"
   },
   "dependencies": {
     "three": "0.188.0"

@@ -1,3 +1,4 @@
+import { nightfall } from './solar.ts'
 import * as T from 'three'
 import { type Art, Module } from './art'
 import { actor } from './actor'
@@ -41,7 +42,7 @@ export function wanTram(scene:T.Object3D,art:Art){
         !(g.name.startsWith('Tram · gantry')&&ray.intersectsBox(bounds))&&
         !(g.name.includes('island canopy')&&foot.intersectsBox(bounds))
     }
-    const dusk=hour<6?1:T.MathUtils.smoothstep(hour,17,18.7)
+    const dusk=nightfall(hour)
     lights.color.copy(daylight).lerp(warm,dusk).multiplyScalar(.75+dusk*1.27)
     const state=wanTramState(time)
     let n=east(state.east,yaw,gap(state.east,p)<59)+west(state.west,yaw,gap(state.west,p)<59)

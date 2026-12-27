@@ -1,3 +1,4 @@
+import {clockPanel} from './clockPanel'
 import { sharedHighway } from './resortDriveLayout'
 import { cutCover } from './flyoverSection'
 import { tunnelAmount } from './crossHarbourLayout'
@@ -90,6 +91,7 @@ async function start() {
       button('memory').textContent=e instanceof Error && !(e instanceof DOMException) ? e.message : '此瀏覽器無法使用本機存檔'
     }
   }
+  const dial=clockPanel(()=>game,release,()=>button('rain').click())
   button('save').onclick=()=>remember(true)
   button('load').onclick=()=>remember(false)
   const toggle = () => {
@@ -109,6 +111,7 @@ async function start() {
   window.addEventListener('blur', release)
   window.addEventListener('keydown', e => {
     if (e.metaKey || e.altKey || e.ctrlKey || dialog.open || ticket.dialog.open) return
+    if (dial.key(e))return
     if (e.code === 'Escape') {
       e.preventDefault()
       if (!e.repeat) toggle()
@@ -168,6 +171,7 @@ async function start() {
       const glance = down('KeyE') - down('KeyQ')
       const stats = world.render(game, paused ? 0 : dt, glance || (game.phase === 'seated' ? Math.max(-1, Math.min(1,ax/60)) : 0))
       ticket.update(game)
+      dial.update()
       const tunnel=onboard(game)&&(game.line==='h2'||game.line==='h2k')?tunnelAmount(p.x,p.z):
         onboard(game)&&game.line==='a21'?cutCover(stats.a21.s??0):0
       const highway=game.rail?undefined:sharedHighway(p,game.line,game.phase==='seated'?stats[game.line].s:undefined)

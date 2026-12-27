@@ -1,3 +1,4 @@
+import { nightfall } from './solar.ts'
 import * as T from 'three'
 import { Module, paint, repeated, seeded, type Art } from './art'
 import { flyoverAt } from './flyoverLayout'
@@ -234,7 +235,7 @@ function estates(parent:T.Group){
     group.traverse(o=>o.castShadow=false)
   }
   return (hour:number,rain:boolean)=>{
-    const night=hour<6?1:clamp((hour-16.94)*.543)
+    const night=nightfall(hour)
     for(const material of materials)material.emissiveIntensity=.072+night*.961+(rain?.155:0)
   }
 }

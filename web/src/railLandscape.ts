@@ -1,14 +1,54 @@
 import * as T from 'three'
-import {Module, paint, print, seeded} from './art'
+import {Module, paint, seeded} from './art'
 import {type Leg, stations} from './railRoutes'
+import {SolarLight} from './solar'
 
 const sides=[-1,1]
 const rail='#68818a',steel='#98aeb2',cable='#697780'
 
+// Materials created by Module are shared with the platforms and carriage.
+// Replace only the exterior meshes' references, leaving the running tunnel,
+// headland bore and fixed cabin lighting unchanged.
+function palette(){
+  const day=new SolarLight().sample(14,0)
+  const structure=new T.MeshLambertMaterial(),water=new T.MeshBasicMaterial()
+  const ridge=new T.MeshBasicMaterial({vertexColors:true}),beacon=new T.MeshBasicMaterial()
+  const moon=new T.Color(.071,.102,.231),sunset=new T.Color(1,.565,.372)
+  const seaNight=new T.Color(.056,.105,.223),seaDusk=new T.Color(1.33,.682,.615)
+  const sky={value:new T.Color()},mist={value:new T.Color()},night={value:0}
+  function shade(light=day){
+    const n=night.value=light.night,t=light.twilight,storm=1-light.wet*.25
+    sky.value.copy(light.sky)
+    mist.value.copy(light.haze)
+    structure.color.setRGB(1,1,1).lerp(sunset,t).lerp(moon,n).multiplyScalar(storm)
+    ridge.color.copy(structure.color).lerp(mist.value,.21*t+.1*n)
+    water.color.setRGB(1,1,1).lerp(seaDusk,t).lerp(seaNight,n).multiplyScalar(storm)
+    beacon.color.setScalar(.41+.68*n)
+  }
+  function bind(group:T.Group,sea=false){
+    group.traverse(mesh=>{
+      if(!(mesh instanceof T.InstancedMesh))return
+      if(mesh.material instanceof T.MeshLambertMaterial)mesh.material=structure
+      else if(mesh.material instanceof T.MeshBasicMaterial)mesh.material=sea?water:beacon
+    })
+  }
+  return {shade,bind,sky,mist,night,ridge,tint:{value:structure.color}}
+}
+type Palette=ReturnType<typeof palette>
+
+const planeVertex=`
+  varying vec2 p;
+  varying float seed;
+  void main(){
+    p=uv;
+    seed=instanceMatrix[3].x;
+    gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+  }`
+
 // A tilted scenic backdrop brings the horizon into the narrow window of the
 // overhead cutaway. Mountains are triangulated ridges, with independent motion
 // for water, vessels, bridge spans and the trusses closest to the carriage.
-function ridges(parent:T.Object3D) {
+function ridges(parent:T.Object3D,light:Palette) {
   const rand=seeded(826),sky=new Module(),rock=new T.BufferGeometry()
   const positions:number[]=[],colours:number[]=[]
   function vertex(x:number,y:number,z:number,c:T.Color) {
@@ -31,18 +71,29 @@ function ridges(parent:T.Object3D) {
   }
   rock.setAttribute('position',new T.Float32BufferAttribute(positions,3))
   rock.setAttribute('color',new T.Float32BufferAttribute(colours,3))
-  parent.add(new T.Mesh(rock,new T.MeshBasicMaterial({vertexColors:true})))
-  sky.panel(print(paint(192,96,c=>{
-    const shade=c.createLinearGradient(0,0,0,96)
-    shade.addColorStop(0,'#5794ba');shade.addColorStop(.61,'#a1ccdf');shade.addColorStop(1,'#ffedcc')
-    c.fillStyle=shade;c.fillRect(0,0,192,96)
+  parent.add(new T.Mesh(rock,light.ridge))
+  const clouds=paint(192,96,c=>{
     for(let j=0;j<19;j++){
       const u=rand()*192,v=rand()*57
       c.fillStyle='#fbffff63'
       c.fillRect(u,v,3+rand()*22,1+rand()*1.2)
       c.fillRect(u+6,v-1,6+rand()*6,1)
     }
-  })),0,12,-82,277,39)
+  })
+  sky.panel(new T.ShaderMaterial({
+    uniforms:{zenith:light.sky,mist:light.mist,clouds:{value:clouds},night:light.night},
+    vertexShader:planeVertex,
+    fragmentShader:`
+      varying vec2 p;
+      uniform sampler2D clouds;
+      uniform vec3 zenith,mist;
+      uniform float night;
+      void main(){
+        float cloud=texture2D(clouds,p).a;
+        vec3 c=mix(mist,zenith,smoothstep(.18,.92,p.y));
+        gl_FragColor=vec4(mix(c,vec3(1.),cloud*(1.-.97*night)),1.);
+      }`,
+  }),0,12,-82,277,39)
   sky.finish(parent,'Rail · sky')
 }
 
@@ -95,14 +146,15 @@ function bridge(parent:T.Object3D,stayed:boolean) {
     const x=i*span/31
     wire(x,1.914,x+span/31,3.034)
     m.box(rail,x,2.491,0,.116,1.22,.268)
+    if(i%3===0)m.box('!#ffcb81',x,3.219,.718,.224,.122,.12)
     if(i%6===1)m.box('#8c9a9b',x,.046,0,.553,3.621,1.082)
   }
   return m.finish(parent,stayed?'Rail · cable-stayed span':'Rail · suspension span')
 }
 
-function frontage(parent:T.Object3D) {
+function frontage(parent:T.Object3D,light:Palette) {
   const m=new Module(),rand=seeded(792),colors=['#899ba7','#bea894','#9cafac','#aababf']
-  const windows=print(paint(96,192,c=>{
+  const panes=paint(96,192,c=>{
     c.fillStyle='#a5b5b5';c.fillRect(0,0,96,192)
     for(let i=0;i<8;i++)for(let j=0;j<17;j++){
       c.fillStyle=rand()<.17?'#cdbba5':rand()<.5?'#729098':'#455f70'
@@ -112,7 +164,29 @@ function frontage(parent:T.Object3D) {
         c.fillRect(i*12+1,j*11+6,5,4)
       }
     }
-  }))
+  })
+  // Per-flat occupancy is stable across camera motion, train direction and
+  // reload. Preserve the printed mullions and shutter pixels after sundown.
+  const windows=new T.ShaderMaterial({
+    uniforms:{panes:{value:panes},night:light.night,tint:light.tint},
+    vertexShader:planeVertex,
+    fragmentShader:`
+      varying vec2 p;
+      varying float seed;
+      uniform sampler2D panes;
+      uniform vec3 tint;
+      uniform float night;
+      void main(){
+        vec3 c=texture2D(panes,p).rgb;
+        vec2 uv=vec2(p.x,1.-p.y)*vec2(96.,192.)/vec2(12.,11.);
+        vec2 d=abs(fract(uv)-vec2(.5,.45));
+        float id=fract(sin(dot(floor(uv),vec2(17.53,31.92))+seed)*121.74);
+        float glass=1.-smoothstep(.34,.44,max(d.x,d.y*1.1));
+        float lit=glass*smoothstep(.06+id*2.1,.26+id*2.1,night);
+        vec3 glow=mix(vec3(1.,.48,.17),vec3(.56,.84,1.),step(.34,id));
+        gl_FragColor=vec4(c*tint+glow*(.37+c.g)*lit,1.);
+      }`,
+  })
   m.box('#6e7c76',6.45,-1.83,-23.183,174.35,1.952,29.27)
   for(let i=-12;i<15;i++){
     const x=i*6.443,h=5+rand()*9.6,z=-32+rand()*15,w=3.96+rand()*2.16
@@ -142,6 +216,7 @@ function airfield(parent:T.Object3D) {
     const x=i*5.5
     m.box('#397181',x,.641,-30,5.486,2.667,2.01)
     m.box('#d9e2d9',x,1.367,-28.939,5.49,.085,.141)
+    for(let j=-2;j<=2;j++)m.box('!#ffd393',x+j*.984,.825,-28.963,.763,.321,.062)
     for(const s of sides) {
       m.box(steel,x+s*1.381,2.345,-30,2.864,.245,3.278,0,0,-s*.27)
       m.box(steel,x+s*2.635,.623,-28.91,.113,2.637,.173)
@@ -155,7 +230,7 @@ function airfield(parent:T.Object3D) {
     jet.box('#c1cbca',.432,.03,s*1.811,1.054,.097,3.821,0,s*.393)
     jet.pipe('#446676',-.406,-.267,s*1.438,.374,.991,0,Math.PI/2)
   }
-  for(let i=-12;i<10;i++)jet.box('#48717a',i*.234,.095,.452,.129,.117,.09)
+  for(let i=-12;i<10;i++)for(const side of sides)jet.box('!#ffe4a2',i*.234,.095,.452*side,.129,.117,.09)
   const aircraft=jet.finish(parent,'Rail · takeoff')
   aircraft.rotation.z=-.159
   return {aircraft,buildings:m.finish(parent,'Rail · airfield')}
@@ -194,7 +269,7 @@ function structure(parent:T.Object3D) {
     const x=j*8.17
     m.box('#505e64',x,1.69,-9.611,.132,6.481,.168)
     m.box(steel,x,3.349,-9.611,1.221,.129,.216)
-    m.box('#f1c682',x,1.681,-9.481,.129,.173,.141)
+    m.box('!#f1c682',x,1.681,-9.481,.129,.173,.141)
   }
   for(let j=-8;j<=8;j++) {
     const x=j*8.17
@@ -216,15 +291,19 @@ export function railLandscape(parent:T.Object3D) {
   horizon.position.set(0,1.002,-6.57)
   horizon.rotation.x=-.294
   horizon.add(hills)
-  ridges(hills)
-  const sea=channel(horizon),city=frontage(horizon),causeway=bridge(horizon,false),channelBridge=bridge(horizon,true)
+  const light=palette()
+  ridges(hills,light)
+  const sea=channel(horizon),city=frontage(horizon,light),causeway=bridge(horizon,false),channelBridge=bridge(horizon,true)
   const {truss,columns}=structure(root)
   const trees=cutting(horizon),tunnel=bore(root),{aircraft,buildings}=airfield(horizon)
-  return ({from,to,line}:Leg,x:number)=>{
+  light.bind(sea,true)
+  for(const group of [city,causeway,channelBridge,truss,columns,trees,aircraft,buildings])light.bind(group)
+  return ({from,to,line}:Leg,x:number,sun?:SolarLight)=>{
     const a=stations[from].x,b=stations[to].x
     const airport=line==='TCL'||line==='AEL'||line==='DRL'
     root.visible=airport && from!=='HOK'&&to!=='HOK'&&x<Math.max(a,b)-24&&x>Math.min(a,b)+24
     if(!root.visible)return false
+    light.shade(sun)
     root.position.x=x
     const travel=(a+b)/2-x
     hills.position.x=travel*.079

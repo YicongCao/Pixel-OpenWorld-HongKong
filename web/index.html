@@ -44,6 +44,11 @@
   <button class="glance" id="left" aria-label="向左望" hidden>‹</button>
   <button class="glance" id="right" aria-label="向右望" hidden>›</button>
   <nav>
+    <button id="clock" type="button" aria-label="時間與天氣" aria-expanded="false" aria-controls="timePanel" title="時間與天氣 (T)">
+      <svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+        <path id="skyIcon"/>
+      </svg><time id="clockValue">14:00</time>
+    </button>
     <button id="zoom" aria-label="切換鏡頭距離" title="切換鏡頭距離 (V)">
       <svg viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4"/><circle cx="12" cy="12" r="4"/></svg>
     </button>
@@ -51,6 +56,12 @@
       <svg viewBox="0 0 24 24"><path stroke-width="3.4" d="M8 4v16m8-16v16"/></svg>
     </button>
   </nav>
+  <section id="timePanel" aria-label="時間與天氣" hidden>
+    <div><button id="weekday" aria-label="切換星期"></button><button id="weather"></button></div>
+    <input id="hour" type="range" min="0" max="1439" step="1" value="840" aria-label="當地時間">
+    <div id="dayMarks"></div>
+    <div id="cycle"><button data-rate="normal">正常</button><button data-rate="lapse">一分鐘一天</button><button data-rate="fixed">固定時間</button></div>
+  </section>
   <dialog id="pauseSheet" aria-labelledby="pauseTitle">
     <h1 id="pauseTitle">暫停</h1>
     <dl><dt>行走</dt><dd>WASD ／ 方向鍵 ／ 拖動</dd><dt>快走</dt><dd>Shift ／ 拉遠</dd>

@@ -1,5 +1,9 @@
 # 广东道 Three.js 试走
 
+按 **T** 或点右上角时钟可以拖到任意一分钟、切换星期与晴雨，选择正常、固定或一分钟一天。车速另调。暂停会冻结两套时间，恢复存档保留模式。自动游历指定出发时段或选 H2K 夜车会先调到该时段。按 **F** 对比后处理。
+
+完成构建后，`npm run daylight -- --cycle` 验证操作与实时时钟，`npm run solar-views` 输出十处机位，`node tests/city-film.mjs --solar --film` 输出 30 fps 帧序列。单独运行 `npm run street-soak` 做三轮冷热启动和十分钟原速步行。证据和限制见[光照与昼夜](../docs/08-blocks/tst-canton-demo/daylight.md)。
+
 和 [Unity 工程](../unity/README.md) 并存的浏览器小样。直接读取仓库内的街区设计和原始图集，运行和构建不需要 Unity、Blender 或在线地图服务。请保留仓库目录结构。使用 Node.js 24+、npm 和支持 WebGL 2 的浏览器。
 
 ```sh

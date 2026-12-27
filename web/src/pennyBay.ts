@@ -1,3 +1,4 @@
+import { nightfall } from './solar.ts'
 import * as T from 'three'
 import { Module, seeded, type Art } from './art'
 import { gap, local, type Point } from './road'
@@ -136,10 +137,11 @@ function plant(m:Module){
     m.pipe('#d0cdb9',x,2.53,z,w,6.41)
     for(const y of [.441,5.613])m.pipe('#657a79',x,y,z,w+.14,.294)
   }
+  const lit=new T.Color('#ffdc94')
   return (time:number,hour:number)=>{
-    const dusk=hour>18.35||hour<6.16
-    window.color.set(dusk?'#ffdc94':'#73979f')
-    beacon.color.setRGB(dusk?.74+.74*Math.max(0,Math.cos(time*3.64)):.6,.064,.027)
+    const dusk=nightfall(hour)
+    window.color.set('#73979f').lerp(lit,dusk)
+    beacon.color.setRGB(.6+dusk*(.14+.74*Math.max(0,Math.cos(time*3.64))),.064,.027)
   }
 }
 

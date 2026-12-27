@@ -12,7 +12,19 @@ import assert from 'node:assert/strict'
 
 // Plan, elapsed seconds (without fast-forwarded waits), chapter, light,
 // view number, weather and optional seat. The hour is set after travelling to the shot.
-const shots=[
+const solar=process.argv.includes('--solar')
+const shots=solar?[
+  [null,0,'廣東道',4.95],
+  [0,550,'H2　露天上層',7.9],
+  [38,193,'修頓遊樂場',11.9],
+  [0,560,'H2　廣東道',15.1,1],
+  [51,799,'A21　青馬大橋',16.4,1],
+  [null,0,'廣東道',17],
+  [38,225,'莊士敦道',18.7],
+  [0,550,'H2　露天上層',20.1,0,true],
+  [34,382,'通菜街',21.3,0,true],
+  [null,0,'廣東道',22.2,0,true],
+]:[
   [16,1,'尖沙咀　廣東道',10],
   [0,550,'H2　廣東道',11,0],
   [0,561,'H2　廣東道',11,1],
@@ -46,12 +58,13 @@ const shots=[
   [16,2,'尖沙咀　廣東道',20,0,true]
 ]
 const indexOnly=!process.argv.includes('--film')
-const dir='../.local/film'
+const dir=solar?'../.local/solar-film':'../.local/film'
+const duration=solar?5:3
 const rate=30
 const groups=new Map()
 for(const [i,[plan,start]] of shots.entries()){
   const seat=shots[i][6]??(plan===50||plan===51?2:0)
-  const key=plan*10+seat
+  const key=(plan??-1)*10+seat
   if(!groups.has(key))groups.set(key,[])
   groups.get(key).push({i,start})
 }
@@ -60,9 +73,12 @@ for(const [key,scenes]of groups){
   const n=Math.floor(key/10)
   const g=newGame()
   g.day=5
-  g.seat=key%10
-  if(!available(g,n))Object.assign(g.p,routes[n].start)
-  assert(beginRoute(g,n,routes[n].steps.length,0))
+  if(n>=0){
+    g.seat=key%10
+    if(!available(g,n))Object.assign(g.p,routes[n].start)
+    assert(beginRoute(g,n,routes[n].steps.length,0))
+  }
+  if(solar)g.timeMode='lapse'
   let frame=0
   for(const {i,start}of scenes.sort((a,b)=>a.start-b.start)){
     while(frame<Math.round(start*rate)){
@@ -89,7 +105,7 @@ try{
     const out=document.createElement('canvas')
     out.width=1280;out.height=720
     const ctx=out.getContext('2d')
-    window.tick=(rate,caption,credits)=>{
+    window.tick=(rate,caption,credits,solar)=>{
       time??=performance.now()
       time+=1000/rate
       for(const callback of next.splice(0))callback(time)
@@ -97,6 +113,7 @@ try{
       const g=JSON.parse(canvas.dataset.walk)
       if(g.error||!g.calls||!g.heroTracked)throw new Error(JSON.stringify([g.error,g.phase,g.time,g.calls,g.heroTracked]))
       if(!caption)return {lens:g.lens,phase:g.phase,line:g.line,time:g.time}
+      if(solar)caption+='　'+document.getElementById('clockValue').textContent
       ctx.imageSmoothingEnabled=false
       ctx.drawImage(canvas,0,0,1280,720)
       ctx.save()
@@ -148,13 +165,13 @@ try{
     },[slot,saves[i],rate,lens])
     manifest.push({shot:i,source:shots[i],state})
     console.log(stem,name,state.phase,state.line,state.lens,Math.round(state.time))
-    for(let j=0;j<(indexOnly?1:rate*3);j++){
-      const data=await page.evaluate(([fps,tag,end])=>window.tick(fps,tag,end),[rate,name,i===shots.length-1])
+    for(let j=0;j<(indexOnly?1:rate*duration);j++){
+      const data=await page.evaluate(([fps,tag,end,solar])=>window.tick(fps,tag,end,solar),[rate,name,i===shots.length-1,solar])
       const number=indexOnly?stem:String(total++).padStart(5,'0')
       await writeFile(dir+'/'+(indexOnly?'take-':'frame-')+number+'.jpg',Buffer.from(data,'base64'))
     }
     assert.deepEqual(errors,[])
   }
-  if(!indexOnly)assert.equal(total,shots.length*3*rate)
+  if(!indexOnly)assert.equal(total,shots.length*duration*rate)
   await writeFile(dir+'/cuts.json',JSON.stringify({rate,total,manifest},null,2)+'\n')
 }finally{await browser.close();await server.close()}

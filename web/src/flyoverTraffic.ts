@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {Module,shade,type Art} from './art'
 import {streamCars} from './flyoverFlow'
+import {motorwayLamps,vehicleLights} from './vehicleLights'
 import type {Point} from './road'
 
 const white='#e2e5d9',metal='#a2adab',coal='#202a32',iron='#505965'
@@ -64,7 +65,7 @@ function vehicle(type:number) {
     m.box(red,-length-.025,r+.272,d*w*.796,.067,.184,.328)
     m.box(sun,-length-.026,r+.427,d*w*.796,.063,.075,.242)
   }
-  return {m,hub,axles,r}
+  return {m,hub,axles,r,kit:motorwayLamps(length,w,r)}
 }
 
 export function flyoverTraffic(scene:T.Group,art:Art) {
@@ -72,6 +73,7 @@ export function flyoverTraffic(scene:T.Group,art:Art) {
   scene.add(group)
   group.name='A21 · motorway traffic'
   const keys=Array.from({length:8},(_,i)=>vehicle(i))
+  const lamps=vehicleLights(group)
   const parts=new Map<T.BufferGeometry,Map<T.Material,T.InstancedMesh>>()
   const all:T.InstancedMesh[]=[]
   const bake=(m:Module)=>{
@@ -99,11 +101,12 @@ export function flyoverTraffic(scene:T.Group,art:Art) {
   group.add(shadow)
   const local=new T.Matrix4(),world=new T.Matrix4(),spin=new T.Matrix4()
   const angles=new T.Euler(0,0,0,'YXZ')
-  return (p:Point,s:number,clock:number)=>{
+  return (p:Point,s:number,clock:number,hour:number,rainAmount:number)=>{
     group.visible=s>1410&&s<14510
     if(!group.visible)return
     for(const mesh of all)mesh.count=0
     shadow.count=0
+    lamps.begin(p,hour,rainAmount)
     for(const q of streamCars(clock,s)){
       const distance=Math.hypot(q.x-p.x,q.z-p.z)
       if(distance>355)continue
@@ -115,6 +118,7 @@ export function flyoverTraffic(scene:T.Group,art:Art) {
         mesh.setColorAt(mesh.count++,item.color)
       }
       if(distance<85){
+        lamps.motorway(q,keys[q.type].kit)
         spin.makeRotationZ(-q.dir*q.s/r)
         for(const {mesh,items} of wheels)for(const item of items){
           local.multiplyMatrices(spin,item.matrix).copyPosition(item.matrix).premultiply(world)
@@ -130,5 +134,6 @@ export function flyoverTraffic(scene:T.Group,art:Art) {
       if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
     }
     shadow.instanceMatrix.needsUpdate=true
+    lamps.finish()
   }
 }

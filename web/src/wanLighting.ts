@@ -1,3 +1,4 @@
+import { nightfall } from './solar.ts'
 import * as T from 'three'
 import { Module,paint,seeded } from './art'
 import { wanAtOffset,wanRailSlope } from './wanTramLayout'
@@ -80,7 +81,7 @@ export function wanLighting(scene:T.Group,solid:T.Group){
   const flood=pools.finish(scene,'Wan Chai · pools')
   const sky=new T.Color('#a4afae'),filament=new T.Color('#ffd88a')
   return (hour:number,rain:boolean)=>{
-    const shade=hour<6.4?1:T.MathUtils.smoothstep(hour,16.6,18.46)
+    const shade=nightfall(hour)
     const night=shade+(rain?.27:0)
     warm.color.copy(sky).lerp(filament,shade).multiplyScalar(.96+.827*night)
     flood.visible=night>.03

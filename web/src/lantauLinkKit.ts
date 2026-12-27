@@ -1,3 +1,4 @@
+import { nightfall } from './solar.ts'
 import * as T from 'three'
 import { Module, seeded, type Art } from './art'
 import { local, type Point } from './road'
@@ -49,7 +50,7 @@ export function linkKit(scene:T.Object3D,art:Art,
     if(!root.visible)return
     here.set(p.x,22,p.z)
     for(const {g,box,range} of cells)g.visible=box.distanceToPoint(here)<range
-    const dusk=hour<6?1:T.MathUtils.smoothstep(hour,16.8,18.9)
+    const dusk=nightfall(hour)
     lamps.color.copy(white).lerp(amber,dusk).multiplyScalar(.7+1.28*dusk)
     red.color.setRGB(.57+.52*Math.pow(Math.max(0,Math.cos(clock*2.41)),6),.048,.035)
     const f={p,yaw,time:clock,hour,dusk,rain,follow}

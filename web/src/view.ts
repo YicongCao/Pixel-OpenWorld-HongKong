@@ -1,3 +1,6 @@
+import { cantonLights } from './cantonLights'
+import { SolarLight } from './solar'
+import { afterglow } from './afterglow'
 import { cutCover } from './flyoverSection'
 import { inLeeGallery,pawnView } from './wanChaiLayout'
 import { setback,aisleFraction } from './shoulder'
@@ -52,6 +55,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   }))
   const streetProps = top.children.filter(o => o.name.startsWith('Avenue ·'))
 
+  const nightStreet=cantonLights(top)
   const animate = life(top, art, scene)
   const coast = harbour(top, below, art)
   const neighbourhood=districts(top, art)
@@ -73,7 +77,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   const tubeLight=new T.Color('#ffe5bb'), tubeMist=new T.Color('#3a3938')
   const sky = skyline(scene)
   const skyObject=scene.getObjectByName('Skyline · Victoria Harbour / Kowloon')!
-  const storm=new T.Color('#728d9b')
+  const solar=new SolarLight()
   const underground=new T.Color('#14202a')
   const outside=scene.background
 
@@ -82,7 +86,9 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   })
   // Fullscreen, depth-based selective focus. Preserve the central walking band.
   const screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+  const halo=afterglow(target.texture)
   const uniforms = {
+    bloom:{value:halo.texture}, brilliance:{value:0},
     frame: { value: target.texture }, depth: { value: target.depthTexture },
     pixels: { value: new T.Vector2() }, focal: { value: 36 }, horizon:{value:180}, effect: { value: true },
   }
@@ -91,7 +97,8 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
     vertexShader: `varying vec2 p;
       void main(){ p=uv; gl_Position=vec4(position.xy,0.,1.); }`,
     fragmentShader: `varying vec2 p;
-      uniform sampler2D frame,depth;
+      uniform sampler2D frame,depth,bloom;
+      uniform float brilliance;
       uniform vec2 pixels;
       uniform float focal,horizon;
       uniform bool effect;
@@ -107,7 +114,11 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
             soft+=texture2D(frame,p+o*vec2(cos(t),sin(t))).rgb*.125;
           }
           color=mix(color,soft,blur*.92);
-          color+=max(soft-.67,0.)*.21;
+          color+=max(soft-.67,0.)*.125;
+          if(brilliance>.001){
+            vec3 glow=texture2D(bloom,p).rgb;
+            color+=(1.-min(color,vec3(1.)))*glow*brilliance;
+          }
           color=pow(max(color,vec3(0.)),vec3(1.055))*vec3(1.065,1.025,1.012);
           color+=vec3(.004,.006,.013);
           color*=1.-.61*dot(p-.5,p-.5);
@@ -138,10 +149,9 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
     setTimeout(prepare,210)
   }
   setTimeout(prepare,800)
-  let heading = 0, dusk = 0
-  const warm = new T.Color('#ff9957'), daySun = sun.color.clone()
-  const violet = new T.Color('#939bdf'), daySky = ambient.color.clone()
-  const dayFog = new T.Color('#a8cddd'), nightFog = new T.Color('#d89b88')
+  let heading=0
+  const sunRight=new T.Vector3(),sunUp=new T.Vector3(),center=new T.Vector3()
+  const heroMaterial=(pedestrian as T.Mesh<T.PlaneGeometry,T.MeshLambertMaterial>).material
   let zoom = 0, seatZoom = 0, lift = 0, seated = false
   let baseFov = 24
   let yaw = 0
@@ -159,6 +169,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
     const height = Math.round(innerHeight * scale)
     renderer.setSize(width, height, false)
     target.setSize(width, height)
+    halo.resize(width,height)
     uniforms.pixels.value.set(1 / width, 1 / height)
     camera.aspect = ratio
     baseFov = Math.min(24, 2 * Math.atan(0.46 / ratio) * 180 / Math.PI)
@@ -178,7 +189,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       // Never sweep through intervening city blocks behind the pause sheet.
       const loaded = lastGame!==g
       lastGame=g
-      if (loaded) { yaw=0; dusk=Number(g.dusk); seatZoom=0 }
+      if (loaded) { yaw=0; seatZoom=0 }
       const rate = 1 - Math.exp(-7 * dt * Math.sqrt(g.speed))
       const indoors = phase === 'boarding' || phase === 'leaving'
       const basement = undergroundPassage(g)||inLeeGallery(p)||bbiBelow(p)
@@ -248,33 +259,42 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       uniforms.focal.value = blend > .08 ? -1 : distance + .36
       fog.near = mix(distance + 12, 26+99*longView, blend)
       fog.far = mix(distance + 44, 117+563*longView, blend)
-      dusk += (Number(g.dusk)-dusk)*(1-Math.exp(-1.45*dt))
-      ambient.color.copy(daySky).lerp(violet,dusk)
-      ambient.intensity=1.65-.58*dusk-.16*g.rainAmount
-      sun.intensity=(3.95-1.56*dusk)*(1-.74*g.rainAmount)
-      sun.color.copy(daySun).lerp(warm,dusk)
-      fog.color.copy(dayFog).lerp(nightFog,dusk)
-      // Keep the bus, seat and street running under the harbour. Dim direct
-      // sunlight at the portals and pick up the pools of overhead lighting.
-      sun.intensity*=1-shade
-      ambient.intensity=mix(ambient.intensity,.83+.13*Math.cos(p.x*.65),shade)
-      ambient.color.lerp(tubeLight,shade)
+      const light=solar.sample(g.hour,g.rainAmount)
+      const dusk=light.night
+      const inside=basement?1:shade
+      const outdoor=g.rail?0:1-inside
+      nightStreet(p,g.hour,dusk*outdoor,g.rainAmount,g.time)
+      // The hero has an emissive copy of its sprite. Lift its dark surroundings
+      // gently, while retaining cloth colour and directional cast shadows.
+      heroMaterial.emissiveIntensity=.42+.11*dusk-.04*light.twilight
+      sun.color.copy(light.key)
+      sun.intensity=light.direct*(1-inside)
+      ambient.color.copy(light.fill).lerp(tubeLight,inside)
+      ambient.groundColor.copy(light.ground).lerp(tubeLight,inside*.33)
+      ambient.intensity=mix(light.energy,basement?1.33:.83+.13*Math.cos(p.x*.65),inside)
+      fog.color.copy(light.haze).lerp(tubeMist,inside*.95)
       skyObject.visible=!basement && (shade<.99 || !close)
       scene.background=basement ? underground : outside
-      fog.color.lerp(storm,g.rainAmount*.72)
-      fog.color.lerp(tubeMist,shade*.95)
       fog.far-=g.rainAmount*(blend>.7?22:12)
-      sky(camera,Math.min(1,dusk+g.rainAmount*.37),express?chainage>=10610:undefined)
+      outside.copy(fog.color)
+      uniforms.brilliance.value=outdoor*(.18*light.twilight+dusk*(.46+.12*light.wet))
+      sky(camera,dusk,express?chainage>=10610:undefined,light)
       shower(g,bus)
       const port = coast(g,camera.rotation.y,radius,blend>.15,dusk,camera.position)
       const visitors=neighbourhood(g,camera.rotation.y,dusk,radius,blend>.76)
       const otherShore=strait(g,camera.rotation.y,dusk,radius,blend>.76)
-      const shadowX = Math.round(focusX / 8)*8
-      const shadowZ = Math.round(focusZ / 8)*8
-      const deckY=express?bus.y:0
-      sun.position.set(shadowX - 32, deckY+47-23*dusk, shadowZ + 40)
-      sun.target.position.set(shadowX, deckY, shadowZ)
-      rail(g.rail)
+      // Snap in light-space, so a moving vehicle does not pull the shadow
+      // grid through storefronts or jump the entire frustum every eight metres.
+      const {shadowDir}=light
+      sunRight.set(shadowDir.z,0,-shadowDir.x).normalize()
+      sunUp.crossVectors(shadowDir,sunRight)
+      center.set(focusX,express?bus.y:Math.max(0,p.y-1.8),focusZ)
+      const u=center.dot(sunRight),v=center.dot(sunUp)
+      center.addScaledVector(sunRight,Math.round(u*2048/60)*60/2048-u)
+      center.addScaledVector(sunUp,Math.round(v*2048/46)*46/2048-v)
+      sun.target.position.copy(center)
+      sun.position.copy(center).addScaledVector(shadowDir,72)
+      rail(g.rail,light)
       wasRail=!!g.rail
       if(g.rail) {
         const r=g.rail
@@ -287,10 +307,16 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       }
       renderer.setRenderTarget(target)
       renderer.render(g.rail ? metro : scene, camera)
-      const calls = renderer.info.render.calls
+      let calls=renderer.info.render.calls
+      if(uniforms.effect.value&&uniforms.brilliance.value>.001){
+        halo.render(renderer)
+        calls+=3
+      }
       renderer.setRenderTarget(null)
       renderer.render(quad, screen)
-      return { railReady,heroTracked:first||heroTracked(g),gpu:{...renderer.info.memory},...visitors,...otherShore,...port, ...stats, yaw: camera.rotation.y, calls, lens: seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
+      return { light:{night:dusk,twilight:light.twilight,key:sun.intensity,sky:light.sky.getHex(),
+        fog:fog.color.getHex(),elevation:light.dir.y,bloom:uniforms.effect.value?uniforms.brilliance.value:0,
+        indoor:1-outdoor},railReady,heroTracked:first||heroTracked(g),gpu:{...renderer.info.memory},...visitors,...otherShore,...port, ...stats, yaw: camera.rotation.y, calls, lens: seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
     },
   }
 }

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { actor } from './actor'
 import {railLandscape} from './railLandscape'
+import type { SolarLight } from './solar'
 import { type Art, Module } from './art'
 import { station, train, trainDoors, trainMap, transferDeck } from './railModels'
 import { type RailTrip, arrivalOnly, arrivalTime, axisZ, changeLevel, changing, defaultLeg, edgeOf,
@@ -100,7 +101,7 @@ export function railView(scene:T.Scene, art:Art) {
     s, exit:actor(platform,art,i+1,1.72,0), enter:actor(platform,art,i+2,1.69,0),
   }))
 
-  function show(r:RailTrip | null) {
+  function show(r:RailTrip | null,light?:SolarLight) {
     root.visible=!!r && r.phase!=='exit'
     if(!r || !root.visible) return
     for(const st of stock.values()) st.hall.visible=st.platform.visible=false
@@ -150,7 +151,7 @@ export function railView(scene:T.Scene, art:Art) {
     }
 
     const edge=edgeOf(r)!
-    tunnelWalls.visible=!openTrack(edge,r.trainX)
+    tunnelWalls.visible=!openTrack(edge,r.trainX,light)
     const a=stations[edge.from].x, b=stations[edge.to].x
     const src=stop(edge.from), dest=stop(edge.to)
     // Cut the station foreground only once through the door, keeping the

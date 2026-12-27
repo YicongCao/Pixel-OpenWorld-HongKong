@@ -1,5 +1,7 @@
 # 广东道 · 首个可玩复用 demo
 
+[光照与昼夜](daylight.md)记录街灯、车灯、地上铁路、时钟与固定机位对照。
+
 浏览器版见 [Three.js 广东道试走](three-pilot.md)、[八栋街面与转角](three-frontages.md) 和 [广东道乘车](three-ride.md)。以下为 Unity 版本的历史和操作。
 
 最新实机修订：[Apple 5.8 米橱窗样板](apple-bay-v1.md)，在原精修场景中完善中间两层浅室内、材质与玻璃反射；其余铺面保持原型。

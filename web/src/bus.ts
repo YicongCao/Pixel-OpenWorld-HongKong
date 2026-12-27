@@ -12,6 +12,30 @@ const yellow = 0xffbd21, gold = 0xe38a18, blue = 0x135996, sky = 0x49bad9
 const trim = 0x182533, glass = 0x49788b, steel = 0xadc4c9, ivory = 0xfff9da
 const sides = [-1, 1]
 
+// Reuse the interior and side-window meshes. The driver's screens stay
+// untreated so an upper- or lower-deck view never looks through a lit pane.
+export function saloonLight(bus:T.Group) {
+  const seats=bus.getObjectByName('Lower seats') as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>
+  const door=bus.getObjectByName('doorWindows') as T.Mesh<T.BufferGeometry,T.MeshPhongMaterial>
+  const trim=seats.material.clone(),windows=door.material.clone()
+  trim.emissive.setHex(0xffce95)
+  windows.emissive.setHex(0xffd8ab)
+  for(const name of ['Lower seats','Upper seats','Stairs','driver','A21 · luggage rack and suitcases',
+    'A21 · stair guard and bell','R8 · luggage bay','R8 · orange handrails and LCD']){
+    const piece=bus.getObjectByName(name)
+    if(piece instanceof T.Mesh)piece.material=trim
+  }
+  for(const name of ['doorWindows','Offside glass','Kerbside glass','Upper left glass','Upper right glass']){
+    const pane=bus.getObjectByName(name)
+    if(pane instanceof T.Mesh)pane.material=windows
+  }
+  return (light:number,inside:boolean)=>{
+    trim.color.setRGB(1+light*1.54,1+light*.89,1+light*.4)
+    trim.emissiveIntensity=.009*light
+    windows.emissiveIntensity=(inside?.008:.098)*light
+  }
+}
+
 // Two inward-folding pairs per opening. Panels pivot at the jamb, meet at the
 // moving elbow and remain inside the vehicle even when parked at a high kerb.
 export function setDoors(bus: T.Group, open: number) {

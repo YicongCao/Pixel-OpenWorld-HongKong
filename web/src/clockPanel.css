@@ -1,0 +1,18 @@
+#clock{display:flex;gap:7px;width:auto;padding:0 13px;background:var(--glass);font-size:15px;font-variant-numeric:tabular-nums}
+#clock svg{color:var(--gold);width:17px}
+#timePanel{position:fixed;right:max(18px,env(safe-area-inset-right));top:calc(max(18px,env(safe-area-inset-top)) + 49px);width:min(308px,94vw);padding:12px 15px 15px;border-radius:15px;border:1px solid #fff4;background:var(--glass);backdrop-filter:blur(12px);box-shadow:0 9px 20px #051d2538;max-height:calc(100dvh - 80px);overflow:auto;color:var(--paper)}
+#timePanel div{display:flex;gap:6px}
+#timePanel button{height:34px;padding:0 8px;font-size:14px;flex:auto;min-width:0;background:#ffffff09;border:0}
+#timePanel button:hover{background:#ffffff1c}
+#timePanel button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#timePanel #dayMarks button{background:none;color:var(--gold);font-size:13px;margin:0 0 6px}
+#hour{display:block;appearance:none;width:100%;height:30px;margin:10px 0 0;background:transparent;cursor:ew-resize;accent-color:#fff2c8}
+#hour::-webkit-slider-runnable-track{height:9px;border-radius:5px;background:linear-gradient(90deg,#364273 12%,#ef9b67 26%,#85c2dc 41%,#8ec3dd 61%,#ef955b 76%,#364273 88%)}
+#hour::-webkit-slider-thumb{appearance:none;width:9px;height:20px;margin-top:-6px;border:1px solid #243348;border-radius:5px;background:#fff2c8;box-shadow:0 1px 5px #00102055}
+@media(max-width:390px){
+ #tours{left:9px;padding:0 9px;gap:4px;font-size:13px}
+ nav{right:9px;gap:5px}
+ #clock{padding:0 8px;font-size:13px;gap:5px}
+ #timePanel{right:3vw}
+ #timePanel button{font-size:13px;padding:0 5px}
+}

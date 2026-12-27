@@ -6,6 +6,7 @@ import { approachWalk, driveCrossing } from './resortLayout.ts'
 import { inCrossing } from './sideStreets.ts'
 import { timetable } from './transit.ts'
 import { walkable } from './walk.ts'
+import { timeModes } from './day.ts'
 import { portals, stationExits } from './transfer.ts'
 
 export const slot = 'hk.walk.saved'
@@ -72,11 +73,13 @@ export function decode(data:string):Game {
     return fresh
   }
   g.recovering??=false
+  g.timeMode??='normal'
   g.suspended??=[]
   g.lastPlan??=-1
   g.coverProgress??=Number(g.rain)
   const r=g.rail
-  if(!Array.isArray(g.suspended) || !g.suspended.every(s=>typeof s==='string') ||
+  if(!timeModes.includes(g.timeMode) || g.hour<0 || g.hour>=24 || !Number.isSafeInteger(g.day) || g.day<0 ||
+    !Array.isArray(g.suspended) || !g.suspended.every(s=>typeof s==='string') ||
     !Number.isSafeInteger(g.lastPlan) || !modes.includes(g.phase) || !validActor(g.p) || !Array.isArray(g.waypoints) ||
     !g.waypoints.every(q=>finite(q) && [undefined,'signal','ramp','lift'].includes(q.link)) ||
     !Array.isArray(g.itinerary) || !g.itinerary.every(s=>typeof s==='string') ||

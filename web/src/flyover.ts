@@ -90,7 +90,7 @@ export function flyover(parent:T.Group,art:Art){
     shuttle(p,close?655:136)
     if(linkZone)bay??=pennyBay(group,art)
     bay?.(p,yaw,clock,hour,rain,!close)
-    traffic(p,s,clock%lines.a21.duration)
+    traffic(p,s,clock%lines.a21.duration,hour,g.rainAmount)
     road??=flyoverDeck(group,asphalt)
     const boarding=g.line==='a21'&&(g.phase==='queue'||g.phase==='boarding')
     road(p,close?700:146,boarding?712:0)

@@ -61,7 +61,7 @@ export function skipWait(g: Game) {
   const last=vehicleAt('h2',g.clock+delta)
   const lastArrival=tour.arrivals[last.index-Number(!last.parked)] ?? tour.arrivals.at(-1)!-tour.duration
   if(lastArrival+last.cycle*tour.duration>g.clock)g.coverProgress=Number(g.rain)
-  advanceDay(g,delta)
+  advanceDay(g,delta,0)
   g.time += delta
   g.clock += delta
 }
@@ -212,7 +212,7 @@ export const seafront: Record<string,Node> = {
   '文利大廈':manley,'海防道':marketGate,'尖沙咀站 A1':a1,
 }
 export function advance(g: Game, dt: number, dx = 0, dz = 0, fast = false) {
-  advanceDay(g,dt)
+  advanceDay(g,dt,dt/g.speed)
   g.clock += dt
   g.time += dt
   // Move to or from shelter while the coach is stopped. Keep each passenger
