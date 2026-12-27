@@ -1,3 +1,5 @@
+import {tstPaths,tstEntrance,tstRamps} from './starTstLayout.ts'
+import {centralPaths,centralRamps} from './starCentralLayout.ts'
 import {tramIslands,islandCrossings} from './tramIsland.ts'
 import {westWalks,westLifts} from './westWalkLayout.ts'
 import {airBus} from './airportLayout.ts'
@@ -62,7 +64,12 @@ chain(jLower,pointWithHeight(240,southLift.z,jLower.y),liftBottom)
 join(liftBottom,southLift,'lift')
 chain(point(243,68),...[...promenadeLanes,21.6].sort((a,b)=>b-a).map(z=>point(243,z)),point(243,-295))
 chain(point(290.5,68),...promenadeLanes.map(z=>point(290.5,z)),point(290.5,-295))
-for(const z of promenadeLanes.slice(0,-1)) join(point(243,z),point(290.5,z))
+for(const z of promenadeLanes.slice(0,-1)){
+  if(z===tstEntrance.z)chain(point(243,z),tstEntrance,point(290.5,z))
+  else join(point(243,z),point(290.5,z))
+}
+for(const path of [...tstPaths,...centralPaths])chain(...path)
+for(const [a,b] of [...tstRamps,...centralRamps])join(a,b,'ramp')
 chain(point(243,shore.z),southLift,shore)
 chain(west(224),point(224,21.6),point(224,66))
 chain(point(224,21.6),point(233.4,21.6),point(243,21.6))

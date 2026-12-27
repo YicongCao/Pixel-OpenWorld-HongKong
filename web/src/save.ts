@@ -1,3 +1,4 @@
+import {validSail,sailSample} from './starTrip.ts'
 import {validTram} from './tramRide.ts'
 import {existingConsignment,finished} from './marketDay.ts'
 import { lines, newGame, onboard, type Game, seats } from './journey.ts'
@@ -12,9 +13,9 @@ import { timeModes } from './day.ts'
 import { portals, stationExits } from './transfer.ts'
 
 export const slot = 'hk.walk.saved'
-const version = '4.4'
+const version = '4.5'
 const format = (g:Game)=>lines[g.line].stops.map(p=>p.id).join('/')
-const modes = ['tram','rail','market','foot','approach','signal','crossing','ramp','lift','queue','boarding','seated','leaving']
+const modes = ['ferry','tram','rail','market','foot','approach','signal','crossing','ramp','lift','queue','boarding','seated','leaving']
 const railModes = ['hall','queue','gateIn','toPlatform','down','platform','waiting','boarding',
   'seated','leaving','return','transfer','up','gateOut','exit']
 const finite = (point:Point & {y?:number})=> [point?.x,point?.z].every(Number.isFinite) &&
@@ -66,7 +67,7 @@ export function decode(data:string):Game {
   const g=save?.game as Game
   if(!g || !Object.hasOwn(lines,g.line)) throw new Error('無法識別存檔')
   const line=lines[g.line]
-  if((save.version!==version&&save.version!=='4.3'&&save.version!=='4.2'&&save.version!=='4.1') || save.route!==format(g)) {
+  if((save.version!==version&&save.version!=='4.4'&&save.version!=='4.3'&&save.version!=='4.2'&&save.version!=='4.1') || save.route!==format(g)) {
     const fresh=newGame(), stop=line.stops.find(p=>p.id===save.fallback)
     const exit=String(save.fallback).split('MTR:')[1]
     const p=stop ? waitPoint(stop) : portals[exit]?.point
@@ -79,10 +80,13 @@ export function decode(data:string):Game {
   g.suspended??=[]
   g.lastPlan??=-1
   g.coverProgress??=Number(g.rain)
-  if(save.version!=='4.4'){g.tram=null;g.tramTrips=0}
+  if(save.version!=='4.5'){g.sail=null;g.voyages=0}
+  if(save.version!=='4.5'&&save.version!=='4.4'){g.tram=null;g.tramTrips=0}
   if(save.version==='4.2'||save.version==='4.1')g.market??=existingConsignment(g.day,g.hour)
   const r=g.rail
   if(!timeModes.includes(g.timeMode) || g.hour<0 || g.hour>=24 || !Number.isSafeInteger(g.day) || g.day<0 ||
+    !Number.isSafeInteger(g.voyages)||g.voyages<0||(g.phase==='ferry')!==!!g.sail||
+    (g.sail&&(!validSail(g.sail)||sailSample(g.sail,g.clock).step!==g.sail.step))||
     !Number.isSafeInteger(g.tramTrips)||g.tramTrips<0||(g.phase==='tram')!==!!g.tram||
     (g.tram&&!validTram(g.tram))||
     !Number.isSafeInteger(g.market?.day)||g.market.day< -1||g.market.day>g.day||

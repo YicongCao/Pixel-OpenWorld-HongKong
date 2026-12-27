@@ -1,3 +1,4 @@
+import {starLens} from './starLens'
 import {tramLens} from './tramLens'
 import { westInterior } from './westWalkLayout'
 import { westRooms } from './westInterior'
@@ -265,7 +266,9 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       }
       uniforms.horizon.value=camera.far=180+720*longView
       camera.fov = mix(baseFov+vista*25, Math.min(81, Math.max(62,64/camera.aspect)), blend)
-      const windowSeat=!!g.tram&&tramLens(camera,g.tram,g.clock,zoom,yaw)
+      const windowSeat=g.sail?starLens(camera,g,zoom,yaw):!!g.tram&&tramLens(camera,g.tram,g.clock,zoom,yaw)
+      const aboard=!!g.sail&&g.sail.step==='seat'
+      if(aboard)uniforms.horizon.value=camera.far=780
       camera.updateProjectionMatrix()
       const hideEast = camera.position.z < -3 && focusX<215 || focusZ<-23 && focusX<82
       const hideWest = camera.position.z > 15.8
@@ -279,7 +282,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       signal(g.phase === 'crossing' ? g.crossing : undefined)
       const stats = animate(g, camera.rotation.y, close, first||windowSeat, hideEast)
       exposeHero(camera, p.x, windowSeat || express || blend>.72 || g.rail ? 300 : p.y+.96, p.z)
-      uniforms.focal.value = g.tram||blend > .08 ? -1 : mix(distance+.36,8.6,vista)
+      uniforms.focal.value = g.sail||g.tram||blend > .08 ? -1 : mix(distance+.36,8.6,vista)
       fog.near = mix(distance + 12, 26+99*longView, blend)
       fog.far = mix(distance + 44, 117+563*longView, blend)
       fog.far+=vista*108
@@ -300,6 +303,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       skyObject.visible=!basement && (shade<.99 || !close)
       scene.background=basement ? underground : outside
       if(windowSeat){fog.near=32;fog.far=125}
+      if(aboard){fog.near=91;fog.far=621-g.rainAmount*140}
       fog.far-=g.rainAmount*(blend>.7?22:12)
       outside.copy(fog.color)
       uniforms.brilliance.value=outdoor*(.18*light.twilight+dusk*(.46+.12*light.wet))
@@ -307,7 +311,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       shower(g,bus)
       const port = coast(g,camera.rotation.y,radius,blend>.15,dusk,camera.position)
       const visitors=neighbourhood(g,camera.rotation.y,dusk,radius,blend>.76)
-      const otherShore=strait(g,camera.rotation.y,dusk,radius,blend>.76,camera.position)
+      const otherShore=strait(g,camera.rotation.y,dusk,radius,blend>.76,camera.position,windowSeat)
       const westVisitors=rooms(g,camera.rotation.y)
       if(insideWest){
         top.visible=below.visible=false
@@ -353,7 +357,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       renderer.render(quad, screen)
       return { zoom,insideWest,westVisitors,light:{night:dusk,twilight:light.twilight,key:sun.intensity,sky:light.sky.getHex(),
         fog:fog.color.getHex(),elevation:light.dir.y,bloom:uniforms.effect.value?uniforms.brilliance.value:0,
-        indoor:1-outdoor},railReady,heroTracked:first||windowSeat||heroTracked(g),gpu:{...renderer.info.memory},...visitors,...otherShore,...port, ...stats, yaw: camera.rotation.y, calls, lens:g.tram?windowSeat?'tram window':g.tram.step:seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
+        indoor:1-outdoor},railReady,heroTracked:first||windowSeat||heroTracked(g),gpu:{...renderer.info.memory},...visitors,...otherShore,...port, ...stats, yaw: camera.rotation.y, calls, lens:g.sail?windowSeat?'ferry window':g.sail.step:g.tram?windowSeat?'tram window':g.tram.step:seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
     },
   }
 }

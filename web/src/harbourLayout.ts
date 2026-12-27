@@ -1,3 +1,6 @@
+import {tstYaw} from './starTstLayout.ts'
+import {centralYaw} from './starCentralLayout.ts'
+import {piers,sailNames} from './starTrip.ts'
 import {tramIslands,islandYaw} from './tramIsland.ts'
 import {tramNames} from './tramRide.ts'
 import {peking} from './transit.ts'
@@ -45,6 +48,7 @@ export const ports = new Map([
   ['鐘樓',clockTower],['天星碼頭',pier],['海防道',marketGate],['尖沙咀站 A1',a1],['文利大廈',manley],...newPlaces,
   ['北京道站',waitPoint(peking)],['柯士甸站 C',ausPublic.at(-2)!],['香港西九龍站 A',wekHall[0]],
   ['香港西九龍站 M',wekBridge[4]],['圓方 · 西九龍站入口',elementsOne[0]],['圓方 · 金區',elementsTwo.at(-3)!],
+  ...piers.map((p,i):[string,typeof p]=>[sailNames[i],p]),
   ...tramIslands.map((s,i):[string,typeof s.wait]=>[tramNames[i],s.wait]),
 ])
 
@@ -69,7 +73,7 @@ export function harbourWalkable(x:number, z:number) {
 }
 
 export function streetYaw(p:Point & {y:number}, west:boolean, bay=false) {
-  const next=islandYaw(p)??westIndoorYaw(p)??nextYaw(p)
+  const next=tstYaw(p)??centralYaw(p)??islandYaw(p)??westIndoorYaw(p)??nextYaw(p)
   if(next!==undefined)return next
   if(p.x<-165&&p.z>5&&p.z<25)return Math.PI
   if (p.y<0) return unpaidYaw(p.x,p.z)

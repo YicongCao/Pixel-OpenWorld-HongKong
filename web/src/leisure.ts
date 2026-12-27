@@ -1,3 +1,4 @@
+import {sailNames,parseSail} from './starTrip.ts'
 import {tramNames,parseTram} from './tramRide.ts'
 import {tramIslands} from './tramIsland.ts'
 import { manley } from './harbourLayout.ts'
@@ -24,7 +25,9 @@ export function breakPoints(steps:string[]){
   for(const [i,s] of steps.entries()){
     const ride=s.startsWith('!')?direction(s):undefined
     const tram=parseTram(s)
-    if(tram)result.set(i+1,tramNames[tram.to])
+    const sail=parseSail(s)
+    if(sail)result.set(i+1,sailNames[1-sail.from])
+    else if(tram)result.set(i+1,tramNames[tram.to])
     else if(ride)result.set(i+1,ride.to.name)
     else if(s.startsWith('^'))result.set(i+1,portals[s.slice(1)].name)
     else if(!'@>!'.includes(s[0]))result.set(i+1,s)

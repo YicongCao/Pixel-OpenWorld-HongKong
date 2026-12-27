@@ -1,5 +1,7 @@
 # 香港像素漫游
 
+[从海面看两岸](docs/08-blocks/tst-canton-demo/star-ride.md) · 从钟楼走上天星小轮，坐窗边过海，到中环转乘港铁。 [实机短片](docs/08-blocks/tst-canton-demo/star-ride-validation/star.mp4)
+
 [湾仔搭叮叮](docs/08-blocks/tst-canton-demo/tram-ride.md) · 从修顿搭东行电车去蓝屋，或坐西行电车去和昌大押。 [实机短片](docs/08-blocks/tst-canton-demo/tram-ride-validation/tram.mp4)
 
 [旺角的一场雨](docs/08-blocks/tst-canton-demo/market-day.md) · 四个包、一次过云雨和一条能折返的商街。 [实机短片](docs/08-blocks/tst-canton-demo/market-day-validation/market.mp4)

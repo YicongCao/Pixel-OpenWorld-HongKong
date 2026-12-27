@@ -560,13 +560,16 @@ function ferry(scene: T.Object3D) {
   return move
 }
 
-export function waterfront(scene: T.Object3D, art: Art) {
+// Pass legacy=true only for the archived scenic loop, without starTst or
+// the rideable vessel. The old opaque upper storey fills the new footpath.
+export function waterfront(scene: T.Object3D, art: Art, legacy=false) {
   tower(scene,art)
   culture(scene)
   spaceMuseum(scene)
   artMuseum(scene)
   musea(scene)
-  pier(scene)
   avenue(scene)
+  if(!legacy)return (_time:number)=>{}
+  pier(scene)
   return ferry(scene)
 }

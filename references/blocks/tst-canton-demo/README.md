@@ -1,5 +1,7 @@
 # 广东道实景核对 · 2026-11-01
 
+天星小轮上层分见[航线和船舶](star-ferry.md)、[尖沙咀候船廊](star-tst.md)、[中环 7 号码头](star-central.md)。
+
 [可乘电车](tram-ride.md)收录站序、两侧过街、车门与乘降依据。
 
 [档口实景](market-stall.md)与[旺角近景](mong-kok-detail.md)记录营业时段、货架、商场和楼上入口。

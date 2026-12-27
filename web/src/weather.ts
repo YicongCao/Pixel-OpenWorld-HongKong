@@ -1,3 +1,4 @@
+import {sailing} from './starSailing'
 import {cutCover} from './flyoverSection'
 import * as T from 'three'
 import { Module, seeded } from './art'
@@ -46,17 +47,21 @@ export function rainField(parent:T.Group) {
     const tunnel=x< -185 && x> -248 && z>=94 && z<333
     streaks.visible=spray.visible=wet>.02 && !g.rail && !tunnel && y>=.2
     if(!streaks.visible)return
-    streaks.material.opacity=wet*.46
+    const boat=g.sail?sailing(g.clock):null
+    streaks.material.opacity=wet*(boat?.docked===false?.21:.46)
     const seated=g.phase==='seated'||g.phase==='boarding'||g.phase==='leaving'
     const c=Math.cos(bus.yaw),s=Math.sin(bus.yaw)
+    const bc=boat?Math.cos(boat.yaw):0,bs=boat?Math.sin(boat.yaw):0
     const center=seated ? local(bus,12,0) : g.p
     spray.position.set(Math.round(x/6)*6,0,Math.round(z/6)*6)
     spray.visible=g.rain&&Math.abs(z-6)<23&&x>-170&&x<212
     let k=0
     for(const [i,[u,v,w,speed,len]] of cycle.entries()){
-      if(i>wet*cycle.length)break
+      if(i>wet*cycle.length*(boat?.41:1))break
       const h=22-(v+g.time*speed)%22
       const a=center.x+u+h*.15,b=center.z+w
+      if(boat&&h<5.58&&Math.abs((a-boat.x)*bc-(b-boat.z)*bs)<14.8&&
+        Math.abs((a-boat.x)*bs+(b-boat.z)*bc)<4.3)continue
       if(seated && Math.abs((a-bus.x)*c-(b-bus.z)*s)<5.91 &&
         Math.abs((a-bus.x)*s+(b-bus.z)*c)<1.29 && (!openTop(g.line) || (a-bus.x)*c-(b-bus.z)*s>2.2))continue
       drops[k++]=a; drops[k++]=h; drops[k++]=b

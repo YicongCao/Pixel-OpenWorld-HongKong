@@ -1,3 +1,7 @@
+import {piers,sailNames,sailLeg,sailDue} from './starTrip'
+import {tstRamps,tstEntrance} from './starTstLayout'
+import {centralRamps} from './starCentralLayout'
+import {legSeconds} from './starSailing'
 import {tramNames,tramDue,tramLeave,tramBell,tramEnd,tramLeg} from './tramRide'
 import {tramIslands} from './tramIsland'
 import {finished,lastBox} from './marketDay'
@@ -270,7 +274,20 @@ export function pass(get: () => Game, release: () => void) {
       const v = vehicleAt(g.line,g.clock)
       el('portal').hidden=el('other').hidden=el('third').hidden=railTo.hidden=true
       if(g.rail?.phase!=='hall')lastStation=''
-      if(g.tram){
+      if(g.sail){
+        const r=g.sail,stop=sailNames[1-r.from]
+        const labels={wait:'上層候船室　'+Math.max(0,Math.ceil(sailDue(r)-g.clock))+' 秒',
+          board:'沿跳板上船',seat:stop,land:stop+'　落船'}
+        message=labels[r.step]
+        fraction=Math.max(0,Math.min(1,(g.clock-r.call)/legSeconds))
+        if(r.step==='wait'){
+          action='取消'
+          const choose=el('other')
+          choose.hidden=false
+          set('other','換座　'+['後左','後右','前左','前右'][r.from?3-r.seat:r.seat])
+          choose.onclick=()=>{r.seat=(r.seat+1)%4}
+        }
+      } else if(g.tram){
         const r=g.tram
         const stop=tramNames[r.to]
         const labels={wait:tramNames[r.from]+'　'+Math.max(0,Math.ceil(tramDue(r)-g.clock))+' 秒',
@@ -320,13 +337,20 @@ export function pass(get: () => Game, release: () => void) {
           .map((stop,index)=>({line,stop,index}))).find(q=>gap(p,waitPoint(q.stop))<4.4 && p.y>0)
         const arm=crossingFrom(p)
         const entrance=nearbyEntrance(g)
-        const ramp=[...westLifts,...kowloonRamps,...nextRamps,austinCross,wanLift,...bbiLifts]
+        const ramp=[...tstRamps,...centralRamps,...westLifts,...kowloonRamps,...nextRamps,austinCross,wanLift,...bbiLifts]
           .map(pair=>({pair,d:Math.min(...pair.map(pt=>distance(pt,p)))}))
           .filter(c=>c.d<1.65).sort((a,b)=>a.d-b.d)[0]?.pair
         const island=tramIslands.findIndex(s=>gap(s.wait,p)<1.6&&Math.abs(p.y-.22)<.01)
         const approach=tramIslands.findIndex(s=>gap(s.gate,p)<1.329&&Math.abs(p.y-.22)<.01)
         const out=tramIslands.findIndex(s=>s.path.some(q=>gap(q,p)<1.67)&&Math.abs(p.y-.22)<.01)
-        if(island>=0&&[0,1,3].includes(island)){
+        const lobby=piers.findIndex(q=>distance(q,p)<1.78)
+        if(lobby>=0){
+          prompt='乘天星小輪往 '+(lobby?'尖沙咀':'中環')
+          interact=()=>{g.itinerary=[sailNames[lobby],sailLeg(lobby)]}
+        }else if(distance(p,tstEntrance)<2.3){
+          prompt='往上層候船室'
+          interact=()=>go(g,piers[0],false,sailNames[0])
+        }else if(island>=0&&[0,1,3].includes(island)){
           const end=tramEnd(island)
           prompt='乘電車往 '+tramNames[end]
           interact=()=>{g.itinerary=[tramNames[island],tramLeg(island,end)]}
@@ -426,7 +450,7 @@ export function pass(get: () => Game, release: () => void) {
         message = phase === 'signal' ? '等候綠燈' : g.board ? '步行往' + route.stops[g.from].name : g.destination?'步行往'+g.destination:'步行中'
         action = '取消'
       } else if (phase === 'crossing') message = '過馬路'
-      else if(phase==='ramp') message=p.z>9800?'機場 · 樓梯':p.z>5000?'大嶼山 · 步道':p.x<-3000?'沙田 · 樓梯':p.x>2300?'赤柱 · 平台':p.x>1080&&p.x<1280?(p.x>1185?'灣仔 · 街市':p.x>1130?'灣仔 · 利東街':'灣仔 · 柯布連道'):p.x>430?'港島 · 天橋':p.z<-540?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x< -900?'旺角 · 扶手電梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
+      else if(phase==='ramp') message=p.x>240&&p.x<265&&p.z>50&&p.z<64?'天星碼頭 · 樓梯':p.z>9800?'機場 · 樓梯':p.z>5000?'大嶼山 · 步道':p.x<-3000?'沙田 · 樓梯':p.x>2300?'赤柱 · 平台':p.x>1080&&p.x<1280?(p.x>1185?'灣仔 · 街市':p.x>1130?'灣仔 · 利東街':'灣仔 · 柯布連道'):p.x>430?'港島 · 天橋':p.z<-540?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x< -900?'旺角 · 扶手電梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'
       else if(phase==='lift') message='升降機'
       else if (phase === 'queue') {
         const seconds = Math.ceil(waitSeconds(g))
@@ -445,9 +469,9 @@ export function pass(get: () => Game, release: () => void) {
       set('pace',g.speed+'×')
       set('context',prompt); el('context').hidden = !prompt
       const edge=g.rail && (g.rail.phase==='transfer'?changing(g.rail):edgeOf(g.rail))
-      set('code',g.tram?(g.tram.from<3?'東行電車':'西行電車'):g.rail ? edge?railLines[edge.line].name:'港鐵' : g.board || ['queue','boarding','seated','leaving'].includes(phase) ? title(g.line) : '步行')
+      set('code',g.sail?'天星小輪':g.tram?(g.tram.from<3?'東行電車':'西行電車'):g.rail ? edge?railLines[edge.line].name:'港鐵' : g.board || ['queue','boarding','seated','leaving'].includes(phase) ? title(g.line) : '步行')
       set('notice',message)
-      el('skip').hidden=g.tram?g.tram.step!=='wait'||tramDue(g.tram)-g.clock<5:phase !== 'queue' || waitSeconds(g) < 5
+      el('skip').hidden=g.sail?g.sail.step!=='wait'||sailDue(g.sail)-g.clock<5:g.tram?g.tram.step!=='wait'||tramDue(g.tram)-g.clock<5:phase !== 'queue' || waitSeconds(g) < 5
       set('action',action); el('action').hidden = !action
       el('progress').style.width = (90*fraction).toFixed(1) + '%'
     },

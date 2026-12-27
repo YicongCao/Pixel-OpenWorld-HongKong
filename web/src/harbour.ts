@@ -31,6 +31,8 @@ function ocean(scene:T.Group) {
   const m=new Module()
   m.panel(sea,440,-.65,-103,714,288,-pi/2,pi/2)
   m.panel(sea,219,-.65,161,154,154,-pi/2)
+  const channel=new T.MeshLambertMaterial({map:repeated(water,27,24),side:T.DoubleSide})
+  m.panel(channel,374,-.788,231,1032,880,-pi/2)
   m.box('#526165',295.91,-.73,-115,.18,1.8,398)
   for(let z=-310;z<84;z+=5.1) m.box('#5f665f',296.14,-.44,z,.42,1.25,.48)
   m.finish(scene,'Victoria Harbour · quayside')
@@ -42,6 +44,7 @@ function ocean(scene:T.Group) {
   const strip=highlights.finish(scene,'Victoria Harbour · glints')
   return (time:number) => {
     sea.map!.offset.set((time*.008)%1,(time*.002)%1)
+    channel.map!.offset.set((time*.004)%1,(time*.012)%1)
     strip.position.set(Math.sin(time*.8)*.26,Math.sin(time*1.59)*.016,Math.sin(time*.37)*1.5)
   }
 }
@@ -233,6 +236,7 @@ export function harbour(world:T.Group, below:T.Group, art:Art) {
     ferry(g.time)
     for(const {obj,box,area} of blocks) {
       const dx=Math.max(0,box.min.x-p.x,p.x-box.max.x),dz=Math.max(0,box.min.z-p.z,p.z-box.max.z)
+      if(g.sail?.step==='seat'&&area!=='market'){obj.visible=true;continue}
       obj.visible=Math.hypot(dx,dz)<radius
       if(!obj.visible||close)continue
       if(area==='water' && p.x>=284 && eye.x<284 && !obj.name.includes('rail')) obj.visible=false

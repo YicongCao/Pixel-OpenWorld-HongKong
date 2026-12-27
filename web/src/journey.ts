@@ -1,3 +1,4 @@
+import {sailDue,parseSail,startSail,tickSail,type SailTrip} from './starTrip.ts'
 import {tramDue,parseTram,startTram,tickTram,type TramTrip} from './tramRide.ts'
 import {islandSurface,islandGreen} from './tramIsland.ts'
 import {displayStop,finished,newConsignment,stallHours,updateConsignment} from './marketDay.ts'
@@ -20,10 +21,10 @@ export const seats = [
   { x: -2.2, z: -0.83, label: '後排左窗' }, { x: -2.2, z: 0.83, label: '後排右窗' },
   { x: 4.4, z: -0.83, label: '前排左窗' }, { x: 4.4, z: 0.83, label: '前排右窗' },
 ]
-export type Phase = 'rail' | 'tram' | 'market' | 'foot' | 'approach' | 'signal' | 'crossing' | 'ramp' | 'lift' | 'queue' | 'boarding' | 'seated' | 'leaving'
+export type Phase = 'rail' | 'ferry' | 'tram' | 'market' | 'foot' | 'approach' | 'signal' | 'crossing' | 'ramp' | 'lift' | 'queue' | 'boarding' | 'seated' | 'leaving'
 export function newGame() {
   return {
-    ...newDay(), tram:null as TramTrip|null,tramTrips:0,market:newConsignment(), coverProgress:0, p: spawn(), clock: tour.arrivals[tour.stops.indexOf(xiqu)] + dwell + 11, time: 0, phase: 'foot' as Phase,
+    ...newDay(), sail:null as SailTrip|null,voyages:0,tram:null as TramTrip|null,tramTrips:0,market:newConsignment(), coverProgress:0, p: spawn(), clock: tour.arrivals[tour.stops.indexOf(xiqu)] + dwell + 11, time: 0, phase: 'foot' as Phase,
     suspended:[] as string[], lastPlan:-1,
     rail: null as RailTrip|null, rides:0, entrance:'',
     line: 'h2' as Line, from: 0, to: tour.stops.length - 1, preferred: tour.stops.length - 1,
@@ -59,8 +60,8 @@ function nextCoach(g: Game, skip = false) {
 }
 
 export function skipWait(g: Game) {
-  if (g.phase !== 'queue'&&g.tram?.step!=='wait') return
-  const delta = Math.max(0, (g.tram?tramDue(g.tram)-g.clock:waitSeconds(g)) - 3)
+  if (g.sail?.step!=='wait'&&g.phase !== 'queue'&&g.tram?.step!=='wait') return
+  const delta = Math.max(0, (g.sail?sailDue(g.sail)-g.clock:g.tram?tramDue(g.tram)-g.clock:waitSeconds(g)) - 3)
   const last=vehicleAt('h2',g.clock+delta)
   const lastArrival=tour.arrivals[last.index-Number(!last.parked)] ?? tour.arrivals.at(-1)!-tour.duration
   if(lastArrival+last.cycle*tour.duration>g.clock)g.coverProgress=Number(g.rain)
@@ -108,7 +109,8 @@ export function book(g: Game, line: Line, from: number, to: number, seat: number
 }
 
 export function cancel(g: Game) {
-  if (['market','approach','signal','queue'].includes(g.phase)||g.tram?.step==='wait') {
+  if (['market','approach','signal','queue'].includes(g.phase)||g.tram?.step==='wait'||g.sail?.step==='wait') {
+    g.sail=null
     g.tram=null
     g.phase = 'foot'
     g.board = false
@@ -233,6 +235,7 @@ export function advance(g: Game, dt: number, dx = 0, dz = 0, fast = false) {
     trackRail(g,dt,dx,dz,fast)
     return
   }
+  if(g.sail){tickSail(g,dt);return}
   if(g.tram){tickTram(g,dt);return}
   if(g.phase==='market'){
     if(g.market.day!==g.day||stallHours(g.hour)!=='trading'||g.market.seconds>=finished)g.phase='foot'
@@ -241,7 +244,11 @@ export function advance(g: Game, dt: number, dx = 0, dz = 0, fast = false) {
   if (g.phase === 'foot') {
     if(g.itinerary.length) {
       const name=g.itinerary.shift()!
-      if(name.startsWith('~')){
+      if(name.startsWith('&')){
+        const leg=parseSail(name)
+        if(!leg||!startSail(g,leg.from,leg.seat))g.error='請先前往上層候船室'
+        else if(g.express)skipWait(g)
+      } else if(name.startsWith('~')){
         const leg=parseTram(name)
         if(!leg||!startTram(g,leg.from,leg.to,leg.upper))g.error='請先前往電車站'
       } else if(name===displayStop) {

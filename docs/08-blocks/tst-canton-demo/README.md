@@ -1,5 +1,7 @@
 # 广东道 · 首个可玩复用 demo
 
+[从海面看两岸](star-ride.md) · 从钟楼走上天星小轮，坐窗边过海，到中环转乘港铁。 [实机短片](star-ride-validation/star.mp4)
+
 [湾仔搭叮叮](tram-ride.md) · 从修顿搭东行电车去蓝屋，或坐西行电车去和昌大押。 [实机短片](tram-ride-validation/tram.mp4)
 
 [旺角的一场雨](market-day.md) · 四个包、一次过云雨和一条能折返的商街。 [实机短片](market-day-validation/market.mp4)

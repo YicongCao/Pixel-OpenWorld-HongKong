@@ -1,3 +1,4 @@
+import {sailLeg,sailNames} from './starTrip.ts'
 import {tramLeg,tramNames} from './tramRide.ts'
 import {displayStop} from './marketDay.ts'
 import { wacA3 } from './wanChaiLayout.ts'
@@ -192,6 +193,10 @@ export const routes=[
     steps:[...toJohnston,'修頓遊樂場','修頓看台',tramNames[0],tramLeg(0,2),'灣仔道',...toBlueHouse,...backFromLee]},
   {title:'柯布連道 → 西行電車 → 和昌大押',summary:'56W 柯布連道 · 58W 汕頭街 · 利東街',start:a1,
     steps:[...toJohnston,tramNames[3],tramLeg(3,4),'和昌大押',...backFromLee]},
+  {title:'鐘樓 → 天星小輪 → 中環',summary:'尖沙咀碼頭 · 上層 · 港鐵回程',start:manley,
+    steps:['鐘樓','天星碼頭',sailNames[0],sailLeg(0),'中環行人天橋','中環站 A','@CEN-A',...railHome]},
+  {title:'中環7號碼頭 → 尖沙咀',summary:'港鐵 · 中環行人天橋 · 天星小輪',start:a1,
+    steps:[...toCentral,'中環行人天橋',sailNames[1],sailLeg(1),'天星碼頭','鐘樓','文利大廈']},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

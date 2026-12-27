@@ -3,7 +3,7 @@ import { type Art, label, Module, paint, print, repeated, seeded } from './art'
 import { crossRoad, crossStops } from './crossHarbourLayout'
 import { frontGlass, windowKit } from './facade'
 import { islandLife } from './islandLife'
-import { cenWalk, wacWalk, platforms, paving, landings, islandRamps, pier7, type IslandNode } from './islandLayout'
+import { cenWalk, wacWalk, platforms, paving, landings, islandRamps, type IslandNode } from './islandLayout'
 import { gap, local, type Point, type Pose } from './road'
 
 const half=Math.PI/2, metal='#b4bfc0', white='#e4e1d3', dark='#334151', green='#1c655d'
@@ -471,88 +471,7 @@ function convention(scene:T.Object3D,art:Art) {
   place(scene,roads,'ground','Gloucester double carriageway',pos(944,-36))
 }
 
-function centralPier(scene:T.Object3D,art:Art) {
-  const m=new Module(),roof='#427a76',cream='#e0d5ba',a=1.04
-  const blue='#375866'
-  m.box(floor(art,59,33),0,.074,-1.706,59,.24,33)
-  m.box('#414243',0,-.565,-21,22,1.4,33)
-  for(const s of sides) {
-    for(let k=0;k<9;k++){
-      const v=-5-3.851*k
-      m.pipe('#373c41',s*10.73,-.49,v,.612,1.624)
-      m.pipe(cream,s*10.519,5.31,v,.52,10.509)
-      for(const y of [1.107,5.819,10.283])m.pipe('#a8a999',s*10.519,y,v,.765,.463)
-      m.box(blue,s*9.942,7.724,v,.268,3.61,3.712)
-    }
-    m.box(roof,s*5.495,12.009,-20.471,11.494,.388,31.74,0,0,-.252*s)
-    m.box(cream,s*5.471,11.929,-4.463,11.462,.4,.369,0,0,-.252*s)
-  }
-  for(const y of [5.697,10.498]){
-    m.box(cream,0,y,-20.471,22.03,.542,31.73)
-    m.box(green,0,y+.206,-4.523,22.497,.212,.439)
-  }
-  m.box('#455862',0,5.274,-9.462,19,10.58,4.73)
-  for(let i=-3;i<=3;i++) {
-    m.pipe(white,i*3.497,5.216,-4.903,.427,10.221)
-    m.pipe('#918c79',i*3.497,.709,-4.903,.71,1.131)
-    m.pipe('!#ffda96',i*3.391,5.342,-5.613,.5,.176)
-    m.box('#304943',i*3.135,6.466,-4.84,3,.89,.061)
-    m.box('#c6bea8',i*3.135,6.962,-4.84,3.181,.1,.111)
-    if(i!==0)m.box('#25343e',i*2.61,2.076,-6.84,.093,3.939,.552)
-  }
-  for(const s of sides)for(let j=0;j<3;j++) {
-    const u=(j*2.871+1.431)*s
-    m.box('#496463',u,2.404,-6.77,2.638,3.711,.108)
-    for(let k=0;k<4;k++)m.box('#b0b5a6',u-.927+k*.617,2.15,-6.657,.077,3.261,.092)
-    m.box(green,u,1.508,-6.561,2.62,.33,.163)
-    m.box('!#ecc188',u,3.852,-6.651,2.179,.448,.154)
-    m.pipe('#ccb684',u,1.563,-6.231,.063,.748)
-  }
-  for(let k=-21;k<=21;k++) {
-    const x=k*.492,height=2.716-.249*Math.abs(x)
-    m.box(Math.abs(x)<2.35&&height>1.95?blue:cream,x,10.589+height/2,-4.923,.493,height,.326)
-  }
-  m.panel(print(label('中 環 7 號 碼 頭','CENTRAL PIER No. 7','#2c5145','#e3d8bf',628)),0,4.582,-4.529,8.46,1.309)
-  for(const s of sides)sign(m,'尖沙咀','Tsim Sha Tsui',s*6.981,3.582,-4.658,2.811,1.017)
-  // An eight-point brass compass set in the tiled approach.
-  m.box('#5a5043',0,.228,0,1.183,.016,1.183)
-  for(let i=0;i<4;i++)m.box('#ccac66',0,.241,0,.092,.031,1.061,0,i*Math.PI/4)
-  for(const s of sides)planter(m,s*8.671,.193,2.944,6.047,true)
-  place(scene,m,'pier','Central Pier No. 7',pier7,a)
-  const hall=new Module()
-  for(let i=0;i<9;i++){
-    const x=i*4.263-6
-    hall.box('#d2c9b5',x,4.3,-5.42,4.269,8.438,1.729)
-    for(const s of sides){
-      const z=s*3.85
-      if(i>3)hall.pipe(white,x,3.551,z,.414,7.221)
-      hall.box(roof,x,7.592,z*.591,4.267,.217,3.251,.278*s)
-      hall.box('!#fbda91',x,4.555,z,.404,.121,.173)
-    }
-    hall.box('#518188',x,8.123,0,4.273,.16,1.831)
-    hall.box(metal,x,6.851,0,.091,.113,7.841)
-  }
-  place(scene,hall,'roof','Pier upper concourse',local({...pier7,yaw:a},11.698,1.191),a).position.y=4.3
-  const clock=new Module()
-  clock.box(cream,0,8.272,0,4.087,16.545,4.088)
-  clock.box(green,0,16.521,0,4.652,.463,4.651)
-  clock.add(new T.ConeGeometry(.5,1,4),roof,0,18.088,0,6.24,2.923,6.24,0,Math.PI/4)
-  clock.pipe(green,0,20.034,0,.069,1.583)
-  for(const s of sides) {
-    clock.pipe(dark,0,13.664,s*2.08,2.931,.072,half)
-    clock.pipe('!#ffe4b4',0,13.664,s*2.135,2.734,.056,half)
-    for(let j=0;j<12;j++){
-      const r=j*Math.PI/6
-      clock.box(dark,1.112*Math.sin(r),13.664+1.112*Math.cos(r),s*2.174,.068,.151,.058,0,0,-r)
-    }
-    clock.box(dark,-.247,13.992,s*2.2,.078,.836,.04,0,0,.664)
-    clock.box(dark,.467,13.874,s*2.2,.083,1.113,.04,0,0,-1.136)
-  }
-  place(scene,clock,'wall','clock tower',local({...pier7,yaw:a},23.35,-2.732),a)
-}
-
 function central(scene:T.Object3D,art:Art) {
-  centralPier(scene,art)
   const m=new Module(),a=half-.4636
   const glass=frontGlass('#9dd0ce')
   m.box('#39545c',0,13,-8.417,44,26,15.874)

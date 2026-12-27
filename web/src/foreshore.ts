@@ -4,17 +4,23 @@ import { Module, paint, repeated, seeded, type Art } from './art'
 import { crossRoad,crossStops } from './crossHarbourLayout'
 import { gap,local, type Point, type Pose } from './road'
 import { islandPaths } from './islandLayout'
+import { pierFrame } from './starCentralLayout'
 import { observationWheel } from './observation'
 import { lamp } from './furniture'
 import { createTaxi } from './taxi'
 
 // Authored contour compressed around the four surveyed street sections. Land
 // extends behind the walking areas, independently of the camera or road mesh.
+// Recess the sea wall behind Pier 7. The old straight chord crossed the
+// last 35 metres of the Star Ferry approach at both high and low water.
+const quay=(u:number)=>local(pierFrame,u,-6.8)
+const opening=quay(16.8)
 const shore=[
   [833,-772],[840,-553],[840,-514],[814,-448],[816,-277],[808,-213],[821,-172],
   [757,-154],[739,-68],[779,-49],[817,-46],[828,34],[811,104],[763,173],
-  [749,208],[680,298],[584,363],[542,384],[503,452],[485,508],[442,575],[401,755],
-].map(([x,z])=>({x,z}))
+  [749,208],[680,298],[584,363],[542,384],
+].map(([x,z])=>({x,z})).concat(quay(43),opening,quay(2.63),quay(-46),
+  {x:485,z:508},{x:442,z:575},{x:401,z:755})
 
 const offset=(p:Point,d:number)=>({x:p.x+d,z:p.z})
 const center=(a:Point,b:Point)=>({x:(a.x+b.x)/2,z:(a.z+b.z)/2})
@@ -66,6 +72,7 @@ function edge(group:T.Group,art:Art) {
     const b=shore[i+1],mid=center(a,b),w=gap(a,b),angle=yaw(a,b)
     if(a.z===-553)continue // covered exit portal
     m.box('#464e57',mid.x,-.612,mid.z,w+.24,1.6,.72,0,angle)
+    if(a===opening)continue
     m.box(ivory,mid.x,1.226,mid.z,w+.146,.084,.075,0,angle)
     const n=Math.floor(w/2.3)
     for(let j=0;j<n;j++){
@@ -77,7 +84,8 @@ function edge(group:T.Group,art:Art) {
       }
     }
   }
-  for(const [x,z] of [[852,-197],[797,-172],[535,420],[466,498],[446,552]]) {
+  const neighbour=quay(34)
+  for(const [x,z] of [[852,-197],[797,-172],[neighbour.x,neighbour.z],[485,508],[446,552]]) {
     const a=z>300?.96:1.57
     for(let j=0;j<9;j++){
       const q=local({x,z,yaw:a},0,-j*6)
@@ -320,8 +328,8 @@ export function foreshore(parent:T.Group,art:Art) {
   const lots=ordinaryLots().map((p,i)=>({p,m:bay(group,p,i)}))
   const wheel=observationWheel(group)
   const taxis=counterflow(group)
-  return (p:Point,time:number,angle:number,close:boolean) => {
-    group.visible=(p.x>698 || p.x>340 && p.z>-432)&&!inLeeGallery(p)
+  return (p:Point,time:number,angle:number,close:boolean,sailing=false) => {
+    group.visible=sailing||((p.x>698 || p.x>340 && p.z>-432)&&!inLeeGallery(p))
     if(!group.visible)return
     wheel(p.x,p.z,time)
     water(time)

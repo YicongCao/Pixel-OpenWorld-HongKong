@@ -1,3 +1,4 @@
+import {sailing} from './starSailing'
 import {deliveryPose,stallHours} from './marketDay'
 import {stallOrigin} from './stallLayout'
 import { modySound,type ModyScene } from './modySound'
@@ -268,7 +269,8 @@ function streetSound(ctx: AudioContext) {
     }
     rainfall.gain.setTargetAtTime(rain*(under?.002:inside?.016:.067),t,.12)
     drumming.gain.setTargetAtTime(rain*(under?0:inside?.113:.053),t,.19)
-    const a = f.time*2*Math.PI/164, fx = 319+13*Math.sin(a)**2, fz = -112+185*Math.cos(a)
+    const boat=sailing(f.clock),{x:fx,z:fz}=boat
+    const then=previousClock
     const court=Math.hypot(x+164,z-489),fair=Math.hypot(x+171,z-506)
     const pulse=(seconds:number)=>Math.floor(last/seconds)!==Math.floor(f.time/seconds)
     if(continuous && !under) {
@@ -408,16 +410,21 @@ function streetSound(ctx: AudioContext) {
         burst(groundService.inlet,502,apron*.079,.081,.063)
       }
     }
-    const breezeAtShore=Math.max(0,1-Math.min(Math.hypot(295-x,Math.max(0,z-58,-295-z)),
+    const breezeAtShore=Math.max(0,1-Math.hypot(fx-x,fz-z)/52,1-Math.min(Math.hypot(295-x,Math.max(0,z-58,-295-z)),
       Math.hypot(542-x,463-z),Math.hypot(942-x,-60-z),
       Math.hypot(4276-x,-1273-z),Math.hypot(3158-x,-735-z),Math.hypot(2818-x,-437-z),
       Math.hypot(-3821-x,-1642-z))/63)
     const water = (under ? .035 : inside ? .34 : 1) * (breezeAtShore+.58*lake)
     tide.gain.setTargetAtTime(water*(.087+.027*Math.sin(f.time*1.31)), t, .23)
     ferry.place((fx-x)*.35,(fz-z)*.35,inside)
-    ferryDiesel.gain.setTargetAtTime(.5+.34*Math.abs(Math.sin(a)),t,.24)
-    wash.gain.setTargetAtTime(.017+.15*Math.abs(Math.sin(a)),t,.16)
-    if(continuous && Math.cos(a)>.99 && Math.sin(a)>=0 && Math.sin(a-2*Math.PI*f.dt/164)<0) {
+    const throttle=clamp(boat.speed/4.3)
+    ferryDiesel.gain.setTargetAtTime(.24+.45*throttle,t,.24)
+    wash.gain.setTargetAtTime(.014+.15*throttle,t,.16)
+    if(realTime&&boat.age>=3.73&&boat.age-3.73<f.clock-then){
+      burst(ferry.inlet,182,.48,.28)
+      burst(ferry.inlet,482,.31,.17,.12)
+    }
+    if(realTime&&boat.age>=58.7&&boat.age-58.7<f.clock-then){
       burst(ferry.inlet,103,.89,.75,.03,7)
       burst(ferry.inlet,310,.37,.5,.06,6)
       burst(ferry.inlet,648,.16,1.4,.12,1)

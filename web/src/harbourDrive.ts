@@ -1,3 +1,4 @@
+import {starScene} from './starScene'
 import { modyLife } from './modyLife'
 import { flyover } from './flyover'
 import {wanChai} from './wanChai'
@@ -41,6 +42,7 @@ function cells(group:T.Group) {
 export function harbourDrive(top:T.Group,art:Art){
   const road=new T.Group(),blocks=new T.Group(),offices=new T.Group(),access=new T.Group()
   top.add(road,blocks,offices,access)
+  const ferry=starScene(top,art)
   const halls=cityTerminals(top,art)
   const park=resort(top,art)
   const flights=airport(top,art)
@@ -60,8 +62,10 @@ export function harbourDrive(top:T.Group,art:Art){
   piers(access)
   const doors=cells(access)
   const point=new T.Vector3()
-  return(g:Game,yaw:number,dusk:number,range:number,close:boolean,eye?:T.Vector3)=>{
+  return(g:Game,yaw:number,dusk:number,range:number,close:boolean,eye?:T.Vector3,windowSeat=false)=>{
     const {x,y,z}=g.p
+    const afloat=g.sail?.step==='seat'
+    const ferryCrowd=ferry(g,yaw,dusk,!!g.sail&&windowSeat)
     const wanCrowd=johnston(g.p,yaw,g.clock,g.hour,g.rain,g.day,g.phase==='crossing'?g.waypoints[0]:undefined,g.tram)
     const resortCrowd=park(g.p,yaw,g.time,g.hour,g.rain,g.day,g.clock,!close&&g.phase==='seated'&&g.line.startsWith('r8'))
     const terminalCrowd=halls(g.p,yaw,g.time,g.hour,close)
@@ -74,7 +78,7 @@ export function harbourDrive(top:T.Group,art:Art){
     point.set(x,y,z)
     station(point)
     const southCrowd=coast(g.time,g.hour,g.rain,yaw,dusk,g.day,g.p,close).crowd
-    waterfront(g.p,g.time,yaw,close)
+    waterfront(g.p,g.time,yaw,close,afloat)
     road.visible=z<-240||x>370
     if(road.visible){
       cars(g.time)
@@ -85,13 +89,13 @@ export function harbourDrive(top:T.Group,art:Art){
     }
     offices.visible=x>665&&x<1130&&z>110&&z<528
     const admiraltyCrowd=offices.visible?business(g.p,yaw,g.time,g.hour,g.rain):0
-    blocks.visible=access.visible=x>365
+    blocks.visible=access.visible=x>365||afloat
     const outcome=daily(g.time,g.hour,g.rain,yaw,dusk,g.day)
     if(blocks.visible){
       for(const obj of blocks.children) {
         if(!obj.name.startsWith('Island · '))continue
         const [,,sx,sz]=obj.name.split(' · ')
-        obj.visible=close?Math.hypot(Number(sx)-x,Number(sz)-z)<156 :
+        obj.visible=afloat&&Number(sx)<840?true:close?Math.hypot(Number(sx)-x,Number(sz)-z)<156 :
           islandVisible(obj.name,x,z,yaw,y)
       }
       for(const {obj,box} of doors){
@@ -99,6 +103,6 @@ export function harbourDrive(top:T.Group,art:Art){
         obj.visible=!behind&&box.distanceToPoint(point)<range+8
       }
     }
-    return {...mody(g,yaw),wanCrowd,resortCrowd,terminalCrowd,airportCrowd,southCrowd,shaTinCrowd,exhibition:outcome.event,islandCrowd:outcome.crowd+admiraltyCrowd}
+    return {...mody(g,yaw),ferryCrowd,wanCrowd,resortCrowd,terminalCrowd,airportCrowd,southCrowd,shaTinCrowd,exhibition:outcome.event,islandCrowd:outcome.crowd+admiraltyCrowd}
   }
 }

@@ -55,7 +55,8 @@ try{
      for(let j=0;j<10;j++){
        const g=window.tick()
        const {p,phase,time,line,speed,trips,rides,calls,error,heroTracked}=g
-       const save=!reloaded&&(g.lastPlan===59?g.tram?.step==='up'&&p.y>1.3&&p.y<2:
+       const save=!reloaded&&(g.lastPlan>=61?g.sail?.step==='seat'&&g.clock-g.sail.call>114:
+         g.lastPlan===59?g.tram?.step==='up'&&p.y>1.3&&p.y<2:
          g.lastPlan===60?g.tram?.step==='seat':
          g.lastPlan===58?phase==='market'&&g.rain&&g.market.seconds>=27&&g.market.seconds<30:
          g.lastPlan===57?phase==='lift'&&p.z>160&&p.z<178&&Math.abs(p.y)<.32:
@@ -65,7 +66,7 @@ try{
        window.old=phase
        if(!heroTracked||error||!calls)throw Error(JSON.stringify({p,phase,error,heroTracked,calls}))
        if(changed||save||done||j===9){
-         return {p,phase,line,trips,rides,speed,time,save,done,calls,n:j+1,tram:g.tram?.step,tramTrips:g.tramTrips,delivery:g.lastPlan===58?g.market:undefined,rain:g.rain,crowd:g.insideWest?g.westVisitors:g.modyCrowd??0,
+         return {p,phase,line,trips,rides,speed,time,save,done,calls,n:j+1,sail:g.sail?.step,voyages:g.voyages,tram:g.tram?.step,tramTrips:g.tramTrips,delivery:g.lastPlan===58?g.market:undefined,rain:g.rain,crowd:g.insideWest?g.westVisitors:g.modyCrowd??0,
           image:save||done?document.querySelector('canvas').toDataURL('image/png').split(',')[1]:''}
        }
      }
@@ -105,6 +106,10 @@ try{
  }
  assert.deepEqual(errors,[])
  assert(restored&&end&&gap(end.p,ports.get(routes[id].steps.at(-1)))<.02)
+ if(id===61||id===62){
+   assert.equal(end.voyages,1)
+   assert.equal(events.find(e=>e.save).sail,'seat')
+ }
  if(id===59||id===60){
    assert.equal(end.tramTrips,1)
    assert.equal(events.find(e=>e.save).tram,id===59?'up':'seat')
