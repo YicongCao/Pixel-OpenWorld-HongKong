@@ -1,5 +1,7 @@
 # 广东道 · 首个可玩复用 demo
 
+[沙田公园到大涌桥路](sha-river.md) · 沿城门河畔步行，经沥源桥上落两岸。放学、晨跑和傍晚散步分时出现。 [实机录像](sha-river-validation/river.mp4)
+
 [旺角东到太子](prince-walk.md) · 九巴 2 号上层到旺角，经联运街行人天桥、花园街排档走到太子站 B2 外。广东道可步行往返 63 个地点。 [实机录像](prince-walk-validation/prince.mp4)
 
 [金钟到中环](chater-walk.md) · 从铜锣湾可连续步行至中环 7 号码头，北岸共 62 个地点。周日到遮打道行人区，沿天桥接港铁或天星小轮。[42 秒录像](chater-walk-validation/chater.mp4)

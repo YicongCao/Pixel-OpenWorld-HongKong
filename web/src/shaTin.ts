@@ -6,21 +6,23 @@ import {shaTinAxis, shaTinPaths, shaTinRamps, shtA3} from './shaTinLayout'
 import {type Point, gap} from './road'
 import {stream} from './islandLife'
 import {actor} from './actor'
+import {shaRiver} from './shaRiver'
+import {riverUV} from './shaRiverLayout'
 import {shaTinLife} from './shaTinLife'
 
 const sides=[-1,1], lit='!#ffe6b5', steel='#a6b4b4', cream='#ddd6c8', pi=Math.PI
 const logo=(cn:string,en:string,bg='#243346',ink='#fffbe6')=>print(label(cn,en,ink,bg,526))
 const leaf=new T.IcosahedronGeometry(.5,0)
 const rng=()=>seeded(1967)
-function grain(base:string,fluid=false) {
+function grain(base:string) {
   return paint(128,128,c=>{
     c.fillStyle=base;c.fillRect(0,0,128,128)
     const r=rng()
     for(let i=0;i<4500;i++){
       c.fillStyle=i%2?'#ffffff13':'#18192b13'
-      c.fillRect(Math.floor(r()*128),Math.floor(r()*128),fluid?1:2,fluid?3:1)
+      c.fillRect(Math.floor(r()*128),Math.floor(r()*128),2,1)
     }
-    if(!fluid) for(let n=0;n<128;n+=32) {
+    for(let n=0;n<128;n+=32) {
       c.fillStyle='#43301c36';c.fillRect(n,0,1,128);c.fillRect(0,n,128,1)
       c.fillStyle='#ffffe330';c.fillRect(n+1,0,1,128);c.fillRect(0,n+1,128,1)
     }
@@ -290,43 +292,12 @@ function civic(scene:T.Object3D) {
 }
 
 function riverfront(scene:T.Object3D) {
-  const m=new Module(),water=new Module(),spray=new Module(),rand=rng()
+  const m=new Module(),spray=new Module(),rand=rng()
   const green=finish('#638044','#93b55548',12)
   green.map=repeated(green.map!,18,17)
   m.box(green,51.175,-.157,0,249.21,.627,268)
-  const river=new T.MeshLambertMaterial({map:repeated(grain('#336a70',true),7,23)})
-  m.box(river,214.54,-1.129,0,78.21,.43,273)
-  m.box('#8d8074',175.684,-.567,0,.54,1.42,225)
-  for(const x of [175.31,253.58]) {
-    for(const z of [-37.34,63.99]) {
-      m.box('#af6a5a',x-1.13,.192,z,2.258,.049,95.02)
-      for(let j=0;j<17;j++){
-        const w=z-44+j*5.5
-        m.box('#fcf4bf',x-1.121,.224,w,.056,.013,2.566)
-        m.pipe('#53716f',x,.709,w,.109,1.079)
-      }
-      for(let i=0;i<5;i++)m.box(i?'#6c8c8b':'#414948',x,1.251-i*.209,z,.086,.059,95.03)
-    }
-  }
-  for(let j=0;j<268;j++) {
-    const x=176+rand()*75,z=rand()*170-85
-    water.box(j%3?'#5e8b91':'#749f9f',x,-.905,z,.128+rand()*.687,.021,.416+rand()*6.2)
-  }
-  m.box('#b8afa2',214.145,-.071,13.48,79.93,.57,5.46)
-  for(const side of sides) {
-    const z=13.48+side*2.619
-    m.box('#e6d7c1',214.145,.387,z,79.93,.382,.218)
-    m.box('#526365',214.145,1.268,z,79.93,.089,.096)
-    for(let j=0;j<=60;j++)m.box('#9b9283',174.352+j*1.319,.812,z,.076,.849,.083)
-  }
-  for(let j=0;j<=5;j++) {
-    const x=175.24+j*15.328
-    m.pipe('#5a5a54',x,2.619,15.843,.116,4.929)
-    m.box('#5a5a54',x,5.076,15.12,.125,.113,1.59)
-    m.box(lit,x,4.938,14.69,.261,.134,.747)
-  }
   for(let i=0;i<46;i++){
-    const x=125+rand()*46,z=i%2?-7-rand()*32:36.86+rand()*34
+    const x=125+rand()*46,z=i%2?-33-rand()*32:36.86+rand()*34
     tree(m,x,.181,z,1.923+rand()*3.87,rand)
   }
   for(let j=0;j<3;j++){
@@ -372,12 +343,10 @@ function riverfront(scene:T.Object3D) {
       m.box(lit,x+s*.61,5.317,z,.784,.106,.565,0,0,s*.39)
     }
   }
-  m.finish(scene,'Sha Tin · Shing Mun River and Lek Yuen Bridge')
+  m.finish(scene,'Sha Tin · park terraces')
   const pool=spray.finish(scene,'Sha Tin · fountain',147.83,.41)
   pool.position.y=1.124
-  const tide=water.finish(scene,'Sha Tin · river ripples')
   return (t:number,hour:number)=>{
-    tide.position.z=(t%34)*.56
     pool.scale.y=hour<7||hour>22?.002:.978+.213*Math.sin(2.76*t)+.125*Math.sin(t*4.39)
   }
 }
@@ -394,7 +363,7 @@ function skyline(scene:T.Object3D) {
       if(rand()<.42)c.fillRect(x+2,y+11,5,5)
     }
   })})
-  for(const [u,v] of [[26,-53],[45,-53],[67,-61],[86,-58],[111,-53],[146,-72],[275,8],[267,-13],[261,32]]) {
+  for(const [u,v] of [[26,-53],[45,-53],[67,-61],[86,-58],[111,-53],[146,-72]]) {
     const h=58+rand()*29
     m.box(towers,u,h/2,v,19,h,18)
     for(const side of sides)m.box(towers,u+side*5.4,h/2,v+side*9.41,7.33,h,4.074)
@@ -447,7 +416,7 @@ export function shaTin(scene:T.Object3D,art:Art) {
   plaza(root,art)
   civic(root)
   skyline(root)
-  const river=riverfront(root)
+  const park=riverfront(root),river=shaRiver(root,art)
   const activity=shaTinLife(root,world,art)
   const route=shaTinPaths.flat()
   const shoppers=stream(world,art,'Sha Tin · shoppers',route,17,1)
@@ -455,16 +424,18 @@ export function shaTin(scene:T.Object3D,art:Art) {
   const rest=[[143.16,31.106],[149.38,26.913],[155.6,22.72]].map(([x,z],i)=>({
     person:actor(root,art,(i+2)%4,1.73),x,z,
   }))
-  return (p:Point,yaw:number,time=0,hour=13,rain=false,day=0)=>{
+  return (p:Point,yaw:number,time=0,hour=13,rain=false,day=0,rainAmount=Number(rain))=>{
     world.visible=gap(p,shtA3)<=260
     if(!world.visible)return 0
     const late=hour<7||hour>22
-    river(time,hour)
+    park(time,hour)
+    const {u,v}=riverUV(p)
+    const visitors=river(u,v,yaw-shaTinAxis.yaw,time,hour,rain,day,rainAmount)
     for(const {person,x,z} of rest){
       if(late||rain)person.hide()
       else person(x,z,'right',0,false,.748,yaw-shaTinAxis.yaw,true,false)
     }
-    return activity(time,yaw,hour,day,rain)+
+    return visitors+activity(time,yaw,hour,day,rain,p)+
       shoppers(time,late?3:rain?7:17,rain,yaw)+commuters(time,late?4:rain?9:18,rain,yaw,true)+
       (late||rain?0:rest.length)
   }

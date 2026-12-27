@@ -3,7 +3,8 @@ import { Module, type Art } from './art'
 import {actor} from './actor'
 import {stream} from './islandLife'
 import {shaTinAxis} from './shaTinLayout'
-import {local} from './road'
+import {local,type Point} from './road'
+import {lekSpine} from './shaRiverLayout'
 
 // The tidal basin is shallow in this cutaway. Boats turn before the bridge
 // rather than passing through the lowered bridge deck.
@@ -16,6 +17,10 @@ function scull(scene:T.Object3D,colour:string,lane:number) {
     boat.box('#34505b',0,.247,s*1.241,.467,.095,1.409)
     boat.box('#949fa1',0,.378,s*1.286,1.573,.067,.067)
     boat.box('#85aaa6',s*.432,.061,-2.933,.057,.033,3.568,0,s*.146)
+    for(let i=0;i<7;i++){
+      const d=.675+i*.566
+      boat.box('#92bdba',s*(.36+d*.243),-.008,-3.07-d,.098-i*.008,.013,.514,0,-s*.24)
+    }
   }
   const root=boat.finish(scene,'Sha Tin · double scull')
   const rowers=pairs.map(s=>{
@@ -43,9 +48,9 @@ function scull(scene:T.Object3D,colour:string,lane:number) {
     if(!enabled)return
     const a=t*.241+lane*.675,stroke=t*3.77+lane*.6
     const side=lane?1:-1
-    const x=184.2+Math.sin(a)*4.012,z=13.48+side*(14.68-7.12*Math.cos(a))
+    const x=195.93+Math.sin(a)*4.012,z=13.48+side*(18.49-10.27*Math.cos(a))
     root.position.set(x,-.872+.028*Math.sin(stroke),z)
-    root.rotation.y=Math.atan2(4.012*Math.cos(a),side*7.12*Math.sin(a))
+    root.rotation.y=Math.atan2(4.012*Math.cos(a),side*10.27*Math.sin(a))
     for(const {torso,blades} of rowers){
       torso.rotation.x=.371*Math.sin(stroke)
       for(const {pivot,side} of blades){
@@ -89,21 +94,21 @@ function craftTables(root:T.Object3D,art:Art) {
 export function shaTinLife(root:T.Object3D,world:T.Object3D,art:Art) {
   const bridge=(u:number,v:number,y=.22)=>({...local(shaTinAxis,u,v),y})
   const runners=stream(world,art,'Sha Tin · bridge crossing',
-    [bridge(176,13.48),bridge(197,13.48),bridge(239,13.48)],9,1)
+    lekSpine,9,1)
   const opposite=stream(world,art,'Sha Tin · bridge return',
-    [bridge(176,13.48),bridge(198,13.48),bridge(239,13.48)],7,-1)
+    lekSpine,7,-1)
   const shelter=stream(world,art,'Sha Tin · arcade',[
     bridge(2.8,4.106,6.6),bridge(27,4.371,6.6),bridge(41.26,4.89,6.6)],11,1)
   const stalls=craftTables(root,art)
   const boats=[scull(root,'#b83332',0),scull(root,'#ffbe37',1)]
-  return (t:number,yaw:number,hour:number,day:number,rain:boolean)=>{
+  return (t:number,yaw:number,hour:number,day:number,rain:boolean,viewer:Point)=>{
     const weekend=day%7>=5,active=!rain&&hour>=7&&hour<19,open=hour>=10&&hour<19
     const fair=weekend && open && !rain
     stalls(t,yaw-shaTinAxis.yaw,fair)
     boats[0](t,active)
     boats[1](t,active&&weekend)
     const count=hour<6||hour>22?1:rain?2:weekend?8:5
-    const footfall=runners(t*1.53,count,rain,yaw)+opposite(t*1.37,count-1,rain,yaw,true)
+    const footfall=runners(t*1.04,count,rain,yaw,false,0,viewer)+opposite(t*1.09,count-1,rain,yaw,true,0,viewer)
     const arcade=shelter(t,open?rain?11:weekend?9:6:2,false,yaw,true,4.9)
     return footfall+arcade+(fair?6:0)+(active?weekend?4:2:0)
   }

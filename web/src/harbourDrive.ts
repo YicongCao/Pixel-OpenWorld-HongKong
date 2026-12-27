@@ -94,7 +94,7 @@ export function harbourDrive(top:T.Group,art:Art){
     street(g.p,yaw,g.time,g.hour,g.rainAmount,close)
     centre.visible=Math.hypot(x-125,z+400)<(close?170:94)
     passage(g.p,g.clock,close,g.hour,g.rainAmount)
-    const shaTinCrowd=riverside(g.p,yaw,g.time,g.hour,g.rain,g.day)
+    const shaTinCrowd=riverside(g.p,yaw,g.time,g.hour,g.rain,g.day,g.rainAmount)
     point.set(x,y,z)
     station(point)
     const southCrowd=coast(g.time,g.hour,g.rain,yaw,dusk,g.day,g.p,close,g.clock).crowd

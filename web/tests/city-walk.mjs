@@ -41,7 +41,7 @@ try{
    }
    click('tours');click('combo')
    select('preset',index)
-   select('period',index==='56'?'4':'2')
+   select('period',index==='73'?'0':index==='74'?'3':index==='56'?'4':'2')
    click('start')
    window.tick()
    click('pace');click('pace')
@@ -56,6 +56,8 @@ try{
        const g=window.tick()
        const {p,phase,time,line,speed,trips,rides,calls,error,heroTracked}=g
        const save=!reloaded&&(
+         g.lastPlan===73?phase==='ramp'&&p.x< -3794&&p.x> -3810&&p.y>3.6&&p.y<4.5:
+         g.lastPlan===74?phase==='ramp'&&g.destination==='瀝源橋'&&p.z< -1701&&p.y>.9&&p.y<2.4:
          g.lastPlan===71?phase==='ramp'&&p.x< -1022&&p.x> -1029:
          g.lastPlan===72?phase==='ramp'&&p.x< -1092&&p.x> -1096:
          g.lastPlan===69?phase==='ramp'&&p.x>850&&p.x<856:
@@ -77,7 +79,7 @@ try{
        window.old=phase
        if(!heroTracked||error||!calls)throw Error(JSON.stringify({p,phase,error,heroTracked,calls}))
        if(changed||save||done||j===9){
-         return {p,phase,line,trips,rides,speed,time,save,done,calls,n:j+1,sail:g.sail?.step,voyages:g.voyages,tram:g.tram?.step,tramTrips:g.tramTrips,delivery:g.lastPlan===58?g.market:undefined,rain:g.rain,crowd:g.insideWest?g.westVisitors:g.modyCrowd??0,
+         return {p,phase,line,trips,rides,speed,time,save,done,calls,n:j+1,sail:g.sail?.step,voyages:g.voyages,tram:g.tram?.step,tramTrips:g.tramTrips,delivery:g.lastPlan===58?g.market:undefined,rain:g.rain,crowd:p.x< -3000?g.shaTinCrowd:g.insideWest?g.westVisitors:g.modyCrowd??0,
           image:save||done?document.querySelector('canvas').toDataURL('image/png').split(',')[1]:''}
        }
      }
@@ -120,6 +122,14 @@ try{
  if(id===71||id===72){
    assert.deepEqual(seats,[id===71?'n2':'s2'])
    assert.equal(events.find(e=>e.save).phase,'ramp')
+ }
+ if(id===73||id===74){
+   assert.equal(end.rides,id===73?1:2)
+   assert.deepEqual(seats,id===73?[]:['h1'])
+   const saved=events.find(e=>e.save)
+   assert.equal(saved.phase,'ramp')
+   assert(saved.crowd>0)
+   assert.equal(events.filter(e=>e.phase==='ramp'&&!e.save&&e.p.x< -3000&&e.p.z< -1645).length,id===73?4:8)
  }
  if(id===69||id===70){
    assert.equal(end.voyages,1)

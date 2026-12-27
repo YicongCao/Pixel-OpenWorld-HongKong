@@ -22,6 +22,14 @@ let game = newGame()
 // Optional street previews create a fresh game at a public kerb and use
 // ordinary walking controls. Never overwrite or auto-load the save slot.
 const preview = query.get('walk')
+if (preview === 'river' || preview === 'river-return') {
+  const back = preview === 'river-return'
+  const to = back ? '城門河畔' : '大涌橋路河畔'
+  Object.assign(game.p, ports.get(back ? '大涌橋路河畔' : '城門河畔')!)
+  game.day = 1
+  setHour(game, back ? 18 : 16)
+  go(game, ports.get(to)!, false, to)
+}
 if (preview === 'prince' || preview === 'prince-return') {
   const back=preview==='prince-return'
   Object.assign(game.p,ports.get(back?'太子站 B2 外':'旺角站 E2')!)

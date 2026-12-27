@@ -1,5 +1,7 @@
 # 广东道实景核对 · 2026-11-01
 
+沙田公园、沥源桥和大围方向比选 · [档案](sha-river.md) · [实机](../../../docs/08-blocks/tst-canton-demo/sha-river.md)
+
 旺角东、太子站外和花园街支路 · [档案](prince-walk.md) · [实机](../../../docs/08-blocks/tst-canton-demo/prince-walk.md)
 
 中环 · [遮打道实景和行人时段](chater-front.md) · [夏悫道室外路线](north-walk.md) · [中环至金钟运行记录](../../../docs/08-blocks/tst-canton-demo/chater-walk.md)

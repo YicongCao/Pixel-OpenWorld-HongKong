@@ -1,5 +1,7 @@
 # 广东道 demo 数据
 
+沙田公园、沥源桥和大围方向比选 · [sha-river.json](sha-river.json) · [来源及复算](../../../references/blocks/tst-canton-demo/sha-river.md)
+
 旺角东、太子站外和花园街支路 · [prince-walk.json](prince-walk.json) · [来源及复算](../../../references/blocks/tst-canton-demo/prince-walk.md)
 
 [会展、金钟与中环](north-walk.json) · [来源与复算](../../../references/blocks/tst-canton-demo/north-walk.md)。原 68 与 99 段调查、添马平台回绕、海边支线、夏悫道室外绕行分别保留。开放进度见[计划](../../../docs/06-production/map-expansion.md)。

@@ -17,6 +17,7 @@ import { airA,airD,airBus,airWindow,airArrivals,airDepartures,airKerb,
 import {hokA,kowD1,plaza,terminalPaths,terminalWalkable,terminalYaw} from './cityTerminalsLayout.ts'
 import { ocpA,southPaths,southRamps,southPorts,southWalkable,southYaw,southStops } from './southLayout.ts'
 import { eastPorts,eastPaths,eastRamps,eastWalkable,eastYaw } from './eastLinksLayout.ts'
+import {shaRiverPaths,shaRiverRamps,shaRiverWalkable,shaRiverYaw,shaRiverPorts} from './shaRiverLayout.ts'
 import { shtA3,newTown,shaTinPark,townHall,shaTinPaths,shaTinRamps,shaTinWalkable,shaTinYaw } from './shaTinLayout.ts'
 import { type Point,waitPoint } from './road.ts'
 import { crossPorts, crossPaths, crossRamps, crossStops, crossWalkable, crossYaw } from './crossHarbourLayout.ts'
@@ -25,8 +26,8 @@ import { islandPorts, islandPaths, islandRamps, islandWalkable, islandYaw } from
 import { admA, cabC, cenA, wacA5 } from './islandRailLayout.ts'
 
 export const [interchange,elizabeth,hkcec,star]=crossStops
-export const nextPaths=[...bbiPaths,...shuttleFootways,...flightPavements,...wanPaths,...chaterPaths,...expoPaths,...lockPaths,...wanMarketPaths,...argylePaths,...mongKokPaths,...princePaths,...resortPaths,...airportPaths,...terminalPaths,...southPaths,...eastPaths,...hungPaths,...modyPaths,...shaTinPaths,...crossPaths,...admiraltyPaths,...islandPaths]
-export const nextRamps=[...bbiRamps,...chaterStairs,...expoStairs,...expoSlopes,...wanRamps,...wanMarketRamps,...mongKokRamps,...princeRamps,...resortRamps,...airportRamps,...southRamps,...eastRamps,...hungStairs,...modyStairs,...shaTinRamps,...crossRamps,...admiraltyRamps,...islandRamps]
+export const nextPaths=[...bbiPaths,...shuttleFootways,...flightPavements,...wanPaths,...chaterPaths,...expoPaths,...lockPaths,...wanMarketPaths,...argylePaths,...mongKokPaths,...princePaths,...resortPaths,...airportPaths,...terminalPaths,...southPaths,...eastPaths,...hungPaths,...modyPaths,...shaTinPaths,...shaRiverPaths,...crossPaths,...admiraltyPaths,...islandPaths]
+export const nextRamps=[...bbiRamps,...chaterStairs,...expoStairs,...expoSlopes,...wanRamps,...wanMarketRamps,...mongKokRamps,...princeRamps,...resortRamps,...airportRamps,...southRamps,...eastRamps,...hungStairs,...modyStairs,...shaTinRamps,...shaRiverRamps,...crossRamps,...admiraltyRamps,...islandRamps]
 export const newPlaces:[string, Point & {y?:number}][]=[
   ...wanPorts,...chaterPorts,...expoPorts,...lockPorts,...wanMarketPorts,...shuttlePorts,
   ['旺角站 D3',mokD3],['惠豐中心',waiFung],
@@ -38,7 +39,7 @@ export const newPlaces:[string, Point & {y?:number}][]=[
   ['海洋公園站 A',ocpA],...southPorts,
   ...southStops.map((s,i)=>[s.name+(i===1||i===2?' · 往赤柱':i>6?' · 往海洋公園':'')+'站',waitPoint(s)] as [string,Point]),
   ...eastPorts,...hungPorts, ...crossPorts, ...islandPorts,
-  ['沙田站 A3',shtA3],['新城市廣場',newTown],['沙田大會堂',townHall],['沙田公園',shaTinPark],
+  ['沙田站 A3',shtA3],['新城市廣場',newTown],['沙田大會堂',townHall],['沙田公園',shaTinPark],...shaRiverPorts,
   ['銅鑼灣站 C',cabC],['灣仔站 A5',wacA5],['金鐘站 A',admA],['中環站 A',cenA],
   ['添馬公園',tamar],
   ...crossStops.slice(1).map(s=>[s.name,waitPoint(s)] as [string,Point]),
@@ -52,7 +53,7 @@ export function nextWalkable(x:number,z:number,y:number) {
   if(argyleWalkable(x,z,y)||mongKokWalkable(x,z,y)||terminalWalkable(x,z,y))return true
   if(chaterWalkable(x,z,y)||expoWalkable(x,z,y)||lockWalkable(x,z,y)||wanWalkable(x,z,y)||wanMarketWalkable(x,z,y))return true
   if(x>2300)return southWalkable(x,z,y)
-  if(x<-3000)return shaTinWalkable(x,z,y)
+  if(x<-3000)return shaTinWalkable(x,z,y)||shaRiverWalkable(x,z,y)
   if(modyWalkable(x,z,y))return true
   if(hungWalkable(x,z,y)||eastWalkable(x,z,y))return true
   if(z<-545 && x<0)return crossWalkable(x,z,y)
@@ -69,7 +70,7 @@ export function nextYaw(p:Point & {y:number}) {
   if(p.z>9800)return airportYaw(p)
   if(p.z>5000)return resortYaw(p)
   if(p.x>2300)return southYaw(p)
-  if(p.x<-3000)return shaTinYaw(p)
+  if(p.x<-3000)return shaRiverYaw(p)??shaTinYaw(p)
   const market=princeYaw(p)??argyleYaw(p)??mongKokYaw(p)
   if(market!==undefined)return market
   if(p.x>1086&&p.x<1278){

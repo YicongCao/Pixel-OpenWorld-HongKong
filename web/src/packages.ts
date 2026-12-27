@@ -227,6 +227,10 @@ export const routes=[
   {title:'太子 → 花園街 → 尖沙咀',summary:'弼街 · 旺角東站 B 外 · 九巴 2',start:ports.get('太子站 B2 外')!,
     steps:['太子站 B2 外','花園街排檔','弼街','旺角東站 B 外','亞皆老街天橋','旺角站 E2','銀行中心廣場',
       busLeg('s2',lines.s2.stops[0],lines.s2.stops[7]),'文利大廈']},
+  {title:'沙田 → 城門河畔 → 瀝源橋',summary:'東鐵綫 · 沙田公園 · 大涌橋路河畔',start:a1,
+    steps:[...toShaTin,'城門河畔','瀝源橋','大涌橋路河畔']},
+  {title:'大涌橋路河畔 → 瀝源橋 → 紅磡',summary:'沙田公園 · 東鐵綫 · H1 · 文化中心',start:a1,
+    steps:[...toShaTin,'大涌橋路河畔','瀝源橋','城門河畔',...riverWalk,...fromHungHom]},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

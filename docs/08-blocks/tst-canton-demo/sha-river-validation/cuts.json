@@ -1,0 +1,215 @@
+{
+  "rate": 30,
+  "total": 1230,
+  "manifest": [
+    {
+      "shot": 0,
+      "source": [
+        73,
+        330,
+        "晨跑",
+        7,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 330.8333333333809
+      }
+    },
+    {
+      "shot": 1,
+      "source": [
+        73,
+        336,
+        "放學",
+        16,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 336.83333333338567
+      }
+    },
+    {
+      "shot": 2,
+      "source": [
+        73,
+        341,
+        "雨中折返",
+        16,
+        0,
+        true,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 341.83333333338965
+      }
+    },
+    {
+      "shot": 3,
+      "source": [
+        73,
+        348,
+        "西岸樓梯",
+        16,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 348.8333333333952
+      }
+    },
+    {
+      "shot": 4,
+      "source": [
+        73,
+        357,
+        "瀝源橋",
+        17.85,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 357.8333333334024
+      }
+    },
+    {
+      "shot": 5,
+      "source": [
+        73,
+        362,
+        "城門河",
+        18,
+        2,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 2,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 362.83333333340636
+      }
+    },
+    {
+      "shot": 6,
+      "source": [
+        73,
+        380,
+        "東岸樓梯",
+        18,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 380.8333333334207
+      }
+    },
+    {
+      "shot": 7,
+      "source": [
+        73,
+        389,
+        "傍晚散步",
+        18,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 389.83333333342784
+      }
+    },
+    {
+      "shot": 8,
+      "source": [
+        74,
+        381,
+        "回程",
+        18.2,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 381.8333333334215
+      }
+    },
+    {
+      "shot": 9,
+      "source": [
+        74,
+        395,
+        "雨中過橋",
+        18.4,
+        0,
+        true,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "ramp",
+        "line": "h2",
+        "time": 395.8333333334326
+      }
+    },
+    {
+      "shot": 10,
+      "source": [
+        74,
+        398,
+        "瀝源橋夜色",
+        20,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 398.833333333435
+      }
+    }
+  ]
+}

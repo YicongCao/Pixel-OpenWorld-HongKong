@@ -1,0 +1,104 @@
+{
+  "times": [
+    {
+      "index": 73,
+      "title": "沙田 → 城門河畔 → 瀝源橋",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "大涌橋路河畔",
+      "day": 5,
+      "hour": 7,
+      "rain": false,
+      "endRain": false,
+      "seat": 0,
+      "seconds": 392.8,
+      "rail": 1,
+      "buses": []
+    },
+    {
+      "index": 74,
+      "title": "大涌橋路河畔 → 瀝源橋 → 紅磡",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 5,
+      "hour": 7,
+      "rain": false,
+      "endRain": false,
+      "seat": 0,
+      "seconds": 995,
+      "rail": 2,
+      "buses": [
+        "H1"
+      ]
+    }
+  ],
+  "night": [
+    {
+      "index": 73,
+      "title": "沙田 → 城門河畔 → 瀝源橋",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "大涌橋路河畔",
+      "day": 6,
+      "hour": 21,
+      "rain": false,
+      "endRain": false,
+      "seat": 1,
+      "seconds": 392.8,
+      "rail": 1,
+      "buses": []
+    },
+    {
+      "index": 74,
+      "title": "大涌橋路河畔 → 瀝源橋 → 紅磡",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 6,
+      "hour": 21,
+      "rain": false,
+      "endRain": false,
+      "seat": 1,
+      "seconds": 995,
+      "rail": 2,
+      "buses": [
+        "H1"
+      ]
+    }
+  ],
+  "wet": [
+    {
+      "index": 73,
+      "title": "沙田 → 城門河畔 → 瀝源橋",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "大涌橋路河畔",
+      "day": 0,
+      "hour": 18,
+      "rain": true,
+      "endRain": true,
+      "seat": 2,
+      "seconds": 392.8,
+      "rail": 1,
+      "buses": []
+    },
+    {
+      "index": 74,
+      "title": "大涌橋路河畔 → 瀝源橋 → 紅磡",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 0,
+      "hour": 18,
+      "rain": true,
+      "endRain": true,
+      "seat": 2,
+      "seconds": 996.05,
+      "rail": 2,
+      "buses": [
+        "H1"
+      ]
+    }
+  ]
+}
