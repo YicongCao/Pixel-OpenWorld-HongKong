@@ -1,5 +1,7 @@
 # 广东道 demo 数据
 
+[波斯富街至菲林明道步线](lockhart-walk.json) · [骨架详图](lockhart-walk.svg) · [原始来源与复算](../../../references/blocks/tst-canton-demo/lockhart-walk.md)。118 段原始行人路径与 45E 站岛接驳分开，保留香港 1980 方格网与高程，未替换游戏坐标。
+
 [红磡户外步线](hung-hom-walk.json)与[香岛道行人网](deep-water-walk.json)分别由 [build_hung_hom_walk.py](../../../scripts/build_hung_hom_walk.py) 和 [build_deep_water_walk.py](../../../scripts/build_deep_water_walk.py) 生成。使用 `--check` 可只读复验。[红磡来源](../../../references/blocks/tst-canton-demo/hung-hom-walk.md) · [深水湾来源](../../../references/blocks/tst-canton-demo/deep-water-walk.md)
 
 [车窗和码头轮廓](window-edges.json) · OSM 2026-12-25，派生舞台 XZ、楼层和非通行车道。见[来源及复算](../../../references/blocks/tst-canton-demo/window-edges.md)。

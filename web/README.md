@@ -1,5 +1,7 @@
 # 广东道 Three.js 试走
 
+[骆克道](../docs/08-blocks/tst-canton-demo/lockhart-walk.md) · 从波斯富街出发用 `/?walk=lockhart`，从菲林明道回程用 `/?walk=lockhart-return`。直达入口以新游戏开始自动步行，途中可取消，不写存档。默认仍从广东道出发。按 B →「聯程」选择「銅鑼灣 → 菲林明道 → 藍屋」或「修頓 → 菲林明道 → 銅鑼灣」。复测用 `node tests/city-walk.mjs 65` 和 `node tests/city-walk.mjs 66`。
+
 [扩图与复验](../docs/08-blocks/tst-canton-demo/map-expansion.md) · 按 B →「聯程」，选「麼地道 → 紅磡 → 星光大道」或「海洋公園 → 深水灣泳灘 → 尖沙咀」。构建后用 `node tests/city-walk.mjs 63` 和 `64` 复走。用 `node tests/map-coverage.mjs` 检查步行互通区，可传旧 JSON 报告作唯一参数，对比原名单。
 
 [车窗与海旁实机复拍](../docs/08-blocks/tst-canton-demo/window-streets.md) · 构建后用 `node tests/window-survey.mjs` 比对车窗，`node tests/city-film.mjs --window --review` 检查分时街角、机场与码头。

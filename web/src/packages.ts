@@ -203,6 +203,12 @@ export const routes=[
   {title:'海洋公園 → 深水灣泳灘 → 尖沙咀',summary:'H3 · 香島道 · H4 · 港鐵',start:a1,
     steps:['尖沙咀站 A1','@A1','>OCP','^OCP-A',busLeg('h3',h3Stops[0],h3Stops[1]),
       '深水灣泳灘入口','深水灣泳灘',busLeg('h4',h4Stops[3],h4Stops[4]),...fromPark]},
+  {title:'銅鑼灣 → 菲林明道 → 藍屋',summary:'H2 · 波斯富街 · 駱克道 · 灣仔街市',start:manley,
+    steps:[busLeg('h2',eastTst,elizabeth),'波斯富街','駱克道','堅拿道天橋底','馬師道','杜老誌道',
+      '史釗域道','譚臣道','菲林明道','灣仔道',...toBlueHouse]},
+  {title:'修頓 → 菲林明道 → 銅鑼灣',summary:'41E 盧押道 · 45E 菲林明道 · 駱克道 · 港鐵',start:a1,
+    steps:[...toJohnston,'修頓看台',tramNames[0],tramLeg(0,2),'菲林明道','譚臣道','史釗域道',
+      '杜老誌道','馬師道','堅拿道天橋底','駱克道',...bayHome]},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

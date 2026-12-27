@@ -15,6 +15,12 @@ export const cabWalk=[cabTurn,local(causeway,-14,-25.6),percival,
   floor(987.52,-464.16),floor(1004.82,-467.93),floor(1010.38,-477),
   floor(1007.7,-488.59),cabC]
 
+// Split the old compressed Jaffe Road crossing into two kerbs. The
+// uninterrupted visual path still guides the existing shoppers.
+const corner=(k:number)=>floor(cabWalk[3].x+17.3*k,cabWalk[3].z-3.77*k)
+export const jaffe:[IslandNode,IslandNode]=[corner(.082),corner(.412)]
+const cabFoot=[...cabWalk.slice(0,4),jaffe[0]],cabShops=[jaffe[1],...cabWalk.slice(4)]
+
 // Harbour Road is on the north side of Central Plaza. Stay on the south
 // kerb until the stair, then cross it on the overhead public walkway.
 const wacTurn=local(wanChai,12,-1.8), wacStair=local(wanChai,12,-6.2)
@@ -43,7 +49,7 @@ export const platforms=stops.map((s,i)=>{
 })
 export const wacApproach=[wacTurn,wacStair],terrace=[upper,mall]
 export const paving:IslandNode[][]=[
-  cabWalk,wacApproach,wacWalk,[pierTurn,pier7],cenWalk,terrace,[city,floor(715.8,630.14),cenA],
+  cabFoot,cabShops,wacApproach,wacWalk,[pierTurn,pier7],cenWalk,terrace,[city,floor(715.8,630.14),cenA],
   [wacStair,wacToe],[pier7,pierToe],[cityToe,city],
 ]
 // Three links are on top of a main deck and require a break in its handrail.

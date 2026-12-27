@@ -1,3 +1,4 @@
+import {lockhartReserve} from './lockhartLayout'
 import { inLeeGallery } from './wanChaiLayout'
 import * as T from 'three'
 import { Module, paint, repeated, seeded, type Art } from './art'
@@ -280,7 +281,7 @@ export function ordinaryLots() {
       lots.push({...p,width,depth,floors:Math.floor((tall?16:4)+rand()*(tall?19:12)),style:Math.floor(rand()*5),yaw:q.yaw})
     }
   }
-  return lots
+  return lots.filter(p=>!lockhartReserve(p))
 }
 
 function counterflow(group:T.Group) {

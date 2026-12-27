@@ -1,3 +1,5 @@
+import {canal,lockCar,lockAxis} from './lockhartLayout'
+import {deliveryPeriod} from './lockhartActivity'
 import {sailing} from './starSailing'
 import {deliveryPose,stallHours} from './marketDay'
 import {stallOrigin} from './stallLayout'
@@ -327,6 +329,20 @@ function streetSound(ctx: AudioContext) {
           burst(master,286,cart*.19,.133)
           burst(master,963,cart*.119,.134,.056)
         }
+      }
+    }
+    if(continuous&&!under&&x>990&&x<1090&&z< -184&&z> -459){
+      const bridge=clamp(1-gap({x,z},canal)/18)
+      if(bridge&&pulse(.81))burst(master,128,bridge*.35,.58)
+      for(let i=0;i<5;i++){
+        const car=lockCar(i,f.clock)
+        const pass=clamp(1-gap({x,z},car)/15)
+        if(pass&&pulse(.152))burst(master,237+random()*78,pass*.15,.27)
+      }
+      const drop=clamp(1-gap({x,z},lockAxis(-293,-5.4))/14),u=f.time%deliveryPeriod
+      if(drop&&f.hour>=6.25&&f.hour<10.75&&((u>1&&u<8)||(u>25&&u<32))&&pulse(.304)){
+        burst(master,357,.198*drop,.087)
+        burst(master,864,.091*drop,.08,.041)
       }
     }
     const wan=!under&&x>1040&&x<1190&&z<132&&z> -172

@@ -1,0 +1,104 @@
+{
+  "times": [
+    {
+      "index": 65,
+      "title": "銅鑼灣 → 菲林明道 → 藍屋",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "藍屋",
+      "day": 5,
+      "hour": 7,
+      "rain": false,
+      "endRain": false,
+      "seat": 0,
+      "seconds": 712.4,
+      "rail": 0,
+      "buses": [
+        "H2"
+      ]
+    },
+    {
+      "index": 66,
+      "title": "修頓 → 菲林明道 → 銅鑼灣",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 5,
+      "hour": 7,
+      "rain": false,
+      "endRain": false,
+      "seat": 0,
+      "seconds": 635.75,
+      "rail": 2,
+      "buses": []
+    }
+  ],
+  "night": [
+    {
+      "index": 65,
+      "title": "銅鑼灣 → 菲林明道 → 藍屋",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "藍屋",
+      "day": 6,
+      "hour": 21,
+      "rain": false,
+      "endRain": false,
+      "seat": 1,
+      "seconds": 712.4,
+      "rail": 0,
+      "buses": [
+        "H2"
+      ]
+    },
+    {
+      "index": 66,
+      "title": "修頓 → 菲林明道 → 銅鑼灣",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 6,
+      "hour": 21,
+      "rain": false,
+      "endRain": false,
+      "seat": 1,
+      "seconds": 635.75,
+      "rail": 2,
+      "buses": []
+    }
+  ],
+  "wet": [
+    {
+      "index": 65,
+      "title": "銅鑼灣 → 菲林明道 → 藍屋",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "藍屋",
+      "day": 0,
+      "hour": 18,
+      "rain": true,
+      "endRain": true,
+      "seat": 2,
+      "seconds": 712.4,
+      "rail": 0,
+      "buses": [
+        "H2"
+      ]
+    },
+    {
+      "index": 66,
+      "title": "修頓 → 菲林明道 → 銅鑼灣",
+      "range": "district",
+      "fromSpawn": true,
+      "end": "文利大廈",
+      "day": 0,
+      "hour": 18,
+      "rain": true,
+      "endRain": true,
+      "seat": 2,
+      "seconds": 635.75,
+      "rail": 2,
+      "buses": []
+    }
+  ]
+}

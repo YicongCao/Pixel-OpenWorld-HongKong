@@ -1,4 +1,4 @@
-"""Build the offline planning view from the same survey and coverage snapshot."""
+"""Build the offline planning view from the survey and two walking audits."""
 import hashlib
 import json
 import zipfile
@@ -7,7 +7,9 @@ from survey_island_walks import ROOT, SHA256, PAIRS, load_network, metric, recor
 
 ARCHIVE = ROOT / '.local/bbi/3dpn.zip'
 PLAN = ROOT / 'docs/06-production/island-walks.html'
-REPORT = ROOT / 'docs/08-blocks/tst-canton-demo/map-expansion-validation/coverage.json'
+BLOCK = ROOT / 'docs/08-blocks/tst-canton-demo'
+BASELINE = BLOCK / 'map-expansion-validation/coverage.json'
+CURRENT = BLOCK / 'lockhart-walk-validation/coverage.json'
 
 
 def point(p):
@@ -17,6 +19,36 @@ def point(p):
 
 def line(points):
     return 'M' + ' '.join(f'{x:g},{y:g}' for x, y in points)
+
+
+def areas(report):
+    assert not report['oneWay'] and not report['betweenGroups']
+    groups = [set(p['name'] for p in group['places']) for group in report['groups']]
+    assert sum(map(len, groups)) == report['current']['ports']
+    return [next(g for g in groups if anchor in g)
+            for anchor in ('波斯富街', '菲林明道', '添馬公園', '中環站 A')]
+
+
+def coverage():
+    baseline = json.loads(BASELINE.read_bytes())
+    current = json.loads(CURRENT.read_bytes())
+    before, now = baseline['current'], current['current']
+    shared = current['shared']
+    assert before == shared['before'] and not shared['ports']['removed']
+    old, new = areas(baseline), areas(current)
+    added = set(shared['ports']['added'])
+    assert all(a.isdisjoint(b) for i, a in enumerate(old) for b in old[i+1:])
+    assert old[0] | old[1] | added == new[0] == new[1]
+    assert old[2:] == new[2:]
+    counts = list(map(len, old))
+    pairs = shared['after']['pairs'] - before['pairs']
+    assert pairs == counts[0]*counts[1]
+    # Only the first connection is observed. Later stages assume previously
+    # merged groups remain walkable without adding any further destinations.
+    stats = dict(original=before['ports'], current=now['ports'], added=len(added),
+                 merged=len(new[0]), pairs=now['pairs']-before['pairs'])
+    assert stats['merged'] == counts[0]+counts[1]+stats['added']
+    return counts, stats
 
 
 def build():
@@ -31,13 +63,7 @@ def build():
                 paths[key] = [point(p) for p in row['geometry']['coordinates']]
     context = ''.join(line(points) for points in paths.values()
                       if any(-5 < x < 1205 and -5 < y < 455 for x, y in points))
-    report = json.loads(REPORT.read_bytes())
-    assert not report['oneWay'] and not report['betweenGroups']
-    by_name = {p['name']: g['id'] for g in report['groups'] for p in g['places']}
-    groups = {g['id']: g['count'] for g in report['groups']}
-    areas = [by_name[key] for key in ['波斯富街', '菲林明道', '添馬公園', '中環站 A']]
-    assert len(set(areas)) == 4
-    counts = [groups[i] for i in areas]
+    counts, stats = coverage()
     details = []
     for k, i in enumerate([0, 2, 1]):
         _, a, b = PAIRS[i]
@@ -52,7 +78,9 @@ def build():
                             edges=len(ids), stairs=sum(attrs[abs(t)]['FeatureType'] == 12 for t in ids),
                             left=left, right=right))
     template = Path(__file__).with_name('island-walks.html.in').read_text()
-    output = template.replace('__CONTEXT__', context).replace('__ROUTES__', json.dumps(details))
+    output = (template.replace('__CONTEXT__', context)
+              .replace('__ROUTES__', json.dumps(details))
+              .replace('__COVERAGE__', json.dumps(stats)))
     PLAN.write_text(output)
     print(PLAN.name, len(output.encode()), 'bytes')
 

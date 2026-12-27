@@ -1,3 +1,4 @@
+import {lockPaths,lockPorts,lockWalkable,lockYaw} from './lockhartLayout.ts'
 import {hungPaths,hungPorts,hungStairs,hungWalkable,hungYaw} from './hungHomLayout.ts'
 import {modyPaths,modyStairs,modyWalkable,modyYaw} from './modyWalkLayout.ts'
 import {shuttleFootways,shuttlePorts,shuttleWalkable} from './resortDriveWalk.ts'
@@ -21,10 +22,10 @@ import { islandPorts, islandPaths, islandRamps, islandWalkable, islandYaw } from
 import { admA, cabC, cenA, wacA5 } from './islandRailLayout.ts'
 
 export const [interchange,elizabeth,hkcec,star]=crossStops
-export const nextPaths=[...bbiPaths,...shuttleFootways,...flightPavements,...wanPaths,...wanMarketPaths,...argylePaths,...mongKokPaths,...resortPaths,...airportPaths,...terminalPaths,...southPaths,...eastPaths,...hungPaths,...modyPaths,...shaTinPaths,...crossPaths,...admiraltyPaths,...islandPaths]
+export const nextPaths=[...bbiPaths,...shuttleFootways,...flightPavements,...wanPaths,...lockPaths,...wanMarketPaths,...argylePaths,...mongKokPaths,...resortPaths,...airportPaths,...terminalPaths,...southPaths,...eastPaths,...hungPaths,...modyPaths,...shaTinPaths,...crossPaths,...admiraltyPaths,...islandPaths]
 export const nextRamps=[...bbiRamps,...wanRamps,...wanMarketRamps,...mongKokRamps,...resortRamps,...airportRamps,...southRamps,...eastRamps,...hungStairs,...modyStairs,...shaTinRamps,...crossRamps,...admiraltyRamps,...islandRamps]
 export const newPlaces:[string, Point & {y?:number}][]=[
-  ...wanPorts,...wanMarketPorts,...shuttlePorts,
+  ...wanPorts,...lockPorts,...wanMarketPorts,...shuttlePorts,
   ['旺角站 D3',mokD3],['惠豐中心',waiFung],
   ['旺角站 E2',mokE2],...mongKokPorts,
   ['迪士尼站 A',disA],['迎樂路廣場',disWalk],['迪士尼公共運輸交匯處',disHub],['迪欣湖',disLake],
@@ -45,7 +46,7 @@ export function nextWalkable(x:number,z:number,y:number) {
   if(z>9800)return airportWalkable(x,z,y)
   if(z>5000)return resortWalkable(x,z,y)
   if(argyleWalkable(x,z,y)||mongKokWalkable(x,z,y)||terminalWalkable(x,z,y))return true
-  if(wanWalkable(x,z,y)||wanMarketWalkable(x,z,y))return true
+  if(lockWalkable(x,z,y)||wanWalkable(x,z,y)||wanMarketWalkable(x,z,y))return true
   if(x>2300)return southWalkable(x,z,y)
   if(x<-3000)return shaTinWalkable(x,z,y)
   if(modyWalkable(x,z,y))return true
@@ -73,6 +74,8 @@ export function nextYaw(p:Point & {y:number}) {
     const johnston=wanYaw(p)
     if(johnston!==undefined)return johnston
   }
+  const lockhart=lockYaw(p)
+  if(lockhart!==undefined)return lockhart
   const sky=terminalYaw(p,islandYaw(p))
   if(sky!==undefined)return sky
   const east=modyYaw(p)??hungYaw(p)??eastYaw(p)

@@ -7,7 +7,8 @@ import {services,afterRun,nightService} from './transit'
 import { decode, encode, slot } from './save'
 import { loadArt } from './art'
 import { view } from './view'
-import { advance, isOpen, newGame, onboard } from './journey'
+import { ports } from './harbourLayout'
+import { advance, go, isOpen, newGame, onboard } from './journey'
 import { ambience } from './ambience'
 import { el as button, pass } from './pass'
 
@@ -16,7 +17,19 @@ const dialog = document.querySelector<HTMLDialogElement>('#pauseSheet')!
 const status = document.querySelector<HTMLElement>('#status')!
 const stick = document.querySelector<HTMLElement>('#stick')!
 const keys = new Set<string>()
+const query = new URLSearchParams(location.search)
 let game = newGame()
+// Optional street previews create a fresh game at a public kerb and use
+// ordinary walking controls. Never overwrite or auto-load the save slot.
+const preview = query.get('walk')
+if (preview === 'lockhart' || preview === 'lockhart-return') {
+  const back = preview === 'lockhart-return'
+  const from = ports.get(back ? '菲林明道' : '波斯富街')!
+  const to = back ? '波斯富街' : '菲林明道'
+  Object.assign(game.p, from)
+  setHour(game, back ? 18.1 : 12.2)
+  go(game, ports.get(to)!, false, to)
+}
 let lost = false
 let drag: { x: number, y: number, id: number } | undefined
 let ax = 0, az = 0
@@ -152,7 +165,7 @@ async function start() {
   })
   canvas.addEventListener('webglcontextrestored', () => { lost = false; status.hidden = true })
   const down = (...codes: string[]) => Number(codes.some(code => keys.has(code)))
-  const inspect = new URLSearchParams(location.search).has('inspect')
+  const inspect = query.has('inspect')
   let last = performance.now()
   function frame(now: number) {
     const dt = Math.min(0.08, Math.max(0, (now - last) / 1000))

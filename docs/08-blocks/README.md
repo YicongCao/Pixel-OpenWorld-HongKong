@@ -1,5 +1,7 @@
 # 08 · 街区档案
 
+[铜锣湾至湾仔](tst-canton-demo/lockhart-walk.md) · 从波斯富街沿骆克道走到菲林明道，经坚拿道桥底和轩尼诗道安全岛。两端共 37 个地点可以互相步行到达。 [63 秒实机录像](tst-canton-demo/lockhart-walk-validation/lockhart.mp4)
+
 [第四轮扩图计划](../06-production/map-expansion.md) · [尖东至红磡、深水湾泳滩](tst-canton-demo/map-expansion.md) · [61 秒实机短片](tst-canton-demo/map-expansion-validation/coverage.mp4)
 
 [第三轮计划](../06-production/city-depth.md) · [巴士车窗与海旁街景](tst-canton-demo/window-streets.md) · [实机短片](tst-canton-demo/window-streets-validation/window.mp4)

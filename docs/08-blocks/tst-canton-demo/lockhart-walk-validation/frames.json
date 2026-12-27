@@ -1,0 +1,39 @@
+{
+  "viewport": [
+    1152,
+    648
+  ],
+  "browser": "Chrome",
+  "mode": "walk=lockhart&inspect",
+  "speed": 1,
+  "startAfterGameSeconds": 5,
+  "durationSeconds": 42,
+  "unit": "requestAnimationFrame interval in milliseconds",
+  "sample": {
+    "from": {
+      "x": 1000.0973158078004,
+      "y": 0.22,
+      "z": -466.90083702863757,
+      "facing": "right",
+      "distance": 17.140009240773804,
+      "moving": true
+    },
+    "to": {
+      "x": 1046.1678253378316,
+      "y": 0.22,
+      "z": -347.41170700380525,
+      "facing": "front",
+      "distance": 161.47355685149358,
+      "moving": true
+    },
+    "frames": 2521,
+    "ms": 42015,
+    "fps": 60.002380102344404,
+    "p95": 16.7,
+    "p99": 16.8,
+    "peak": 16.8,
+    "over50": 0,
+    "peakCalls": 270,
+    "untracked": 0
+  }
+}

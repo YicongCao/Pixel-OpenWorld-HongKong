@@ -5,7 +5,8 @@ import {readFile,stat} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
 const windows=process.argv.includes('--window')
 const coverage=process.argv.includes('--coverage')
-const name=coverage?'coverage':windows?'window':'planner'
+const lockhart=process.argv.includes('--lockhart')
+const name=lockhart?'lockhart':coverage?'coverage':windows?'window':'planner'
 const cwd='../.local/'+name+'-film',file=name+'.mp4'
 const {rate,total}=JSON.parse(await readFile(cwd+'/cuts.json','utf8'))
 const seconds=total/rate
@@ -19,7 +20,7 @@ execFileSync('ffmpeg',[
   '-c:v','libx264','-threads','3','-crf','19','-preset','medium','-maxrate',windows?'1900k':'1190k','-bufsize','3000k',
   '-af','loudnorm=I=-19:TP=-2:LRA=11,afade=t=in:d=0.18,afade=t=out:st='+(seconds-.66)+':d=0.65',
   '-c:a','aac','-b:a','144k','-ar','48000','-movflags','+faststart',
-  '-metadata',windows?'title=香港像素漫遊 · 車窗與海旁':coverage?'title=香港像素漫遊 · 紅磡與深水灣':'title=香港像素漫遊 · 由廣東道出發','-metadata','comment='+credits,file
+  '-metadata',lockhart?'title=香港像素漫遊 · 銅鑼灣至灣仔':windows?'title=香港像素漫遊 · 車窗與海旁':coverage?'title=香港像素漫遊 · 紅磡與深水灣':'title=香港像素漫遊 · 由廣東道出發','-metadata','comment='+credits,file
 ],{cwd,stdio:'inherit'})
 const media=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_type,width,height,nb_frames,duration,sample_rate,channels',
   '-print_format','json',file],{cwd,encoding:'utf8'}))

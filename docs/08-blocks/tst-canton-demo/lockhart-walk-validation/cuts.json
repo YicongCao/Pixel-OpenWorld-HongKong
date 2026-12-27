@@ -1,0 +1,291 @@
+{
+  "rate": 30,
+  "total": 1890,
+  "manifest": [
+    {
+      "shot": 0,
+      "source": [
+        65,
+        433,
+        "H2　銅鑼灣",
+        8,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "shoulder",
+        "phase": "seated",
+        "line": "h2",
+        "time": 1651.3048930384455
+      }
+    },
+    {
+      "shot": 1,
+      "source": [
+        -1,
+        6,
+        "波斯富街",
+        8.1,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 6.833333333333341
+      }
+    },
+    {
+      "shot": 2,
+      "source": [
+        -1,
+        14,
+        "駱克道",
+        8.2,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 14.833333333333291
+      }
+    },
+    {
+      "shot": 3,
+      "source": [
+        -1,
+        20,
+        "堅拿道東",
+        8.3,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 20.83333333333347
+      }
+    },
+    {
+      "shot": 4,
+      "source": [
+        -1,
+        26,
+        "堅拿道天橋底",
+        8.3,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "crossing",
+        "line": "h2",
+        "time": 26.833333333333737
+      }
+    },
+    {
+      "shot": 5,
+      "source": [
+        -1,
+        42,
+        "午市",
+        12.4,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 6.533333333333308
+      }
+    },
+    {
+      "shot": 6,
+      "source": [
+        -1,
+        61,
+        "過路",
+        12.4,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "signal",
+        "line": "h2",
+        "time": 61.833333333332384
+      }
+    },
+    {
+      "shot": 7,
+      "source": [
+        -1,
+        74,
+        "收貨",
+        8.1,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 17.333333333333375
+      }
+    },
+    {
+      "shot": 8,
+      "source": [
+        -1,
+        86,
+        "杜老誌道",
+        16,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "crossing",
+        "line": "h2",
+        "time": 86.83333333333097
+      }
+    },
+    {
+      "shot": 9,
+      "source": [
+        -1,
+        95,
+        "下班",
+        18.2,
+        0,
+        true,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 12.733333333333375
+      }
+    },
+    {
+      "shot": 10,
+      "source": [
+        -1,
+        129,
+        "安全島",
+        18.2,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "crossing",
+        "line": "h2",
+        "time": 129.83333333332854
+      }
+    },
+    {
+      "shot": 11,
+      "source": [
+        -1,
+        151,
+        "電車月台",
+        18.2,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 151.8333333333273
+      }
+    },
+    {
+      "shot": 12,
+      "source": [
+        66,
+        260,
+        "東行電車　往菲林明道",
+        17,
+        2,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 2,
+        "lens": "seat",
+        "phase": "tram",
+        "line": "h2",
+        "time": 260.8333333333252
+      }
+    },
+    {
+      "shot": 13,
+      "source": [
+        66,
+        273,
+        "45E　菲林明道",
+        17,
+        0,
+        false,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "down",
+        "phase": "tram",
+        "line": "h2",
+        "time": 273.8333333333341
+      }
+    },
+    {
+      "shot": 14,
+      "source": [
+        -1,
+        72,
+        "雨篷",
+        20,
+        0,
+        true,
+        0
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 72.83333333333177
+      }
+    }
+  ]
+}

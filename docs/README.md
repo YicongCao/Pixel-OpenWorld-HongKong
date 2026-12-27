@@ -1,5 +1,7 @@
 # 香港 HD-2D 研究总目录
 
+[铜锣湾至湾仔](08-blocks/tst-canton-demo/lockhart-walk.md) · 从波斯富街沿骆克道走到菲林明道，经坚拿道桥底和轩尼诗道安全岛。两端共 37 个地点可以互相步行到达。 [63 秒实机录像](08-blocks/tst-canton-demo/lockhart-walk-validation/lockhart.mp4)
+
 [第四轮扩图计划](06-production/map-expansion.md) · [尖东至红磡、深水湾泳滩](08-blocks/tst-canton-demo/map-expansion.md) · [61 秒实机短片](08-blocks/tst-canton-demo/map-expansion-validation/coverage.mp4)
 
 本目录是工作流依赖的静态知识库，按八个主题保存事实、研究、设计建议、计划、资产清单与实施证据。**执行步骤统一在 [workflows](../workflows/README.md)，docs 是名词，workflows 是动词。** 当前已有可运行广东道切片及午后烘焙，但没有通过完整 v0.1 与最终美术验收的街区；研究建议和实际测试分开标识。

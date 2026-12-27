@@ -10,6 +10,7 @@ import {westLifts,westLiftName} from './westWalkLayout'
 import {bbiLifts} from './lantauBBILayout'
 import {wanLift,wanRamps} from './wanChaiLayout'
 import {h1Stops,nightStops} from './eastLinksLayout'
+import {controlled,lockCrossings} from './lockhartLayout'
 import {hungStairs,museumArms} from './hungHomLayout'
 import {modyStairs} from './modyWalkLayout'
 import {crossingFrom} from './sideStreets'
@@ -452,7 +453,11 @@ export function pass(get: () => Game, release: () => void) {
         fraction=g.market.seconds/finished
         action='自由行走'
       } else if (phase === 'approach' || phase === 'signal') {
-        message = phase === 'signal' ? (museumArms.some(pair=>pair.some(q=>distance(q,p)<1.9))?'留意來車':'等候綠燈') : g.board ? '步行往' + route.stops[g.from].name : g.destination?'步行往'+g.destination:'步行中'
+        if(phase==='signal'){
+          const near=(pair:typeof museumArms[number]|typeof lockCrossings[number])=>pair.some(q=>distance(q,p)<1.9)
+          const caution=museumArms.some(near)||lockCrossings.some((pair,i)=>!controlled(i)&&near(pair))
+          message=caution?'留意來車':'等候綠燈'
+        }else message=g.board ? '步行往' + route.stops[g.from].name : g.destination?'步行往'+g.destination:'步行中'
         action = '取消'
       } else if (phase === 'crossing') message = '過馬路'
       else if(phase==='ramp') message=p.x>240&&p.x<265&&p.z>50&&p.z<64?'天星碼頭 · 樓梯':p.z>9800?'機場 · 樓梯':p.z>5000?'大嶼山 · 步道':p.x<-3000?'沙田 · 樓梯':p.x>2300?'赤柱 · 平台':p.x>1080&&p.x<1280?(p.x>1185?'灣仔 · 街市':p.x>1130?'灣仔 · 利東街':'灣仔 · 柯布連道'):p.x>430?'港島 · 天橋':p.z< -500&&p.x<0?'紅磡 · 天橋':p.z>330?'西九 · 樓梯':p.x< -900?'旺角 · 扶手電梯':p.x<0?'柯士甸 · F 斜道':'尖東站 · J 斜道'

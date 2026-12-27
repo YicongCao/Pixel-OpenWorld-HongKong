@@ -7,6 +7,7 @@ import {coachEast} from './coachEast'
 import {coachWest} from './coachWest'
 import {coachNathan} from './coachNathan'
 import {coachIsland} from './coachIsland'
+import {lockhartReserve} from './lockhartLayout'
 import {citySites} from './coachCitySites'
 
 export function coachInfill(top:T.Group,art:Art){
@@ -20,6 +21,7 @@ export function coachInfill(top:T.Group,art:Art){
   coachNathan(blocks)
   coachIsland(blocks)
   for(const [x,z,yaw,w,d,n,way] of citySites){
+    if(lockhartReserve({x,z}))continue
     blocks.building(x>420?'Island · upper streets':'Kowloon · upper streets',{x,z,yaw},w,d,n,way%6)
   }
   blocks.finish(root)

@@ -298,7 +298,11 @@ function buildings(scene:T.Group,art:Art){
     frontage((x+end)/2,(a+b)/2,yaw,Math.hypot(end-x,b-a)-.031,depth)
   }
   // Leave the cross streets and both passages to the market open.
-  for(const [a,b] of [[-161,-147],[-147,-137],[-137,-121.5],[-115.9,-108],[-108,-97.8],
+  for(const [a,b] of [[-161,-147]])join(a,b,-1,10.882)
+  // The north pavement swings into Thomson Road. Keep both corners back.
+  frontage(1108.94,-140,pi/2,12,6.52)
+  frontage(1110,-121.62,pi,10.98,6.1)
+  for(const [a,b] of [[-115.9,-108],[-108,-97.8],
     [-97.8,-84],[-84,-74],[-74,-63],[-63,-50],[-50,-40.6]])join(a,b,-1,10.882)
   for(const [a,b] of [[-166,-149],[-149,-138],[-138,-127],[-127,-116],[-116,-103],
     [-95,-88],[-88,-76.7],[-76.7,-65],[-65,-54],[-54,-41],[-33.1,-21.13],

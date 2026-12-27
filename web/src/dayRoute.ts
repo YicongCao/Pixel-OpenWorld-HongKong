@@ -25,6 +25,7 @@ offer('kowloon','科學館徑','暢運道天橋','紅磡站 D1 外')
 offer('deep','深水灣泳灘')
 offer('central','中環行人天橋','國際金融中心平台','中環7號碼頭')
 offer('wan','藍屋','修頓看台','利東街','灣仔街市','會展港灣道入口')
+offer('wan','波斯富街','駱克道','堅拿道天橋底','馬師道','杜老誌道','史釗域道','譚臣道','菲林明道')
 offer('adm','添馬公園')
 offer('sht','沙田公園')
 offer('stanley','赤柱市場','卜公碼頭')
@@ -36,7 +37,7 @@ const rides:Ride[]=[]
 // Use the same station entrances and paid interchanges as chooseRail.
 // J's street marker is above its entrance, and Airport A only sets down.
 const railArea:Record<string,string>={AIR:'airport',DIS:'resort',CEN:'central',HOK:'central',
-  SHT:'sht',WAC:'wan',CAB:'bay',ADM:'adm',HUH:'kowloon',OCP:'ocean'}
+  SHT:'sht',WAC:'wan',CAB:'wan',ADM:'adm',HUH:'kowloon',OCP:'ocean'}
 const gates=Object.entries(portals).map(([id,{station,point,name}])=>({
   id,station,p:point,area:railArea[station]??'kowloon',
   stop:id==='J'?'行人隧道':id==='HUH-D1'?'紅磡站 D1 外':name,
@@ -61,7 +62,7 @@ function bus(line:Line,areas:string[]){
   }
 }
 const kowloon='kowloon'
-bus('h2',[...Array(10).fill(kowloon),'bay','wan','central'])
+bus('h2',[...Array(10).fill(kowloon),'wan','wan','central'])
 bus('h1',[kowloon,kowloon,kowloon,kowloon])
 for(const line of ['n2','s2','kmb'] as const)bus(line,lines[line].stops.map(()=>kowloon))
 bus('h3',['ocean','deep','repulse','stanley','stanley','prison','stanley'])
