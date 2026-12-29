@@ -1,0 +1,272 @@
+{
+  "rate": 30,
+  "total": 1620,
+  "manifest": [
+    {
+      "shot": 0,
+      "source": [
+        -1,
+        0,
+        "廣東道　戲曲中心",
+        17.25,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 0.8333333333333334
+      }
+    },
+    {
+      "shot": 1,
+      "source": [
+        -1,
+        10.5,
+        "露天上層",
+        17.26187037036989,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "queue",
+        "line": "h2",
+        "time": 11.516666666671131
+      }
+    },
+    {
+      "shot": 2,
+      "source": [
+        -1,
+        21.2,
+        "麗澤中學",
+        17.273759259258288,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 22.216666666671426
+      }
+    },
+    {
+      "shot": 3,
+      "source": [
+        -1,
+        39.5,
+        "廣東道　海防道",
+        17.29409259259078,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 40.516666666671426
+      }
+    },
+    {
+      "shot": 4,
+      "source": [
+        -1,
+        54.3,
+        "新太陽廣場",
+        17.310537037034543,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 55.316666666670585
+      }
+    },
+    {
+      "shot": 5,
+      "source": [
+        -1,
+        114.2,
+        "尖東站　J",
+        17.377092592587342,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 115.21666666666718
+      }
+    },
+    {
+      "shot": 6,
+      "source": [
+        -1,
+        364,
+        "海底隧道",
+        17.654648148131404,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 365.01666666674595
+      }
+    },
+    {
+      "shot": 7,
+      "source": [
+        -1,
+        626,
+        "中環碼頭",
+        17.94575925923046,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 627.0166666667583
+      }
+    },
+    {
+      "shot": 8,
+      "source": [
+        -1,
+        722,
+        "天星小輪",
+        18.071523579809895,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 740.2045551921385
+      }
+    },
+    {
+      "shot": 9,
+      "source": [
+        -1,
+        766,
+        "維多利亞港",
+        18.12041246869676,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 784.2045551920985
+      }
+    },
+    {
+      "shot": 10,
+      "source": [
+        -1,
+        919.5,
+        "尖沙咀鐘樓",
+        18.290968024245252,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 937.7045551919589
+      }
+    },
+    {
+      "shot": 11,
+      "source": [
+        -1,
+        1194,
+        "油麻地站　C",
+        19.610097158849342,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 2124.9207763467566
+      }
+    },
+    {
+      "shot": 12,
+      "source": [
+        -1,
+        1255.8,
+        "旺角站　E1",
+        19.678763825513165,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 2186.7207763467004
+      }
+    },
+    {
+      "shot": 13,
+      "source": [
+        -1,
+        1627,
+        "廣東道夜景",
+        20.09120826994053,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 2557.920776346363
+      }
+    }
+  ]
+}
