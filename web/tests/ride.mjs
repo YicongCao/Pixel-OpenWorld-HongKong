@@ -16,7 +16,7 @@ try {
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error') errors.push(m.text())})
   page.on('requestfailed',r=>errors.push(new URL(r.url()).pathname))
-  await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
+  await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0',{waitUntil:'networkidle'})
   await page.waitForSelector('canvas[data-walk]',{timeout:15000})
   const read = () => page.locator('canvas').evaluate(c=>JSON.parse(c.dataset.walk))
   const until = async (phase,x=-1000,seconds=0) => page.waitForFunction(({phase,x,seconds})=>{

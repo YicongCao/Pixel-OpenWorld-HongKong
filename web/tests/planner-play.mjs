@@ -31,7 +31,7 @@ try{
     }
   })
   const ready=()=>page.waitForFunction(()=>document.querySelector('canvas[data-walk]'),null,{polling:100})
-  await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
+  await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0',{waitUntil:'networkidle'})
   await ready()
   const click=id=>page.evaluate(key=>{
     const b=document.getElementById(key)

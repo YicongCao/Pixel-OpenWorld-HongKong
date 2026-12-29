@@ -1,0 +1,158 @@
+{
+  "rate": 30,
+  "total": 1590,
+  "manifest": [
+    {
+      "shot": 0,
+      "source": [
+        -1,
+        0,
+        "廣東道　戲曲中心",
+        14,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 0.8333333333333356
+      }
+    },
+    {
+      "shot": 1,
+      "source": [
+        -1,
+        38,
+        "廣東道",
+        14.042425925926208,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 39.01666666667151
+      }
+    },
+    {
+      "shot": 2,
+      "source": [
+        -1,
+        87,
+        "梳士巴利道",
+        14.09687037037101,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 88.01666666666873
+      }
+    },
+    {
+      "shot": 3,
+      "source": [
+        -1,
+        99,
+        "往尖東",
+        14.11020370370443,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 100.01666666666804
+      }
+    },
+    {
+      "shot": 4,
+      "source": [
+        -1,
+        365,
+        "海底隧道",
+        14.405759259261922,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 366.01666666674674
+      }
+    },
+    {
+      "shot": 5,
+      "source": [
+        -1,
+        484,
+        "灣仔",
+        14.53798148148501,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 485.01666666684145
+      }
+    },
+    {
+      "shot": 6,
+      "source": [
+        -1,
+        760,
+        "天星小輪",
+        14.863745802070872,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 778.204555192104
+      }
+    },
+    {
+      "shot": 7,
+      "source": [
+        -1,
+        1238,
+        "旺角",
+        16.40898604779032,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 2168.9207763467166
+      }
+    }
+  ]
+}

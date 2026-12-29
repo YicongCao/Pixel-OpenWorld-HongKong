@@ -15,7 +15,7 @@ import assert from 'node:assert/strict'
 // Plan, elapsed seconds (without fast-forwarded waits), chapter, light,
 // view number, weather and optional seat. The hour is set after travelling to the shot.
 const solar=process.argv.includes('--solar')
-const collection=['beach','airlake','river','prince','chater','north','lockhart','coverage','window','planner','star','tram','market','west','mody'].find(key=>process.argv.includes('--'+key))
+const collection=['cruise','beach','airlake','river','prince','chater','north','lockhart','coverage','window','planner','star','tram','market','west','mody'].find(key=>process.argv.includes('--'+key))
 const street=collection?(await import('./'+collection+'-cuts.mjs')).cuts(process.argv):null
 const shots=street?street.shots:solar?[
   [null,0,'廣東道',4.95],
@@ -156,7 +156,7 @@ try{
       return out.toDataURL('image/jpeg',.943).split(',')[1]
     }
   })
-  await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
+  await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0',{waitUntil:'networkidle'})
   await page.waitForFunction(()=>document.querySelector('canvas[data-walk]'),null,{polling:100,timeout:15000})
   await mkdir(dir,{recursive:true})
   if(audio)await page.evaluate(()=>window.dispatchEvent(new Event('pointerdown')))

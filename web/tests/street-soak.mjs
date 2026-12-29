@@ -153,7 +153,7 @@ try {
       page.on('requestfailed',r=>report.errors.push(new URL(r.url()).pathname))
       await page.addInitScript(firstFrame)
       for (const kind of ['cold','warm']) {
-        if (kind==='cold') await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'domcontentloaded'})
+        if (kind==='cold') await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0',{waitUntil:'domcontentloaded'})
         else await page.reload({waitUntil:'domcontentloaded'})
         await page.waitForFunction(()=>window.firstWalkMs,null,{timeout:60000})
         const long=kind==='warm' && i===config.rounds

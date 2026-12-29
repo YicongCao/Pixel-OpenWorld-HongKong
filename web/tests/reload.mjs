@@ -28,7 +28,7 @@ try {
     console.log(name,g.phase,g.clock)
     await page.screenshot({path:out+'/'+name+'.png'})
   }
-  await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
+  await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0',{waitUntil:'networkidle'})
   await page.waitForSelector('[data-walk]')
   await page.click('#tours')
   await page.click('#kmb')

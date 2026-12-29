@@ -8,7 +8,8 @@ import { decode, encode, slot } from './save'
 import { loadArt } from './art'
 import { view } from './view'
 import { ports } from './harbourLayout'
-import { advance, go, isOpen, newGame, onboard } from './journey'
+import {launchGame,playStep,startCruise,stopCruise} from './autoPlay'
+import { go, isOpen, onboard } from './journey'
 import { ambience } from './ambience'
 import { el as button, pass } from './pass'
 
@@ -18,7 +19,8 @@ const status = document.querySelector<HTMLElement>('#status')!
 const stick = document.querySelector<HTMLElement>('#stick')!
 const keys = new Set<string>()
 const query = new URLSearchParams(location.search)
-let game = newGame()
+const startAutomatic=query.get('autoplay')!=='0'&&!query.has('walk')
+let game = launchGame(startAutomatic)
 // Optional street previews create a fresh game at a public kerb and use
 // ordinary walking controls. Never overwrite or auto-load the save slot.
 const preview = query.get('walk')
@@ -160,8 +162,19 @@ async function start() {
   }
   button('pause').onclick = button('resume').onclick = toggle
   button('zoom').onclick = world.changeZoom
+  const toggleCruise=()=>{
+    if(game.autoPlay)stopCruise(game)
+    else startCruise(game)
+  }
+  button('autoPlay').onclick=toggleCruise
+  const focus=button('tilt')
+  function changeEffect(on:boolean){
+    focus.textContent='移軸景深　'+(on?'開':'關')
+    focus.setAttribute('aria-pressed',String(on))
+  }
+  focus.onclick=()=>changeEffect(world.toggleTilt())
   button('reset').onclick = () => {
-    game = newGame()
+    game = launchGame(startAutomatic)
     dayLabels()
     toggle()
   }
@@ -175,14 +188,19 @@ async function start() {
       if (!e.repeat) toggle()
       return
     }
-    if (!e.repeat && e.code === 'KeyB') { ticket.show(); return }
+    if (!e.repeat && e.code === 'KeyB') {
+      if(game.autoPlay&&['approach','queue','signal','foot'].includes(game.phase))stopCruise(game)
+      ticket.show()
+      return
+    }
+    if (!e.repeat && e.code === 'KeyP') {toggleCruise();return}
     if (e.code === 'Space') {
       e.preventDefault()
       if (!e.repeat) ticket.use()
       return
     }
     if (!e.repeat && e.code === 'KeyV') world.changeZoom()
-    if (!e.repeat && e.code === 'KeyF') world.toggleEffect()
+    if (!e.repeat && e.code === 'KeyF') changeEffect(world.toggleEffect())
     keys.add(e.code)
   })
   window.addEventListener('keyup', e => keys.delete(e.code))
@@ -223,7 +241,7 @@ async function start() {
         const dz = dragLength > 5 ? az : down('KeyS', 'ArrowDown') - down('KeyW', 'ArrowUp')
         const span=dt*game.speed
         const steps=Math.max(1,Math.ceil(span/.05))
-        for(let n=0;n<steps;n++) advance(game, span/steps, dx, dz, !!down('ShiftLeft', 'ShiftRight') || dragLength > 46)
+        for(let n=0;n<steps;n++) playStep(game, span/steps, dx, dz, !!down('ShiftLeft', 'ShiftRight') || dragLength > 46)
       }
       const p = game.rail?.p ?? game.p
       const glance = down('KeyE') - down('KeyQ')

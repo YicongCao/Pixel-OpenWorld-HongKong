@@ -48,7 +48,7 @@ async function begin(plan,append,period){
 }
 try{
   const cold=Date.now()
-  await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'domcontentloaded'})
+  await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0',{waitUntil:'domcontentloaded'})
   await page.waitForSelector('[data-walk]',{timeout:60000})
   report.loadMs=Date.now()-cold
   await page.click('#pause')

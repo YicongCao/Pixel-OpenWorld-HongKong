@@ -1,3 +1,4 @@
+import {stopCruise} from './autoPlay'
 import {entryName,needsGate} from './airLakeAccess.ts'
 import {shaRiverRamps} from './shaRiverLayout'
 import {chaterCrossings,chaterLights,chaterStairs} from './chaterLayout.ts'
@@ -255,6 +256,7 @@ export function pass(get: () => Game, release: () => void) {
   el('skip').onclick = () => skipWait(get())
   el('action').onclick = () => {
     const g = get()
+    if(g.autoPlay){stopCruise(g);return}
     if(g.rail) {
       const choices=railOptions(g.rail)
       const option=choices.find(v=>v.id===railTo.value)??choices[0]
@@ -275,13 +277,20 @@ export function pass(get: () => Game, release: () => void) {
     use() {
       if (!el('context').hidden) interact()
       else if (!el('action').hidden) el('action').click()
+      else if(get().autoPlay)stopCruise(get())
     },
     update(g: Game) {
       self.sync(g)
       const { phase, p } = g
       const seated = phase === 'seated'
       el('left').hidden = el('right').hidden = !seated&&g.sail?.step!=='seat'&&g.tram?.step!=='seat'
-      el('tours').hidden = phase !== 'foot'
+      const touring=el('autoPlay')
+      touring.hidden=!g.autoPlay&&(phase!=='foot'||!!g.itinerary.length)
+      if(touring.getAttribute('aria-pressed')!==String(g.autoPlay)){
+        touring.setAttribute('aria-pressed',String(g.autoPlay))
+        set('cruiseLabel',g.autoPlay?'停止巡遊':'自動巡遊')
+      }
+      el('tours').hidden = phase !== 'foot'||g.autoPlay
       el('tracker').hidden = phase === 'foot'
       let prompt = '', message = '', action = '', fraction = 0
       const route = lines[g.line]
@@ -492,6 +501,10 @@ export function pass(get: () => Game, release: () => void) {
         action = g.bell ? '取消響鐘' : '按鐘'
       }
       if(g.plan&&!g.plan.paused&&(action==='取消'||action==='停止接駁'))action=''
+      if(g.autoPlay){
+        if(phase!=='seated')action=''
+        if(phase==='foot')prompt=''
+      }
       if(g.error) {prompt=g.error;interact=()=>{g.error=''}}
       el('pace').hidden=['boarding','leaving','signal'].includes(phase)
       set('pace',g.speed+'×')

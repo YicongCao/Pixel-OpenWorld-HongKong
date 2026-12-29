@@ -14,7 +14,7 @@ try {
   const page=await browser.newPage({viewport:{width:1280,height:720}})
   page.on('pageerror',e=>{errors.push(e.message);console.log(e.message.slice(0,200))})
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
-  await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
+  await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0',{waitUntil:'networkidle'})
   await page.waitForSelector('[data-walk]')
   const read=()=>page.locator('canvas').evaluate(c=>JSON.parse(c.dataset.walk))
   const capture=async(name,expr)=>{

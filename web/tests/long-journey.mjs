@@ -43,7 +43,7 @@ try{
       for(const f of pending.splice(0))f(stamp)
     }
   })
-  await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
+  await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0',{waitUntil:'networkidle'})
   await page.waitForFunction(()=>document.querySelector('canvas[data-walk]'),null,{polling:100,timeout:60000})
   for(const [index,h] of hours.entries()){
     const g=newGame()

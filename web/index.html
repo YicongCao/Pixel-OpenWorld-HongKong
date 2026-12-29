@@ -32,10 +32,16 @@
   <canvas aria-label="廣東道，方向鍵或拖動行走"></canvas>
   <div id="status" role="status">正在載入廣東道…</div>
   <div id="stick"><span></span></div>
-  <button id="tours" title="自動遊歷 (B)">
-    <svg viewBox="0 0 24 24" stroke-linejoin="round"><rect x="4" y="2" width="16" height="18" rx="3"/><path d="M4 8h16M4 14h16M8 5h8M7 20v3m10-3v3M7 17h2m6 0h2"/></svg>
-    自動遊歷
+  <div id="tourControls">
+  <button id="autoPlay" title="自動巡遊 (P)" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M5 2.8 17 10 5 17.2Z"/></svg>
+    <span id="cruiseLabel"></span>
   </button>
+  <button id="tours" title="自動遊歷 (B)" aria-label="自動遊歷" hidden>
+    <svg viewBox="0 0 24 24" stroke-linejoin="round"><rect x="4" y="2" width="16" height="18" rx="3"/><path d="M4 8h16M4 14h16M8 5h8M7 20v3m10-3v3M7 17h2m6 0h2"/></svg>
+    <span>自動遊歷</span>
+  </button>
+  </div>
   <button id="context" hidden></button>
   <div id="tracker" hidden>
     <b id="code"></b><span id="notice"></span>
@@ -65,13 +71,14 @@
   <dialog id="pauseSheet" aria-labelledby="pauseTitle">
     <h1 id="pauseTitle">暫停</h1>
     <dl><dt>行走</dt><dd>WASD ／ 方向鍵 ／ 拖動</dd><dt>快走</dt><dd>Shift ／ 拉遠</dd>
-      <dt>自動遊歷</dt><dd>B</dd><dt>過路 ／ 落車鐘</dt><dd>空格</dd>
+      <dt>自動巡遊 ／ 選擇行程</dt><dd>P ／ B</dd><dt>過路 ／ 落車鐘</dt><dd>空格</dd>
       <dt>側看街景</dt><dd>按住 Q ／ E</dd>
       <dt>切換鏡頭</dt><dd>V</dd><dt>景深及調色</dt><dd>F</dd><dt>暫停或繼續</dt><dd>Esc</dd></dl>
     <div class="choice memory"><button id="save">儲存行程</button><button id="load">讀取行程</button></div>
     <div id="memory" role="status"></div>
     <div class="memory"><button id="dusk">午後</button><button id="date" aria-label="切換星期">星期一</button><button id="rain" aria-pressed="false">天晴</button></div>
-    <button id="sound" aria-pressed="true">環境聲　開</button>
+    <div class="memory"><button id="tilt" aria-pressed="true">移軸景深　開</button>
+    <button id="sound" aria-pressed="true">環境聲　開</button></div>
     <footer><button id="reset">回到起點</button><button id="resume">繼續</button></footer>
     <small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · 運輸署<br>
     材質改編自 <a href="https://commons.wikimedia.org/wiki/File:Haiphong_Road_13-04-2024.jpg" target="_blank" rel="noopener">LN9267</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></small>

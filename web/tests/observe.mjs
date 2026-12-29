@@ -41,7 +41,7 @@ try{
       return connect.call(this,to,...rest)
     }
   })
-  await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
+  await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0',{waitUntil:'networkidle'})
   await page.waitForSelector('[data-walk]')
   for(const place of places){
     const g=newGame()

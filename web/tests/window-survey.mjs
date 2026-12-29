@@ -108,7 +108,7 @@ try{
       return {data:out.toDataURL('image/jpeg',.92).split(',')[1],stats}
     }
   })
-  await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
+  await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0',{waitUntil:'networkidle'})
   await page.waitForFunction(()=>document.querySelector('canvas[data-walk]'),null,{polling:100})
   for(const line of routes){
     const samples=survey(line)

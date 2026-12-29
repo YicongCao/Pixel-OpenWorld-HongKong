@@ -14,7 +14,7 @@ export async function sampleTour(name,test,{port=4201,viewport={width:1280,heigh
     page.on('pageerror',e=>{errors.push(e.message);console.log(e.message.slice(0,280))})
     page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
     page.on('requestfailed',r=>errors.push(new URL(r.url()).pathname))
-    await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
+    await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0',{waitUntil:'networkidle'})
     await page.waitForSelector('[data-walk]',{timeout:20000})
     const read=()=>page.locator('canvas').evaluate(c=>JSON.parse(c.dataset.walk))
     const until=expr=>page.waitForFunction('(()=>{const {p,x,y,z,time,phase,h2,a21,r8a,r8b,lens,line,rail,destination,trips,rides,itinerary,clock,diverted,shop,seat,speed,tunnel,day,rain,islandCrowd,exhibition}=JSON.parse(document.querySelector("canvas").dataset.walk);return '+expr+'})()',null,{timeout:125000})

@@ -8,6 +8,7 @@
     "test": "node --test tests/*.test.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "smoke": "node tests/browser.mjs",
+    "autoplay": "node tests/autoplay-play.mjs",
     "ride": "node tests/ride.mjs",
     "harbour": "node tests/harbour.mjs",
     "interchange": "node tests/interchange.mjs",

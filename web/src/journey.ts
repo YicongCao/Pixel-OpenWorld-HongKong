@@ -27,7 +27,7 @@ export const seats = [
 export type Phase = 'rail' | 'ferry' | 'tram' | 'market' | 'foot' | 'approach' | 'signal' | 'crossing' | 'ramp' | 'lift' | 'queue' | 'boarding' | 'seated' | 'leaving'
 export function newGame() {
   return {
-    ...newDay(), plan:null as DayPlan|null,sail:null as SailTrip|null,voyages:0,tram:null as TramTrip|null,tramTrips:0,market:newConsignment(), coverProgress:0, p: spawn(), clock: tour.arrivals[tour.stops.indexOf(xiqu)] + dwell + 11, time: 0, phase: 'foot' as Phase,
+    ...newDay(), autoPlay:false, stopOnBoard:false, plan:null as DayPlan|null,sail:null as SailTrip|null,voyages:0,tram:null as TramTrip|null,tramTrips:0,market:newConsignment(), coverProgress:0, p: spawn(), clock: tour.arrivals[tour.stops.indexOf(xiqu)] + dwell + 11, time: 0, phase: 'foot' as Phase,
     suspended:[] as string[], lastPlan:-1,
     rail: null as RailTrip|null, rides:0, entrance:'',
     line: 'h2' as Line, from: 0, to: tour.stops.length - 1, preferred: tour.stops.length - 1,
@@ -258,7 +258,7 @@ function tick(g:Game,dt:number,dx:number,dz:number,fast:boolean){
       if(name.startsWith('&')){
         const leg=parseSail(name)
         if(!leg||!startSail(g,leg.from,leg.seat))g.error='請先前往上層候船室'
-        else if(g.express)skipWait(g)
+        else if(g.express||g.autoPlay)skipWait(g)
       } else if(name.startsWith('~')){
         const leg=parseTram(name)
         if(!leg||!startTram(g,leg.from,leg.to,leg.upper))g.error='請先前往電車站'

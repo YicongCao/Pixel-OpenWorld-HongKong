@@ -17,7 +17,7 @@ try {
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', e => { if (e.type() === 'error') errors.push(e.text()) })
   page.on('requestfailed', req => errors.push(new URL(req.url()).pathname))
-  await page.goto(server.resolvedUrls.local[0] + '?inspect', { waitUntil: 'networkidle' })
+  await page.goto(server.resolvedUrls.local[0] + '?inspect&autoplay=0', { waitUntil: 'networkidle' })
   await page.waitForSelector('canvas[data-walk]', { timeout: 10000 })
   const state = () => page.locator('canvas').evaluate(c => JSON.parse(c.dataset.walk))
   const snap = async name => {

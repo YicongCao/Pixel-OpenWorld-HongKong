@@ -156,7 +156,7 @@ try{
   page.on('requestfailed',r=>report.errors.push(new URL(r.url()).pathname))
   page.on('crash',()=>report.errors.push('Chrome tab crashed'))
   const cold=performance.now()
-  await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'domcontentloaded'})
+  await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0',{waitUntil:'domcontentloaded'})
   await page.waitForSelector('canvas[data-walk]',{timeout:60000})
   report.loadMs=performance.now()-cold
   report.assets=await page.locator('script[src]').evaluateAll(s=>s.map(el=>new URL(el.src).pathname))

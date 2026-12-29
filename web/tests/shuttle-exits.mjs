@@ -16,7 +16,7 @@ try{
   const errors=[],actions=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.setDefaultTimeout(30000)
-  await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
+  await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0',{waitUntil:'networkidle'})
   const read=()=>page.locator('canvas').evaluate(c=>JSON.parse(c.dataset.walk))
   for(const [line,to,action] of [
     ['a21',2,'青嶼轉車站 · 往樂園'],['r8a',2,2],['r8a',1,'迪欣湖'],

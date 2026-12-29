@@ -14,7 +14,7 @@ try{
   page.on('requestfailed',r=>errors.push(r.url()))
   let downloads=0
   page.on('request',r=>{if(r.url().includes('network-index'))downloads++})
-  await page.goto(server.resolvedUrls.local[0]+'?inspect',{waitUntil:'networkidle'})
+  await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0',{waitUntil:'networkidle'})
   await page.waitForSelector('[data-walk]')
   assert.equal(downloads,0)
   const check=async(id,name)=>{

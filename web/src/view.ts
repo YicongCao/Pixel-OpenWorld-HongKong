@@ -1,3 +1,4 @@
+import { miniatureFocus, miniatureShader } from './miniature'
 import { airShelter } from './airportLayout'
 import {urbanDetail} from './urbanDetail'
 import {coachInfill} from './coachInfill'
@@ -93,15 +94,17 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   const outside=scene.background
 
   const target = new T.WebGLRenderTarget(1, 1, {
-    depthTexture: new T.DepthTexture(1, 1), magFilter: T.NearestFilter, minFilter: T.NearestFilter,
+    depthTexture: new T.DepthTexture(1, 1), magFilter: T.NearestFilter, minFilter: T.LinearMipmapLinearFilter, generateMipmaps:true,
   })
   // Fullscreen, depth-based selective focus. Preserve the central walking band.
   const screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const halo=afterglow(target.texture)
+  const miniature=miniatureFocus()
   const uniforms = {
+    ...miniature.uniforms, tilt:{value:true},
     bloom:{value:halo.texture}, brilliance:{value:0},
     frame: { value: target.texture }, depth: { value: target.depthTexture },
-    pixels: { value: new T.Vector2() }, focal: { value: 36 }, horizon:{value:180}, effect: { value: true },
+    pixels: { value: new T.Vector2() }, horizon:{value:180}, effect: { value: true },
   }
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
     uniforms,
@@ -111,21 +114,15 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       uniform sampler2D frame,depth,bloom;
       uniform float brilliance;
       uniform vec2 pixels;
-      uniform float focal,horizon;
+      uniform float horizon;
+      uniform bool tilt;
+      ${miniatureShader}
       uniform bool effect;
       void main() {
-        vec3 color=texture2D(frame,p).rgb;
+        vec3 color=texelFetch(frame,ivec2(gl_FragCoord.xy),0).rgb;
         if(effect){
-          float d=.08*horizon/(horizon-(horizon-.08)*texture2D(depth,p).x);
-          float blur=focal<0. ? smoothstep(38.,112.,d)*.67 : smoothstep(3.7,13.5,abs(focal-d));
-          vec2 o=(.6+blur*2.1)*pixels;
-          vec3 soft=vec3(0.);
-          for(int i=0;i<8;i++){
-            float t=float(i)*.785398;
-            soft+=texture2D(frame,p+o*vec2(cos(t),sin(t))).rgb*.125;
-          }
-          color=mix(color,soft,blur*.92);
-          color+=max(soft-.67,0.)*.125;
+          if(tilt)color=defocus(p,color);
+          color+=max(color-.67,0.)*.125;
           if(brilliance>.001){
             vec3 glow=texture2D(bloom,p).rgb;
             color+=(1.-min(color,vec3(1.)))*glow*brilliance;
@@ -193,14 +190,21 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       if (seated) seatZoom = (seatZoom + 1) % 4
       else zoom = (zoom + 1) % 3
     },
-    toggleEffect() { uniforms.effect.value = !uniforms.effect.value },
+    toggleEffect() { uniforms.effect.value = !uniforms.effect.value; return uniforms.effect.value&&uniforms.tilt.value },
+    toggleTilt() {
+      if(!uniforms.effect.value){
+        uniforms.effect.value=uniforms.tilt.value=true
+      }else uniforms.tilt.value=!uniforms.tilt.value
+      return uniforms.tilt.value
+    },
     render(g: Game, dt: number, orbit: number) {
       const { p, phase } = g
       // Reset only transient camera easing on a new game or a restored save.
       // Never sweep through intervening city blocks behind the pause sheet.
       const loaded = lastGame!==g
       lastGame=g
-      if (loaded) { yaw=0; seatZoom=0 }
+      if (loaded) { yaw=0; seatZoom=g.autoPlay?3:0 }
+      if (g.autoPlay&&phase==='seated'&&!seated)seatZoom=3
       const rate = 1 - Math.exp(-7 * dt * Math.sqrt(g.speed))
       const indoors = phase === 'boarding' || phase === 'leaving'
       const insideWest=!g.rail&&westInterior(p)
@@ -210,6 +214,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       focusX += (p.x + (shopping?1.89:0) - focusX) * (jump ? 1 : rate)
       focusZ += (p.z - focusZ) * (jump ? 1 : rate)
       seated = phase === 'seated'
+      const profile = seated && seatZoom===3
       const lower = seated && seatZoom === 2
       const close = seated && seatZoom !== 3
       const first = close && (seatZoom === 1 || lower)
@@ -228,10 +233,12 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const vista=gallery?T.MathUtils.smoothstep(p.y,3.8,6.42)*T.MathUtils.smoothstep(p.x,215,224)*(1-T.MathUtils.smoothstep(p.x,235,243)):0
       const heritage=seated||zoom===1?0:pawnView(p)
       const atrium=insideWest&&p.y< -8?clamp((p.z-91)/10)*clamp((162-p.z)/11):0
-      const desired = (shopping?[16.7,12.8,25][zoom]:insideWest?[28,20,38][zoom]+4*atrium:express? 28 : gallery?[29,21,36][zoom]: indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30+5*heritage,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
+      // Fit the real 12 m coach on narrow phones as well as desktops.
+      const broadside=Math.max(28,7.63/(camera.aspect*Math.tan(baseFov*Math.PI/360)))
+      const desired = profile?broadside:(shopping?[16.7,12.8,25][zoom]:insideWest?[28,20,38][zoom]+4*atrium:express? 28 : gallery?[29,21,36][zoom]: indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30+5*heritage,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
         Math.min(1.26, Math.max(1, .81 / camera.aspect))
       distance += (desired - distance) * (jump ? 1 : rate)
-      rise += ((shopping?1.407:indoors || basement ? .98+2.52*atrium : [2.65, 1.62, 3][zoom]+heritage*1.773) - rise) * (jump ? 1 : rate)
+      rise += ((profile?1.63:shopping?1.407:indoors || basement ? .98+2.52*atrium : [2.65, 1.62, 3][zoom]+heritage*1.773) - rise) * (jump ? 1 : rate)
       const room = p.x<85 && p.z>-21 ? T.MathUtils.smoothstep(focusZ, -6, -3) : 1
       yaw += (orbit - yaw) * rate
       const angleToStreet = seated || indoors ? bus.yaw : phase==='queue' ? lines[g.line].stops[g.from].yaw : streetYaw(p,g.west,g.bay)
@@ -241,8 +248,11 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const footYaw = heading + yaw * Math.PI / 9 * room
       const reach = Math.cos(angle) * distance
       const elevation = seated || indoors ? (indoors ? Math.min(p.y,2.46) : bus.y+2.46) : p.y
-      const streetX = (express?bus.x:focusX) + Math.sin(footYaw)*reach
-      const streetZ = (express?bus.z:focusZ) + Math.cos(footYaw)*reach
+      // A small lead shows the road ahead. Anchor the camera on the
+      // chassis, so the bus cannot slide out of frame on fast bends.
+      const track=profile?local(bus,.94,0):express?bus:null
+      const streetX = (track?.x??focusX) + Math.sin(footYaw)*reach
+      const streetZ = (track?.z??focusZ) + Math.cos(footYaw)*reach
       const streetY = (express?bus.y+2.45:elevation+rise) + Math.sin(angle)*distance
       const seat = seats[g.seat]
       const side = Math.sign(seat.z)
@@ -255,7 +265,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const eye=bus.y+Math.sin(bus.pitch)*along+(lower?1.83:first?3.95:isOpen(g)?4.73:4.08)
       const mix = T.MathUtils.lerp
       camera.position.set(mix(streetX, shoulder.x, blend), mix(streetY, eye, blend), mix(streetZ, shoulder.z, blend))
-      camera.rotation.y = mix(footYaw, seatYaw, blend)
+      camera.rotation.y = footYaw + blend*Math.atan2(Math.sin(seatYaw-footYaw),Math.cos(seatYaw-footYaw))
       camera.rotation.x = mix(-angle, (first ? -.012 : -.133)+bus.pitch, blend)
       if(vista>0){
         // The game camera comes down to the rail as the walker reaches the
@@ -286,8 +296,8 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       for (const obj of streetProps) obj.visible = Math.abs(focusX - obj.position.x)<radius+12 && Math.abs(focusZ)<radius+10
       signal(g.phase === 'crossing' ? g.crossing : undefined)
       const stats = animate(g, camera.rotation.y, close, first||windowSeat, hideEast)
-      exposeHero(camera, p.x, windowSeat || express || blend>.72 || g.rail ? 300 : p.y+.96, p.z)
-      uniforms.focal.value = g.sail||g.tram||blend > .08 ? -1 : mix(distance+.36,8.6,vista)
+      if(profile&&blend<.08)exposeHero(camera,bus.x,bus.y+2.36,bus.z,true)
+      else exposeHero(camera, p.x, windowSeat || express || blend>.72 || g.rail ? 300 : p.y+.96, p.z)
       fog.near = mix(distance + 12, 26+99*longView, blend)
       // Keep facade colours in the last visible city block. Previously
       // structures between 117 m and the far clip were solid haze against
@@ -361,8 +371,10 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
         camera.rotation.set(-angle,0,0,'YXZ')
         camera.fov=baseFov
         camera.updateProjectionMatrix()
-        uniforms.focal.value=d
       }
+      const wideLens=!!g.sail||!!g.tram||blend>.08
+      miniature.track(camera,profile?bus:g.rail?.p??p,profile?2.45:.94,wideLens,profile,target.width,target.height)
+      const tilt=uniforms.tilt.value&&uniforms.effect.value
       renderer.setRenderTarget(target)
       renderer.render(g.rail ? metro : scene, camera)
       let calls=renderer.info.render.calls
@@ -372,7 +384,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       }
       renderer.setRenderTarget(null)
       renderer.render(quad, screen)
-      return { zoom,insideWest,westVisitors,light:{night:dusk,twilight:light.twilight,key:sun.intensity,sky:light.sky.getHex(),
+      return { zoom,tilt,insideWest,westVisitors,light:{night:dusk,twilight:light.twilight,key:sun.intensity,sky:light.sky.getHex(),
         fog:fog.color.getHex(),elevation:light.dir.y,bloom:uniforms.effect.value?uniforms.brilliance.value:0,
         indoor:1-outdoor},urbanCrowd,railReady,heroTracked:first||windowSeat||heroTracked(g),gpu:{...renderer.info.memory},...visitors,...otherShore,...port, ...stats, yaw: camera.rotation.y, calls, lens:g.sail?windowSeat?'ferry window':g.sail.step:g.tram?windowSeat?'tram window':g.tram.step:seated ? ['shoulder','eye','lower','follow'][seatZoom] : 'street' }
     },

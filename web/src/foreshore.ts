@@ -70,7 +70,10 @@ function edge(group:T.Group,art:Art) {
   ribbon(group,shore,shore,shore.map(p=>offset(p,13.45)),.106,plaza,4)
   // Water stays away from the covered bore. The rest of the sea is hidden
   // by the seawall on land, and the near shore is a separate tidal plane.
-  ribbon(group,shore,shore.map(p=>({x:Math.max(318,p.x-222),z:Math.max(-528,p.z)})),shore,-.724,water,17)
+  // Clip both sides. Leaving the shore-side vertices above the tunnel
+  // creates a triangle through the bus as the eastern lots come into range.
+  const tide=shore.map(p=>({x:p.x,z:Math.max(-528,p.z)}))
+  ribbon(group,tide,tide.map(p=>({x:Math.max(318,p.x-222),z:p.z})),tide,-.724,water,17)
   const m=new Module()
   for(const [i,a] of shore.slice(0,-1).entries()){
     const b=shore[i+1],mid=center(a,b),w=gap(a,b),angle=yaw(a,b)

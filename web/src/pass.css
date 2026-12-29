@@ -1,8 +1,18 @@
 [hidden]{display:none!important}
 :root{--gold:#ffdc91;--ink:#142a30;--paper:#fff3d8;--glass:#132b32ed}
-#tours,#tracker,#context,.glance{position:fixed;backdrop-filter:blur(10px);background:var(--glass);box-shadow:0 4px 15px #120e1726}
-#tours{inset:max(18px,env(safe-area-inset-top)) auto auto max(18px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px;padding:0 16px 0 13px;font-size:15px}
+#tourControls,#tracker,#context,.glance{position:fixed;backdrop-filter:blur(10px);background:var(--glass);box-shadow:0 4px 15px #120e1726}
+#tourControls{inset:max(18px,env(safe-area-inset-top)) auto auto max(18px,env(safe-area-inset-left));background:none;display:flex;gap:8px;border-radius:20px}
+#autoPlay,#tours{background:var(--glass);display:flex;align-items:center;gap:10px;padding:0 16px 0 13px;font-size:15px}
 #tours svg{stroke:var(--gold);width:22px}
+#autoPlay svg{width:17px;fill:var(--gold);stroke:none}
+#autoPlay[aria-pressed=true] path,#autoPlay[aria-pressed=false] rect{display:none}
+@media(max-width:530px){
+  #tourControls{left:10px;gap:5px}
+  #autoPlay{gap:5px;padding:0 10px;font-size:13px}
+  #tourControls #tours{width:40px;padding:0;justify-content:center}
+  #tours span{display:none}
+}
+@media(max-width:360px){#tourControls:has(#tours:not([hidden])) #cruiseLabel{display:none}}
 #context,#tracker{bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px}
 #context{border-color:#fff6}
 #tracker{border:1px solid #fff4;border-radius:18px;padding:9px 11px 9px 13px;display:flex;gap:12px;align-items:center;max-width:96vw}
@@ -34,7 +44,7 @@
 #ticket .path strong{font:700 14px system-ui}
 #start{color:var(--ink);background:var(--gold);font-weight:600;height:43px;border:0;border-radius:10px}
 #start:hover{background:#ffeac2}
-#sound{width:100%;margin-top:8px}
+#sound,#tilt{margin-top:8px}
 @media(max-width:490px){
   #tracker{gap:7px;padding:8px;font-size:13px;white-space:normal}
   #tracker button{flex-shrink:0;padding:0 9px}
@@ -45,7 +55,7 @@
   #planner header{padding:9px 15px}
 }
 #services{grid-template-columns:repeat(3,1fr)!important}
-#sound,#dusk{width:100%;margin-top:7px}
+#dusk{width:100%;margin-top:7px}
 #start:disabled{opacity:.48;cursor:default}
 @media(max-width:480px){#tracker{width:max-content;max-width:97vw;gap:4px;padding:7px}#notice{max-width:34vw}#tracker button{padding:0 7px}#planner select{font-size:14px}}
 .memory{display:flex;gap:8px}

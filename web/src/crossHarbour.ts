@@ -140,14 +140,19 @@ function bore(scene:T.Object3D) {
     const body=new Module(), roof=new Module()
     const section=way.slice(i,i+27)
     for(const [v,s] of [[-5.88,1],[3.97,-1]]) {
+      // Open the camera side together with the roof in exterior view.
+      const wall=v>0?roof:body
       const u=v+s*.59
-      strip(body,section,ceramic,v,-.09,v,5.45)
-      strip(body,section,shell,v,.18,u,.18)
-      strip(body,section,trim,u,.01,u,.18)
-      strip(body,section,warm,v+s*.013,.77,v+s*.013,1.01)
-      strip(body,section,white,v+s*.014,3.57,v+s*.014,3.66)
+      strip(wall,section,ceramic,v,-.09,v,5.45)
+      strip(wall,section,shell,v,.18,u,.18)
+      strip(wall,section,trim,u,.01,u,.18)
+      strip(wall,section,warm,v+s*.013,.77,v+s*.013,1.01)
+      strip(wall,section,white,v+s*.014,3.57,v+s*.014,3.66)
       strip(roof,section,shell,v,5.34,v+s*1.28,6.53)
     }
+    // The far edge of the cut through the bore meets the overburden.
+    // Keep open water and the sky beyond the far tunnel wall out of view.
+    strip(body,section,shell,-5.89,5.34,-5.89,14)
     strip(roof,section,shell,-4.62,6.53,2.72,6.53)
     strip(body,section,slab,4,-.3,15,-.3)
     strip(body,section,white,3.03,.023,3.14,.023)
@@ -163,21 +168,23 @@ function bore(scene:T.Object3D) {
       if(n%4===0) {
         for(const v of [-5.19,3.23]) {
           const r=p(v,.27)
-          body.box('!#fff2b4',r.x,r.y,r.z,.13,.18,.147,0,r.yaw)
+          const wall=v>0?roof:body
+          wall.box('!#fff2b4',r.x,r.y,r.z,.13,.18,.147,0,r.yaw)
         }
         const r=p(-1,6.22)
         roof.box('#455054',r.x,r.y,r.z,.27,.37,8.46,0,r.yaw)
       }
       if(n%9===0) {
         const s=(n%18===0)?1:-1, v=s===1?-5.78:3.87
+        const wall=v>0?roof:body
         const r=p(v,1.56)
-        body.box('#4c3f38',r.x,r.y,r.z,1.47,2.71,.192,0,r.yaw)
+        wall.box('#4c3f38',r.x,r.y,r.z,1.47,2.71,.192,0,r.yaw)
         for(let k=-2;k<=2;k++) {
           const u=p(v+.128*s,1.26,k*.21)
-          body.box('#a74736',u.x,u.y,u.z,.194,1.93,.096,0,u.yaw)
+          wall.box('#a74736',u.x,u.y,u.z,.194,1.93,.096,0,u.yaw)
         }
         const q=p(v+.198*s,2.57)
-        body.panel(target,q.x,q.y,q.z,1.23,.57,0,r.yaw+(s<0?pi:0))
+        wall.panel(target,q.x,q.y,q.z,1.23,.57,0,r.yaw+(s<0?pi:0))
       }
       if (n%29===0) {
         const r=p(-1.41,5.6)

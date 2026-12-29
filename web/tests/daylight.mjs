@@ -18,7 +18,7 @@ try{
  const mode=id=>page.locator('[data-rate="'+id+'"]').click()
  const clock=()=>page.locator('#clockValue').innerText()
  await mkdir(dir,{recursive:true})
- await page.goto(server.resolvedUrls.local[0]+'?inspect')
+ await page.goto(server.resolvedUrls.local[0]+'?inspect&autoplay=0')
  await ready()
  await page.keyboard.press('t')
  await mode('fixed')

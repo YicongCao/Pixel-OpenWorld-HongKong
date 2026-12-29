@@ -78,6 +78,10 @@ export function decode(data:string):Game {
     fresh.error='線路已更新，已返回步行區'
     return fresh
   }
+  if(g.autoPlay===undefined)g.autoPlay=false
+  if(g.stopOnBoard===undefined)g.stopOnBoard=false
+  if(typeof g.autoPlay!=='boolean'||typeof g.stopOnBoard!=='boolean'||
+    (g.stopOnBoard&&(g.autoPlay||g.phase!=='boarding')))throw new Error('存檔不完整')
   g.recovering??=false
   g.timeMode??='normal'
   g.suspended??=[]

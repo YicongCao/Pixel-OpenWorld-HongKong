@@ -19,7 +19,7 @@ export function afterglow(source:T.Texture){
       uniform vec2 delta;
       uniform bool extract;
       vec3 core(vec2 uv) {
-        vec3 c=texture2D(inputMap,uv).rgb;
+        vec3 c=textureLod(inputMap,uv,0.).rgb;
         float peak=max(c.r,max(c.g,c.b));
         float luma=dot(c,vec3(.23,.68,.09));
         return c*smoothstep(.38,.93,peak)*smoothstep(.058,.39,luma);
