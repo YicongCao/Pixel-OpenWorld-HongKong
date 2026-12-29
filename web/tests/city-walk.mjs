@@ -56,6 +56,9 @@ try{
        const g=window.tick()
        const {p,phase,time,line,speed,trips,rides,calls,error,heroTracked}=g
        const save=!reloaded&&(
+         g.entrance==='MKK-B'?g.rail?.phase==='down'&&g.rail.p.y<-.3:
+         g.destination==='長沙灣道'?phase==='crossing'&&p.x< -1363&&p.x> -1382:
+         g.destination==='獅子山隧道公路行人隧道'?phase==='approach'&&p.y===-2.1:
          g.lastPlan===75?phase==='approach'&&g.destination==='T1 接機大堂 B'&&p.z>10522:
          g.lastPlan===76?phase==='ramp'&&p.x>3120&&p.x<3290&&p.y< -3.25&&p.y> -5.27:
          g.lastPlan===73?phase==='ramp'&&p.x< -3794&&p.x> -3810&&p.y>3.6&&p.y<4.5:
@@ -123,6 +126,28 @@ try{
  }
  assert.deepEqual(errors,[])
  assert(restored&&end&&gap(end.p,ports.get(routes[id].steps.at(-1)))<.02)
+ if(routes[id].title==='旺角東 → 沙田 → 紅磡'){
+   assert.deepEqual(seats,['n2','h1'])
+   assert.equal(events.find(e=>e.save).phase,'rail')
+   assert.equal(end.rides,2)
+ }
+ if(routes[id].title==='太子 → 鴨寮街 → 深水埗'){
+   assert.deepEqual(seats,['n2'])
+   assert.equal(events.find(e=>e.save).phase,'crossing')
+   assert(events.some(e=>e.phase==='crossing'&&e.p.x< -1540))
+ }
+ if(routes[id].title==='深水埗 → 旺角東 → 大圍'){
+   assert.deepEqual(seats,['n2'])
+   assert.equal(end.rides,1)
+   assert.equal(events.find(e=>e.save).phase,'crossing')
+   assert(events.some(e=>e.phase==='rail'&&e.p.x< -1000))
+   assert(events.some(e=>e.phase==='ramp'&&e.p.x< -3000&&e.p.y<0))
+ }
+ if(routes[id].title==='沙田公園 → 大涌橋 → 大圍'){
+   assert.equal(events.find(e=>e.save).p.y,-2.1)
+   assert.equal(events.filter(e=>e.phase==='crossing').length,3)
+   assert.equal(end.rides,1)
+ }
  if(id===71||id===72){
    assert.deepEqual(seats,[id===71?'n2':'s2'])
    assert.equal(events.find(e=>e.save).phase,'ramp')

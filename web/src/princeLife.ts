@@ -119,8 +119,8 @@ function market(scene:T.Group,people:T.Group,art:Art){
 export function princeLife(scene:T.Group,people:T.Group,art:Art){
   const shift=market(scene,people,art)
   const traffic=[
-    [-1002.32,-320,125,pi/2],[-1005.8,-326,138,-pi/2],[-1241.67,-249,118,-pi/2],
-    [-1239.03,-249,118,pi/2],[-1190,-290.71,70,0],[-1190,-286.83,70,pi],
+    [-1002.32,-320,125,pi/2],[-1005.8,-326,138,-pi/2],[-1241.67,-252.62,110.76,-pi/2],
+    [-1239.03,-252.62,110.76,pi/2],[-1190,-290.71,70,0],[-1190,-286.83,70,pi],
   ].map(([x,z,d,yaw],i)=>{
     const base=new Module()
     car(base,{x:0,z:0,yaw:0},.235,i)

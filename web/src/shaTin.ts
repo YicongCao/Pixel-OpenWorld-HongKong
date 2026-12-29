@@ -425,7 +425,7 @@ export function shaTin(scene:T.Object3D,art:Art) {
     person:actor(root,art,(i+2)%4,1.73),x,z,
   }))
   return (p:Point,yaw:number,time=0,hour=13,rain=false,day=0,rainAmount=Number(rain))=>{
-    world.visible=gap(p,shtA3)<=260
+    world.visible=gap(p,shtA3)<=330
     if(!world.visible)return 0
     const late=hour<7||hour>22
     park(time,hour)

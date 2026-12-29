@@ -104,7 +104,7 @@ function deck(root:T.Object3D,art:Art){
     m.box(paving,centre,base-.072,v,d+.012,.142,5.227,0,0,a)
     for(const s of sides){
       m.box('#d2ded7',centre,base-.093,v+2.565*s,d,.232,.181,0,0,a)
-      const omit=s<0&&j===lekProfile.length-1?2.18:0
+      const omit=j===lekProfile.length-1?2.18:0
       balustrade(m,centre-omit/2,base,v+s*2.423,d-omit,a)
     }
   }
@@ -114,7 +114,7 @@ function deck(root:T.Object3D,art:Art){
   m.box(sand,256.25,2.921,12.71,4.251,.078,6.22)
   m.box('#929c9d',256.25,1.302,12.228,3.566,2.252,3.972)
   m.box(iron,258.25,3.914,12.731,.105,.102,6.216)
-  m.box(iron,257.28,3.913,15.777,2.08,.102,.11)
+  // Both the upstream and downstream flights share this landing.
   for(let j=0;j<=7;j++)m.pipe(iron,258.25,3.424,9.699+j*.87,.076,.958)
   m.box(iron,254.23,3.897,10.22,.076,.111,1.19)
   m.pipe(iron,254.23,3.422,10.733,.078,.963)
@@ -129,7 +129,7 @@ function deck(root:T.Object3D,art:Art){
 // The small tiled roof visible beyond the last span. Four stepped ridges
 // raise the eaves at the corners, leaving the side facing the river open.
 function pavilion(m:Module){
-  const x=255.988,z=20.763
+  const x=277.988,z=20.763
   m.box('#b6997e',x,.303,z,6.673,.306,6.673)
   for(const a of sides){
     for(const b of sides){
@@ -287,7 +287,7 @@ function shore(root:T.Object3D,art:Art){
     for(let j=-15;j<=15;j++){
       const z=j*5.61+rnd()*2
       if(x===167.28&&z>-32&&z<37)continue
-      if(x===258.927&&z>-38&&z<9)continue
+      if(x===258.927&&z>-38)continue
       if(Math.abs(z-v)<7)continue
       const u=x+rnd()*1.03
       m.pipe('#76604f',u,1.852,z,.276,3.681)
@@ -329,7 +329,7 @@ function estates(root:T.Object3D){
 
 // A two-colour broken reflection at the solar hour, small wind ripples,
 // dark pier shadows and gold streaks below the lamps all use the same plane.
-function current(root:T.Object3D){
+export function current(root:T.Object3D,shape?:T.BufferGeometry){
   const mat=new T.ShaderMaterial({
     fog:true,
     uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),seconds:{value:0},dusk:{value:0},night:{value:0},wet:{value:0}},
@@ -371,7 +371,7 @@ function current(root:T.Object3D){
         #include <fog_fragment>
       }`,
   })
-  const mesh=new T.Mesh(new T.PlaneGeometry(65.1,210),mat)
+  const mesh=new T.Mesh(shape??new T.PlaneGeometry(65.1,210),mat)
   mesh.name='Sha Tin · open water'
   mesh.position.set(217.87,-.914,0)
   mesh.rotation.x=-pi/2

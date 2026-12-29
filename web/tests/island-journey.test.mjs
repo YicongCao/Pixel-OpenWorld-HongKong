@@ -75,7 +75,7 @@ test('each island and Hung Hom landing has two-way paths within its own precinct
   }
   // Nathan Road and the Salisbury footbridge meet the original Canton network.
   // Every other new district still needs a transfer across the water or a rail ride.
-  const direct=new Set(['亞皆老街天橋','旺角東站 B 外','弼街','花園街排檔','太子站 B2 外','紅磡站 D1 外','海底隧道巴士轉乘站','海隧轉乘站 · 往尖沙咀','科學館徑','暢運道天橋',
+  const direct=new Set(['運動場道','界限街','長沙灣道','黃竹街','南昌街','鴨寮街','深水埗站 A2 外','北河街','桂林街','深水埗站 C2 外','亞皆老街天橋','旺角東站 B 外','弼街','花園街排檔','太子站 B2 外','紅磡站 D1 外','海底隧道巴士轉乘站','海隧轉乘站 · 往尖沙咀','科學館徑','暢運道天橋',
     '九龍站 D1','圓方中庭','尖沙咀東 · 麼地道','星光大道站','尖東站 · 往天星碼頭','香港文化中心站',
     '旺角站 D3','惠豐中心','旺角站 E2','銀行中心廣場','西洋菜南街','山東街','女人街',
     '龍豐 Mall','NB 1906','旺角電腦中心','波鞋街','THE FOREST','空中花園'])

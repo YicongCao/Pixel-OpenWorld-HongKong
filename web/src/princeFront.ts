@@ -204,8 +204,8 @@ export function princeFront(scene:T.Group,art:Art){
   row(-1232,-1196,-260.54,pi,3,7)
   for(const [i,[a,b]] of [[-283.59,-270.63],[-259.93,-236.51],[-232.59,-212.95]].entries())
     row(a,b,-1228.59,-pi/2,i*3,7)
-  row(-291,-195,-1246.51,pi/2,3,6)
-  row(-1236,-1204,-201.94,pi,2,9)
+  row(-291,-192,-1246.51,pi/2,3,6)
+  row(-1232.19,-1204,-201.94,pi,2,9)
   row(-1219,-1198,-214.79,0,3,5)
   // Queuing frontage on the west of the school site, not a shop row.
   const wall=new Module()

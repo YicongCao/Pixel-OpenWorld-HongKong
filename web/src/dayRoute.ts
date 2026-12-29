@@ -1,3 +1,4 @@
+import {taiPorts} from './taiWaiLayout.ts'
 import {ports} from './harbourLayout.ts'
 import {planWalk,distance,type Node} from './network.ts'
 import {walkable} from './walk.ts'
@@ -24,13 +25,14 @@ offer('kowloon','文利大廈','草地球場邊','天星碼頭','鐘樓','女人
 offer('kowloon','科學館徑','暢運道天橋','紅磡站 D1 外')
 offer('kowloon','亞皆老街天橋','旺角東站 B 外','弼街','花園街排檔','太子站 B2 外')
 offer('repulse','淺水灣海灘道','淺水灣泳灘入口','淺水灣泳灘','麗海堤岸路')
+offer('kowloon','運動場道','界限街','長沙灣道','黃竹街','南昌街','鴨寮街','深水埗站 A2 外','北河街','桂林街','深水埗站 C2 外')
 offer('deep','深水灣泳灘')
 offer('wan','畢打街','雪廠街','遮打道','遮打花園','紅棉路天橋','金鐘道天橋','德立街','添馬街','夏慤道天橋')
 offer('wan','中環行人天橋','國際金融中心平台','中環7號碼頭')
 offer('wan','藍屋','修頓看台','利東街','灣仔街市','會展港灣道入口')
 offer('wan','波斯富街','駱克道','堅拿道天橋底','馬師道','杜老誌道','史釗域道','譚臣道','菲林明道')
 offer('wan','港灣道天橋','分域碼頭街','龍合街安全島','立法會道','添馬公園平台','金鐘海濱','添馬公園')
-offer('sht','沙田公園','城門河畔','瀝源橋','大涌橋路河畔')
+offer('sht','沙田公園','城門河畔','瀝源橋','大涌橋路河畔',...taiPorts.map(([name])=>name))
 offer('stanley','赤柱市場','卜公碼頭')
 offer('resort','迪欣湖','迪欣湖活動中心入口','迪欣路林蔭徑','神奇道行人隧道')
 offer('airport','T1 觀景窗','T1 接機大堂 B','T1 抵港大堂','機場巴士總站')
@@ -43,7 +45,7 @@ const railArea:Record<string,string>={AIR:'airport',DIS:'resort',CEN:'wan',HOK:'
   SHT:'sht',WAC:'wan',CAB:'wan',ADM:'wan',HUH:'kowloon',OCP:'ocean'}
 const gates=Object.entries(portals).map(([id,{station,point,name}])=>({
   id,station,p:point,area:railArea[station]??'kowloon',
-  stop:id==='J'?'行人隧道':id==='HUH-D1'?'紅磡站 D1 外':name,
+  stop:id==='J'?'行人隧道':id==='HUH-D1'||id==='MKK-B'?name+' 外':name,
 }))
 for(const from of gates)for(const to of gates){
   if(from.id==='AIR-A'||to.id==='AIR-D')continue

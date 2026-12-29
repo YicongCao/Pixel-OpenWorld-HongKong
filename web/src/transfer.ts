@@ -6,6 +6,7 @@ import {disA} from './resortLayout.ts'
 import {airA,airD} from './airportLayout.ts'
 import {hokA,kowD1} from './cityTerminalsLayout.ts'
 import { ocpA } from './southLayout.ts'
+import {mkkB} from './princeLayout.ts'
 import { shtA3 } from './shaTinLayout.ts'
 import { crossPorts } from './crossHarbourLayout.ts'
 import {cenA,admA,cabC,wacA5} from './islandRailLayout.ts'
@@ -28,6 +29,7 @@ export const portals: Record<string, {station:RailTrip['id'], point:Node, name:s
   'KOW-D1':{station:'KOW',point:kowD1,name:'九龍站 D1'},
   'HOK-A':{station:'HOK',point:hokA,name:'香港站 A'},
   'OCP-A':{station:'OCP',point:ocpA,name:'海洋公園站 A'},
+  'MKK-B':{station:'MKK',point:mkkB,name:'旺角東站 B'},
   'SHT-A3':{station:'SHT',point:shtA3,name:'沙田站 A3'},
   'HUH-D1':{station:'HUH',point:crossPorts[1][1],name:'紅磡站 D1'},
   'CEN-A':{station:'CEN',point:cenA,name:'中環站 A'},

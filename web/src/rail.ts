@@ -1,3 +1,4 @@
+import { mkkStairHeight, mkkStairX } from './mkkLayout.ts'
 import type { spawn } from './walk.ts'
 
 import {optionsFor, planFor, stations, transferRise, type Id} from './railRoutes.ts'
@@ -125,9 +126,13 @@ function cabin(r: RailTrip, t:number) {
     break
   }
 }
+function stairX(r:RailTrip, edge:ReturnType<typeof edgeOf>) {
+  if(r.id!=='MKK'||!edge) return 15
+  return mkkStairX(r.id===edge.to?edge.arrival:edge.platform)
+}
 function stairs(r: RailTrip, t:number) {
   const z=-4.87*ramp(t,0,2.45)
-  move(r,stations[r.id].x+15,z,Math.max(0,-1.68-z)*0.391)
+  move(r,r.p.x,z,r.id==='MKK'?mkkStairHeight(z):Math.max(0,-1.68-z)*0.391)
 }
 
 function step(r:RailTrip,dt:number,dx:number,dz:number,fast:boolean) {
@@ -155,7 +160,7 @@ function step(r:RailTrip,dt:number,dx:number,dz:number,fast:boolean) {
       if(t>=3.33) stage(r,'toPlatform')
       break
     case 'toPlatform':
-      if(go(r,x+15,0,dt)) {
+      if(go(r,x+stairX(r,edge),0,dt)) {
         if(r.id==='AIR'){
           r.p.z=1.81
           stage(r,'platform')
@@ -224,11 +229,11 @@ function step(r:RailTrip,dt:number,dx:number,dz:number,fast:boolean) {
     }
     case 'return':
       r.trainX=x+dir*3.62*t*t
-      if(go(r,x+15,0,dt)) {
+      if(go(r,x+stairX(r,edge),0,dt)) {
         if(r.id==='AIR')stage(r,'gateOut')
         else {
           stage(r,'up')
-          Object.assign(r.p,{z:-4.87,y:1.247})
+          Object.assign(r.p,{z:-4.87,y:r.id==='MKK'?mkkStairHeight(-4.87):1.247})
         }
       }
       break

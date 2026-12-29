@@ -1,3 +1,4 @@
+import {taiPorts} from './taiWaiLayout.ts'
 import {sailLeg,sailNames} from './starTrip.ts'
 import {tramLeg,tramNames} from './tramRide.ts'
 import {displayStop} from './marketDay.ts'
@@ -31,6 +32,11 @@ export const bayHome=['銅鑼灣站 C','@CAB-C',...railHome]
 export const expoHome=['灣仔站 A5','@WAC-A5',...railHome]
 const parkReturn=['添馬公園','金鐘站 A','@ADM-A',...railHome]
 export const continuations=[centralHome,bayHome,expoHome]
+const mongBus=['文利大廈',busLeg('n2',lines.n2.stops[0],lines.n2.stops[6]),'旺角站 E2']
+const toShamShuiPo=['太子站 B2 外','界限街','長沙灣道','南昌街','鴨寮街','深水埗站 A2 外',
+  '北河街','桂林街','深水埗站 C2 外']
+const eastRailToPark=['旺角東站 B 外','@MKK-B','>SHT','^SHT-A3','新城市廣場','沙田公園']
+const upstream=['瀝源橋',...taiPorts.map(([name])=>name)]
 const toShaTin=['尖沙咀站 A1','@A1','>SHT','^SHT-A3','新城市廣場','沙田大會堂','沙田公園']
 const riverWalk=['沙田站 A3','@SHT-A3','>HUH','^HUH-D1']
 const hungHom=['尖東站 J','行人隧道','@J','>HUH','^HUH-D1']
@@ -238,6 +244,14 @@ export const routes=[
     steps:['尖沙咀站 A1','@A1','>OCP','^OCP-A',busLeg('h3',h3Stops[0],h3Stops[2]),
       '淺水灣海灘道','淺水灣泳灘入口','淺水灣泳灘','麗海堤岸路','淺水灣泳灘入口',
       busLeg('h4',h4Stops[2],h4Stops[4]),...fromPark]},
+  {title:'旺角東 → 沙田 → 紅磡',summary:'九巴 2 · 花園街 · 東鐵綫 · H1',start:manley,
+    steps:[...mongBus,'花園街排檔','弼街',...eastRailToPark,'城門河畔','瀝源橋',...riverWalk,...fromHungHom]},
+  {title:'太子 → 鴨寮街 → 深水埗',summary:'九巴 2 · 界限街 · 長沙灣道 · 北河街',start:manley,
+    steps:[...mongBus,...toShamShuiPo]},
+  {title:'沙田公園 → 大涌橋 → 大圍',summary:'東鐵綫 · 文禮路 · 城河道天橋',start:a1,
+    steps:[...toShaTin,...upstream]},
+  {title:'深水埗 → 旺角東 → 大圍',summary:'九巴 2 · 鴨寮街 · 東鐵綫 · 城門河',start:manley,
+    steps:[...mongBus,...toShamShuiPo,'弼街',...eastRailToPark,...upstream]},
 ]
 export function available(g:Game,index:number){
   return !!routes[index]&&planWalk(g.p,routes[index].start).length>0

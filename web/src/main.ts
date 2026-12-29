@@ -24,6 +24,21 @@ let game = launchGame(startAutomatic)
 // Optional street previews create a fresh game at a public kerb and use
 // ordinary walking controls. Never overwrite or auto-load the save slot.
 const preview = query.get('walk')
+if(preview==='mkk'||preview==='mkk-return'){
+  const back=preview==='mkk-return'
+  Object.assign(game.p,ports.get(back?'沙田站 A3':'旺角東站 B 外')!)
+  setHour(game,back?9.2:17.45)
+  game.itinerary=back?['@SHT-A3','>MKK','^MKK-B','弼街','花園街排檔']:
+    ['@MKK-B','>SHT','^SHT-A3','新城市廣場','沙田公園','城門河畔','瀝源橋']
+}
+if(preview==='ssp'||preview==='ssp-return'||preview==='taiwai'||preview==='taiwai-return'){
+  const back=preview.endsWith('-return'),river=preview.startsWith('taiwai')
+  const ends=river?['沙田公園','大圍站 A 外']:['太子站 B2 外','深水埗站 C2 外']
+  const [from,to]=back?ends.reverse():ends
+  Object.assign(game.p,ports.get(from)!)
+  setHour(game,river?(back?7.4:16.6):(back?18.1:10.25))
+  go(game,ports.get(to)!,false,to)
+}
 if (preview === 'airlake' || preview === 'airlake-return') {
   const lake = preview === 'airlake-return'
   Object.assign(game.p, ports.get(lake ? '迪欣湖巴士站' : 'T1 抵港大堂')!)

@@ -97,6 +97,7 @@ export function railView(scene:T.Scene, art:Art) {
   root.add(foyer)
   const machines=actor(foyer,art,3,1.69,0), guide=actor(foyer,art,1,1.72,0)
   const first = actor(foyer,art,0,1.68,0)
+  const visitor = actor(foyer,art,2,1.64,0)
   const onward = [-1,1].map((s,i)=>({
     s, exit:actor(platform,art,i+1,1.72,0), enter:actor(platform,art,i+2,1.69,0),
   }))
@@ -141,6 +142,13 @@ export function railView(scene:T.Scene, art:Art) {
       st.gate(r.gate,lane,terminal)
       machines(x-8.2,-4.36,'back',0,false)
       guide(x+4.16,-3.91,'right',0,false)
+      if(r.id==='MKK') {
+        const t=r.time%26
+        if(t<4)visitor(x-20.5,-3.84,'back',0,false)
+        else if(t>13&&t<17)visitor(x-4.08,-4.12,'back',0,false)
+        else follow(visitor,t,x,[[4,-20.5,-3.84],[5,-19,-2.24],[12,-5.27,-2.24],[13,-4.08,-4.12],
+          [17,-4.08,-4.12],[18,-5.27,-2.24],[25,-19,-2.24],[26,-20.5,-3.84]])
+      } else visitor.hide()
       if(r.id==='AIR')first(x+7.524,-3.27,'right',0,false)
       else if(r.phase==='hall' || r.phase==='queue') first(x-1.79,lane,'right',0,false)
       else if(r.phase==='gateIn' || r.phase==='toPlatform') {

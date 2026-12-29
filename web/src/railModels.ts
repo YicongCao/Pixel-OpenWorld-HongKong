@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { mkkHall } from './mkkStation'
 import { changeLevel, defaultLeg, railLines, stations, type RailLine } from './rail'
 import type { Leg } from './railRoutes'
 import { type Art, Module, label, paint, print, repeated, seeded } from './art'
@@ -488,7 +489,9 @@ function template(art:Art) {
   const exit = panel('出口  ↓','EXIT','#2b543e')
   const stone = slab()
   const pavement = (w:number,d:number) => new T.MeshLambertMaterial({map:repeated(stone,w,d)})
-  m.box(pavement(19,5),0,-0.084,0,46,0.168,12)
+  const floor=new Module()
+  floor.box(pavement(19,5),0,-0.084,0,46,0.168,12)
+  floor.finish(hall,'Hall floor')
   for(const [x,w] of [[-21,4],[-15,8],[1.07,24.12],[19.92,6.12]]) {
     const count = Math.round(w/1.9)
     for(let i=0;i<count;i++) m.box(tiles,x-w/2+(i+0.5)*w/count,1.99,-5.861,w/count,3.98,0.248)
@@ -600,7 +603,7 @@ function template(art:Art) {
   const fixtures = p.finish(deck,'Platform fixtures')
   const screenDoors=screen.finish(fixtures,'Screen doors')
   sliding(screenDoors,0)
-  return {hall,deck,tiles,heading,destinations,diagram,stripe, signs:new Map<string,T.Material>()}
+  return {hall,deck,stone,tiles,heading,destinations,diagram,stripe, signs:new Map<string,T.Material>()}
 }
 const templates=new WeakMap<Art,ReturnType<typeof template>>()
 
@@ -675,6 +678,7 @@ export function station(art: Art, id: string, name: string, toward: string, plat
   templates.set(art,model)
   const hall=model.hall.clone(), deck=model.deck.clone()
   hall.name=id+' concourse'
+  if(id==='MKK')mkkHall(hall,model.stone)
   deck.name=id+' platform'
   const fixtures=deck.getObjectByName('Platform fixtures')!
   if(['MKK','KOT','TAW','SHT','OCP','SUN','DIS'].includes(id)) platformGates(fixtures,id,model.stripe)

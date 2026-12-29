@@ -29,7 +29,7 @@ export const stations = {
   DIS: { x: -1126, name: '迪士尼', en: 'Disneyland Resort' },
 }
 export type Id = keyof typeof stations
-export const stopOnly:ReadonlySet<string> = new Set(['EXC','MKK','KOT','TAW','OLY','NAC','LAK','TSY','SUN'])
+export const stopOnly:ReadonlySet<string> = new Set(['EXC','KOT','TAW','OLY','NAC','LAK','TSY','SUN'])
 export const railLines = {
   TWL: { name:'荃灣綫', en:'Tsuen Wan Line', color:'#d62238', stops:['CEN','ADM','TST','JOR','YMT','MOK'],
     forward:{platform:1,toward:'荃灣',en:'Tsuen Wan'}, reverse:{platform:2,toward:'中環',en:'Central'} },

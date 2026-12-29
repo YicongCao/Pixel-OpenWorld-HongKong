@@ -35,7 +35,7 @@ function bag(root:T.Group,i:number){
   m.box('#e8cc88',0,-.093,.163,.154,.066,.017)
   return m.finish(root,'Sha Tin · satchel')
 }
-function walker(root:T.Group,art:Art,row:number,height:number,school=false){
+export function walker(root:T.Group,art:Art,row:number,height:number,school=false){
   const person=actor(root,art,row,height)
   const pack=school?bag(root,row%2):null
   const umbrella=parasol(row)

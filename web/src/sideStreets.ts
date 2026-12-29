@@ -1,3 +1,4 @@
+import {taiCrossings,taiRoads} from './taiWaiLayout.ts'
 import {chaterCrossings,chaterRoads,chaterGreen} from './chaterLayout.ts'
 import {expoCrossings,expoRoads} from './expoLayout.ts'
 import {expoGreen} from './expoTraffic.ts'
@@ -12,6 +13,7 @@ import {driveCrossing} from './resortLayout.ts'
 import { wanCrossings } from './wanChaiLayout.ts'
 import { wanMarketCrossings,wanMarketClear } from './wanMarketLayout.ts'
 import { wanCanCross } from './wanTramLayout.ts'
+import {sspCrossings,sspRoads,sspGreen} from './sspLayout.ts'
 import {princeCrossings,princeRoads,princeGreen} from './princeLayout.ts'
 import { mongKokClear, mongKokCrossings } from './mongKokLayout.ts'
 import { gap, type Point } from './road.ts'
@@ -36,11 +38,15 @@ const lockhart=signals(lockCrossings,lockRoads)
 const expo=signals(expoCrossings,expoRoads)
 const chater=signals(chaterCrossings,chaterRoads)
 const prince=signals(princeCrossings,princeRoads)
-const all=[...prince,...chater,...expo,...lockhart,...museum,...mody,...mongKok,...tram,...queen,...drive]
+const ssp=signals(sspCrossings,sspRoads)
+const tai=signals(taiCrossings,taiRoads)
+const all=[...tai,...ssp,...prince,...chater,...expo,...lockhart,...museum,...mody,...mongKok,...tram,...queen,...drive]
 export const sideCrossings=all.map(({a,b})=>[a,b] as Crossing)
 
 function district(x:number,z:number){
+  if(x< -3000)return tai
   if(x< -987&&x> -1245&&z< -204&&z> -363)return prince
+  if(x< -1231&&x> -1570&&z> -203&&z<30)return ssp
   if(x>2300)return south
   if(x>714&&x<942&&z>316&&z<633)return chater
   if(x>800&&x<950&&z> -40&&z<240)return expo
@@ -89,6 +95,10 @@ export function activeArm(p:Point,end:Point,arms:Crossing[]) {
 }
 
 export function crossingWindow(p:Point,target:Point,time:number) {
+  if(district(p.x,p.z)===ssp){
+    const i=activeArm(p,target,sspCrossings)
+    return i===undefined||sspGreen(i,time,gap(p,target)/3.45+.32)
+  }
   if(district(p.x,p.z)===prince){
     const i=activeArm(p,target,princeCrossings)
     return i===undefined||princeGreen(i,time,gap(p,target)/3.45+.32)
