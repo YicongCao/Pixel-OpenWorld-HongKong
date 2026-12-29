@@ -5,8 +5,8 @@
     "chapters": 8,
     "workflows": 9,
     "workflow_migrations": 4,
-    "markdown_files": 184,
-    "local_links": 3787,
+    "markdown_files": 185,
+    "local_links": 3828,
     "embedded_images": 10,
     "original_data_hashes": 36,
     "migrated_files": 8,
@@ -21,6 +21,6 @@
     "docs/05-street-life/index.html": "988521b906115007756d663687e7290ac4d1a8b59b5af0f8380b82118493e964",
     "docs/06-production/index.html": "a91cb4c3eab0ba5b6ee73096d87629a576fbf2551b8a3b6eb7b7b1448bceec03",
     "docs/07-validation/index.html": "99d004f01d5d9ee16efc652bb0d148b5f184359e92983a0a5b0921c071d1c3c5",
-    "docs/08-blocks/index.html": "c5c84344d2a6e938b0230052551911f07465424424dc2cd78d5f20846aec9174"
+    "docs/08-blocks/index.html": "02ba80515f98c53d37bcbb2861e3b90f291b86234e965237350aa78e1c1b50c7"
   }
 }

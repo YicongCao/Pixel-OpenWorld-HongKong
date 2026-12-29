@@ -1,5 +1,7 @@
 # 08 · 街区档案
 
+[自动巡游与移轴景深](tst-canton-demo/autoplay.md) · 进入游戏会自动走到戏曲中心站，登上 H2 露天上层。按 P 接管或重新出发，V 换视角，暂停可切换移轴。手动开局用 `?autoplay=0`。[53 秒实机录像](tst-canton-demo/autoplay-validation/cruise.mp4)
+
 [浅水湾和机场两条长线](tst-canton-demo/long-journeys.md) · 第四轮扩图共 172 个地点，广东道可步行往返 63 个。按 B →「聯程」从 77 条行程中选线。看[露天巴士和浅水湾](tst-canton-demo/long-journeys-validation/beach.mp4)或[机场转迪欣湖](tst-canton-demo/long-journeys-validation/airlake.mp4)。
 
 [沙田公园到大涌桥路](tst-canton-demo/sha-river.md) · 沿城门河畔步行，经沥源桥上落两岸。放学、晨跑和傍晚散步分时出现。 [实机录像](tst-canton-demo/sha-river-validation/river.mp4)

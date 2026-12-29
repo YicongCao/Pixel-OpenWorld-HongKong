@@ -12,7 +12,7 @@
 ## 10 · HD-2D 制作子流程
 
 - [WF-HD2D 素材建模与拼装 SOP](10-hd2d/hd2d-production-workflow.md)：先锁镜头与像素合同，完成角色＋商铺＋连接路的小样，再按资产类型扩产。
-- [WF-LIGHT 镜头、受光、景深与烘焙](10-hd2d/camera-lighting.md)：镜头区、人物深度／投影、Web 动态昼夜、灯光预设、试烘／最终烘焙及效果检查。
+- [WF-LIGHT 镜头、受光、景深与烘焙](10-hd2d/camera-lighting.md)：镜头区、人物深度／投影、Web 动态昼夜、侧视跟车与移轴焦面、灯光预设、试烘／最终烘焙及效果检查。
 - [WF-SCENE 场景装配、生活运行与交付验收](10-hd2d/scene-assembly-validation.md)：把已制作的零件变成能自然行走的街区；负责摆放、通行、扩图前后步行互通及旧布景占道复验、行为、声景、运行与交付检查，调用 WF-LIGHT 做烘焙。
 - [WF-ITERATE 小步精修与固定视角省量](10-hd2d/iteration-and-fidelity.md)：每次局部迭代的可见面预算、载具转头与街道生活复拍、模块复用、成本记录和固定条件对照；配合上述主流程使用。
 
