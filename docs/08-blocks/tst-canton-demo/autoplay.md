@@ -1,5 +1,7 @@
 # 广东道 · 自动巡游与移轴景深
 
+本页保留首版镜头与录像。现行版见[街景清晰度与黄昏巡游](cruise-review.md)。
+
 [53 秒实机录像](autoplay-validation/cruise.mp4) · [分镜和实际游戏时间](autoplay-validation/cuts.json) · [竖屏](autoplay-validation/portrait-ui.jpg)
 
 ## 从戏曲中心出发

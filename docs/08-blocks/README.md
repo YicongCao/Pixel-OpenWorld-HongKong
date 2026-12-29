@@ -1,5 +1,7 @@
 # 08 · 街区档案
 
+[广东道到维港黄昏](tst-canton-demo/cruise-review.md) · 自动巡游于 17 时 15 分从戏曲中心出发，沿街看店招，乘天星小轮回到尖沙咀钟楼。[54 秒实机短片](tst-canton-demo/cruise-review-validation/showcase.mp4)
+
 [九龙往大围](tst-canton-demo/north-links.md) · 188 个地点，81 条预设。进入游戏会自动巡游，步行时按 B →「聯程」选「深水埗 → 旺角東 → 大圍」。直接预览用 [旺角东站](tst-canton-demo/mkk.md) `?walk=mkk`、[太子往深水埗](tst-canton-demo/ssp.md) `?walk=ssp` 或[城门河往大围](tst-canton-demo/taiwai.md) `?walk=taiwai`。
 
 [自动巡游与移轴景深](tst-canton-demo/autoplay.md) · 进入游戏会自动走到戏曲中心站，登上 H2 露天上层。按 P 接管或重新出发，V 换视角，暂停可切换移轴。手动开局用 `?autoplay=0`。[53 秒实机录像](tst-canton-demo/autoplay-validation/cruise.mp4)

@@ -1,5 +1,7 @@
 # 香港漫游第二轮 · 下车后的街区
 
+[广东道到维港黄昏](../08-blocks/tst-canton-demo/cruise-review.md) · 自动巡游于 17 时 15 分从戏曲中心出发，沿街看店招，乘天星小轮回到尖沙咀钟楼。[54 秒实机短片](../08-blocks/tst-canton-demo/cruise-review-validation/showcase.mp4)
+
 2026-12-27 · [光照与昼夜已接入](../08-blocks/tst-canton-demo/daylight.md) · 六阶段均已接入 Web 试玩，待美术评审 · 基线 `44959cb` · [首轮交付](city-expansion.md) · [连通性实测与证据](../07-validation/city-next-review.md) · [第二轮实机短片](../08-blocks/tst-canton-demo/day-plan-validation/planner.mp4)
 
 **先试一次尖东提前下车。** 坐 H2K 上层到麼地道，按铃下车，穿过酒店门廊旁的夜街，沿楼梯上天桥。到桥上先看见海，再看见驶过桥底的巴士。下桥后可以沿岸散步，也可以转乘 H1。玩家能靠街景判断方向，想多待一会儿也有路回去。
