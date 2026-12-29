@@ -1,5 +1,7 @@
 # 广东道实景核对 · 2026-11-01
 
+[旺角东站 B 口和站内](mkk.md) · [太子站 B2 至深水埗站 C2](ssp.md) · [城门河上游至大围站 A](taiwai.md) · [合并实走](../../../docs/08-blocks/tst-canton-demo/north-links.md)
+
 机场接机大堂 B、迪欣路和湖区入口 · [档案](air-lake.md) · [实机](../../../docs/08-blocks/tst-canton-demo/long-journeys.md)
 
 浅水湾两侧车站、梯道和海旁 · [档案](repulse-walk.md) · [实机](../../../docs/08-blocks/tst-canton-demo/long-journeys.md)

@@ -1,5 +1,7 @@
 # 沙田 · 从城门河畔走过沥源桥
 
+[上游往大围](taiwai.md)从沥源桥平台分支，可沿大涌桥、文礼路和城河道天桥抵达大围站 A 外。
+
 2026-12-27 · [扩图 05](../../06-production/map-expansion.md) · [41 秒录像](sha-river-validation/river.mp4) · [分镜](sha-river-validation/cuts.json) · [原始依据与大围比选](../../../references/blocks/tst-canton-demo/sha-river.md)
 
 ## 看河面的时间

@@ -43,14 +43,14 @@ test('Sha Tin Park to Tai Wai A and back keeps seven grades, three crossings and
       const before={...g.p}
       advance(g,.05)
       assert(Math.hypot(gap(before,g.p),before.y-g.p.y)<.18)
-      if(!saved.has(g.phase)&&['ramp','signal','cross'].includes(g.phase)||g.p.y===-2.1&&!saved.has('subway')){
+      if(!saved.has(g.phase)&&['ramp','signal','crossing'].includes(g.phase)||g.p.y===-2.1&&!saved.has('subway')){
         saved.add(g.p.y===-2.1?'subway':g.phase)
         const restored=decode(encode(g))
         assert(restored)
         Object.assign(g,restored)
       }
     }
-    assert(saved.has('subway')&&saved.has('ramp'))
+    assert(saved.has('subway')&&saved.has('ramp')&&saved.has('crossing'))
     assert(g.phase==='foot'&&gap(g.p,target)<.001&&!g.error)
   }
   for(const [a,b] of [...taiRamps,...taiCrossings]){
@@ -94,4 +94,18 @@ test('The two staircases, subway and kerbs support a continuous walk',async()=>{
   })
   if(fail.length)console.log(JSON.stringify(fail))
   assert.equal(fail.length,0)
+})
+
+test('Upstream activities follow time and rain without moving visitors to another road',async()=>{
+  const {upstreamDay,galleryVisit,courtPair,homebound,upstreamRun}=await import('../src/taiWaiLife.ts')
+  assert(upstreamDay(7,2,false).run)
+  assert(!upstreamDay(7,2,true).run)
+  assert(!upstreamDay(14,1,false).visit&&upstreamDay(14,2,false).visit)
+  assert(upstreamDay(17,2,false).court&&!upstreamDay(17,2,true).court)
+  assert(upstreamDay(19,2,true).return&&!upstreamDay(2,2,true).return)
+  for(const i of [0,1]){
+    assert(upstreamRun(19,i)&&courtPair(14,i)&&homebound(3,i))
+    assert.deepEqual(galleryVisit(16,i,false),galleryVisit(16,i,true))
+    assert.notDeepEqual(galleryVisit(25,i,false),galleryVisit(25,i,true))
+  }
 })
