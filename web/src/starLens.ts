@@ -28,8 +28,10 @@ export function starLens(camera:T.PerspectiveCamera,g:Game,zoom:number,orbit:num
     const shore=T.MathUtils.smoothstep(age,70,92)
     const arrive=T.MathUtils.smoothstep(age,96,150)
     yaw=boat.yaw+stern+2.06-shore*(zoom===2?1.09:.948)-arrive*2.12+orbit*1.43
-    pitch=zoom===2?.31:.162
-    d=zoom===2?68:46
+    // Ease out over open water, then come back in as the pier draws alongside.
+    const reach=T.MathUtils.smoothstep(age,48,89)*(1-T.MathUtils.smoothstep(age,115,151))
+    pitch=zoom===2?.31:.162-.045*reach
+    d=zoom===2?68:46+9*reach
   }
   const target=seatView?boat:wait?local(berths[from],from?3:6,from?-8:7):g.p
   const y=seatView?3.65:g.p.y+.996

@@ -1,5 +1,8 @@
 // Exercise the default entry point without a prepared ticket or injected game.
 // Step only the browser clock, retaining the production frame and input handlers.
+import {launchGame,playStep} from '../src/autoPlay.ts'
+import {setHour} from '../src/day.ts'
+import {encode,slot} from '../src/save.ts'
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
@@ -38,6 +41,27 @@ try{
           let changed=0
           for(let i=0;i<rgb.length;i+=4)if(Math.abs(window.before[i]-rgb[i])>5)changed++
           g.delta=changed/(c.width*c.height)
+          if(photo.startsWith('arcade')){
+            // Mean squared horizontal + vertical luma gradients on the
+            // same paused canvas. Exclude the edges of each crop.
+            const energy=(data,x0,y0,x1,y1)=>{
+              const y=i=>.2126*data[i]+.7152*data[i+1]+.0722*data[i+2]
+              let sum=0,n=0
+              for(let v=Math.ceil(c.height*y0);v<c.height*y1;v++){
+                for(let u=Math.ceil(c.width*x0);u<c.width*x1;u++){
+                  const i=4*(v*c.width+u)
+                  sum+=(y(i)-y(i-4))**2+(y(i)-y(i-4*c.width))**2
+                  n++
+                }
+              }
+              return sum/n
+            }
+            g.edges=[[.078,.299,.337,.37],[.045,.38,.861,.504],[.23,.553,.686,.81],[.001,.908,.259,.998]]
+              .map(region=>{
+                const raw=energy(rgb,...region)
+                return [raw,energy(window.before,...region)/raw]
+              })
+          }
         }
         if(!rgb.some((v,i)=>i%4===0&&v>170))throw Error('Blank scene')
       }
@@ -64,7 +88,14 @@ try{
     const off=await step(1,name+'-off')
     assert(on.tilt&&!off.tilt&&on.time===off.time)
     console.log('Changed red channel >5:',name,off.delta)
-    assert(off.delta>.025&&off.delta<.9)
+    assert(off.delta>(off.edges ? .003 : .025)&&off.delta<.5)
+    if(off.edges){
+      console.log(name,'sign, windows, bus, foreground',off.edges)
+      assert.equal(on.lens,'follow')
+      assert(off.edges[0][0]>180,'empty sign')
+      assert(off.edges[3][1]<.86,'foreground should still soften')
+      for(const [i,min] of [.85,.8,.95].entries())assert(off.edges[i][1]>=min,name+' region '+i)
+    }
     assert.deepEqual(on.p,off.p)
     assert.deepEqual(on.light,off.light)
     await click('tilt')
@@ -93,6 +124,18 @@ try{
   await click('pause');await click('load');await step();await click('resume')
   const loaded=await step()
   assert(loaded.autoPlay&&!loaded.bell&&loaded.lens==='follow')
+  // Reproduce the original Sun Arcade feedback at the same framing and
+  // afternoon light, then check the actual late-afternoon departure too.
+  await page.setViewportSize({width:1594,height:1062})
+  const trip=launchGame()
+  for(let i=0;i<57.2*30;i++)playStep(trip,1/30)
+  for(const [name,h] of [['arcade',14.06],['arcade-sunset',trip.hour]]){
+    setHour(trip,h)
+    await page.evaluate(([key,data])=>localStorage.setItem(key,data),[slot,encode(trip)])
+    await click('pause');await click('load');await step();await click('resume')
+    await step(2)
+    await compare(name)
+  }
   await page.setViewportSize({width:390,height:824})
   await page.waitForFunction(()=>{
     const c=document.querySelector('canvas')

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { type Art, Module, label, paint, print, repeated, seeded } from './art'
 import { finish, frontGlass, gradient } from './facade'
+import { type Crown, parkLeaves, playCourt, revetment, schoolGates } from './xiquFront'
 import { ground } from './walk'
 
 // Local +Z always faces the street. Each root can be culled independently on foot.
@@ -28,8 +29,7 @@ function greenery(m: Module, x: number, y: number, z: number, size: number, rand
   }
 }
 
-function park(scene: T.Object3D, art: Art) {
-  const stone = finish('#988b70', '#efdab52a', 155)
+function park(scene: T.Object3D, art: Art, crown: Crown) {
   const fence = print(paint(32, 32, c => {
     c.fillStyle = '#244c44'
     for (let i = 0; i < 32; i++) {
@@ -39,7 +39,6 @@ function park(scene: T.Object3D, art: Art) {
   }))
   fence.map = repeated(fence.map!, 10, 9)
   const asphalt = new T.MeshLambertMaterial({map: repeated(art.asphalt, 4, 5)})
-  const rock = new T.DodecahedronGeometry(0.5)
   const random = seeded(1766)
   // The slip road and the park are set back from the main pavement at different levels.
   for (const [start, end, rise] of [[-64, -36.9, 4.4], [-86, -64, 3.85], [-108, -86, 2.8]]) {
@@ -59,25 +58,21 @@ function park(scene: T.Object3D, art: Art) {
       for (let i = 0; i < 5; i++) {
         const sx = -3.48 + 3.73 * i
         m.box('#92887b', sx, 0.48, -1.28, 3.59, 0.54, 1.52)
-        greenery(m, sx, 0.95, -1.46, 1.64, random)
+        crown(m, sx, 1.03, -1.48, 3.73, 1.39 + random() * 0.68)
       }
-      // Supporting piers stay behind the pavement and belong to the landscape cut.
-      m.box('#978b7a', 0.89, 6.46, -9.32, 3.52, 4.16, 1.53)
-      m.box('#918577', -1.29, 2.89, -2.48, 1.65, 5.89, 1.45)
-      m.box('#b4aa98', -1.29, 5.69, -2.48, 5.86, 0.49, 1.54, 0, -0.37)
     }
     m.box(iron, 0, rise / 2, z - 2.5, w, rise, 5)
+    for (let i = 0; i < 4; i++) crown(m, (i - 1.5) * w / 4, rise + 4, z - 7.3, w / 2.4, 7.9)
     m.box('#29453b', 0, rise - 0.6, z - 6.8, w, 4, 3.9)
+    m.panel(revetment(w, rise), 0, rise / 2, z + 0.06, w, rise)
     for (const y of [0.16, rise]) m.box('#a49983', 0, y, z + 0.05, w, 0.23, 0.98)
     for (let i = 0; i < n; i++) {
       const step = w / n, x = -w / 2 + (i + 0.5) * step
-      m.box(stone, x, rise / 2, z, step - 0.04, rise - 0.3, 0.22)
-      for (let j = 0; j < 9; j++) {
-        const scale = 0.91 + random() * 0.57
-        const rx = T.MathUtils.clamp(x + (j % 3 - 1) * step / 3, 1.22 - w / 2, w / 2 - 1.22)
-        m.add(rock, ['#675d52', '#aa937d', '#a39279', '#786f5d'][Math.floor(random() * 4)],
-          rx, (Math.floor(j / 3) + 0.5) * rise / 3,
-          z + 0.08, scale, scale * rise / 3, 0.59, 0, 0, random())
+      if (i % 2) {
+        m.pipe('#383e36', x, 0.61, z + 0.12, 0.16, 0.12, Math.PI / 2)
+        const cascade = random()
+        crown(m, x, rise + 0.05, z + 0.53, step * (0.86 + cascade), 0.79 + cascade * 0.86)
+        if (cascade > 0.52) crown(m, x - 0.33, rise - 0.45, z + 0.36, 1.82, cascade * 1.81)
       }
       m.box('#637468', x - step / 2 + 0.05, rise + 1.25, z, 0.093, 2.5, 0.093)
       m.panel(fence, x, rise + 1.27, z, step, 2.4)
@@ -86,10 +81,10 @@ function park(scene: T.Object3D, art: Art) {
         m.pipe('#574d3b', trunk, (top + rise) / 2, z - 2.8, 0.36, top - rise)
         for (const side of [-1, 1]) {
           m.pipe('#423c36', trunk + side * 0.54, top - 0.6, z - 2.8, 0.18, 2.35, 0, side * -0.51)
-          greenery(m, trunk + side * 1.2, top + 0.45, z - 4.1, 5.38, random)
+          crown(m, trunk + side * 1.59, top + 0.25, z - 3.2, 7.21, 6.29)
         }
       }
-      greenery(m, T.MathUtils.clamp(x, 1.97 - w / 2, w / 2 - 1.97), rise + 0.53, z - 1.58, 2.23, random)
+      crown(m, x, rise + 0.66, z - 1.34, 3.89, 1.5 + random())
     }
     m.box('#497266', 0, rise + 2.48, z, w, 0.09, 0.1)
     building(scene, 'E', fork ? 'Kowloon Park Drive fork' : 'Kowloon Park ' + start, (start + end) / 2, m)
@@ -106,15 +101,16 @@ function park(scene: T.Object3D, art: Art) {
     m.panel(fence, s * 2.74, 1.73, -0.52, 2.3, 3.31)
     m.box('#e4d59f', s * 2.36, 0.66, -3.4, 1.9, 0.13, 0.63)
     for (const dx of [-0.69, 0.69]) m.box(iron, s * 2.36 + dx, 0.39, -3.4, 0.09, 0.55, 0.53)
-    greenery(m, s * 2.9, 2.5, -7, 3.65, random)
+    crown(m, s * 3.31, 2.84, -7, 2.52, 3.78)
   }
-  m.box('#185246', 0, 3.27, -0.51, 7.98, 0.56, 0.3)
-  m.panel(print(label('廣東道遊樂場', 'Canton Road Playground', '#f7e6b1', '', 516)), 0, 3.28, -0.345, 3.15, 0.56)
+  playCourt(m, crown)
+  m.box('#185246', 0, 3.27, -0.51, 7.98, 0.64, 0.3)
+  m.panel(print(label('廣東道遊樂場', 'Canton Road Playground', '#f7e6b1', '', 516)), 0, 3.28, -0.345, 3.96, 0.64)
   building(scene, 'E', 'Canton Road Playground', -112, m)
 }
 
 // 180 and 178. The pale-blue curved stair tower is the marker behind the southbound stop.
-function schools(scene: T.Object3D) {
+function schools(scene: T.Object3D, crown: Crown) {
   const m = new Module()
   const tile = finish('#ded3bc', '#fff9ea1d', 182, 8)
   const blue = '#6d99a9'
@@ -131,6 +127,12 @@ function schools(scene: T.Object3D) {
         const dx = x + (j - (rows - 1) / 2) * (w - 0.44) / rows
         const tint = ['#719195', '#42545d', '#536b70', '#395062', '!#b09866'][(i * 3 + j) % 5]
         m.box(tint, dx, y + 0.28, -2.26, (w - 0.44) / rows - 0.043, 1.62, 0.055)
+        if (i < 3) {
+          const dxw = (w - 0.44) / rows
+          m.box('#b7b4a4', dx - dxw / 2, y + 0.28, -2.18, 0.044, 1.68, 0.064)
+          m.box('#b2bbb2', dx, y - 0.21, -2.17, dxw, 0.043, 0.064)
+          if ((j + i) % 3 === 2) m.box('#e6d5ad', dx, y + 0.8, -2.21, dxw - 0.07, 0.54, 0.021)
+        }
         if (j % 4 === 1 && (i + j) % 3) {
           m.box('#d9cdb6', dx, y - 0.48, -2.05, 0.7, 0.46, 0.56)
           m.pipe('#655c50', dx - 0.08, y - 0.47, -1.753, 0.375, 0.04, Math.PI / 2)
@@ -167,8 +169,8 @@ function schools(scene: T.Object3D) {
     c.fillStyle = '#251e23'
     Array.from('麗澤中學').forEach((char, i) => c.fillText(char, 48, 96 + i * 144))
   }))
-  m.panel(school, -11.16, 9.69, -0.77, 1.04, 7.37)
-  m.panel(print(label('麗澤中學', 'LAI CHACK MIDDLE SCHOOL', '#f8e6bf', '', 546)), -9.27, 2.69, -1.922, 3.02, 0.53)
+  m.panel(school, -11.16, 7.51, -0.77, 1.07, 6.34)
+  schoolGates(m, crown)
   // A gated setback, a noticeboard and a sheltered entrance, clear of the platform.
   for (let i = 0; i <= 50; i++) {
     const x = -11.92 + i * 0.272
@@ -177,25 +179,28 @@ function schools(scene: T.Object3D) {
   }
   for (const y of [0.22, 2.18]) m.box('#405257', -5.1, y, -0.21, 13.61, 0.07, 0.12)
   m.box('#1a4c58', -4.26, 1.45, -0.13, 3.17, 1.35, 0.12)
-  for (let i = 0; i < 5; i++) {
-    const x = -5.44 + i * 0.59
-    m.box(i % 2 ? '#eee9cd' : '#e7ad72', x, 1.5, -0.052, 0.46, 0.84, 0.03)
-    for (let j = 0; j < 4; j++) m.box(iron, x, 1.67 - j * 0.1, -0.032, 0.27, 0.035, 0.015)
-  }
   building(scene, 'E', '180 · Lai Chack Middle School / 178', -128, m)
 }
 
-function victoria(scene: T.Object3D) {
+function victoria(scene: T.Object3D, crown: Crown) {
   const m = new Module(), ramp = new Module(), random = seeded(164)
   const stone = finish('#ccb8a4', '#f7e7d926', 78, 16)
   frontageFloor(ramp, 8, 17, '#766d64')
   for (const side of [-1, 1]) {
     ramp.box(stone, side * 3.53, 1.41, -7, 0.91, 2.82, 13.62)
     ramp.box('#e9d7b2', side * 3.05, 1.02, -7, 0.047, 0.19, 13.5)
-    greenery(ramp, side * 2.7, 3.1, -6.26, 3.17, random)
+    ramp.pipe('#514532', side * 2.77, 3.63, -7.14, 0.25, 5.46)
+    crown(ramp, side * 2.66, 5.62, -7.14, 6.24, 6.5)
+    crown(ramp, side * 3.36, 3.06, -3.27, 2.37, 1.82)
+    ramp.pipe('#e5aa3e', side * 2.81, 0.47, -0.75, 0.18, 0.94)
+    for (const y of [0.28, 0.63]) ramp.pipe(iron, side * 2.81, y, -0.75, 0.19, 0.18)
+    for (const z of [-2, -5, -8]) ramp.box('#e6cd93', side * 2.83, 0.012, z, 0.093, 0.022, 2.16)
   }
-  ramp.box('#3f4745', 0, 2.73, -13.71, 8, 5.46, 0.64)
-  for (let j = 0; j < 13; j++) ramp.box('#797f73', 0, 0.27 + j * 0.23, -13.3, 5.2, 0.17, 0.11)
+  ramp.box('#3f4745', 0, 4.77, -13.71, 8, 9.54, 0.64)
+  ramp.box('#333d39', 0, 2.5, -8.84, 6.24, 5, 0.61)
+  for (let i = 0; i < 24; i++) ramp.box('#72817b', 0, 0.09 + i * 0.157, -8.49, 6.17, 0.12, 0.11)
+  ramp.box('#c0b092', 0, 4.02, -8.27, 6.28, 0.38, 1.48)
+  ramp.box('!#ffe7ae', 0, 3.79, -7.78, 2.83, 0.11, 0.25)
   building(scene, 'E', 'Service setback', -144, ramp)
   frontageFloor(m, 30, 16)
   for (let i = 0; i < 5; i++) {
@@ -498,6 +503,9 @@ function bridges(scene: T.Object3D) {
     for (const y of [7.77, 8.01]) road.box('#676c6d', s * 3.33, y, 0, 0.096, 0.096, 35)
     for (let j = -8; j <= 8; j++) road.box('#696762', s * 3.33, 7.81, 2.15 * j, 0.107, 0.48, 0.101)
   }
+  // Cut the piers with the corresponding deck to avoid a floating T in broadside shots.
+  road.box('#918577', 0.18, ground + 2.89, -15.33, 1.65, 5.89, 1.45)
+  road.box('#b4aa98', 0.18, ground + 5.69, -15.33, 5.86, 0.49, 1.54)
   road.finish(scene, 'Bridge · Kowloon Park Drive', -57.45, 5.75, -0.37)
   foot.box('#aaa392', 0, 13.7, -2.82, 3.85, 0.48, 37)
   for (const s of [-1, 1]) {
@@ -508,14 +516,16 @@ function bridges(scene: T.Object3D) {
   }
   const trellis = new T.TorusGeometry(1.82, 0.056, 6, 24, Math.PI)
   for (let j = 0; j < 5; j++) foot.add(trellis, '#bdc8c6', 0, 15.11, -20.67 + j * 1.29, 1, 1, 1)
+  foot.box('#978b7a', 0, ground + 6.46, -21.07, 3.52, 4.16, 1.53)
   foot.box('#aba493', 0, 10.94, -20.48, 3.55, 4.99, 1.71)
   foot.finish(scene, 'Bridge · Kowloon Park', -49.56, 5.75)
 }
 
 export function cantonNorth(scene: T.Object3D, art: Art) {
-  park(scene, art)
-  schools(scene)
-  victoria(scene)
+  const crown = parkLeaves(art)
+  park(scene, art, crown)
+  schools(scene, crown)
+  victoria(scene, crown)
   waterfront(scene)
   fireStation(scene)
   theatre(scene)

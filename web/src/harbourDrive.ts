@@ -94,7 +94,7 @@ export function harbourDrive(top:T.Group,art:Art){
     fronts(g,yaw,eye)
     const localCrowd=ssp(g,yaw,eye)+prince(g,yaw,eye)+workers(g,yaw)+shoreWalk(g,yaw,eye)+cotton(g,yaw,eye)
     transfer(g,yaw,close,eye)
-    east(g.p,yaw,g.time,close,eye)
+    east(g.p,yaw,g.time,close,eye,g.phase==='seated')
     street(g.p,yaw,g.time,g.hour,g.rainAmount,close)
     centre.visible=Math.hypot(x-125,z+400)<(close?170:94)
     passage(g.p,g.clock,close,g.hour,g.rainAmount)

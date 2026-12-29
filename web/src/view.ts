@@ -1,3 +1,4 @@
+import { harbourReflection, reflectionShader } from './harbourReflection'
 import { miniatureFocus, miniatureShader } from './miniature'
 import { airShelter } from './airportLayout'
 import {urbanDetail} from './urbanDetail'
@@ -99,9 +100,10 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
   // Fullscreen, depth-based selective focus. Preserve the central walking band.
   const screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const halo=afterglow(target.texture)
+  const water=harbourReflection()
   const miniature=miniatureFocus()
   const uniforms = {
-    ...miniature.uniforms, tilt:{value:true},
+    ...water.uniforms, ...miniature.uniforms, tilt:{value:true},
     bloom:{value:halo.texture}, brilliance:{value:0},
     frame: { value: target.texture }, depth: { value: target.depthTexture },
     pixels: { value: new T.Vector2() }, horizon:{value:180}, effect: { value: true },
@@ -117,11 +119,13 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       uniform float horizon;
       uniform bool tilt;
       ${miniatureShader}
+      ${reflectionShader}
       uniform bool effect;
       void main() {
         vec3 color=texelFetch(frame,ivec2(gl_FragCoord.xy),0).rgb;
         if(effect){
           if(tilt)color=defocus(p,color);
+          color=reflections(p,color);
           color+=max(color-.67,0.)*.125;
           if(brilliance>.001){
             vec3 glow=texture2D(bloom,p).rgb;
@@ -234,11 +238,11 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const heritage=seated||zoom===1?0:pawnView(p)
       const atrium=insideWest&&p.y< -8?clamp((p.z-91)/10)*clamp((162-p.z)/11):0
       // Fit the real 12 m coach on narrow phones as well as desktops.
-      const broadside=Math.max(28,7.63/(camera.aspect*Math.tan(baseFov*Math.PI/360)))
+      const broadside=Math.max(37,7.63/(camera.aspect*Math.tan(baseFov*Math.PI/360)))
       const desired = profile?broadside:(shopping?[16.7,12.8,25][zoom]:insideWest?[28,20,38][zoom]+4*atrium:express? 28 : gallery?[29,21,36][zoom]: indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30+5*heritage,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
         Math.min(1.26, Math.max(1, .81 / camera.aspect))
       distance += (desired - distance) * (jump ? 1 : rate)
-      rise += ((profile?1.63:shopping?1.407:indoors || basement ? .98+2.52*atrium : [2.65, 1.62, 3][zoom]+heritage*1.773) - rise) * (jump ? 1 : rate)
+      rise += ((profile?3.02:shopping?1.407:indoors || basement ? .98+2.52*atrium : [2.65, 1.62, 3][zoom]+heritage*1.773) - rise) * (jump ? 1 : rate)
       const room = p.x<85 && p.z>-21 ? T.MathUtils.smoothstep(focusZ, -6, -3) : 1
       yaw += (orbit - yaw) * rate
       const angleToStreet = seated || indoors ? bus.yaw : phase==='queue' ? lines[g.line].stops[g.from].yaw : streetYaw(p,g.west,g.bay)
@@ -281,6 +285,19 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       }
       uniforms.horizon.value=camera.far=180+720*longView
       camera.fov = mix(baseFov+vista*25, Math.min(81, Math.max(62,64/camera.aspect)), blend)
+      // At the clock tower the normal walking frame only shows the
+      // plinth. Open up along the plaza, before returning to street scale.
+      const tower=g.autoPlay && phase==='approach' && zoom===0 ?
+        T.MathUtils.smoothstep(focusX,247,263)*(1-T.MathUtils.smoothstep(focusX,274,282))*
+        (1-T.MathUtils.smoothstep(Math.abs(focusZ-6),1,6)):0
+      if(tower){
+        const pitch=mix(-angle,.044,tower)
+        camera.position.set(focusX+Math.sin(footYaw)*distance*Math.cos(pitch),
+          mix(streetY,11.24,tower),focusZ+Math.cos(footYaw)*distance*Math.cos(pitch))
+        camera.rotation.x=pitch
+        camera.fov=mix(baseFov,63,tower)
+        uniforms.horizon.value=camera.far=180+600*tower
+      }
       const windowSeat=g.sail?starLens(camera,g,zoom,yaw):!!g.tram&&tramLens(camera,g.tram,g.clock,zoom,yaw)
       const aboard=!!g.sail&&g.sail.step==='seat'
       if(aboard)uniforms.horizon.value=camera.far=780
@@ -293,16 +310,21 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
           bounds.min.z < focusZ+radius && bounds.max.z > focusZ-radius
         obj.visible = inRange && (bridge ? blend > .8 || Math.abs(focusX-obj.position.x)>9 : west ? !hideWest : !hideEast)
       }
-      for (const obj of streetProps) obj.visible = Math.abs(focusX - obj.position.x)<radius+12 && Math.abs(focusZ)<radius+10
+      for (const obj of streetProps) obj.visible = Math.abs(focusX - obj.position.x)<radius+12 && Math.abs(focusZ)<radius+10 &&
+        !(profile && hideWest && obj.name.startsWith('Avenue · west trees'))
       signal(g.phase === 'crossing' ? g.crossing : undefined)
       const stats = animate(g, camera.rotation.y, close, first||windowSeat, hideEast)
-      if(profile&&blend<.08)exposeHero(camera,bus.x,bus.y+2.36,bus.z,true)
+      if(profile&&blend<.08)exposeHero(camera,bus.x,bus.y+2.36,bus.z,true,bus)
       else exposeHero(camera, p.x, windowSeat || express || blend>.72 || g.rail ? 300 : p.y+.96, p.z)
       fog.near = mix(distance + 12, 26+99*longView, blend)
       // Keep facade colours in the last visible city block. Previously
       // structures between 117 m and the far clip were solid haze against
       // the new skyline. Preserve highway visibility and tunnel adaptation.
       fog.far = mix(distance + 44, 117+563*longView+75*(1-longView)*(1-shade), blend)
+      if(profile){
+        fog.near+=9*(1-blend)*(1-shade)
+        fog.far+=22*(1-blend)*(1-shade)
+      }
       fog.far+=vista*108
       const light=solar.sample(g.hour,g.rainAmount)
       const dusk=light.night
@@ -319,6 +341,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       ambient.groundColor.copy(light.ground).lerp(tubeLight,inside*.33)
       ambient.intensity=mix(light.energy,basement?1.33:.83+.13*Math.cos(p.x*.65),inside)
       fog.color.copy(light.haze).lerp(tubeMist,inside*.95)
+      if(profile)fog.color.lerp(light.sky,.34*light.twilight*(1-blend)*(1-inside))
       if(terminal>0){
         ambient.color.lerp(galleryLight,terminal)
         ambient.groundColor.lerp(galleryBounce,terminal)
@@ -328,6 +351,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       skyObject.visible=!basement && (shade<.99 || !close)
       scene.background=basement ? underground : outside
       if(windowSeat){fog.near=32;fog.far=125}
+      fog.far+=tower*482
       if(aboard){fog.near=91;fog.far=621-g.rainAmount*140}
       fog.far-=g.rainAmount*(blend>.7?22:12)
       outside.copy(fog.color)
@@ -372,9 +396,10 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
         camera.fov=baseFov
         camera.updateProjectionMatrix()
       }
-      const wideLens=!!g.sail||!!g.tram||blend>.08
+      const wideLens=tower>.02||!!g.sail||!!g.tram||blend>.08
       miniature.track(camera,profile?bus:g.rail?.p??p,profile?2.45:.94,wideLens,profile,target.width,target.height)
       const tilt=uniforms.tilt.value&&uniforms.effect.value
+      water.track(camera,light,g.time,aboard)
       renderer.setRenderTarget(target)
       renderer.render(g.rail ? metro : scene, camera)
       let calls=renderer.info.render.calls

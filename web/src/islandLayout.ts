@@ -101,7 +101,14 @@ export function islandVisible(name:string,x:number,z:number,yaw:number,y=.22) {
   }
   if(kind==='roof')return d>35**2
   if(kind==='deck' && y<2.5 && d<29**2 && dz*Math.cos(yaw)+dx*Math.sin(yaw)>0)return false
-  if(kind!=='wall' || d>54**2)return true
+  if(kind!=='wall')return true
   const near=dx*Math.sin(yaw)+dz*Math.cos(yaw)
-  return near<2.5||Math.abs(dx*Math.cos(yaw)-dz*Math.sin(yaw))>23
+  const along=Math.abs(dx*Math.cos(yaw)-dz*Math.sin(yaw))
+  // The convention centre spans 65 m along Z. Its south-west corner
+  // enters the framing well before the centre reaches the bus stop.
+  if(name.endsWith(' · HKCEC')){
+    const halfSpan=32.5*Math.abs(Math.sin(yaw))+11*Math.abs(Math.cos(yaw))
+    return near<2.5||near>55||along>halfSpan+17
+  }
+  return d>54**2||near<2.5||along>23
 }

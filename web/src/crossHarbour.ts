@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { tunnelBay, tunnelMaterials } from './crossTunnel'
 import { type Art, Module, label, paint, print, repeated, seeded } from './art'
 import { vegetation, stopPole } from './avenue'
 import { local, gap, type Pose, type Point } from './road'
@@ -117,19 +118,9 @@ function bore(scene:T.Object3D) {
   const start=way[0],end=way.at(-1)!
   gate(scene,start,true)
   gate(scene,end,false)
-  const tile=paint(128,128,c=>{
-    const rand=seeded(63)
-    c.fillStyle='#454545';c.fillRect(0,0,128,128)
-    for(let v=0;v<16;v++) for(let u=0;u<8;u++) {
-      const g=Math.floor(121+rand()*19)
-      c.fillStyle='rgb('+[g+32,g+10,g-21]+')'
-      c.fillRect(u*16,v*8,15,7)
-    }
-  })
-  const ceramic=new T.MeshBasicMaterial({map:repeated(tile,1,1),side:T.DoubleSide})
+  const kit=tunnelMaterials()
   const shell=paintFace('#354449'), trim=paintFace('#5c6666')
   const white=new T.MeshBasicMaterial({color:'#e1d8bb',side:T.DoubleSide})
-  const warm=new T.MeshBasicMaterial({color:'#ba7339',side:T.DoubleSide})
   const boards=print(label('香港島','Hong Kong Island','#fff6de','#205a74'))
   const target=print(label('出口','EXIT','#fff','#287258',197))
   const slab=paintFace('#3d3c3e')
@@ -143,16 +134,17 @@ function bore(scene:T.Object3D) {
       // Open the camera side together with the roof in exterior view.
       const wall=v>0?roof:body
       const u=v+s*.59
-      strip(wall,section,ceramic,v,-.09,v,5.45)
+      strip(wall,section,kit.lower,v,.18,v-s*.36,2.29,6.38)
+      strip(wall,section,kit.upper,v-s*.36,2.29,v,5.45,6.38)
       strip(wall,section,shell,v,.18,u,.18)
       strip(wall,section,trim,u,.01,u,.18)
-      strip(wall,section,warm,v+s*.013,.77,v+s*.013,1.01)
-      strip(wall,section,white,v+s*.014,3.57,v+s*.014,3.66)
-      strip(roof,section,shell,v,5.34,v+s*1.28,6.53)
+      strip(wall,section,shell,v,5.34,v+s*1.28,6.53)
     }
     // The far edge of the cut through the bore meets the overburden.
     // Keep open water and the sky beyond the far tunnel wall out of view.
-    strip(body,section,shell,-5.89,5.34,-5.89,14)
+    strip(body,section,kit.vent,-5.87,5.34,-5.87,14.8,9.46)
+    strip(body,section,kit.spill,-5.29,.036,3.34,.036,8.63)
+    for(const edge of [-.89,-.56])strip(body,section,white,edge,.028,edge+.123,.028)
     strip(roof,section,shell,-4.62,6.53,2.72,6.53)
     strip(body,section,slab,4,-.3,15,-.3)
     strip(body,section,white,3.03,.023,3.14,.023)
@@ -160,11 +152,21 @@ function bore(scene:T.Object3D) {
     for(let j=1;j<section.length;j++) {
       const a=section[j-1],b=section[j],n=i+j
       const p=(v:number,y:number,length=0)=>sub(a,length,v,y)
+      tunnelBay(body,a,n,kit)
+      for(const [v,y,w,h,color] of [
+        [-5.1,6.77,1.58,.38,'#59616b'],[-5,7.12,.59,.19,'#212632'],
+        [-4.9,9.6,.43,.27,'#704337'],[-4.9,9.72,.46,.047,'#bd7254'],
+        [-4.9,10.15,.32,.14,'#596979'],[-4.92,11.4,.56,.73,'#1d2532'],
+        [-4.92,11.79,.61,.11,'#354450'],
+      ] as const)span(body,p(v,0),sub(b,0,v),'!'+color,w,h,y,.08)
       for(const v of [-4.03,2.11]) {
-        span(roof,p(v,0),sub(b,0,v),'#192125',.56,.26,6.21)
-        if (n%3)span(roof,p(v,0),sub(b,0,v),glow,.226,.068,6.047,-.19)
+        const side=v<0?body:roof
+        span(side,p(v,0),sub(b,0,v),'!#303540',.66,.31,6.21)
+        const light=p(v,6.047,gap(a,b)/2)
+        side.box(glow,light.x,light.y+(b.y-a.y)/2,light.z,1.33,.16,.55,0,a.yaw)
+        side.box('!#fffbd7',light.x,light.y+(b.y-a.y)/2-.076,light.z,1.22,.082,.49,0,a.yaw)
       }
-      if(n%2)span(body,p(-.72,0),sub(b,0,-.72),white,.137,.014,.027,-.35)
+      span(roof,p(-.99,0),sub(b,0,-.99),'!#dbefff',.28,.089,6.02,-.12)
       if(n%4===0) {
         for(const v of [-5.19,3.23]) {
           const r=p(v,.27)
@@ -344,8 +346,10 @@ function easternRoad(scene:T.Object3D,art:Art) {
     const p=coast[i],a=coast[i-1]
     d+=gap(a,p)
     const m=sets[Math.floor(d/153)]
-    if (p.x>=49) {
-      const u=sub(a,0,18.6),v=sub(p,0,18.6)
+    // End the surface balustrade at the same edge as the sea. The
+    // extrapolated shoreline otherwise crosses the passing lane below.
+    const u=sub(a,0,18.6),v=sub(p,0,18.6)
+    if (p.x>=49 && Math.min(u.z,v.z)>=-539) {
       for(const y of [.42,1.21])span(m,u,v,rail,.077,.088,y)
       m.box(steel,v.x,.68,v.z,.088,1.14,.083,0,p.yaw)
     }
@@ -474,9 +478,21 @@ function tunnelCars(scene:T.Object3D) {
     m.box(color,0,.66,0,4.41,.88,1.86)
     m.box('#1c303f',-.17,1.21,0,3.05,.77,1.76)
     m.box(color,-.16,1.68,0,2.99,.16,1.81)
-    if(van) m.box('#8f9388',-.78,1.61,0,3.1,1.29,1.93)
+    if(van){
+      m.box('#c9c8b8',-.78,1.61,0,3.1,1.29,1.93)
+      for(const s of sides){
+        m.box('#8d938e',-.86,1.49,s*.97,2.48,.55,.041)
+        m.box('#b7b6a9',-.86,1.49,s*.994,2.36,.45,.031)
+        m.box('#d78e42',-.86,1,s*.981,2.57,.084,.046)
+      }
+    }
     for(const s of sides) {
-      m.box('#1e2226',s*1.36,.34,0,.67,.67,1.9)
+      m.pipe('#1e2226',s*1.36,.34,0,.67,1.97,pi/2)
+      m.pipe('#b4afa1',s*1.36,.34,0,.41,1.99,pi/2)
+      m.pipe('#454752',s*1.36,.34,0,.22,2.01,pi/2)
+      m.box('#5d666a',.96,1.1,s*.99,.24,.16,.24)
+      m.box('#ccc6ac',.13,.83,s*.94,.24,.07,.05)
+      m.box('#dcdcd5',-.17,1.61,s*.89,3.03,.054,.058)
       m.box('!#e3442f',-2.23,.61,s*.64,.071,.237,.42)
       m.box('!#ffebba',2.22,.73,s*.61,.064,.173,.43)
       m.box(color,-.34,1.39,s*.9,.11,.58,.06)

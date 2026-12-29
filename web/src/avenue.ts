@@ -59,7 +59,7 @@ export function vegetation(art: Art) {
 // WestK's Jan 2025 guide shows a green canopy by Victoria Towers and yellow-framed
 // route panels by the school. The shelter and H2 boarding areas are separate.
 // https://webmedia.westkowloon.hk/documents/BFA-route-11-Austin-Road-TC-tagged.pdf#page=1
-function shelter(m: Module, x: number, z: number) {
+export function shelter(m: Module, x: number, z: number) {
   const green = '#396b60'
   m.box('#6c9580', x, g + 2.78, z + 0.32, 5.32, 0.164, 1.86, -0.041)
   m.box(green, x, g + 2.77, z + 1.23, 5.36, 0.248, 0.12)
@@ -277,20 +277,24 @@ export function avenue(scene: T.Object3D, art: Art) {
   for (let start = -178; start < 207; start += 20) {
     const end = Math.min(start + 20, 207), center = (start + end) / 2
     const m = new Module()
+    // The near kerb shares the cutaway of the west shopfront in profile.
+    // Keep entire trunks and lamp standards on this layer, never the paving.
+    const west = new Module()
     markings(m, center, start, end)
     for (const [worldX, z, halfWidth] of obstacles) {
       if (worldX < start || worldX >= end) continue
       const x = worldX - center, seed = Math.floor((worldX + 235) * 347)
       switch (z) {
         case -0.19: case 11.99: railing(m, x - halfWidth + 0.39, x + halfWidth - 0.39, z); break
-        case -0.08: case 11.88: lamp(m, x, (z > 0 ? pi : 0) + (seed % 2 ? 0.56 : -0.56), z); break
-        case -0.94: case 12.74: tree(m, x, z, seed); break
+        case -0.08: case 11.88: lamp(z>0?west:m, x, (z > 0 ? pi : 0) + (seed % 2 ? 0.56 : -0.56), z); break
+        case -0.94: case 12.74: tree(z>0?west:m, x, z, seed); break
         case -5.27: case 16.83: flowers(m, x, z, seed); break
         case -0.47: stopPole(m, x, z, worldX); break
         case -5.06: shelter(m, x, z); break
         // The paired crossing poles are separate groups with a per-crossing signal state.
       }
     }
+    west.finish(scene, 'Avenue · west trees and lamps ' + start, center)
     m.finish(scene, 'Avenue · ' + start + ' to ' + end, center)
   }
   let last: number | undefined

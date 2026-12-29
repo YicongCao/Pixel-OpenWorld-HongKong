@@ -1,6 +1,7 @@
 import {austinBelow} from './austin'
 import { unpaid } from './unpaid'
 import { inUnpaid } from './unpaidLayout'
+import { streetName, layby } from './eastForecourt'
 import * as T from 'three'
 import { Module, type Art, label, paint, print, repeated, seeded } from './art'
 import { ground as g } from './walk'
@@ -108,6 +109,7 @@ function esplanade(scene:T.Group,art:Art) {
     }
   }
   m.finish(scene,'Salisbury · road and promenade')
+  let near!:T.Group
   const {tree}=vegetation(art)
   for(const [side,zs] of [[false,northTrees],[true,southTrees]] as const) {
     const kit=new Module()
@@ -118,15 +120,18 @@ function esplanade(scene:T.Group,art:Art) {
     const spans=side ? [[32,68],[83,122],[153,180],[188,198],[257,284]] :
       [[32,70],[78,122],[153,180],[188,215],[257,284]]
     for(const [a,b] of spans)railing(kit,a,b,side?11.98:-.18)
-    kit.finish(scene,'Salisbury · trees '+Number(side),227.5,0,pi/2)
+    const edge=kit.finish(scene,'Salisbury · trees '+Number(side),227.5,0,pi/2)
+    if(side)near=edge
   }
   const stop=new Module()
+  layby(stop,art)
   stopPole(stop,1.8,-.47,eastTst.x,eastTst,['梳士巴利道','Salisbury Rd'],'H2  H2K')
   const marker=board('巴 士 站','BUS STOP','#555861')
   stop.panel(marker,0,.022,1.8,4.6,1.55,-pi/2)
   stop.box('#eee9d9',0,.012,3.18,17,.015,.1)
   for(const x of [-8.5,8.5]) stop.box('#eee9d9',x,.012,1.78,.13,.015,2.9)
   stop.finish(scene,'Salisbury · H2 001587',227.5,eastTst.z,pi/2)
+  return near
 }
 
 function subway(top:T.Group, below:T.Group, art:Art) {
@@ -144,6 +149,7 @@ function subway(top:T.Group, below:T.Group, art:Art) {
   j.panel(board('尖東站　J','East Tsim Sha Tsui'),0,2.99,1.687,3.42,.776)
   j.panel(board('尖東站　J','East Tsim Sha Tsui'),-1.98,2.91,0,3.03,.82,0,-pi/2)
   j.box(light,0,3.3,0,3.6,.065,.18)
+  streetName(j)
   j.finish(top,'J · station entrance',x,z).position.y=g
 
   const {x:lx,z:lz}=southLift
@@ -213,7 +219,7 @@ function subway(top:T.Group, below:T.Group, art:Art) {
 export function harbour(world:T.Group, below:T.Group, art:Art) {
   austinBelow(below,art)
   const sea=ocean(world)
-  esplanade(world,art)
+  const nearKerb=esplanade(world,art)
   const underpass=new T.Group()
   below.add(underpass)
   const cabin=subway(world,underpass,art)
@@ -228,8 +234,8 @@ export function harbour(world:T.Group, below:T.Group, art:Art) {
       blocks.push({area,obj,box:new T.Box3().setFromObject(obj)})
     }
   }
-  let ferry:(t:number)=>void
-  section('water',()=>{ferry=waterfront(world,art)})
+  let waterfrontTick:ReturnType<typeof waterfront>
+  section('water',()=>{waterfrontTick=waterfront(world,art)})
   section('hotels',()=>salisbury(world,art))
   section('market',()=>haiphong(world,art))
   const cast=harbourLife(world,art)
@@ -242,7 +248,10 @@ export function harbour(world:T.Group, below:T.Group, art:Art) {
     world.visible=!lower
     cabin.position.y=g.phase==='lift'?p.y:passageY
     sea(g.time,!!g.sail)
-    ferry(g.time)
+    nearKerb.visible=close||g.phase!=='seated'||eye.x<239
+    waterfrontTick(g.time,g.hour,dusk)
+    // At the Peninsula the stairs are beyond the kerb-side camera cutaway.
+    const hotelBoarding=g.line==='h2' && g.from===0 && g.phase==='boarding'
     for(const {obj,box,area} of blocks) {
       const dx=Math.max(0,box.min.x-p.x,p.x-box.max.x),dz=Math.max(0,box.min.z-p.z,p.z-box.max.z)
       if(g.sail?.step==='seat'&&area!=='market'){obj.visible=true;continue}
@@ -251,11 +260,11 @@ export function harbour(world:T.Group, below:T.Group, art:Art) {
       if(area==='water' && p.x>=284 && eye.x<284 && !obj.name.includes('rail')) obj.visible=false
       if(area==='water' && eye.x>247 && p.x<247 && !obj.name.includes('rail')) obj.visible=false
       if(area==='hotels' && eye.x<221 && p.x>220) obj.visible=false
-      if(area==='hotels' && p.z< -68 && p.z> -75 && p.x<220 && obj.name.includes('Peninsula'))obj.visible=false
+      if(area==='hotels' && p.z< -68 && p.z>(hotelBoarding?-79:-75) && p.x<220 && obj.name.includes('Peninsula'))obj.visible=false
       if(area==='market' && p.z<-16 && p.z>-136 &&
         (obj.name.includes('· North')||obj.name.includes('· Overpass'))) obj.visible=false
     }
-    return cast(g.time,yaw,dusk)
+    return cast(g.time,yaw,dusk,p.x,p.z)
   }
 }
 

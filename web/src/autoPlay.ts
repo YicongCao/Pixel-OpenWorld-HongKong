@@ -1,5 +1,6 @@
 // A tour is made of normal trip tickets. Only a new game sets a starting
 // pavement and timetable. Restarting from the street never moves the player.
+import { setHour } from './day.ts'
 import { planDay } from './dayRoute.ts'
 import { advance, cancel, newGame, requestStop, type Game } from './journey.ts'
 import { planWalk } from './network.ts'
@@ -19,6 +20,8 @@ export function launchGame(automatic=true){
     // Time the first approach so both passenger and bus can be seen arriving.
     Object.assign(g.p,local(xiqu,17,-1.8),{facing:'left'})
     g.clock=tour.arrivals[tour.stops.indexOf(xiqu)]-8.15
+    // Begin in late afternoon so the regular clock carries the first sailing into dusk.
+    setHour(g,17.25)
     g.autoPlay=true
     g.seat=1
     g.itinerary=circuit(xiqu)

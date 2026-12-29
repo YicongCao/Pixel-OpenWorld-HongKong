@@ -31,7 +31,7 @@ export function coachInfill(top:T.Group,art:Art){
     if(!root.visible)return
     for(const {obj,box} of cells){
       obj.visible=box.distanceToPoint(eye)<165
-      if(obj.name.includes('flyover parapet'))obj.visible&&=close||g.p.y>1.6&&g.p.z> -518
+      if(obj.name.includes('flyover parapet'))obj.visible&&=close||g.phase!=='seated'&&g.p.y>1.6&&g.p.z> -518
     }
   }
 }

@@ -1,3 +1,4 @@
+import { forecourt } from './eastForecourt'
 import * as T from 'three'
 import { type Art, Module, paint, print, repeated, seeded } from './art'
 import { finish, frontGlass, gradient } from './facade'
@@ -361,6 +362,7 @@ function middleRoad(scene:T.Object3D, k:Kit) {
     for (let j=0; j<12; j++) m.add(topiary,j%2 ? '#496a48' : '#557846',x-5.61+j*1.03,
       1.21+0.18*Math.sin(j),12.46,1.87,2,2.72)
   }
+  forecourt(m)
   place(m,scene,'Middle Road · boundary',202.5,-235)
 }
 

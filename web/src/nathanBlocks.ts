@@ -96,7 +96,8 @@ function entrance(parent:T.Group,k:Kit,west:boolean) {
   m.box('#26313c',0,4.11,-0.488,5.5,0.499,0.119)
   m.panel(roundel,-1.83,4.1,-0.421,0.37,0.37)
   m.panel(print(label(west?'油麻地站　Yau Ma Tei Station':'旺角站　Mong Kok Station','','#fff8da','',872)),0,4.1,-0.41,3.109,0.417)
-  m.panel(print(label(west?'C':'E1','','#e4eba9','#40587a',140)),2.25,4.09,-0.417,0.384,0.367)
+  const exitBadge=print(label(west?'C':'E1','','#fff6cb','#40587a',west?120:154))
+  m.panel(exitBadge,2.25,4.09,-0.417,0.384,0.367)
   m.box(cream,1.94,4.969,-0.986,0.982,0.969,0.61)
   m.panel(roundel,1.94,4.96,-0.675,0.869,0.869)
   m.panel(roundel,2.438,4.96,-0.986,0.584,0.584,0,half)
@@ -109,7 +110,10 @@ function entrance(parent:T.Group,k:Kit,west:boolean) {
     m.box('#e2dbb9',x,4.033,-3.223,0.152,0.067,5.252)
     m.box('#595d5e',x,0.194,-3.471,0.175,0.398,4.688)
     m.panel(roundel,x+0.078*s,3.473,-1.153,0.567,0.567,0,s*half)
-    m.panel(print(label(west?'油麻地站  C':'旺角站  E1',west?'Yau Ma Tei Station':'Mong Kok Station','#fff4cf')),x+0.078*s,3.464,-3.385,3.356,0.806,0,s*half)
+    // The passing coach sees the long side, perpendicular to the entrance.
+    // Give the exit number its own plate so it survives the pixel pass.
+    m.panel(print(label(west?'油麻地站':'旺角站',west?'Yau Ma Tei Station':'Mong Kok Station','#fff4cf')),x+0.078*s,3.464,-3.121,2.83,0.841,0,s*half)
+    m.panel(exitBadge,x+0.078*s,3.46,-5.12,0.845,0.689,0,s*half)
     for(let j=0;j<9;j++)m.box(ink,x+0.066*s,0.932+0.087*j,-4.99,0.087,0.047,0.921)
     m.box('#f3d27c',x+0.071*s,2.27,-1.55,0.036,0.48,0.32)
     m.box(ink,x+0.071*s,2.256,-2.08,0.044,0.607,0.388)

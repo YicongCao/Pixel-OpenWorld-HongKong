@@ -11,12 +11,13 @@ export const miniatureShader = `
     float z = texture2D(depth,uv).x;
     float d = .08*horizon / (horizon-(horizon-.08)*z);
     float y = (2.*uv.y-1.)*plane.z*d;
-    float offset = (d-plane.x) + 1.42*(y-plane.y);
-    float delta = abs(offset)/max(.01,plane.w);
-    // Keep the pavement, both decks and the playable street band sharp.
-    // The circle expands faster in front of the focus plane.
-    float amount = plane.w<0. ? .56*smoothstep(34.,115.,d) :
-      smoothstep(.155,offset<0. ? .80 : 1.07,delta);
+    // The street is part of the subject. A positive offset points past
+    // the rider towards the opposite kerb, shop windows and fascia.
+    float offset = (d-plane.x) + .90*(y-plane.y);
+    float amount;
+    if(plane.w<0.) amount=.45*smoothstep(50.,128.,d);
+    else if(offset<0.) amount=smoothstep(.23,.75,-offset/plane.w);
+    else amount=smoothstep(.84,1.68,offset/plane.w);
     if(amount < .002) return center;
     float radius = max(1.,pixelRadius*amount);
     float level = max(0.,log2(.85*radius));
@@ -28,7 +29,7 @@ export const miniatureShader = `
       float a=float(i)*1.04719755+.261799;
       acc+=textureLod(frame,uv+stepUV*vec2(cos(a),sin(a)),level).rgb;
     }
-    return mix(center,acc*.125,sqrt(amount));
+    return mix(center,acc*.125,amount);
   }
 `
 
@@ -43,9 +44,11 @@ export function miniatureFocus(){
       subject.set(point.x,point.y+height,point.z).applyMatrix4(camera.matrixWorldInverse)
       const tangent=1/camera.projectionMatrix.elements[5]
       const metres=2*Math.max(0,-subject.z)*tangent
-      const band=side?Math.max(12,metres*.87):Math.max(7.4,metres*.83)
+      // At street scale reserve the full first row of buildings. On
+      // portrait screens the taller frame must not pull the skyline into focus.
+      const band=side?T.MathUtils.clamp(metres,17,20):T.MathUtils.clamp(metres*.78,10.8,15)
       plane.value.set(-subject.z,subject.y,tangent,nearView?-1:band)
-      pixelRadius.value=T.MathUtils.clamp(Math.min(screenHeight,width*1.2)*.0125,4,10)
+      pixelRadius.value=T.MathUtils.clamp(Math.min(screenHeight,width*1.2)*.0058,2,4)
     },
   }
 }

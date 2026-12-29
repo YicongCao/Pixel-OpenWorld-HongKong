@@ -1,3 +1,4 @@
+import { podiumReturn } from './eastForecourt'
 import * as T from 'three'
 import { Module, label, print, repeated, seeded, type Art } from './art'
 import { stopPole, vegetation } from './avenue'
@@ -269,6 +270,7 @@ function streets(scene:T.Group,art:Art) {
     for(let k=-1;k<=1;k++)garden.add(crown,k?'#47734a':'#729759',u+k*.81,9.39+rnd()*2,2.43,3.75,4,4.26)
     garden.add(crown,'#64844b',u,6.81,7.59,4.74,1.72,2.19)
   }
+  podiumReturn(garden,art)
   garden.finish(scene,'East · podium garden',198,-321.5,pi)
   for(const [u,v,w,f] of [[-41,43,21,9],[-12,43,32,11],[23,43,33,8],[55,43,25,14],[87,43,34,7]]) {
     frontage(scene,{...local(mody,u,v),yaw:v>25?mody.yaw+pi:mody.yaw},w,f,f%2===1)
@@ -394,10 +396,10 @@ export function eastLinks(scene:T.Object3D,art:Art) {
   const eye=new T.Vector3()
   const traffic=pedestrians(group,art)
   const line=new T.Ray(),hit=new T.Vector3()
-  return (p:Node,yaw:number,time:number,close:boolean,camera?:T.Vector3)=>{
+  return (p:Node,yaw:number,time:number,close:boolean,camera?:T.Vector3,riding=false)=>{
     const h=p.y??.22
     eye.set(p.x,h,p.z)
-    const cutaway=camera&&!close&&p.x>92&&p.x<255&&p.z< -335&&p.z> -437
+    const cutaway=camera&&!close&&p.x>92&&p.x<275&&p.z< -260&&p.z> -437
     const dist=cutaway?eye.distanceTo(camera):0
     if(cutaway){
       line.origin.set(p.x,h+1,p.z)
@@ -407,9 +409,10 @@ export function eastLinks(scene:T.Object3D,art:Art) {
     for(const {obj,box} of blocks) {
       const near=box.distanceToPoint(eye)
       obj.visible=near<(close?170:88)
-      if(cutaway&&obj.name==='East · facade'&&line.intersectBox(box,hit)&&hit.distanceTo(eye)<dist+1.4)obj.visible=false
+      if(cutaway&&obj.name==='East · facade'&&
+          (box.distanceToPoint(camera)<6||line.intersectBox(box,hit)&&hit.distanceTo(eye)<dist+1.4))obj.visible=false
       if(obj.name.startsWith('East · roof'))obj.visible&&=close||near>16
-      if(obj.name.startsWith('East · flyover'))obj.visible&&=close||h>1.6&&p.z> -518
+      if(obj.name.startsWith('East · flyover'))obj.visible&&=close||!riding&&h>1.6&&p.z> -518
     }
   }
 }

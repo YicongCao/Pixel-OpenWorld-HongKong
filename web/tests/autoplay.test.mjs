@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {launchGame,playStep,startCruise,stopCruise} from '../src/autoPlay.ts'
+import {setHour} from '../src/day.ts'
 import {encode,decode} from '../src/save.ts'
 import {isOpen} from '../src/journey.ts'
 import {gap,tour,xiqu,waitPoint} from '../src/transit.ts'
@@ -17,6 +18,7 @@ function until(g,check,limit=150){
 
 test('New game walks to the H2, boards via the staircase and returns twice by ferry',()=>{
   let g=launchGame()
+  assert.equal(g.hour,17.25)
   const start={...g.p}
   assert.equal(g.phase,'foot')
   assert(g.autoPlay&&gap(g.p,waitPoint(xiqu))>15)
@@ -24,6 +26,7 @@ test('New game walks to the H2, boards via the staircase and returns twice by fe
     until(g,g=>g.phase===phase,800)
     assert(g.autoPlay)
     g=decode(encode(g))
+    if(phase==='ferry')assert(g.hour>17.9&&g.hour<18.4)
     if(phase==='queue'){
       assert(g.time>4&&g.time<6)
       assert(gap(g.p,start)>15&&gap(g.p,waitPoint(xiqu))<.01)
@@ -45,6 +48,15 @@ test('New game walks to the H2, boards via the staircase and returns twice by fe
     assert.equal(g.trips,lap)
     assert.equal(g.from,0)
   }
+})
+
+test('Manual entry, saved time and starting a tour in the street preserve the player clock',()=>{
+  const g=launchGame(false)
+  assert.equal(g.hour,14)
+  setHour(g,8.75)
+  startCruise(g)
+  assert(g.autoPlay)
+  assert.equal(decode(encode(g)).hour,8.75)
 })
 
 test('Take over while walking or waiting, then restart at the same position',()=>{

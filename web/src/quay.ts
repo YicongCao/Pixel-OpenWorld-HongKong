@@ -114,7 +114,7 @@ function warehouses(root:T.Group,windows:Paint){
     m.box(chalk,x,.87,82.85,.127,1.31,.15)
     m.box(steel,x+2.5,1.53,82.85,5.05,.139,.13)
   }
-  m.finish(root,'Kowloon Point · seaward elevations')
+  return m.finish(root,'Kowloon Point · seaward elevations')
 }
 
 function gardens(root:T.Group,windows:Paint){
@@ -217,6 +217,7 @@ export function quay(scene:T.Group){
   const day=new T.Color('#789a9e'),lit=new T.Color('#ffb65c')
   root.name='Victoria Harbour · waterfront'
   scene.add(root)
+  let seaward:T.Group
   let traffic:ReturnType<typeof launches>|undefined
   return (g:Game,dusk:number)=>{
     const {x,z}=g.p
@@ -225,10 +226,13 @@ export function quay(scene:T.Group){
     if(!traffic){
       traffic=launches(root,light)
       fingers(root,light)
-      warehouses(root,light)
+      seaward=warehouses(root,light)
       gardens(root,light)
       root.traverse(obj=>obj.castShadow=false)
     }
+    // Seaward returns are an offshore backdrop. From Canton Road the
+    // walking camera is inside their roofs on the way back from the pier.
+    seaward.visible=!!g.sail||z>45||x>220
     traffic(g.clock)
     light.color.copy(day).lerp(lit,dusk).multiplyScalar(.79+dusk)
   }

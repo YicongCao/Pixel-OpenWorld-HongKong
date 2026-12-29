@@ -87,6 +87,27 @@ function tower(scene: T.Object3D, art: Art) {
   const m = new Module()
   const brick = tiles(19, 142, ['#9b5c4b','#bc5642','#b75542','#ca624a','#b64b39'], true)
   const stone = '#c2b8a9'
+  // Baked falloff on the base and the clock cornice. Warm pools are
+  // projected onto the paving, never onto the moving passengers.
+  brick.emissiveMap=paint(96,256,c=>{
+    const wash=c.createLinearGradient(0,0,0,256)
+    for(const [t,tone] of [[0,'#dfad81'],[.18,'#ffc89a'],[.28,'#985e42'],[.62,'#622b1d'],[.89,'#cd845a'],[1,'#ffc584']] as const)
+      wash.addColorStop(t,tone)
+    c.fillStyle=wash
+    c.fillRect(0,0,96,256)
+  })
+  brick.emissive.set('#ffd4ab')
+  const spill=new T.MeshBasicMaterial({map:paint(96,96,c=>{
+    const light=c.createRadialGradient(48,48,0,48,48,48)
+    light.addColorStop(0,'#ffbd71')
+    light.addColorStop(.46,'#ffb35666')
+    light.addColorStop(1,'#ffae4800')
+    c.fillStyle=light
+    c.fillRect(0,0,96,96)
+  }),transparent:true,depthWrite:false,blending:T.AdditiveBlending})
+  const lamps=new T.MeshBasicMaterial()
+  const shutters=new T.MeshLambertMaterial({color:'#2e4049',emissive:'#ffad4a'})
+  const hands:T.Group[]=[]
   m.box(brick, 0, 14.4, 0, 6.43, 28.8, 6.43)
   for (const [y,h,d] of [[0.16,0.32,8.28],[0.51,0.38,7.8],[1.53,1.66,7.14],[2.45,0.21,7.34],
     [6.64,0.26,7],[7.02,0.41,7.31],[7.44,0.28,7.58],[22.82,0.23,7],[23.2,0.38,7.35],
@@ -108,9 +129,6 @@ function tower(scene: T.Object3D, art: Art) {
       if (i%5) c.fillRect(-1.4,-120,2.8,8)
       else c.fillRect(-4.5,-120,9,24)
     }
-    for (const [a,w,h] of [[-0.99,8,73],[1.05,6,102]]) {
-      c.save(); c.rotate(a); c.fillRect(-w/2,-h,w,h+11); c.restore()
-    }
   }))
   for (let i=0; i<4; i++) {
     const f = new Module()
@@ -118,16 +136,28 @@ function tower(scene: T.Object3D, art: Art) {
       f.box('#51443b', 0, y, 3.25, 1.77, 2.8, 0.2)
       for (const s of sides) {
         f.box(chalk, s*1.01, y, 3.35, 0.26, 3.08, 0.43)
-        f.box('#2e4049', s*0.392, y, 3.37, 0.708, 2.53, 0.07)
+        f.box(shutters, s*0.392, y, 3.37, 0.708, 2.53, 0.07)
         f.box(stone, s*0.61, y+1.82, 3.45, 1.43, 0.18, 0.45, 0,0,-0.37*s)
         f.box(chalk, 0, y+s*1.46, 3.42, 2.54, 0.21, 0.58)
       }
       for (let j=-2; j<3; j++) f.box('#8b806c', 0, y+j*0.48, 3.44, 1.6, 0.049, 0.087)
     }
+    for(const u of [-2.38,2.38]){
+      f.box(metal,u,.44,3.865,.46,.32,.41)
+      f.box(lamps,u,.63,3.85,.33,.122,.29)
+      f.box(lamps,u,7.64,3.52,.46,.087,.24)
+      f.panel(spill,u,.038,4.03,6.06,6.93,-pi/2)
+    }
     f.add(hoop, chalk, 0,25.79,3.29,4.74,4.74,4.74)
     f.add(hoop, metal, 0,25.79,3.38,4.15,4.15,2.15)
     f.panel(dial, 0,25.79,3.41,3.93,3.93)
     for (let j=-4; j<=4; j++) f.box(stone, j*0.68,28.021,3.37,0.29,0.26,0.31)
+    // Rotate each hand around its own hub in the local dial plane.
+    for(const [length,width,depth] of [[1.13,.145,3.43],[1.63,.086,3.46]]){
+      const needle=new Module()
+      needle.box('#241e2b',0,length/2-.14,0,width,length+.28,.036)
+      hands.push(needle.finish(f.root,'KCR · hand',0,depth).translateY(25.79))
+    }
     f.finish(m.root, 'Clock face ' + i, 0,0,i*pi/2)
   }
   for (const [y,h,d] of [[29.75,0.64,6.4],[33.53,0.68,6.46],[34.11,0.51,5.55]]) {
@@ -153,9 +183,23 @@ function tower(scene: T.Object3D, art: Art) {
     0.382, i-11.5, 0.67+i%4*0.35, 0.01, 0.048)
   for (const s of sides) {
     for (let j=-2; j<=2; j++) palm(p,s*5.42,j*6.1,6.4 + (j+2)%3*0.61)
-    for (let j=-2; j<2; j++) bench(p,s*5.29,j*6.1+3.06)
+    for(let j=-2;j<2;j++){
+      const z=j*6.1+3.06
+      bench(p,s*5.29,z)
+      p.box(lamps,s*2.78,.32,z, .09,.08,1.84)
+      p.pipe(metal,s*3.62,.47,z,.18,.87)
+      p.pipe(lamps,s*3.62,.98,z,.162,.19)
+      p.panel(spill,s*3.62,.12,z,4.6,5.36,-pi/2)
+    }
   }
   place(p,scene,'Clock Tower · pool',264,27.5)
+  return (hour:number,dusk:number)=>{
+    lamps.color.set('#ffdec0').multiplyScalar(.33+dusk*1.04)
+    spill.opacity=.82*dusk
+    brick.emissiveIntensity=.58*dusk
+    shutters.emissiveIntensity=.38*dusk
+    for(const [i,hand] of hands.entries())hand.rotation.z=-2*pi*hour/(i%2?1:12)
+  }
 }
 
 function culture(scene: T.Object3D) {
@@ -563,13 +607,16 @@ function ferry(scene: T.Object3D) {
 // Pass legacy=true only for the archived scenic loop, without starTst or
 // the rideable vessel. The old opaque upper storey fills the new footpath.
 export function waterfront(scene: T.Object3D, art: Art, legacy=false) {
-  tower(scene,art)
+  const clock=tower(scene,art)
   culture(scene)
   spaceMuseum(scene)
   artMuseum(scene)
   musea(scene)
   avenue(scene)
-  if(!legacy)return (_time:number)=>{}
-  pier(scene)
-  return ferry(scene)
+  if(legacy)pier(scene)
+  const crossing=legacy?ferry(scene):undefined
+  return (seconds:number,hour=14,dusk=0)=>{
+    clock(hour,dusk)
+    crossing?.(seconds)
+  }
 }

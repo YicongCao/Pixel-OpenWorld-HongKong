@@ -245,13 +245,52 @@ function marketVisitors(scene:T.Object3D, art:Art) {
   }
 }
 
+// Two flows past the J ramp and a pair waiting in the shade. Use a
+// measured loop with rests behind the buildings rather than random spawns.
+function transfers(scene:T.Group,art:Art){
+  const quay=new T.Group()
+  scene.add(quay)
+  const paths:Key[][]=[
+    [[0,223,-107],[57,223,-184],[64,224,-190],[67,224,-190]],
+    [[0,222.95,-190],[23,223.1,-216],[38,224,-234],[40,224,-234],[43,225.1,-236]],
+    [[0,224.82,-282],[47,224.82,-225],[76,225,-191]],
+    [[0,223.8,-189],[40,223.8,-230],[46,223.8,-230],[82,223.8,-273]],
+    [[0,222.37,-250],[22,222.37,-224],[27,222.37,-224],[48,222.37,-199]],
+    [[0,224.3,-324],[40,224.3,-271],[58,224.3,-250]],
+  ]
+  const walkers=paths.map((path,i)=>({path,draw:visitor(quay,art,i+1,'Salisbury · interchange',true)}))
+  const portraits=[0,1,2].map(i=>visitor(scene,art,i+2,'Clock tower · poolside'))
+  const waiting=[0,1].map(i=>visitor(quay,art,i,'Salisbury · waiting'))
+  return (time:number,yaw:number,x:number,z:number)=>{
+    // At the pool two visitors pause on the palm-side bench, while a
+    // companion goes to the midpoint of the plaza to frame the tower.
+    if(x>226&&x<311&&Math.abs(z-19)<73){
+      portraits[0](260.52,22.12,'right',0,false,ground+.58,yaw,true,false)
+      portraits[1](261.43,22.12,'left',0,false,ground+.58,yaw,true,false)
+      follow(portraits[2],[[0,261.5,20.19],[6,260.06,13.65],[16,260.06,13.65],
+        [21,261.5,20.19],[29,261.5,20.19]],time%29,yaw)
+    }else for(const draw of portraits)draw.hide()
+    quay.visible=Math.abs(x-224)<105&&z< -49&&z> -392
+    if(!quay.visible)return
+    walkers.forEach(({path,draw},i)=>{
+      const end=path.at(-1)![0],t=mod(time+[6,22,10,9,18,4][i],end+12)
+      if(t>=end){draw.hide();return}
+      draw.mesh.material.opacity=smoothstep(t,0,1.8)*(1-smoothstep(t,end-2.2,end))
+      follow(draw,path,t,yaw)
+    })
+    waiting.forEach((draw,i)=>draw(219.91,-219.97-i*5.37,i?'left':'right',0,false,ground+.49,yaw,true,false))
+  }
+}
+
 export function harbourLife(scene:T.Object3D, art:Art) {
   const crowd=new T.Group()
   crowd.name='Harbour and Haiphong · street life'
   scene.add(crowd)
   const ferry=arrivals(crowd,art), rest=seating(crowd,art), photographs=portraits(crowd,art)
+  const change=transfers(crowd,art)
   const produce=marketRun(crowd,art), shoppers=marketVisitors(crowd,art)
-  return (time:number,yaw:number,dusk:number)=>{
+  return (time:number,yaw:number,dusk:number,x:number,z:number)=>{
+    change(time,yaw,x,z)
     photographs(time,yaw,dusk)
     produce(time,yaw,dusk)
     shoppers(time,yaw)

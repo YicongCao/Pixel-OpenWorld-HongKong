@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { h2Saloon } from './h2Saloon.ts'
 import { airportCoach, airportSeat } from './airportCoach.ts'
 import { resortBus, resortOrange, resortSeat, resortWaist } from './resortBus.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -29,6 +30,7 @@ export function saloonLight(bus:T.Group) {
     const pane=bus.getObjectByName(name)
     if(pane instanceof T.Mesh)pane.material=windows
   }
+  if (bus.name === 'Sightseeing-H2') return h2Saloon(bus, trim, windows)
   return (light:number,inside:boolean)=>{
     trim.color.setRGB(1+light*1.54,1+light*.89,1+light*.4)
     trim.emissiveIntensity=.009*light

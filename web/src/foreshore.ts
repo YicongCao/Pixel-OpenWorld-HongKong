@@ -10,6 +10,7 @@ import { gap,local, type Point, type Pose } from './road'
 import { islandPaths } from './islandLayout'
 import { pierFrame } from './starCentralLayout'
 import { observationWheel } from './observation'
+import { harbourGardens } from './harbourGardens'
 import { lamp } from './furniture'
 import { createTaxi } from './taxi'
 
@@ -67,7 +68,10 @@ function edge(group:T.Group,art:Art) {
   const ground=new T.MeshLambertMaterial({color:'#887c6e',side:T.DoubleSide,map:repeated(art.paving,1,1)})
   const plaza=new T.MeshLambertMaterial({color:'#cbbda6',side:T.DoubleSide,map:repeated(art.paving,1,1)})
   ribbon(group,shore,shore,shore.map(p=>offset(p,533)),-.143,ground,6)
-  ribbon(group,shore,shore,shore.map(p=>offset(p,13.45)),.106,plaza,4)
+  // The raised promenade stops at the covered tunnel exit, like its railing.
+  const portal=shore.findIndex(p=>p.z===-553)
+  for(const bank of [shore.slice(0,portal+1),shore.slice(portal+1)])
+    ribbon(group,bank,bank,bank.map(p=>offset(p,13.45)),.106,plaza,4)
   // Water stays away from the covered bore. The rest of the sea is hidden
   // by the seawall on land, and the near shore is a separate tidal plane.
   // Clip both sides. Leaving the shore-side vertices above the tunnel
@@ -77,7 +81,7 @@ function edge(group:T.Group,art:Art) {
   const m=new Module()
   for(const [i,a] of shore.slice(0,-1).entries()){
     const b=shore[i+1],mid=center(a,b),w=gap(a,b),angle=yaw(a,b)
-    if(a.z===-553)continue // covered exit portal
+    if(i===portal)continue // covered exit portal
     m.box('#464e57',mid.x,-.612,mid.z,w+.24,1.6,.72,0,angle)
     if(a===opening)continue
     m.box(ivory,mid.x,1.226,mid.z,w+.146,.084,.075,0,angle)
@@ -343,6 +347,7 @@ export function foreshore(parent:T.Group,art:Art) {
   const group=new T.Group()
   parent.add(group)
   const water=edge(group,art)
+  const gardens=harbourGardens(group,art)
   pavement(group,art)
   const lots=ordinaryLots().map((p,i)=>({p,m:bay(group,p,i)}))
   const far=offshore(lots.map(o=>o.p),group)
@@ -354,6 +359,7 @@ export function foreshore(parent:T.Group,art:Art) {
     far(dusk,sailing)
     wheel(p.x,p.z,time)
     water(time)
+    gardens(p,angle,clock,dusk,sailing)
     taxis(p,clock)
     const c=Math.cos(angle),s=Math.sin(angle)
     for(const {p:q,m} of lots){
