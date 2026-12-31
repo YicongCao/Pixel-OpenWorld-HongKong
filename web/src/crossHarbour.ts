@@ -1,3 +1,4 @@
+import { occupiedVerge } from './huhFronts'
 import * as T from 'three'
 import { tunnelBay, tunnelMaterials } from './crossTunnel'
 import { type Art, Module, label, paint, print, repeated, seeded } from './art'
@@ -371,12 +372,12 @@ function easternRoad(scene:T.Object3D,art:Art) {
         // Leave the reconstructed stair approaches open on both banks.
         const entry=t.x>207&&t.x<255&&t.z> -397&&t.z< -352
           ||t.x> -62&&t.x< -18&&t.z> -516&&t.z< -500
-        if(random()<.72&&!entry)tree(m,t.x,t.z,i*3+side)
+        if(random()<.72&&!entry&&!occupiedVerge(t))tree(m,t.x,t.z,i*3+side)
         for(let j=-4;j<4;j++) {
           const q=sub(t,.92*j,side*(random()+1.46))
           const colour=random()<.56?'#4d6c46':'#809459',height=.74+random()*.91
           const flower=j%3===0?(random()<.5?'#ef9c79':'#d09a47'):''
-          if(entry)continue
+          if(entry||occupiedVerge(q))continue
           m.add(leaf,colour,q.x,.57,q.z,1.68,height,1.35,.22,i)
           if(flower)m.add(leaf,flower,q.x,1.11,q.z,.41,.39,.44)
         }

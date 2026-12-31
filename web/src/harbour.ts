@@ -248,7 +248,8 @@ export function harbour(world:T.Group, below:T.Group, art:Art) {
     world.visible=!lower
     cabin.position.y=g.phase==='lift'?p.y:passageY
     sea(g.time,!!g.sail)
-    nearKerb.visible=close||g.phase!=='seated'||eye.x<239
+    const behindTrees=eye.x<239&&p.x>245&&p.x<254&&p.z>53&&p.z<89
+    nearKerb.visible=!behindTrees&&(close||g.phase!=='seated'||eye.x<239)
     waterfrontTick(g.time,g.hour,dusk)
     // At the Peninsula the stairs are beyond the kerb-side camera cutaway.
     const hotelBoarding=g.line==='h2' && g.from===0 && g.phase==='boarding'
@@ -257,6 +258,7 @@ export function harbour(world:T.Group, below:T.Group, art:Art) {
       if(g.sail?.step==='seat'&&area!=='market'){obj.visible=true;continue}
       obj.visible=Math.hypot(dx,dz)<radius
       if(!obj.visible||close)continue
+      if(area==='water' && obj.name==='Clock Tower · pool' && eye.z<41 && p.z>42 && p.x>245 && p.x<288)obj.visible=false
       if(area==='water' && p.x>=284 && eye.x<284 && !obj.name.includes('rail')) obj.visible=false
       if(area==='water' && eye.x>247 && p.x<247 && !obj.name.includes('rail')) obj.visible=false
       if(area==='hotels' && eye.x<221 && p.x>220) obj.visible=false

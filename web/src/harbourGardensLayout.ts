@@ -4,14 +4,20 @@ import { local } from './road.ts'
 // Distances along the compressed carriageway. A positive setback puts the
 // public face on the inland side. Omit the crossings and the Tamar ramps.
 const types={
-  wing:[33,9], border:[17,3], terrace:[15,4], shade:[14,5], trees:[10,3], garden:[14,4],
+  court:[18,5], wing:[33,9], border:[17,3], terrace:[15,4], shade:[14,5], trees:[10,3], garden:[14,4],
 }
 function frontage(kind:keyof typeof types,metres:number,setback:number){
   const {yaw,x,z}=shoreRoad.at(metres), [width,depth]=types[kind]
   return {kind,metres,width,depth,yaw,...local({yaw,x,z},0,-setback)}
 }
 export const harbourSections=[
+  // Between Marsh Road and Tonnochy Road. The northern Lockhart
+  // shopfronts face away from H2, leaving their service courts visible.
+  frontage('court',259,16),
+  frontage('court',278,16),
+  frontage('court',297,16),
   frontage('trees',488,12),
+  frontage('garden',620,14),
   frontage('wing',758,23),
   frontage('trees',738,13),
   frontage('border',732,17),

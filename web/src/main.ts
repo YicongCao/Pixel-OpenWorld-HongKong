@@ -20,7 +20,7 @@ const stick = document.querySelector<HTMLElement>('#stick')!
 const keys = new Set<string>()
 const query = new URLSearchParams(location.search)
 const startAutomatic=query.get('autoplay')!=='0'&&!query.has('walk')
-let game = launchGame(startAutomatic)
+let game = launchGame(startAutomatic,query.get('scene'))
 // Optional street previews create a fresh game at a public kerb and use
 // ordinary walking controls. Never overwrite or auto-load the save slot.
 const preview = query.get('walk')

@@ -1,3 +1,4 @@
+import { westForeground } from './westReel'
 import {argyle} from './argyle'
 import {mongKok} from './mongKok'
 import {mongKokCrossings} from './mongKokLayout'
@@ -68,10 +69,11 @@ export function districts(top:T.Group,art:Art) {
         (x>-211 && x<-130 && obj.name==='west · M+ podium and tower') ||
         (x>-252 && x<-182 && (obj.name==='west · WKCDA Tower' ||
           obj.name==='west · Conservation and Storage Facility')))
-      obj.visible=!cut && bounds.distanceToPoint(v)<radius && (close || !obj.name.includes('· tunnel'))
+      const foreground=!close && g.phase==='seated' && g.line==='h2' && westForeground(obj.name,obj.position,g.p,yaw)
+      obj.visible=!cut && !foreground && bounds.distanceToPoint(v)<radius && (close || !obj.name.includes('· tunnel'))
     }
     const dt=g.clock-tour.arrivals[index], period=tour.duration
-    const visitors=event(g.time,yaw,dt-Math.round(dt/period)*period,dusk,g.rainAmount)
+    const visitors=event(g.time,yaw,dt-Math.round(dt/period)*period,dusk,g.rainAmount,g.p)
     const staff=diners(g.time,yaw,dusk)
     for(const obj of north.children) obj.visible=(close && Math.abs(x+267)<145 && z<-94) || jordanVisible(obj.name,x,z,yaw)
     return {marketCrowd,...activity(g,yaw),...visitors,...staff,...life}

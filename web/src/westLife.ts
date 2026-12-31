@@ -1,3 +1,4 @@
+import { westEvening } from './westReel'
 import * as T from 'three'
 import { parasol } from './weather'
 import { actor } from './actor'
@@ -67,6 +68,7 @@ function programme(holder:T.Object3D, i:number) {
 }
 
 export function westLife(scene:T.Object3D, art:Art) {
+  const evening=westEvening(scene,art)
   const group=new T.Group()
   group.name='west · museum visitors'
   scene.add(group)
@@ -80,7 +82,8 @@ export function westLife(scene:T.Object3D, art:Art) {
     group.add(umbrella)
     return { draw, prop, umbrella, ...route(i) }
   })
-  return (time:number,yaw:number,since:number,dusk:number,wet=0) => {
+  return (time:number,yaw:number,since:number,dusk:number,wet=0,viewer?:Point) => {
+    evening(time,yaw,dusk,viewer)
     let audience=0, crowd=0, diverted=0
     for(const [i,p] of people.entries()) {
       p.umbrella.visible=false

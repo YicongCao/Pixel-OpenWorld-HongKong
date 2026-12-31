@@ -1,3 +1,5 @@
+import { hungHomFronts, roadsideLife } from './huhFronts'
+import { huhInterchange, waitingRoom } from './huhPlatforms'
 import { podiumReturn } from './eastForecourt'
 import * as T from 'three'
 import { Module, label, print, repeated, seeded, type Art } from './art'
@@ -392,9 +394,12 @@ export function eastLinks(scene:T.Object3D,art:Art) {
   streets(group,art)
   terminus(group,art)
   promenade(group,art)
+  huhInterchange(group)
+  hungHomFronts(group,art)
   const blocks=group.children.map(obj=>({obj,box:new T.Box3().setFromObject(obj)}))
   const eye=new T.Vector3()
-  const traffic=pedestrians(group,art)
+  const traffic=pedestrians(group,art), platform=waitingRoom(group,art)
+  const passing=roadsideLife(group,art)
   const line=new T.Ray(),hit=new T.Vector3()
   return (p:Node,yaw:number,time:number,close:boolean,camera?:T.Vector3,riding=false)=>{
     const h=p.y??.22
@@ -406,6 +411,8 @@ export function eastLinks(scene:T.Object3D,art:Art) {
       line.direction.subVectors(camera,line.origin).normalize()
     }
     traffic(p,yaw,time)
+    platform(p,yaw,time)
+    passing(p,yaw,time)
     for(const {obj,box} of blocks) {
       const near=box.distanceToPoint(eye)
       obj.visible=near<(close?170:88)

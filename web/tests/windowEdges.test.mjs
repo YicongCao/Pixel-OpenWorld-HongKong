@@ -89,14 +89,15 @@ test('both ferry approaches, gangways and public paths stay clear',()=>{
     }
 })
 
-test('workboats keep separate channels at any phase, independent of time skips',()=>{
+test('red sails and workboats keep separate channels at any phase, independent of time skips',()=>{
   const arcs=[Array.from({length:449},(_,i)=>onFairway(passageLength*i/448))]
-  const launch=envelope([-10.91,-.91,-3.56],[10.91,10.86,3.56])
   for(const [i,{period}]of harbourRuns.entries()){
+    const launch=i===0?envelope([-13.6,-1.2,-4.4],[15.1,24,4.4]):
+      envelope([-10.91,-.91,-3.56],[10.91,10.86,3.56])
     const path=Array.from({length:900},(_,j)=>launchAt(i,period*j/900))
     for(const p of path){
       launch({...p,y:-.69})
-      for(const other of arcs)for(const q of other)assert(gap(p,q)>36)
+      for(const other of arcs)for(const q of other)assert(gap(p,q)>(i===0?70:36))
     }
     arcs.push(path)
   }

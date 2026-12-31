@@ -27,16 +27,18 @@ export const gatewayRear=([152073851,152073809,152073864] as const).map(id=>{
   return {x:(left+right)/2,z:front-6,width:right-left}
 })
 
-// Two scenic workboat circuits. Runtime seconds and stylised waterline,
+// One sailing junk and two workboat circuits. Runtime seconds and stylised waterline,
 // separate from both the ferry timetable and the navigable fairway.
 export const harbourRuns=[
-  {x:308,z:365,dx:70,dz:140,b:34,period:249},
+  {x:308,z:365,dx:70,dz:140,b:34,period:360},
   {x:488,z:71,dx:106,dz:187,b:64,period:324},
   {x:641,z:-58,dx:49,dz:161,b:39,period:275},
 ]
 export function launchAt(i:number,clock:number){
   const {x,z,dx,dz,b,period}=harbourRuns[i]
-  const angle=clock*Math.PI*2/period+i*2.37,c=Math.cos(angle),s=Math.sin(angle)
+  // Keep the western circuit in phase with the two ferry sailings, even
+  // across skipped waits. The inbound boat passes the sails in mid-channel.
+  const angle=clock*Math.PI*2/period+(i?i*2.37:-25*Math.PI/180),c=Math.cos(angle),s=Math.sin(angle)
   const vx=-dz*b/Math.hypot(dx,dz),vz=dx*b/Math.hypot(dx,dz)
   return {x:x+dx*c+vx*s,z:z+dz*c+vz*s,yaw:Math.atan2(dz*s-vz*c,-dx*s+vx*c)}
 }

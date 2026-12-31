@@ -71,13 +71,32 @@ function bench(m: Module, x: number, z: number) {
     m.box(i%2 ? '#a35f40' : '#ba8055', x, 0.46, z+i*0.127, 2.48, 0.092, 0.11)
   }
 }
+// Folded leaflets share one instanced geometry. The spine arcs up before
+// dropping past the trunk, so the silhouette holds up from the upper deck.
+function palmLeaf(){
+  const vertices:number[]=[]
+  const point=(t:number,side=0)=>{
+    const w=.43*Math.sin(Math.PI*t)**.64
+    return [w*side,2.18*t-3.07*t*t-.37*w*Math.abs(side),2.52*t]
+  }
+  for(let i=0;i<11;i++)for(const side of sides){
+    const a=point(i/11),b=point((i+1)/11)
+    const c=point((i+1)/11,side),d=point((i+.17)/11,side)
+    vertices.push(...a,...b,...c,...a,...c,...d,...a,...c,...b,...a,...d,...c)
+  }
+  const leaf=new T.BufferGeometry()
+  leaf.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  leaf.computeVertexNormals()
+  return leaf
+}
+const frond=palmLeaf()
 function palm(m: Module, x: number, z: number, h: number) {
   m.pipe('#8b674c', x, h/2, z, 0.31, h)
-  for (let i=0; i<9; i++) {
-    const a = i*2*pi/9
-    m.pipe('#624934', x, h-0.59-i*0.18, z, 0.35, 0.059)
-    m.add(shrub, ['#506e42','#6b8a4e','#315641'][i%3], x+Math.sin(a)*0.93,
-      h+0.45-i*0.08, z+Math.cos(a)*0.93, 0.72, 0.41, 2.16, i*0.12-0.49, a)
+  for (let i=0; i<18; i++) {
+    const a=i*2.4+z*.33
+    if(i<9)m.pipe('#624934', x, h-.42-i*.18, z, .35, .059)
+    m.add(frond,['#638356','#547d49','#3d664e','#7a9647'][i%4],x,h-.018*i,z,
+      .95,.93,.75+.28*i/17,-.82+i*.057,a,.08*Math.sin(i))
   }
   m.pipe(sand, x, 0.23, z, 1.54, 0.46)
   m.pipe('#55734a', x, 0.49, z, 1.42, 0.15)
@@ -193,6 +212,17 @@ function tower(scene: T.Object3D, art: Art) {
     }
   }
   place(p,scene,'Clock Tower · pool',264,27.5)
+  const edge=new Module()
+  for(const z of [11.6,25.2,38.8]){
+    edge.pipe(metal,295.48,.32,z,.31,.64)
+    edge.pipe(metal,295.48,2,z,.125,3.48)
+    edge.pipe(brass,295.48,3.58,z,.34,.12)
+    edge.pipe(lamps,295.48,3.92,z,.36,.62)
+    edge.pipe(metal,295.48,4.26,z,.57,.12)
+    edge.panel(spill,293.69,.26,z,9.13,9.4,-pi/2)
+    edge.panel(spill,295.22,3.92,z,1.93,2.23,0,-pi/2)
+  }
+  edge.finish(scene,'Harbour · promenade rail lights')
   return (hour:number,dusk:number)=>{
     lamps.color.set('#ffdec0').multiplyScalar(.33+dusk*1.04)
     spill.opacity=.82*dusk

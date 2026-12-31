@@ -1,3 +1,4 @@
+import { pierWalk } from './pierWalk'
 import { harbourReflection, reflectionShader } from './harbourReflection'
 import { miniatureFocus, miniatureShader } from './miniature'
 import { airShelter } from './airportLayout'
@@ -239,17 +240,24 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       const atrium=insideWest&&p.y< -8?clamp((p.z-91)/10)*clamp((162-p.z)/11):0
       // Fit the real 12 m coach on narrow phones as well as desktops.
       const broadside=Math.max(37,7.63/(camera.aspect*Math.tan(baseFov*Math.PI/360)))
+      const pier=pierWalk(g,zoom)
+      // Ease from an oblique street view into the side-on boarding shot.
+      const arriving=g.autoPlay&&zoom===0&&g.line==='h2'&&(phase==='foot'||phase==='approach')&&
+        Math.abs(p.z+1.8)<.45&&p.x>=-133.1&&p.x<=-116
+      const opening=arriving?T.MathUtils.smoothstep(p.x,-133,-116):0
       const desired = profile?broadside:(shopping?[16.7,12.8,25][zoom]:insideWest?[28,20,38][zoom]+4*atrium:express? 28 : gallery?[29,21,36][zoom]: indoors ? 16 : basement ? 20 : !seated && (p.x>430 || p.z>5000 || (p.y>10&&p.z>295&&p.x< -285)) ? [30+5*heritage,22,38][zoom] : p.x<-180 && p.z<-140 ? [27,20,36][zoom] : seated ? 25 : phase === 'queue' ? 25 : p.z<-21 && p.x<85 ? [30,23,40][zoom] : [41, 28, 49][zoom]) *
         Math.min(1.26, Math.max(1, .81 / camera.aspect))
-      distance += (desired - distance) * (jump ? 1 : rate)
+      const ramp=pier?.gallery??0, quay=pier?.plaza??0, sea=pier?.sea??0
+      const framing=arriving?25+6*opening:desired-(ramp*19+quay*11+sea*13)
+      distance += (framing - distance) * (jump ? 1 : rate)
       rise += ((profile?3.02:shopping?1.407:indoors || basement ? .98+2.52*atrium : [2.65, 1.62, 3][zoom]+heritage*1.773) - rise) * (jump ? 1 : rate)
       const room = p.x<85 && p.z>-21 ? T.MathUtils.smoothstep(focusZ, -6, -3) : 1
       yaw += (orbit - yaw) * rate
-      const angleToStreet = seated || indoors ? bus.yaw : phase==='queue' ? lines[g.line].stops[g.from].yaw : streetYaw(p,g.west,g.bay)
+      const angleToStreet = pier?.turn ?? (seated || indoors ? bus.yaw : phase==='queue' ? lines[g.line].stops[g.from].yaw : streetYaw(p,g.west,g.bay))
       const diff = angleToStreet-heading
       heading += Math.atan2(Math.sin(diff),Math.cos(diff))*(jump || basement ? 1 : rate)
       if(Math.abs(heading-angleToStreet)<.0001) heading=angleToStreet
-      const footYaw = heading + yaw * Math.PI / 9 * room
+      const footYaw = heading + .36*opening + yaw * Math.PI / 9 * room
       const reach = Math.cos(angle) * distance
       const elevation = seated || indoors ? (indoors ? Math.min(p.y,2.46) : bus.y+2.46) : p.y
       // A small lead shows the road ahead. Anchor the camera on the
@@ -285,6 +293,15 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       }
       uniforms.horizon.value=camera.far=180+720*longView
       camera.fov = mix(baseFov+vista*25, Math.min(81, Math.max(62,64/camera.aspect)), blend)
+      if(ramp+quay+sea+opening>0){
+        const pitch=angle-.152*opening-.176*ramp-.15*quay-.311*sea
+        const reach=distance*Math.cos(pitch)
+        camera.position.set(focusX+Math.sin(footYaw)*reach,
+          elevation+rise-ramp*1.07+Math.sin(pitch)*distance,focusZ+Math.cos(footYaw)*reach)
+        camera.rotation.x=-pitch
+        camera.fov+=sea*14
+        uniforms.horizon.value=camera.far=180+600*sea
+      }
       // At the clock tower the normal walking frame only shows the
       // plinth. Open up along the plaza, before returning to street scale.
       const tower=g.autoPlay && phase==='approach' && zoom===0 ?
@@ -311,7 +328,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
         obj.visible = inRange && (bridge ? blend > .8 || Math.abs(focusX-obj.position.x)>9 : west ? !hideWest : !hideEast)
       }
       for (const obj of streetProps) obj.visible = Math.abs(focusX - obj.position.x)<radius+12 && Math.abs(focusZ)<radius+10 &&
-        !(profile && hideWest && obj.name.startsWith('Avenue · west trees'))
+        !((profile||arriving) && hideWest && obj.name.startsWith('Avenue · west trees'))
       signal(g.phase === 'crossing' ? g.crossing : undefined)
       const stats = animate(g, camera.rotation.y, close, first||windowSeat, hideEast)
       if(profile&&blend<.08)exposeHero(camera,bus.x,bus.y+2.36,bus.z,true,bus)
@@ -351,7 +368,7 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
       skyObject.visible=!basement && (shade<.99 || !close)
       scene.background=basement ? underground : outside
       if(windowSeat){fog.near=32;fog.far=125}
-      fog.far+=tower*482
+      fog.far+=tower*482+sea*489
       if(aboard){fog.near=91;fog.far=621-g.rainAmount*140}
       fog.far-=g.rainAmount*(blend>.7?22:12)
       outside.copy(fog.color)
@@ -396,10 +413,10 @@ export function view(canvas: HTMLCanvasElement, art: Art) {
         camera.fov=baseFov
         camera.updateProjectionMatrix()
       }
-      const wideLens=tower>.02||!!g.sail||!!g.tram||blend>.08
+      const wideLens=sea>.02||tower>.02||!!g.sail||!!g.tram||blend>.08
       miniature.track(camera,profile?bus:g.rail?.p??p,profile?2.45:.94,wideLens,profile,target.width,target.height)
       const tilt=uniforms.tilt.value&&uniforms.effect.value
-      water.track(camera,light,g.time,aboard)
+      water.track(camera,light,g.time,aboard?1:sea)
       renderer.setRenderTarget(target)
       renderer.render(g.rail ? metro : scene, camera)
       let calls=renderer.info.render.calls

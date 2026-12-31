@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { type Art } from './art'
+import { paint, type Art } from './art'
 import { actor } from './actor'
 import type {Node} from './network'
 import {nightfall} from './solar'
@@ -89,9 +89,18 @@ export function starTst(scene:T.Object3D,art:Art){
   jetty.name='Star TST · Central service'
   const light=new T.MeshBasicMaterial(),day=new T.Color('#f0ecd2'),night=new T.Color('#ffd995')
   const street=layers(root),pier=layers(jetty)
-  headhouse(street.add,light)
+  const windows=new T.MeshLambertMaterial({color:'#779993',emissive:'#ffd095'})
+  const spill=new T.MeshBasicMaterial({map:paint(64,64,c=>{
+    const pool=c.createRadialGradient(32,32,0,32,32,32)
+    pool.addColorStop(0,'#ffcd81')
+    pool.addColorStop(.46,'#ffb76375')
+    pool.addColorStop(1,'#fbb56900')
+    c.fillStyle=pool
+    c.fillRect(0,0,64,64)
+  }),transparent:true,depthWrite:false,blending:T.AdditiveBlending})
+  headhouse(street.add,light,windows,spill)
   stairway(street.add)
-  approach(street.add,light)
+  approach(street.add,light,spill)
   landing(pier.add,light)
   const signal=paidArea(pier.add)
   const bridge=brow(jetty,pier.add)
@@ -107,6 +116,8 @@ export function starTst(scene:T.Object3D,art:Art){
     street.update(p.x,y,p.z,yaw)
     pier.update(u,y,v,yaw-tstBerth.yaw)
     const dusk=nightfall(hour)
+    spill.opacity=.56*dusk
+    windows.emissiveIntensity=.88*dusk
     light.color.copy(day).lerp(night,dusk).multiplyScalar(.84+dusk*1.039+Number(rain)*.14)
     bridge(open,time)
     signal(open)

@@ -44,8 +44,8 @@ const serviceClock = (line: Line, cycle: number, index: number) =>
 export const waitSeconds = (g: Game) => Math.max(0, serviceClock(g.line, g.pass, g.from) - g.clock)
 // Follow the outside two lanes of the bend onto Salisbury Road. Wrap beyond
 // both pedestrian areas, never in front of a rider at the junction.
-export const taxis = (clock: number) => [-12, 38, 182, 304, 402, 512, 710, 688, 770].map((offset,i) => {
-  const out = i < 3 || i===5 || i===6
+export const taxis = (clock: number) => [-12, 38, 182, 304, 402, 512, 710, 688, 770, 399].map((offset,i) => {
+  const out = i < 3 || i===5 || i===6 || i===9
   const radius = out ? 15.55 : 18.48
   const d = ((offset + clock * (out ? 7 : -6)) % 860 + 860) % 860 - 458.5
   const angle = clamp(d / (Math.PI/2 * radius)) * Math.PI/2

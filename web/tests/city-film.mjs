@@ -15,7 +15,7 @@ import assert from 'node:assert/strict'
 // Plan, elapsed seconds (without fast-forwarded waits), chapter, light,
 // view number, weather and optional seat. The hour is set after travelling to the shot.
 const solar=process.argv.includes('--solar')
-const collection=['showcase','cruise','beach','airlake','river','mkk','taiwai','prince','chater','north','lockhart','coverage','window','planner','star','tram','market','west','mody'].find(key=>process.argv.includes('--'+key))
+const collection=['passage','showcase','cruise','beach','airlake','river','mkk','taiwai','prince','chater','north','lockhart','coverage','window','planner','star','tram','market','west','mody'].find(key=>process.argv.includes('--'+key))
 const street=collection?(await import('./'+collection+'-cuts.mjs')).cuts(process.argv):null
 const shots=street?street.shots:solar?[
   [null,0,'廣東道',4.95],

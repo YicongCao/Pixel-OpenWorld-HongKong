@@ -557,9 +557,12 @@ export function starVessel(){
     const n=clamp(night)
     inside.color.setRGB(1+n*2.32,1+n*1.05,1+n*.32)
     inside.emissive.setRGB(n*.02,n*.009,n*.002)
-    const glow=n*(view==='inside' ? .09 : .87)
+    const glow=Math.sqrt(n)*(view==='inside' ? .09 : 1.42)
     panes.emissive.setRGB(glow,glow*.53,glow*.17)
-    panes.opacity=view==='inside' ? .16 : .32
+    panes.opacity=view==='inside' ? .16 : .32+.21*n
+    // Reflected light on white rails and cabin walls without lifting
+    // the dark green waterline to the same brightness.
+    material.color.setRGB(1+1.28*n,1+1.13*n,1+.69*n)
     material.emissive.setRGB(.012*n,.009*n,.005*n)
     lit.color.setScalar(.81+n*.85)
     for(const l of levels){

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import sheet from '../../assets/blocks/tst-nathan-haiphong/generated/hero/frames.json'
+import sheet from '../../assets/blocks/tst-nathan-haiphong/generated/hero/frames.json' with {type:'json'}
 import { type Art, shade } from './art'
 import { type Facing, ground } from './walk'
 

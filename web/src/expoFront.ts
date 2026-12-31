@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {Module,paint,repeated,seeded,type Art} from './art'
+import {islandIllumination} from './islandIllumination'
 import {frontGlass} from './facade'
 import {expoPaths} from './expoLayout'
 import {gap,local} from './road'
@@ -12,15 +13,17 @@ const round=new T.CylinderGeometry(.5,.5,1,24)
 const pair=[-1,1]
 
 function materials(art:Art){
+  const foyer=islandIllumination()
   const lamp=new T.MeshBasicMaterial(),room=new T.MeshLambertMaterial({color:'#859599',emissive:'#e6b376'})
   const tile=new T.MeshLambertMaterial({map:repeated(art.paving,5,3),color:'#b2b6ad'})
   const glass=frontGlass('#89c5ce')
   const update=(h:number,wet:number)=>{
     const t=nightfall(h)
+    foyer.update(t)
     lamp.color.set('#ffdfa4').multiplyScalar(.65+.84*t+.15*wet)
     room.emissiveIntensity=.07+t*.75
   }
-  return {lamp,room,tile,glass,update}
+  return {lamp,room,tile,glass,update,foyer}
 }
 type Finish=ReturnType<typeof materials>
 type Part=(m:Module,name:string,range?:number,cut?:boolean)=>void
@@ -266,13 +269,24 @@ function academy(place:Part,f:Finish){
     }
   }
   m.box('#536069',8.458,3.325,.197,16.683,5.414,.346)
-  for(let i=0;i<10;i++)m.box(cinder,.641+1.741*i,3.6,.419,.127,5.769,.245)
+  for(let i=0;i<10;i++){
+    const x=.641+1.741*i
+    m.box(cinder,x,3.6,.419,.127,5.769,.245)
+    if(i<9){
+      m.panel(i%4===1?f.foyer.office:f.foyer.lobby,x+.872,3.16,.388,1.658,4.89)
+      m.box(cinder,x+.872,4.06,.463,1.71,.106,.12)
+    }
+  }
+  for(const x of [-8,3.5,10,15])m.panel(f.foyer.pool,x,.207,4.47,8,6.17,-half)
+  m.box(f.foyer.strip,-8.166,4.902,3.308,6.278,.095,.057)
+  m.panel(f.foyer.pool,-14.713,3.22,1.48,7.2,3.86)
   // A folded, concave canopy, returning on both ends.
   for(let i=-6;i<=6;i++){
     const x=8.475+1.309*i,y=5.773+.028*i*i
     m.box('#858982',x,y,.991,1.386,.283,4.488,0,0,.042*i)
     m.box('#e2ddce',x,y+.045,3.232,1.387,.334,.169,0,0,.042*i)
     m.box(f.lamp,x,y-.176,2.671,.994,.068,.138)
+    m.box(f.foyer.strip,x,y-.063,3.322,1.331,.087,.08,0,0,.042*i)
   }
   for(const x of [1.263,6.245,11.201,16.178])m.pipe('#b9b6ab',x,3.031,2.151,.356,5.974)
   for(const x of [.105,17.114]){

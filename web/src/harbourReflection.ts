@@ -48,11 +48,11 @@ export const reflectionShader = `
 export function harbourReflection(){
   const tideView={value:new T.Vector4()},shimmer={value:new T.Vector4()}
   const sun=new T.Vector3()
-  return {uniforms:{tideView,shimmer},track(camera:T.PerspectiveCamera,light:SolarLight,time:number,aboard:boolean){
+  return {uniforms:{tideView,shimmer},track(camera:T.PerspectiveCamera,light:SolarLight,time:number,strength:number){
     const pitch=camera.rotation.x
     const dir=sun.copy(light.dir).transformDirection(camera.matrixWorldInverse)
     const across=dir.z<-.04 ? .5-.5*dir.x*camera.projectionMatrix.elements[0]/dir.z : -2
-    tideView.value.set(aboard?camera.position.y:0,Math.sin(pitch),Math.cos(pitch),1-light.wet*.42)
+    tideView.value.set(strength>0?camera.position.y:0,Math.sin(pitch),Math.cos(pitch),strength*(1-light.wet*.42))
     shimmer.value.set(time,light.twilight,across,1-light.wet*.7)
   }}
 }

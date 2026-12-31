@@ -9,8 +9,8 @@ const pi=Math.PI
 // The public ground floor fronts the old east-west pedestrian lane at z=46.
 // Preserve its passenger outlet at (266,51). From the plaza Central is to
 // the north, Wan Chai to the south, opposite the old scenic model.
-export function headhouse(add:AddPart,light:Surface){
-  const face=new Module(),inside=new Module(),slab=new Module()
+export function headhouse(add:AddPart,light:Surface,windows:Surface,spill:Surface){
+  const face=new Module(),inside=new Module(),slab=new Module(),pools=new Module()
   for(const x of [246.46,250.26,253.05,258.13,262.02,269.48,274,278.5,283.53]){
     inside.box(putty,x,2.595,50.63,.417,4.77,.5)
     inside.box(pine,x,.806,50.63,.467,1.172,.55)
@@ -23,7 +23,9 @@ export function headhouse(add:AddPart,light:Surface){
   for(let j=0;j<12;j++){
     const x=247.66+j*3.101
     inside.box(green,x,4.696,51.42,.098,.11,4.383)
-    inside.box(light,x+1.15,4.713,50.93,1.62,.051,.214)
+    inside.box(light,x+1.15,4.676,50.93,1.62,.051,.214)
+    pools.panel(spill,x+1.15,.245,49.76,5.06,8.5,-pi/2)
+    inside.panel(spill,x+1.15,4.667,50.93,3.15,2.39,pi/2)
     inside.box('#bbbeb3',x,4.021,49.337,.266,.179,.233)
   }
   // Approach signs are separate enamel panels so the destination remains
@@ -38,10 +40,18 @@ export function headhouse(add:AddPart,light:Surface){
     inside.pipe(brass,x,.827,49.783,.128,.073)
   }
   add(inside,'forecourt canopy')
+  add(pools,'forecourt lighting',false,true)
   face.box(cream,265,7.242,52.02,38.21,4.423,.432)
   for(let k=0;k<9;k++){
     const x=248.32+k*4.172
     grille(face,x,7.332,51.751,3.784,2.426,5)
+    for(let i=-2;i<=2;i++){
+      if((k*5+i+2)%7===0)continue
+      const u=x+i*.7568
+      face.box(windows,u,7.583,51.716,.664,1.046,.014)
+      face.box(windows,u,8.348,51.716,.664,.268,.014)
+      if((i+k)%3===0)face.box(pine,u+.105,7.298,51.70,.36,.49,.017)
+    }
     face.box(putty,x,6.023,51.674,3.952,.221,.389)
   }
   for(const [h,w] of [[5.191,.13],[5.54,.119],[9.477,.16]]){
@@ -152,7 +162,7 @@ export function stairway(add:AddPart){
 
 // Extended ventilated gallery. End before the hull corridor. Only the outer
 // supports descend into the water, outside the older walkway on the quay.
-export function approach(add:AddPart,light:Surface){
+export function approach(add:AddPart,light:Surface,spill:Surface){
   const slab=new Module(),piles=new Module()
   slab.box('#b8b8a7',246.75,5.025,78.126,5.15,.39,37.702)
   for(let j=0;j<61;j++)slab.box('#a2a191',246.75,5.222,59.5+j*.613,5.112,.006,.019)
@@ -169,6 +179,8 @@ export function approach(add:AddPart,light:Surface){
     }
   }
   add(piles,'gallery columns')
+  for(let i=0;i<12;i++)
+    slab.panel(spill,246.76,5.239,61.8+i*3.04,5.1,5.95,-pi/2)
   add(slab,'gallery tiles')
   const roof=new Module(),directions=new Module()
   roof.box(cream,246.75,9.526,78.02,5.803,.385,37.88)
@@ -193,6 +205,12 @@ export function approach(add:AddPart,light:Surface){
       m.box(cream,x,7.194,z,.282,4.158,.254)
       m.box(pine,x,5.86,z,.302,1.275,.276)
       if(j<12)for(const f of [.25,.5,.75])m.box(pine,x,7.524,z+3.021*f,.071,2.224,.042)
+    }
+    for(let j=0;j<12;j++){
+      const z=61.054+j*3.021
+      m.box(light,x-d*.115,8.756,z,.135,.093,1.714)
+      m.panel(spill,x-d*.157,8.737,z,2.831,1.47,0,-d*half)
+      if(j%3===1)sign(m,'出口','EXIT',x-d*.134,7.555,z,1.32,.536,-d*half,pine)
     }
     for(const height of [6.458,8.18,8.588])m.box(pine,x,height,77.623,.111,.078,36.65)
     add(m,'gallery windows '+d)

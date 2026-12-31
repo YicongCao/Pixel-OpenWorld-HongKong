@@ -106,6 +106,13 @@ export function islandLife(scene:T.Object3D,art:Art) {
   const pierFlow=stream(scene,art,'Central · pier',[pier7,...pier,...cenWalk.slice(0,3)],15,1)
   const bankers=stream(scene,art,'Central · offices',[...cenWalk.slice(5),down[1]],12,-1)
   const lunch=stream(scene,art,'Central · lunch',[cenWalk[6],...mall,terrace[1]],9,1)
+  // Window shopping and the after-work promenade use the clear strip
+  // behind the pole line. Neither stream enters a bus queue or stair.
+  const frontage=(i:number,u:number,v:number)=>local(crossStops[i],u,v)
+  const shopping=stream(scene,art,'Causeway Bay · windows',
+    [frontage(1,-7,-6.47),frontage(1,15,-6.47),frontage(1,33,-7)],7,1)
+  const lobby=stream(scene,art,'Wan Chai · lobby',
+    [frontage(2,-23,-6.09),frontage(2,7,-6.09)],6,1)
   const queue=ferryQueue(scene,art)
   return (time:number,hour:number,rain:boolean,view:number,dusk:number,day=0)=>{
     const event=day%3!==2&&hour>=9&&hour<20
@@ -121,6 +128,8 @@ export function islandLife(scene:T.Object3D,art:Art) {
       +pierFlow(time,rush?15:late?3:8,rain,view,rush)
       +bankers(time,rush?12:late?1:6,rain,view,hour<12)
       +lunch(time,lunchTime?9:late?0:3,rain,view,rush,lunchTime?6.2:0)
+      +shopping(time,late?1:dusk>.45?7:4,rain,view,true,2.8)
+      +lobby(time,late?1:rush?6:4,rain,view,hour<12,.74)
       +queue(time,late,rush,view)
     return {event,crowd}
   }

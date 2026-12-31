@@ -10,6 +10,7 @@ import { gap,local, type Point, type Pose } from './road'
 import { islandPaths } from './islandLayout'
 import { pierFrame } from './starCentralLayout'
 import { observationWheel } from './observation'
+import { islandIllumination, type IslandLighting } from './islandIllumination'
 import { harbourGardens } from './harbourGardens'
 import { lamp } from './furniture'
 import { createTaxi } from './taxi'
@@ -115,14 +116,22 @@ function edge(group:T.Group,art:Art) {
   }
 }
 
-function plant(m:Module,p:Point,seed:number) {
+function plant(m:Module,p:Point,seed:number,f:IslandLighting) {
   const r=seeded(seed),h=1.93+r()*1.9
   m.box('#5d605a',p.x,.19,p.z,1.57,.347,1.52)
   m.box('#4d553a',p.x,.37,p.z,1.29,.065,1.26)
   m.pipe('#644b3e',p.x,h/2,p.z,.244,h)
-  for(let j=0;j<7;j++){
-    const w=1.5+r()*.96
-    m.add(leaf,['#436738','#658339','#325d49','#284f37'][j%4],p.x+r()*1.58-.79,h+.34+r()*1.74,p.z+.98-r()*1.95,w*.84,w*1.2,w*.84,.18,r()*6)
+  for(const side of [-1,1])m.pipe('#715043',p.x+side*.49,h-.024,p.z,.146,1.75,0,-side*.73)
+  for(let j=0;j<8;j++){
+    const a=j*2.4,w=1.87+.42*Math.sin(a)
+    m.panel(f.leaves,p.x+Math.sin(a)*1.52,h+.882+.596*Math.cos(j*3),
+      p.z+Math.cos(a)*1.52,w,w*.914,-.44,a)
+  }
+  for(let j=0;j<16;j++){
+    const a=j*2.4,d=1.42*r(),w=1.18+r()*.94
+    const y=h+.142+(1.47-d)*1.29+r()*.36
+    m.add(leaf,['#83a44a','#679139','#476a38','#325d49','#294c38'][Math.floor(d*3.3)],
+      p.x+d*Math.cos(a),y,p.z+d*Math.sin(a),w*1.27,w*.84,w,.18,a)
   }
 }
 
@@ -136,7 +145,7 @@ const protectedArea=(p:Point,r:number)=>
   beside(p,shoreRoad.chain,6.35+r)||islandPaths.some(line=>beside(p,line,2.68+r))||
   crossStops.some(s=>gap(s,p)<34+r)||gap(p,{x:584,z:405})<31+r
 
-function pavement(group:T.Group,art:Art) {
+function pavement(group:T.Group,art:Art,f:IslandLighting) {
   const {chain,at,length}=shoreRoad
   const stone=new T.MeshLambertMaterial({color:'#c4b39d',side:T.DoubleSide,map:repeated(art.paving,1,1)})
   for(const sign of [-1,1])ribbon(group,chain,chain.map(p=>local(p,0,sign*5.88)),
@@ -149,7 +158,16 @@ function pavement(group:T.Group,art:Art) {
       const i=Math.round(d/4.7)
       const p=local(base,0,k*7.15), tree=local(base,0,k*9.23)
       if(!expoReserve(p)&&!protectedArea(p,.46)){
-        if(i%5===(k<0?2:0))lamp(m,p.x,base.yaw+(k===1?Math.PI:0),p.z)
+        if(i%5===(k<0?2:0)){
+          const yaw=base.yaw+(k===1?Math.PI:0)
+          lamp(m,p.x,yaw,p.z)
+          const beam=local({...p,yaw},0,1.9)
+          m.box(f.strip,beam.x,8.004,beam.z,.33,.092,.68,0,yaw)
+          const patch=local(base,0,k*8.34)
+          // Tight inside bends can bring a corner back over the lane.
+          if([-3.38,0,3.38].every(u=>!beside(local({...patch,yaw},u,1.85),shoreRoad.chain,6.06)))
+            m.panel(f.white,patch.x,.206,patch.z,6.76,3.69,-Math.PI/2,yaw)
+        }
         else if(i%3){
           for(const yy of [.62,1])m.box(steel,p.x,yy,p.z,4.28,.068,.085,0,base.yaw)
           for(const s of [-1,1]){
@@ -159,7 +177,7 @@ function pavement(group:T.Group,art:Art) {
         }
       }
       if(expoReserve(tree)||protectedArea(tree,2.79))continue
-      if(i%3===1||i%8===2)plant(m,tree,Math.round(rand()*1e6))
+      if(i%3===1||i%8===2)plant(m,tree,Math.round(rand()*1e6),f)
       else if(i%4===2){
         m.box(kerb,tree.x,.443,tree.z,3.54,.52,.87,0,base.yaw)
         m.box('#577438',tree.x,.846,tree.z,3.29,.48,.77,0,base.yaw)
@@ -192,7 +210,7 @@ const fronts=[
   ['#527584','#16445b','#7a97a6','#737c73'],
 ]
 type Parcel=Pose & { width:number,depth:number,floors:number,style:number }
-function bay(group:T.Group,p:Parcel,id:number) {
+function bay(group:T.Group,p:Parcel,id:number,f:IslandLighting) {
   const {width:w,depth:d,floors:n,style}=p
   const m=new Module(),height=4.1+n*3.19,rand=seeded(id*9288)
   const [stone,blue,rail,awning]=fronts[style]
@@ -207,7 +225,11 @@ function bay(group:T.Group,p:Parcel,id:number) {
       if(!old&&k%4===1)m.box('#89a0a3',0,y-.66,facade,w-.31,.128,.132)
       for(let j=0;j<columns;j++){
         const x=(j+.5)*size-w/2
-        if(rand()<.21)m.box(rand()<.38?'!#dcad76':'#749598',x,y,facade,size-.18,old?1.71:2.74,.149)
+        if(rand()<.21){
+          const occupied=rand()<.38
+          if(occupied||k<3)m.panel(f.office,x,y,facade+side*.079,size-.19,old?1.71:2.74,0,side>0?0:Math.PI)
+          else m.box('#749598',x,y,facade,size-.18,old?1.71:2.74,.149)
+        }
         if(old&&rand()<.42){
           m.box('#ddd3bd',x+.48,y-.54,facade+side*.28,.934,.62,.56)
           m.box('#615e53',x+.58,y-.53,facade+side*.57,.586,.44,.062)
@@ -225,6 +247,10 @@ function bay(group:T.Group,p:Parcel,id:number) {
       if(old&&j%2===0){
         for(let k=0;k<11;k++)m.box('#726c5e',x,.4+k*.2,facade+side*.319,size-.38,.16,.126)
       }else{
+        // Alternate lit windows with service shutters. Keep the side facing
+        // the bend active even where there is only a narrow end bay.
+        m.panel([f.lobby,f.display,f.samples][(id+j)%3],x,1.83,facade+side*.226,size-.32,3.09,0,side>0?0:Math.PI)
+        m.panel(f.pool,x,-.124,facade+side*1.64,size*2.07,5.38,-Math.PI/2)
         m.box('#966e50',x,.68,facade+side*.32,size-.58,.9,.334)
         for(let k=0;k<4;k++)m.box(['#abc6af','#c98747','#a88b6a','#cdba9f'][k],x-.8+k*.482,1.24,facade+side*.35,.323,.35,.26)
       }
@@ -234,6 +260,7 @@ function bay(group:T.Group,p:Parcel,id:number) {
     const bays=Math.ceil(d/2.83),span=d/bays
     for(let k=0;k<bays;k++){
       const z=-d/2+(k+.5)*span
+      if(k%3!==0)m.panel(f.display,sideX+side*.083,1.76,z,span-.26,3.02,0,side*Math.PI/2)
       m.box(ivory,sideX,1.92,z-span/2,.53,3.87,.22)
       m.box(rail,sideX+side*.09,1.8,z,.1,3.12,.08)
       m.box('!#ffd898',sideX+side*.1,3.02,z,.096,.08,span-.25)
@@ -245,7 +272,7 @@ function bay(group:T.Group,p:Parcel,id:number) {
     }
     m.box(awning,sideX+side*.48,3.62,0,1.35,.419,d-.08)
     m.box(awning,0,3.62,facade+side*.64,w+.26,.436,1.42,old?side*.18:0)
-    m.box('!#ffdb94',0,3.37,facade+side*.84,w-.43,.077,.135)
+    m.box(f.strip,0,3.531,facade+side*1.357,w-.43,.083,.058)
     m.box(rail,0,height,facade,w+.192,.48,.48)
   }
   for(let j=-1;j<2;j++)m.box(rail,0,height/2,4.22*j,w+.228,height,.138)
@@ -346,10 +373,10 @@ function offshore(lots:Parcel[],parent:T.Group){
 export function foreshore(parent:T.Group,art:Art) {
   const group=new T.Group()
   parent.add(group)
-  const water=edge(group,art)
-  const gardens=harbourGardens(group,art)
-  pavement(group,art)
-  const lots=ordinaryLots().map((p,i)=>({p,m:bay(group,p,i)}))
+  const water=edge(group,art),lights=islandIllumination()
+  const gardens=harbourGardens(group,art,lights)
+  pavement(group,art,lights)
+  const lots=ordinaryLots().map((p,i)=>({p,m:bay(group,p,i,lights)}))
   const far=offshore(lots.map(o=>o.p),group)
   const wheel=observationWheel(group)
   const taxis=counterflow(group)
@@ -359,6 +386,7 @@ export function foreshore(parent:T.Group,art:Art) {
     far(dusk,sailing)
     wheel(p.x,p.z,time)
     water(time)
+    lights.update(dusk)
     gardens(p,angle,clock,dusk,sailing)
     taxis(p,clock)
     const c=Math.cos(angle),s=Math.sin(angle)

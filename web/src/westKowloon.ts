@@ -1,3 +1,4 @@
+import { westReel } from './westReel'
 import * as T from 'three'
 import { type Art, Module, paint, print, repeated, seeded, label } from './art'
 import { finish, frontGlass } from './facade'
@@ -172,6 +173,7 @@ function inTunnel(z: number) {
 
 function cover(scene: T.Object3D) {
   for (const [index, [a,b]] of tunnels.entries()) {
+    const wall=new Module()
     const m = new Module(), length = gap(a,b), yaw = Math.atan2(a.z-b.z, b.x-a.x)
     m.box('#4f575d',0,7.28,0,length,1,15.3)
     const n = Math.ceil(length / 2.8)
@@ -179,19 +181,21 @@ function cover(scene: T.Object3D) {
       const u = length*((i+.5)/n-.5)
       m.box('#676f70',u,6.73,0,.26,.28,14.2)
       for (const s of sides) {
-        m.box('#3b4246',u,6.48,s*4.28,.36,.23,.77)
-        m.box('!#ffedb2',u,6.32,s*4.28,2.26,.074,.38)
-        m.box('!#f2e899',u,.62,s*6.24,.31,.16,.14)
+        const side=s<0?wall:m
+        side.box('#3b4246',u,6.48,s*4.28,.36,.23,.77)
+        side.box('!#ffedb2',u,6.32,s*4.28,2.26,.074,.38)
+        side.box('!#f2e899',u,.62,s*6.24,.31,.16,.14)
       }
     }
     for (const s of sides) {
-      m.box('#858d8a',0,3.35,6.86*s,length,6.7,1.02)
-      m.box('#626d71',0,.77,s*6.31,length,1.41,.22)
-      for (const y of [1.87,2.24,2.42]) m.box(index ? '#6b9995' : '#ad7759',0,y,6.3*s,length,.094,.13)
+      const side=s<0?wall:m
+      side.box('#858d8a',0,3.35,6.86*s,length,6.7,1.02)
+      side.box('#626d71',0,.77,s*6.31,length,1.41,.22)
+      for (const y of [1.87,2.24,2.42]) side.box(index ? '#6b9995' : '#ad7759',0,y,6.3*s,length,.094,.13)
       for (let i=0; i<n; i++) {
         const u = length*((i+.5)/n-.5)
-        m.box('#636f72',u,4.08,s*6.32,.04,5.14,.15)
-        if (i%5 === 0) m.box('#e49045',u,2.33,6.19*s,.39,.7,.21)
+        side.box('#636f72',u,4.08,s*6.32,.04,5.14,.15)
+        if (i%5 === 0) side.box('#e49045',u,2.33,6.19*s,.39,.7,.21)
       }
       m.box('#bbc1b2',s*length/2,7.44,0,.41,1.8,16.34)
       for (let j=-7; j<=7; j++) {
@@ -200,6 +204,18 @@ function cover(scene: T.Object3D) {
       for (const y of [8.73,9.13]) m.box('#697474',s*length/2,y,0,.13,.098,16.47)
       for (let i=-6; i<=6; i++) m.box('#586363',s*length/2,8.75,i*1.28,.102,.94,.103)
     }
+    // Keep the far wall and its fixtures in the street cutaway.
+    wall.box('#596464',0,7.18,-5.68,length,.99,3.91)
+    wall.box('#a49989',0,7.74,-5.68,length,.23,4.26)
+    for(let i=0;i<n;i++){
+      const x=length*((i+.5)/n-.5)
+      wall.box('!#8f8777',x,4.14,-6.31,length/n-.057,3.13,.09)
+      wall.box('!#aba389',x,5.88,-6.3,length/n-.057,.27,.13)
+      wall.box('!#ffeea7',x,6.45,-3.86,length/n-.32,.126,.13)
+      wall.box('#73796d',x,8.18,-4.44,.11,.85,.1)
+    }
+    wall.box('#889c8d',0,8.56,-4.44,length,.13,.12)
+    wall.finish(scene,'west · Austin retaining wall '+index,(a.x+b.x)/2,(a.z+b.z)/2,yaw)
     m.finish(scene, 'west · tunnel · Austin '+index, (a.x+b.x)/2,(a.z+b.z)/2,yaw)
   }
 }
@@ -660,6 +676,23 @@ function city(scene: T.Object3D) {
         m.box('!#fae3ac',v,4.84,s*(d/2+.86),1.6,.063,.073)
       }
     }
+    // Light occupied bays separately from the structural column grid.
+    for(const s of sides){
+      for(let i=0;i<6;i++){
+        const u=(i-2.5)*w/6.7
+        if((Math.round(-x)+i)%3!==0){
+          m.box(i%2?'!#9e7856':'!#80634a',u,2.61,s*(d/2+.45),w/6.7-.17,2.52,.107)
+          m.box('!#e9c98b',u,3.79,s*(d/2+.52),w/6.7-.2,.072,.08)
+          m.box(trim,u,2.61,s*(d/2+.55),.067,2.49,.06)
+        }
+        const v=(i-2.5)*d/6.7
+        if((Math.round(z)+i)%3!==1){
+          m.box(i%2?'!#886749':'!#738e8d',s*(w/2+.45),2.62,v,.105,2.48,d/6.7-.17)
+          m.box('!#e5cb9b',s*(w/2+.52),3.72,v,.08,.071,d/6.7-.23)
+          m.box(trim,s*(w/2+.55),2.61,v,.06,2.49,.066)
+        }
+      }
+    }
     m.finish(scene,'west · '+name,x,z,yaw)
   }
   const mint = ['#98b5ac','#496475','#b1c6bf']
@@ -785,7 +818,7 @@ function edges(scene:T.Object3D, art:Art) {
     }
     road.finish(scene,'west · Road gardens '+slot).position.y = -g-.028
   }
-  for (const u of [-33,-24,-14,-4,6,14,23]) {
+  for (const u of [-33,-24,-14,-2,6,14,23]) {
     const p=local(westStop,u,-10.45)
     tree(m,p.x,p.z,109+u)
     for(let i=0;i<15;i++) {
@@ -872,4 +905,5 @@ export function westKowloon(scene: T.Object3D, art: Art) {
   upperRoad(scene)
   edges(scene,art)
   parkLife(scene)
+  westReel(scene,art)
 }

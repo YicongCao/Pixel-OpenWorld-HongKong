@@ -14,7 +14,7 @@ function circuit(from:typeof xiqu){
   return [busLeg('h2',from,central),sailNames[1],sailLeg(1),'天星碼頭','鐘樓']
 }
 
-export function launchGame(automatic=true){
+export function launchGame(automatic=true,scene:string|null=null){
   const g=newGame()
   if(automatic){
     // Time the first approach so both passenger and bus can be seen arriving.
@@ -25,6 +25,10 @@ export function launchGame(automatic=true){
     g.autoPlay=true
     g.seat=1
     g.itinerary=circuit(xiqu)
+    // An optional link opens on the same sailing, light and passenger
+    // movements as the replay. Only simulate known cues, never URL durations.
+    const seconds=scene==='harbour'?781:scene==='pier'?893:scene==='west'?1442:0
+    for(let frame=0;frame<seconds*30;frame++)playStep(g,1/30)
   }
   return g
 }

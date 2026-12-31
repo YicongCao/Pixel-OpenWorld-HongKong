@@ -2,6 +2,7 @@ import * as T from 'three'
 import { type Art, label, Module, paint, print, repeated, seeded } from './art'
 import { crossRoad, crossStops } from './crossHarbourLayout'
 import { frontGlass, windowKit } from './facade'
+import { islandIllumination, plaza, type IslandLighting } from './islandIllumination'
 import { islandLife } from './islandLife'
 import { cenWalk, wacWalk, platforms, paving, landings, islandRamps, type IslandNode } from './islandLayout'
 import { gap, local, type Point, type Pose } from './road'
@@ -61,7 +62,7 @@ function sign(m:Module,cn:string,en:string,x:number,y:number,z:number,w:number,h
 
 // Tactile turn bars and guardrails stop before each landing, including the
 // branch to the mall. Leave the road clear for the double-deck upper saloon.
-function walkway(scene:T.Object3D,art:Art,stone:T.Texture,a:IslandNode,b:IslandNode,index:number,info?:string[]) {
+function walkway(scene:T.Object3D,art:Art,stone:T.Texture,a:IslandNode,b:IslandNode,index:number,lighting:IslandLighting,info?:string[]) {
   const p=center(a,b), len=gap(a,b), angle=along(a,b), h=a.y??.22, deck=h>1, wan=p.z<0
   const m=new Module(),roof=new Module(), v=deck?3.11:2.53
   const thickness=deck?.538:.272
@@ -107,6 +108,10 @@ function walkway(scene:T.Object3D,art:Art,stone:T.Texture,a:IslandNode,b:IslandN
         roof.box(edge,u,h+3.37,2.704*s,.094,.883,.101,-s*.955)
         m.box('#66777e',u,h+.524,2.754*s,.271,1.056,.288)
       }
+      if(rail>.21&&j<n){
+        m.panel(lighting.white,u+rail/(2*n),h+.026,0,Math.min(rail/n,7.2),5.48,-half)
+        for(const s of sides)m.box(lighting.strip,u+rail/(2*n),h+.928,s*(v-.18),rail/n-.14,.04,.105)
+      }
       roof.box(white,u,h+3.605,0,.119,.127,6.51)
       for(const s of sides) roof.box('!#fff0c0',u,h+3.52,s*1.74,.115,.06,1.471)
     }
@@ -147,7 +152,7 @@ function stairs(scene:T.Object3D,a:IslandNode,b:IslandNode) {
   }
   place(scene,m,'stairs','public stairs',center(a,b),along(a,b))
 }
-function paths(scene:T.Object3D,art:Art) {
+function paths(scene:T.Object3D,art:Art,lighting:IslandLighting) {
   let serial=0
   const stone=granite()
   for(const path of paving) {
@@ -155,7 +160,7 @@ function paths(scene:T.Object3D,art:Art) {
       const a=path[i-1],b=path[i]
       const info=path===wacWalk&&i===3?['灣仔站 A5　↑','Wan Chai Station']:
         path===cenWalk&&i===2?['交易廣場　↑','Exchange Square']:path===cenWalk&&i===11?['中環站　↑','Central Station']:undefined
-      walkway(scene,art,stone,a,b,serial++,info)
+      walkway(scene,art,stone,a,b,serial++,lighting,info)
     }
   }
   for(const [a,b] of islandRamps)stairs(scene,a,b)
@@ -170,6 +175,7 @@ function paths(scene:T.Object3D,art:Art) {
       }
       for(const u of [-29,-11,8]){
         m.pipe(metal,u,2.842,-4.496,.167,5.296)
+        m.panel(lighting.pool,u,.248,-3.523,9.7,6.23,-half)
         m.box(dark,u,5.473,-3.746,.299,.168,1.639)
         m.box('!#ffd494',u,5.374,-3.318,.249,.069,.688)
       }
@@ -194,11 +200,14 @@ function paths(scene:T.Object3D,art:Art) {
           m.box(green,u,3.613,v,.233,.831,.342)
           m.box('#517b76',u,3.896,v,4.781,.257,.245)
         }
+        m.panel(lighting.white,u,.213,-9.263,8.63,5.92,-half)
+        m.box(lighting.strip,u+2.1,3.764,-7.849,4.029,.096,.084)
         m.box(metal,u,3.632,-10.188,.143,.133,4.38)
         m.box('!#ffe5b5',u,3.514,-10.19,.157,.081,1.375)
       }
       for(let i=-1;i<=1;i++) {
         m.box('#357368',2+i*4.077,1.702,-13.531,4.037,3.021,.409)
+        m.panel(lighting.lobby,2+i*4.077,1.701,-13.146,3.677,2.454)
         m.box('#293f44',2+i*4.077,1.711,-13.263,3.713,2.461,.197)
         m.box(metal,2+i*4.077,1.67,-13.154,.11,2.478,.083)
         m.box(white,2+i*4.077,2.307,-13.14,3.776,.108,.079)
@@ -212,6 +221,7 @@ function paths(scene:T.Object3D,art:Art) {
       }
       for(const u of [-1,11]){
         m.pipe(metal,u,2.419,-5.04,.127,4.493)
+        m.panel(lighting.pool,u,.244,-3.77,8,7,-half)
         m.box(green,u,4.611,-4.096,.33,.129,2.271)
         m.box('!#fff1c9',u,4.527,-3.535,.254,.042,1.08)
       }
@@ -230,7 +240,7 @@ function paths(scene:T.Object3D,art:Art) {
 // Split each building at its street face. The upper level retains window
 // returns and a roof silhouette, but uses fewer panes outside walking range.
 function tower(scene:T.Object3D,p:Pose,w:number,d:number,levels:number,tint:string,name:string,
-  cn='',en='',height=0) {
+  cn='',en='',height=0,lighting?:IslandLighting) {
   const m=new Module(), h=levels*3.33+4.34, warm=tint==='#94705d'
   const columns=Math.ceil(w/2.68)
   m.box(tint,0,h/2,-d/2,w,h,d)
@@ -266,13 +276,14 @@ function tower(scene:T.Object3D,p:Pose,w:number,d:number,levels:number,tint:stri
     m.box(metal,x,1.994,.227,.129,3.451,.399)
     m.box('!#ffe7ad',x,3.64,1.407,1.492,.064,.134)
   }
+  if(lighting)plaza(m,lighting,w,columns)
   if(cn)m.panel(print(label(cn,en,'#f9e7bb','#293c4b',630)),0,height||4.392,.431,w*.62,1.27)
   place(scene,m,'wall',name,p,p.yaw)
 }
 
 // Housing over a continuous podium. Illustrated light boxes recall the scale
 // of the old Elizabeth House photographs without advertising defunct shops.
-function businesses(scene:T.Object3D,art:Art,p:Pose,w:number,cn='',en='') {
+function businesses(scene:T.Object3D,art:Art,p:Pose,w:number,cn='',en='',lighting?:IslandLighting) {
   const m=new Module(), n=Math.round(w/3.18),step=w/n
   const glass=frontGlass(),tile=new T.MeshLambertMaterial({map:art.shop})
   const window=windowKit(Math.floor(p.x)), wall='#a7947d'
@@ -290,7 +301,12 @@ function businesses(scene:T.Object3D,art:Art,p:Pose,w:number,cn='',en='') {
   }))
   for(let i=0;i<n;i++) {
     const x=step*(i+.5)-w/2
-    m.panel(tile,x,1.68,.039,step,2.991)
+    m.panel(lighting?(i%3===1?lighting.lobby:lighting.display):tile,x,1.68,.039,step,2.991)
+    if(lighting){
+      m.panel(lighting.pool,x,.211,1.37,step*2.15,4.94,-half)
+      for(const side of [-1,1])m.box('#b49369',x+side*.119,1.369,.306,.041,.64,.068)
+      m.box(lighting.strip,x,3.219,1.414,step-.082,.067,.048)
+    }
     m.panel(glass,x,1.687,.241,step-.09,2.968)
     for(const s of sides)m.box(metal,x+s*(step/2-.053),1.723,.273,.093,3.139,.479)
     m.box('#665044',x,3.239,.661,step,.283,1.48)
@@ -324,10 +340,10 @@ function businesses(scene:T.Object3D,art:Art,p:Pose,w:number,cn='',en='') {
   place(scene,m,'wall',cn||'flats',p,p.yaw)
 }
 
-function causewayBay(scene:T.Object3D,art:Art) {
+function causewayBay(scene:T.Object3D,art:Art,lighting:IslandLighting) {
   const stop=crossStops[1], angle=.225
-  businesses(scene,art,{...local(stop,5,-8.26),yaw:stop.yaw},26,'伊 利 莎 伯 大 廈','ELIZABETH HOUSE')
-  businesses(scene,art,{...local(stop,27,-9.57),yaw:stop.yaw},17.49)
+  businesses(scene,art,{...local(stop,5,-8.26),yaw:stop.yaw},26,'伊 利 莎 伯 大 廈','ELIZABETH HOUSE',lighting)
+  businesses(scene,art,{...local(stop,27,-9.57),yaw:stop.yaw},17.49,'','',lighting)
   businesses(scene,art,pos(976.37,-455.81,angle+Math.PI),15.1)
   businesses(scene,art,pos(996.36,-461.24,angle+Math.PI),12.3)
   tower(scene,pos(970,-469.5,angle),22,17,14,'#78959c','Sino Plaza','信和廣場','SINO PLAZA')
@@ -375,7 +391,7 @@ function causewayBay(scene:T.Object3D,art:Art) {
 
 // Harbour Road's recessed colonnade and curved upper lobby face the south
 // pavement. The entrance to the bridge is set into the lobby at deck height.
-function convention(scene:T.Object3D,art:Art) {
+function convention(scene:T.Object3D,art:Art,lighting:IslandLighting) {
   const m=new Module(), beige='#bcb2a4',glass=frontGlass('#86b4b8')
   m.box('#313d48',0,15.1,-5.7,65,30.2,10.21)
   for(let k=0;k<5;k++){
@@ -431,7 +447,7 @@ function convention(scene:T.Object3D,art:Art) {
   m.add(arch,'#536060',11,1.994,6.156,3.32,2.816,3.885,.18,.38,.08)
   place(scene,m,'wall','HKCEC',pos(912,-52),half)
   tower(scene,pos(917,-92,half),31,15,15,'#767783','Convention Plaza')
-  tower(scene,pos(954,-69,-half),28,20,21,'#94705d','Central Plaza','中 環 廣 場','CENTRAL PLAZA')
+  tower(scene,pos(954,-69,-half),28,20,21,'#94705d','Central Plaza','中 環 廣 場','CENTRAL PLAZA',0,lighting)
   tower(scene,pos(965,-28,Math.PI),27,14,16,'#7c919b','Gloucester Road')
   tower(scene,pos(965,-46,0),22,19,13,'#94705d','Wan Chai')
   for(const s of sides)for(let i=0;i<4;i++) {
@@ -538,9 +554,14 @@ function central(scene:T.Object3D,art:Art) {
 }
 
 export function island(scene:T.Object3D,art:Art) {
-  paths(scene,art)
-  causewayBay(scene,art)
-  convention(scene,art)
+  const lighting=islandIllumination()
+  paths(scene,art,lighting)
+  causewayBay(scene,art,lighting)
+  convention(scene,art,lighting)
   central(scene,art)
-  return islandLife(scene,art)
+  const life=islandLife(scene,art)
+  return (...args:Parameters<typeof life>)=>{
+    lighting.update(args[4])
+    return life(...args)
+  }
 }

@@ -1,3 +1,4 @@
+import {harbourJunk} from './harbourJunk'
 import * as T from 'three'
 import {Module,seeded} from './art'
 import {oceanPier,thirdPier,quays,gatewayRear,launchAt,harbourRuns} from './quayLayout'
@@ -167,7 +168,7 @@ function gardens(root:T.Group,windows:Paint){
 // A short foredeck, rubber fenders and stepped wheelhouse distinguish
 // harbour craft from the passenger ferry even at the horizon.
 function launches(root:T.Group,light:T.Material){
-  const boats=harbourRuns.map((_,i)=>{
+  function workboat(i:number){
     const m=new Module(),coat=['#b85639','#36818a','#dd8e32'][i],hull='#20323c'
     const bow=new T.CylinderGeometry(.5,.5,1,8,1,false,Math.PI/8)
     m.add(bow,hull,0,.55,0,21.4,1.85,6.77)
@@ -194,13 +195,18 @@ function launches(root:T.Group,light:T.Material){
         m.box(hull,j*1.99,1.29,s*3.07,.86,1.11,.44)
       }
     }
-    const ship=m.finish(root,'Harbour · workboat '+i)
+    return m.finish(root,'Harbour · workboat '+i)
+  }
+  const junk=harbourJunk(root)
+  const boats=harbourRuns.map((_,i)=>{
+    const ship=i?workboat(i):junk.ship
     const foam=new Module()
     for(let j=0;j<21;j++)for(const s of both)
       foam.box(j%3?'#8dbabd':'#bed4cd',-6-j*1.22,0,s*(3+j*.3),1.72,.018,.85-j*.029,0,.21*s)
     return {ship,trail:foam.finish(root,'Harbour · launch wake '+i)}
   })
-  return (clock:number)=>{
+  return (clock:number,dusk:number)=>{
+    junk.light(dusk)
     boats.forEach(({ship,trail},i)=>{
       const {x,z,yaw}=launchAt(i,clock),t=clock*1.8+i
       ship.position.set(x,-.69+.069*Math.cos(t),z)
@@ -233,7 +239,7 @@ export function quay(scene:T.Group){
     // Seaward returns are an offshore backdrop. From Canton Road the
     // walking camera is inside their roofs on the way back from the pier.
     seaward.visible=!!g.sail||z>45||x>220
-    traffic(g.clock)
+    traffic(g.clock,dusk)
     light.color.copy(day).lerp(lit,dusk).multiplyScalar(.79+dusk)
   }
 }

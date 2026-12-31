@@ -57,7 +57,17 @@ function arrivals(scene: T.Object3D, art: Art) {
       [40.6,244.63,68.96])
     return { draw,path,delay:row*3.1+Math.abs(lane)*0.84+(lane>0 ? 0.28 : 0) }
   })
+  // Two pairs wait on the ticket-machine side of the through lane. One
+  // heads for the machines while the other turns back towards the exit.
+  const pairs=[259.76,260.78,272.03,273.16].map((x,i)=>{
+    const z=48.74+.25*(i%2)
+    const end=i<2?53.77:51.89
+    const path:Key[]=[[0,x,z],[13,x,z],[18,x,end],[29,x,end],[34,x,z]]
+    return {path,draw:visitor(scene,art,i+7,'Pier · meeting point')}
+  })
   return (time:number,yaw:number) => {
+    for(const [i,{draw,path}] of pairs.entries())
+      follow(draw,path,mod(time+.74*i+8*Math.floor(i/2),34),yaw,false,i%2?-1:1)
     let count=0
     for (const {draw,path,delay} of group) {
       const t=mod(time+3-delay,164), end=path.at(-1)![0]
