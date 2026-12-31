@@ -1,0 +1,272 @@
+{
+  "rate": 30,
+  "total": 2130,
+  "manifest": [
+    {
+      "shot": 0,
+      "source": [
+        -1,
+        0,
+        "廣東道",
+        17.25,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 0.833333333333332
+      }
+    },
+    {
+      "shot": 1,
+      "source": [
+        -1,
+        11.4,
+        "登上開篷巴士",
+        17.26287037036985,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "boarding",
+        "line": "h2",
+        "time": 12.416666666671128
+      }
+    },
+    {
+      "shot": 2,
+      "source": [
+        -1,
+        54,
+        "新太陽廣場",
+        17.310203703701223,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 55.0166666666706
+      }
+    },
+    {
+      "shot": 3,
+      "source": [
+        -1,
+        180,
+        "海景嘉福酒店",
+        17.450203703695426,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 181.01666666666344
+      }
+    },
+    {
+      "shot": 4,
+      "source": [
+        -1,
+        215,
+        "香港理工大學",
+        17.489092592582704,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 216.01666666666145
+      }
+    },
+    {
+      "shot": 5,
+      "source": [
+        -1,
+        270,
+        "海底隧道巴士轉乘站",
+        17.550203703691285,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 271.01666666667114
+      }
+    },
+    {
+      "shot": 6,
+      "source": [
+        -1,
+        504,
+        "中環廣場",
+        17.810203703680518,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 505.01666666685736
+      }
+    },
+    {
+      "shot": 7,
+      "source": [
+        -1,
+        722,
+        "天星小輪",
+        18.071523579809895,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 740.2045551921385
+      }
+    },
+    {
+      "shot": 8,
+      "source": [
+        -1,
+        775,
+        "維港紅帆",
+        18.130412468696345,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "seat",
+        "phase": "ferry",
+        "line": "h2",
+        "time": 793.2045551920903
+      }
+    },
+    {
+      "shot": 9,
+      "source": [
+        -1,
+        894,
+        "尖沙咀天星碼頭",
+        18.262634690913092,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 912.2045551919821
+      }
+    },
+    {
+      "shot": 10,
+      "source": [
+        -1,
+        907,
+        "尖沙咀海旁",
+        18.27707913535694,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 925.2045551919703
+      }
+    },
+    {
+      "shot": 11,
+      "source": [
+        -1,
+        920,
+        "尖沙咀鐘樓",
+        18.291523579800785,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "street",
+        "phase": "approach",
+        "line": "h2",
+        "time": 938.2045551919584
+      }
+    },
+    {
+      "shot": 12,
+      "source": [
+        -1,
+        1443,
+        "西九文化區　M+",
+        19.886763825504552,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 2373.92077634653
+      }
+    },
+    {
+      "shot": 13,
+      "source": [
+        -1,
+        1628,
+        "廣東道夜景",
+        20.092319381051595,
+        0,
+        false,
+        1
+      ],
+      "state": {
+        "zoom": 0,
+        "lens": "follow",
+        "phase": "seated",
+        "line": "h2",
+        "time": 2558.920776346362
+      }
+    }
+  ]
+}
