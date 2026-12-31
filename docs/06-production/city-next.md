@@ -1,5 +1,7 @@
 # 香港漫游第二轮 · 下车后的街区
 
+[维港红帆与海旁夜行](../08-blocks/tst-canton-demo/passage.md) · [71 秒实机短片](../08-blocks/tst-canton-demo/passage-validation/passage.mp4)第 31 秒起保留完整的红帆交会镜头。另有红磡、港岛、尖沙咀码头及西九同路线复查。
+
 [广东道到维港黄昏](../08-blocks/tst-canton-demo/cruise-review.md) · 自动巡游于 17 时 15 分从戏曲中心出发，沿街看店招，乘天星小轮回到尖沙咀钟楼。[54 秒实机短片](../08-blocks/tst-canton-demo/cruise-review-validation/showcase.mp4)
 
 2026-12-27 · [光照与昼夜已接入](../08-blocks/tst-canton-demo/daylight.md) · 六阶段均已接入 Web 试玩，待美术评审 · 基线 `44959cb` · [首轮交付](city-expansion.md) · [连通性实测与证据](../07-validation/city-next-review.md) · [第二轮实机短片](../08-blocks/tst-canton-demo/day-plan-validation/planner.mp4)

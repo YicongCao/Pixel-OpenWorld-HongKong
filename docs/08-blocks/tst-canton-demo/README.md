@@ -1,5 +1,7 @@
 # 广东道 · 首个可玩复用 demo
 
+[维港红帆与海旁夜行](passage.md) · [71 秒实机短片](passage-validation/passage.mp4)第 31 秒起保留完整的红帆交会镜头。另有红磡、港岛、尖沙咀码头及西九同路线复查。
+
 [广东道到维港黄昏](cruise-review.md) · 自动巡游于 17 时 15 分从戏曲中心出发，沿街看店招，乘天星小轮回到尖沙咀钟楼。[54 秒实机短片](cruise-review-validation/showcase.mp4)
 
 [九龙往大围](north-links.md) · 188 个地点，81 条预设。进入游戏会自动巡游，步行时按 B →「聯程」选「深水埗 → 旺角東 → 大圍」。直接预览用 [旺角东站](mkk.md) `?walk=mkk`、[太子往深水埗](ssp.md) `?walk=ssp` 或[城门河往大围](taiwai.md) `?walk=taiwai`。

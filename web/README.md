@@ -1,5 +1,7 @@
 # 广东道 Three.js 试走
 
+[维港红帆与海旁夜行](../docs/08-blocks/tst-canton-demo/passage.md) · 普通入口从广东道出发。用 `?scene=harbour` 直达红帆交会，`?scene=pier` 从尖沙咀码头前地走向海边，`?scene=west` 进西九。均从同一趟自动巡游推进，手动模式优先，重开仍从起点出发。
+
 [广东道到维港黄昏](../docs/08-blocks/tst-canton-demo/cruise-review.md) · 自动巡游于 17 时 15 分从戏曲中心出发，沿街看店招，乘天星小轮回到尖沙咀钟楼。[54 秒实机短片](../docs/08-blocks/tst-canton-demo/cruise-review-validation/showcase.mp4)
 
 [九龙往大围](../docs/08-blocks/tst-canton-demo/north-links.md) · 188 个地点，81 条预设。进入游戏会自动巡游，步行时按 B →「聯程」选「深水埗 → 旺角東 → 大圍」。直接预览用 [旺角东站](../docs/08-blocks/tst-canton-demo/mkk.md) `?walk=mkk`、[太子往深水埗](../docs/08-blocks/tst-canton-demo/ssp.md) `?walk=ssp` 或[城门河往大围](../docs/08-blocks/tst-canton-demo/taiwai.md) `?walk=taiwai`。

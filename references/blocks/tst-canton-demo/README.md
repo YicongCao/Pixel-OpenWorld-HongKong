@@ -1,5 +1,7 @@
 # 广东道实景核对 · 2026-11-01
 
+[维港红帆与尖沙咀海旁](passage.md) · [尖东到红磡](huh-reel.md) · [港岛沿线](island-reel.md) · [西九文化区](west-reel.md)
+
 [H2 与天星小轮沿线核对](cruise-review.md) · [广东道校舍](xiqu-ride.md) · [红隧](cross-tunnel.md) · [港岛海旁](wan-cruise.md) · [弥敦道](nathan-cruise.md) · [车厢照明](h2-saloon.md)
 
 [旺角东站 B 口和站内](mkk.md) · [太子站 B2 至深水埗站 C2](ssp.md) · [城门河上游至大围站 A](taiwai.md) · [合并实走](../../../docs/08-blocks/tst-canton-demo/north-links.md)
